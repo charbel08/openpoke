@@ -1,0 +1,364 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1272" viewBox="0 0 1100 1272" font-family="Arial, sans-serif" fill="#19273c" role="img">
+<title>Owner inclusion by roster size</title>
+<rect width="100%" height="100%" fill="#fff"/>
+<text x="34.00" y="40" font-size="26" fill="#19273c" font-weight="700" text-anchor="start">Owner inclusion by roster size</text>
+<text x="34.00" y="68" font-size="15" fill="#465870" font-weight="400" text-anchor="start">Offline retrieval   /   top 10   /   expected over ties   /   dev split</text>
+<line x1="34.00" y1="88.00" x2="1066.00" y2="88.00" stroke="#dfe5ed" stroke-width="1"/>
+<text x="34.00" y="120" font-size="18" fill="#19273c" font-weight="700" text-anchor="start">Returning tasks   /   reference</text>
+<text x="688.00" y="143" font-size="13" fill="#465870" font-weight="700" text-anchor="start">Method</text>
+<text x="960.00" y="143" font-size="13" fill="#465870" font-weight="700" text-anchor="end">At 1,000</text>
+<text x="1064.00" y="143" font-size="13" fill="#465870" font-weight="700" text-anchor="end">C90</text>
+<line x1="78.00" y1="394.00" x2="620.00" y2="394.00" stroke="#dfe5ed" stroke-width="1"/>
+<text x="64.00" y="399.0" font-size="13" fill="#465870" font-weight="400" text-anchor="end">0%</text>
+<line x1="78.00" y1="334.00" x2="620.00" y2="334.00" stroke="#dfe5ed" stroke-width="1"/>
+<text x="64.00" y="339.0" font-size="13" fill="#465870" font-weight="400" text-anchor="end">25%</text>
+<line x1="78.00" y1="274.00" x2="620.00" y2="274.00" stroke="#dfe5ed" stroke-width="1"/>
+<text x="64.00" y="279.0" font-size="13" fill="#465870" font-weight="400" text-anchor="end">50%</text>
+<line x1="78.00" y1="214.00" x2="620.00" y2="214.00" stroke="#dfe5ed" stroke-width="1"/>
+<text x="64.00" y="219.0" font-size="13" fill="#465870" font-weight="400" text-anchor="end">75%</text>
+<line x1="78.00" y1="154.00" x2="620.00" y2="154.00" stroke="#dfe5ed" stroke-width="1"/>
+<text x="64.00" y="159.0" font-size="13" fill="#465870" font-weight="400" text-anchor="end">100%</text>
+<text x="78.00" y="419" font-size="13" fill="#465870" font-weight="400" text-anchor="middle">5</text>
+<text x="148.91" y="419" font-size="13" fill="#465870" font-weight="400" text-anchor="middle">10</text>
+<text x="242.64" y="419" font-size="13" fill="#465870" font-weight="400" text-anchor="middle">25</text>
+<text x="313.55" y="419" font-size="13" fill="#465870" font-weight="400" text-anchor="middle">50</text>
+<text x="384.45" y="419" font-size="13" fill="#465870" font-weight="400" text-anchor="middle">100</text>
+<text x="478.19" y="419" font-size="13" fill="#465870" font-weight="400" text-anchor="middle">250</text>
+<text x="549.09" y="419" font-size="13" fill="#465870" font-weight="400" text-anchor="middle">500</text>
+<text x="620.00" y="419" font-size="13" fill="#465870" font-weight="400" text-anchor="middle">1,000</text>
+<text x="349.00" y="444" font-size="13" fill="#465870" font-weight="400" text-anchor="middle">Workers in roster · log scale</text>
+<circle cx="78.00" cy="154.00" r="3.5" fill="#38465d"/>
+<line x1="78.00" y1="154.00" x2="148.91" y2="154.00" stroke="#38465d" stroke-width="2.5"/>
+<circle cx="148.91" cy="154.00" r="3.5" fill="#38465d"/>
+<line x1="148.91" y1="154.00" x2="242.64" y2="154.00" stroke="#38465d" stroke-width="2.5"/>
+<circle cx="242.64" cy="154.00" r="3.5" fill="#38465d"/>
+<line x1="242.64" y1="154.00" x2="313.55" y2="154.00" stroke="#38465d" stroke-width="2.5"/>
+<circle cx="313.55" cy="154.00" r="3.5" fill="#38465d"/>
+<line x1="313.55" y1="154.00" x2="384.45" y2="154.00" stroke="#38465d" stroke-width="2.5"/>
+<circle cx="384.45" cy="154.00" r="3.5" fill="#38465d"/>
+<line x1="384.45" y1="154.00" x2="478.19" y2="154.00" stroke="#38465d" stroke-width="2.5"/>
+<circle cx="478.19" cy="154.00" r="3.5" fill="#38465d"/>
+<line x1="478.19" y1="154.00" x2="549.09" y2="154.00" stroke="#38465d" stroke-width="2.5"/>
+<circle cx="549.09" cy="154.00" r="3.5" fill="#38465d"/>
+<line x1="549.09" y1="154.00" x2="620.00" y2="154.00" stroke="#38465d" stroke-width="2.5"/>
+<circle cx="620.00" cy="154.00" r="3.5" fill="#38465d"/>
+<line x1="688.00" y1="164.00" x2="711.00" y2="164.00" stroke="#38465d" stroke-width="3"/>
+<text x="720.00" y="169" font-size="14" fill="#19273c" font-weight="400" text-anchor="start">Full roster</text>
+<text x="960.00" y="169" font-size="14" fill="#19273c" font-weight="700" text-anchor="end">100.0%</text>
+<text x="1064.00" y="169" font-size="14" fill="#19273c" font-weight="400" text-anchor="end">≥1,000</text>
+<circle cx="78.00" cy="154.00" r="3.5" fill="#007968"/>
+<line x1="78.00" y1="154.00" x2="148.91" y2="154.00" stroke="#007968" stroke-width="2.5"/>
+<circle cx="148.91" cy="154.00" r="3.5" fill="#007968"/>
+<line x1="148.91" y1="154.00" x2="242.64" y2="214.00" stroke="#007968" stroke-width="2.5"/>
+<circle cx="242.64" cy="214.00" r="3.5" fill="#007968"/>
+<line x1="242.64" y1="214.00" x2="313.55" y2="220.67" stroke="#007968" stroke-width="2.5"/>
+<circle cx="313.55" cy="220.67" r="3.5" fill="#007968"/>
+<line x1="313.55" y1="220.67" x2="384.45" y2="236.22" stroke="#007968" stroke-width="2.5"/>
+<circle cx="384.45" cy="236.22" r="3.5" fill="#007968"/>
+<line x1="384.45" y1="236.22" x2="478.19" y2="254.00" stroke="#007968" stroke-width="2.5"/>
+<circle cx="478.19" cy="254.00" r="3.5" fill="#007968"/>
+<line x1="478.19" y1="254.00" x2="549.09" y2="254.00" stroke="#007968" stroke-width="2.5"/>
+<circle cx="549.09" cy="254.00" r="3.5" fill="#007968"/>
+<line x1="549.09" y1="254.00" x2="620.00" y2="254.00" stroke="#007968" stroke-width="2.5"/>
+<circle cx="620.00" cy="254.00" r="3.5" fill="#007968"/>
+<line x1="688.00" y1="190.00" x2="711.00" y2="190.00" stroke="#007968" stroke-width="3"/>
+<text x="720.00" y="195" font-size="14" fill="#19273c" font-weight="400" text-anchor="start">BM25 · instructions</text>
+<text x="960.00" y="195" font-size="14" fill="#19273c" font-weight="700" text-anchor="end">58.3%</text>
+<text x="1064.00" y="195" font-size="14" fill="#19273c" font-weight="400" text-anchor="end">10</text>
+<circle cx="78.00" cy="154.00" r="3.5" fill="#315cce"/>
+<line x1="78.00" y1="154.00" x2="148.91" y2="154.00" stroke="#315cce" stroke-width="2.5"/>
+<circle cx="148.91" cy="154.00" r="3.5" fill="#315cce"/>
+<line x1="148.91" y1="154.00" x2="242.64" y2="287.73" stroke="#315cce" stroke-width="2.5"/>
+<circle cx="242.64" cy="287.73" r="3.5" fill="#315cce"/>
+<line x1="242.64" y1="287.73" x2="313.55" y2="331.47" stroke="#315cce" stroke-width="2.5"/>
+<circle cx="313.55" cy="331.47" r="3.5" fill="#315cce"/>
+<line x1="313.55" y1="331.47" x2="384.45" y2="353.27" stroke="#315cce" stroke-width="2.5"/>
+<circle cx="384.45" cy="353.27" r="3.5" fill="#315cce"/>
+<line x1="384.45" y1="353.27" x2="478.19" y2="366.01" stroke="#315cce" stroke-width="2.5"/>
+<circle cx="478.19" cy="366.01" r="3.5" fill="#315cce"/>
+<line x1="478.19" y1="366.01" x2="549.09" y2="370.16" stroke="#315cce" stroke-width="2.5"/>
+<circle cx="549.09" cy="370.16" r="3.5" fill="#315cce"/>
+<line x1="549.09" y1="370.16" x2="620.00" y2="372.16" stroke="#315cce" stroke-width="2.5"/>
+<circle cx="620.00" cy="372.16" r="3.5" fill="#315cce"/>
+<line x1="688.00" y1="216.00" x2="711.00" y2="216.00" stroke="#315cce" stroke-width="3"/>
+<text x="720.00" y="221" font-size="14" fill="#19273c" font-weight="400" text-anchor="start">BM25 · names</text>
+<text x="960.00" y="221" font-size="14" fill="#19273c" font-weight="700" text-anchor="end">9.1%</text>
+<text x="1064.00" y="221" font-size="14" fill="#19273c" font-weight="400" text-anchor="end">10</text>
+<circle cx="78.00" cy="154.00" r="3.5" fill="#af4b0b"/>
+<line x1="78.00" y1="154.00" x2="148.91" y2="154.00" stroke="#af4b0b" stroke-width="2.5"/>
+<circle cx="148.91" cy="154.00" r="3.5" fill="#af4b0b"/>
+<line x1="148.91" y1="154.00" x2="242.64" y2="247.33" stroke="#af4b0b" stroke-width="2.5"/>
+<circle cx="242.64" cy="247.33" r="3.5" fill="#af4b0b"/>
+<line x1="242.64" y1="247.33" x2="313.55" y2="394.00" stroke="#af4b0b" stroke-width="2.5"/>
+<circle cx="313.55" cy="394.00" r="3.5" fill="#af4b0b"/>
+<line x1="313.55" y1="394.00" x2="384.45" y2="394.00" stroke="#af4b0b" stroke-width="2.5"/>
+<circle cx="384.45" cy="394.00" r="3.5" fill="#af4b0b"/>
+<line x1="384.45" y1="394.00" x2="478.19" y2="394.00" stroke="#af4b0b" stroke-width="2.5"/>
+<circle cx="478.19" cy="394.00" r="3.5" fill="#af4b0b"/>
+<line x1="478.19" y1="394.00" x2="549.09" y2="394.00" stroke="#af4b0b" stroke-width="2.5"/>
+<circle cx="549.09" cy="394.00" r="3.5" fill="#af4b0b"/>
+<line x1="549.09" y1="394.00" x2="620.00" y2="394.00" stroke="#af4b0b" stroke-width="2.5"/>
+<circle cx="620.00" cy="394.00" r="3.5" fill="#af4b0b"/>
+<line x1="688.00" y1="242.00" x2="711.00" y2="242.00" stroke="#af4b0b" stroke-width="3"/>
+<text x="720.00" y="247" font-size="14" fill="#19273c" font-weight="400" text-anchor="start">Recency</text>
+<text x="960.00" y="247" font-size="14" fill="#19273c" font-weight="700" text-anchor="end">0.0%</text>
+<text x="1064.00" y="247" font-size="14" fill="#19273c" font-weight="400" text-anchor="end">10</text>
+<circle cx="78.00" cy="154.00" r="3.5" fill="#8d5a91"/>
+<line x1="78.00" y1="154.00" x2="148.91" y2="154.00" stroke="#8d5a91" stroke-width="2.5"/>
+<circle cx="148.91" cy="154.00" r="3.5" fill="#8d5a91"/>
+<line x1="148.91" y1="154.00" x2="242.64" y2="298.00" stroke="#8d5a91" stroke-width="2.5"/>
+<circle cx="242.64" cy="298.00" r="3.5" fill="#8d5a91"/>
+<line x1="242.64" y1="298.00" x2="313.55" y2="346.00" stroke="#8d5a91" stroke-width="2.5"/>
+<circle cx="313.55" cy="346.00" r="3.5" fill="#8d5a91"/>
+<line x1="313.55" y1="346.00" x2="384.45" y2="370.00" stroke="#8d5a91" stroke-width="2.5"/>
+<circle cx="384.45" cy="370.00" r="3.5" fill="#8d5a91"/>
+<line x1="384.45" y1="370.00" x2="478.19" y2="384.40" stroke="#8d5a91" stroke-width="2.5"/>
+<circle cx="478.19" cy="384.40" r="3.5" fill="#8d5a91"/>
+<line x1="478.19" y1="384.40" x2="549.09" y2="389.20" stroke="#8d5a91" stroke-width="2.5"/>
+<circle cx="549.09" cy="389.20" r="3.5" fill="#8d5a91"/>
+<line x1="549.09" y1="389.20" x2="620.00" y2="391.60" stroke="#8d5a91" stroke-width="2.5"/>
+<circle cx="620.00" cy="391.60" r="3.5" fill="#8d5a91"/>
+<line x1="688.00" y1="268.00" x2="711.00" y2="268.00" stroke="#8d5a91" stroke-width="3"/>
+<text x="720.00" y="273" font-size="14" fill="#19273c" font-weight="400" text-anchor="start">Random</text>
+<text x="960.00" y="273" font-size="14" fill="#19273c" font-weight="700" text-anchor="end">1.0%</text>
+<text x="1064.00" y="273" font-size="14" fill="#19273c" font-weight="400" text-anchor="end">10</text>
+<line x1="34.00" y1="466.00" x2="1066.00" y2="466.00" stroke="#dfe5ed" stroke-width="1"/>
+<text x="34.00" y="498" font-size="18" fill="#19273c" font-weight="700" text-anchor="start">Returning tasks   /   low</text>
+<text x="688.00" y="521" font-size="13" fill="#465870" font-weight="700" text-anchor="start">Method</text>
+<text x="960.00" y="521" font-size="13" fill="#465870" font-weight="700" text-anchor="end">At 1,000</text>
+<text x="1064.00" y="521" font-size="13" fill="#465870" font-weight="700" text-anchor="end">C90</text>
+<line x1="78.00" y1="772.00" x2="620.00" y2="772.00" stroke="#dfe5ed" stroke-width="1"/>
+<text x="64.00" y="777.0" font-size="13" fill="#465870" font-weight="400" text-anchor="end">0%</text>
+<line x1="78.00" y1="712.00" x2="620.00" y2="712.00" stroke="#dfe5ed" stroke-width="1"/>
+<text x="64.00" y="717.0" font-size="13" fill="#465870" font-weight="400" text-anchor="end">25%</text>
+<line x1="78.00" y1="652.00" x2="620.00" y2="652.00" stroke="#dfe5ed" stroke-width="1"/>
+<text x="64.00" y="657.0" font-size="13" fill="#465870" font-weight="400" text-anchor="end">50%</text>
+<line x1="78.00" y1="592.00" x2="620.00" y2="592.00" stroke="#dfe5ed" stroke-width="1"/>
+<text x="64.00" y="597.0" font-size="13" fill="#465870" font-weight="400" text-anchor="end">75%</text>
+<line x1="78.00" y1="532.00" x2="620.00" y2="532.00" stroke="#dfe5ed" stroke-width="1"/>
+<text x="64.00" y="537.0" font-size="13" fill="#465870" font-weight="400" text-anchor="end">100%</text>
+<text x="78.00" y="797" font-size="13" fill="#465870" font-weight="400" text-anchor="middle">5</text>
+<text x="148.91" y="797" font-size="13" fill="#465870" font-weight="400" text-anchor="middle">10</text>
+<text x="242.64" y="797" font-size="13" fill="#465870" font-weight="400" text-anchor="middle">25</text>
+<text x="313.55" y="797" font-size="13" fill="#465870" font-weight="400" text-anchor="middle">50</text>
+<text x="384.45" y="797" font-size="13" fill="#465870" font-weight="400" text-anchor="middle">100</text>
+<text x="478.19" y="797" font-size="13" fill="#465870" font-weight="400" text-anchor="middle">250</text>
+<text x="549.09" y="797" font-size="13" fill="#465870" font-weight="400" text-anchor="middle">500</text>
+<text x="620.00" y="797" font-size="13" fill="#465870" font-weight="400" text-anchor="middle">1,000</text>
+<text x="349.00" y="822" font-size="13" fill="#465870" font-weight="400" text-anchor="middle">Workers in roster · log scale</text>
+<circle cx="78.00" cy="532.00" r="3.5" fill="#38465d"/>
+<line x1="78.00" y1="532.00" x2="148.91" y2="532.00" stroke="#38465d" stroke-width="2.5"/>
+<circle cx="148.91" cy="532.00" r="3.5" fill="#38465d"/>
+<line x1="148.91" y1="532.00" x2="242.64" y2="532.00" stroke="#38465d" stroke-width="2.5"/>
+<circle cx="242.64" cy="532.00" r="3.5" fill="#38465d"/>
+<line x1="242.64" y1="532.00" x2="313.55" y2="532.00" stroke="#38465d" stroke-width="2.5"/>
+<circle cx="313.55" cy="532.00" r="3.5" fill="#38465d"/>
+<line x1="313.55" y1="532.00" x2="384.45" y2="532.00" stroke="#38465d" stroke-width="2.5"/>
+<circle cx="384.45" cy="532.00" r="3.5" fill="#38465d"/>
+<line x1="384.45" y1="532.00" x2="478.19" y2="532.00" stroke="#38465d" stroke-width="2.5"/>
+<circle cx="478.19" cy="532.00" r="3.5" fill="#38465d"/>
+<line x1="478.19" y1="532.00" x2="549.09" y2="532.00" stroke="#38465d" stroke-width="2.5"/>
+<circle cx="549.09" cy="532.00" r="3.5" fill="#38465d"/>
+<line x1="549.09" y1="532.00" x2="620.00" y2="532.00" stroke="#38465d" stroke-width="2.5"/>
+<circle cx="620.00" cy="532.00" r="3.5" fill="#38465d"/>
+<line x1="688.00" y1="542.00" x2="711.00" y2="542.00" stroke="#38465d" stroke-width="3"/>
+<text x="720.00" y="547" font-size="14" fill="#19273c" font-weight="400" text-anchor="start">Full roster</text>
+<text x="960.00" y="547" font-size="14" fill="#19273c" font-weight="700" text-anchor="end">100.0%</text>
+<text x="1064.00" y="547" font-size="14" fill="#19273c" font-weight="400" text-anchor="end">≥1,000</text>
+<circle cx="78.00" cy="532.00" r="3.5" fill="#007968"/>
+<line x1="78.00" y1="532.00" x2="148.91" y2="532.00" stroke="#007968" stroke-width="2.5"/>
+<circle cx="148.91" cy="532.00" r="3.5" fill="#007968"/>
+<line x1="148.91" y1="532.00" x2="242.64" y2="585.33" stroke="#007968" stroke-width="2.5"/>
+<circle cx="242.64" cy="585.33" r="3.5" fill="#007968"/>
+<line x1="242.64" y1="585.33" x2="313.55" y2="605.33" stroke="#007968" stroke-width="2.5"/>
+<circle cx="313.55" cy="605.33" r="3.5" fill="#007968"/>
+<line x1="313.55" y1="605.33" x2="384.45" y2="614.22" stroke="#007968" stroke-width="2.5"/>
+<circle cx="384.45" cy="614.22" r="3.5" fill="#007968"/>
+<line x1="384.45" y1="614.22" x2="478.19" y2="632.00" stroke="#007968" stroke-width="2.5"/>
+<circle cx="478.19" cy="632.00" r="3.5" fill="#007968"/>
+<line x1="478.19" y1="632.00" x2="549.09" y2="632.00" stroke="#007968" stroke-width="2.5"/>
+<circle cx="549.09" cy="632.00" r="3.5" fill="#007968"/>
+<line x1="549.09" y1="632.00" x2="620.00" y2="632.00" stroke="#007968" stroke-width="2.5"/>
+<circle cx="620.00" cy="632.00" r="3.5" fill="#007968"/>
+<line x1="688.00" y1="568.00" x2="711.00" y2="568.00" stroke="#007968" stroke-width="3"/>
+<text x="720.00" y="573" font-size="14" fill="#19273c" font-weight="400" text-anchor="start">BM25 · instructions</text>
+<text x="960.00" y="573" font-size="14" fill="#19273c" font-weight="700" text-anchor="end">58.3%</text>
+<text x="1064.00" y="573" font-size="14" fill="#19273c" font-weight="400" text-anchor="end">10</text>
+<circle cx="78.00" cy="532.00" r="3.5" fill="#315cce"/>
+<line x1="78.00" y1="532.00" x2="148.91" y2="532.00" stroke="#315cce" stroke-width="2.5"/>
+<circle cx="148.91" cy="532.00" r="3.5" fill="#315cce"/>
+<line x1="148.91" y1="532.00" x2="242.64" y2="665.21" stroke="#315cce" stroke-width="2.5"/>
+<circle cx="242.64" cy="665.21" r="3.5" fill="#315cce"/>
+<line x1="242.64" y1="665.21" x2="313.55" y2="709.14" stroke="#315cce" stroke-width="2.5"/>
+<circle cx="313.55" cy="709.14" r="3.5" fill="#315cce"/>
+<line x1="313.55" y1="709.14" x2="384.45" y2="731.08" stroke="#315cce" stroke-width="2.5"/>
+<circle cx="384.45" cy="731.08" r="3.5" fill="#315cce"/>
+<line x1="384.45" y1="731.08" x2="478.19" y2="743.96" stroke="#315cce" stroke-width="2.5"/>
+<circle cx="478.19" cy="743.96" r="3.5" fill="#315cce"/>
+<line x1="478.19" y1="743.96" x2="549.09" y2="748.12" stroke="#315cce" stroke-width="2.5"/>
+<circle cx="549.09" cy="748.12" r="3.5" fill="#315cce"/>
+<line x1="549.09" y1="748.12" x2="620.00" y2="750.14" stroke="#315cce" stroke-width="2.5"/>
+<circle cx="620.00" cy="750.14" r="3.5" fill="#315cce"/>
+<line x1="688.00" y1="594.00" x2="711.00" y2="594.00" stroke="#315cce" stroke-width="3"/>
+<text x="720.00" y="599" font-size="14" fill="#19273c" font-weight="400" text-anchor="start">BM25 · names</text>
+<text x="960.00" y="599" font-size="14" fill="#19273c" font-weight="700" text-anchor="end">9.1%</text>
+<text x="1064.00" y="599" font-size="14" fill="#19273c" font-weight="400" text-anchor="end">10</text>
+<circle cx="78.00" cy="532.00" r="3.5" fill="#af4b0b"/>
+<line x1="78.00" y1="532.00" x2="148.91" y2="532.00" stroke="#af4b0b" stroke-width="2.5"/>
+<circle cx="148.91" cy="532.00" r="3.5" fill="#af4b0b"/>
+<line x1="148.91" y1="532.00" x2="242.64" y2="625.33" stroke="#af4b0b" stroke-width="2.5"/>
+<circle cx="242.64" cy="625.33" r="3.5" fill="#af4b0b"/>
+<line x1="242.64" y1="625.33" x2="313.55" y2="772.00" stroke="#af4b0b" stroke-width="2.5"/>
+<circle cx="313.55" cy="772.00" r="3.5" fill="#af4b0b"/>
+<line x1="313.55" y1="772.00" x2="384.45" y2="772.00" stroke="#af4b0b" stroke-width="2.5"/>
+<circle cx="384.45" cy="772.00" r="3.5" fill="#af4b0b"/>
+<line x1="384.45" y1="772.00" x2="478.19" y2="772.00" stroke="#af4b0b" stroke-width="2.5"/>
+<circle cx="478.19" cy="772.00" r="3.5" fill="#af4b0b"/>
+<line x1="478.19" y1="772.00" x2="549.09" y2="772.00" stroke="#af4b0b" stroke-width="2.5"/>
+<circle cx="549.09" cy="772.00" r="3.5" fill="#af4b0b"/>
+<line x1="549.09" y1="772.00" x2="620.00" y2="772.00" stroke="#af4b0b" stroke-width="2.5"/>
+<circle cx="620.00" cy="772.00" r="3.5" fill="#af4b0b"/>
+<line x1="688.00" y1="620.00" x2="711.00" y2="620.00" stroke="#af4b0b" stroke-width="3"/>
+<text x="720.00" y="625" font-size="14" fill="#19273c" font-weight="400" text-anchor="start">Recency</text>
+<text x="960.00" y="625" font-size="14" fill="#19273c" font-weight="700" text-anchor="end">0.0%</text>
+<text x="1064.00" y="625" font-size="14" fill="#19273c" font-weight="400" text-anchor="end">10</text>
+<circle cx="78.00" cy="532.00" r="3.5" fill="#8d5a91"/>
+<line x1="78.00" y1="532.00" x2="148.91" y2="532.00" stroke="#8d5a91" stroke-width="2.5"/>
+<circle cx="148.91" cy="532.00" r="3.5" fill="#8d5a91"/>
+<line x1="148.91" y1="532.00" x2="242.64" y2="676.00" stroke="#8d5a91" stroke-width="2.5"/>
+<circle cx="242.64" cy="676.00" r="3.5" fill="#8d5a91"/>
+<line x1="242.64" y1="676.00" x2="313.55" y2="724.00" stroke="#8d5a91" stroke-width="2.5"/>
+<circle cx="313.55" cy="724.00" r="3.5" fill="#8d5a91"/>
+<line x1="313.55" y1="724.00" x2="384.45" y2="748.00" stroke="#8d5a91" stroke-width="2.5"/>
+<circle cx="384.45" cy="748.00" r="3.5" fill="#8d5a91"/>
+<line x1="384.45" y1="748.00" x2="478.19" y2="762.40" stroke="#8d5a91" stroke-width="2.5"/>
+<circle cx="478.19" cy="762.40" r="3.5" fill="#8d5a91"/>
+<line x1="478.19" y1="762.40" x2="549.09" y2="767.20" stroke="#8d5a91" stroke-width="2.5"/>
+<circle cx="549.09" cy="767.20" r="3.5" fill="#8d5a91"/>
+<line x1="549.09" y1="767.20" x2="620.00" y2="769.60" stroke="#8d5a91" stroke-width="2.5"/>
+<circle cx="620.00" cy="769.60" r="3.5" fill="#8d5a91"/>
+<line x1="688.00" y1="646.00" x2="711.00" y2="646.00" stroke="#8d5a91" stroke-width="3"/>
+<text x="720.00" y="651" font-size="14" fill="#19273c" font-weight="400" text-anchor="start">Random</text>
+<text x="960.00" y="651" font-size="14" fill="#19273c" font-weight="700" text-anchor="end">1.0%</text>
+<text x="1064.00" y="651" font-size="14" fill="#19273c" font-weight="400" text-anchor="end">10</text>
+<line x1="34.00" y1="844.00" x2="1066.00" y2="844.00" stroke="#dfe5ed" stroke-width="1"/>
+<text x="34.00" y="876" font-size="18" fill="#19273c" font-weight="700" text-anchor="start">Returning tasks   /   high</text>
+<text x="688.00" y="899" font-size="13" fill="#465870" font-weight="700" text-anchor="start">Method</text>
+<text x="960.00" y="899" font-size="13" fill="#465870" font-weight="700" text-anchor="end">At 1,000</text>
+<text x="1064.00" y="899" font-size="13" fill="#465870" font-weight="700" text-anchor="end">C90</text>
+<line x1="78.00" y1="1150.00" x2="620.00" y2="1150.00" stroke="#dfe5ed" stroke-width="1"/>
+<text x="64.00" y="1155.0" font-size="13" fill="#465870" font-weight="400" text-anchor="end">0%</text>
+<line x1="78.00" y1="1090.00" x2="620.00" y2="1090.00" stroke="#dfe5ed" stroke-width="1"/>
+<text x="64.00" y="1095.0" font-size="13" fill="#465870" font-weight="400" text-anchor="end">25%</text>
+<line x1="78.00" y1="1030.00" x2="620.00" y2="1030.00" stroke="#dfe5ed" stroke-width="1"/>
+<text x="64.00" y="1035.0" font-size="13" fill="#465870" font-weight="400" text-anchor="end">50%</text>
+<line x1="78.00" y1="970.00" x2="620.00" y2="970.00" stroke="#dfe5ed" stroke-width="1"/>
+<text x="64.00" y="975.0" font-size="13" fill="#465870" font-weight="400" text-anchor="end">75%</text>
+<line x1="78.00" y1="910.00" x2="620.00" y2="910.00" stroke="#dfe5ed" stroke-width="1"/>
+<text x="64.00" y="915.0" font-size="13" fill="#465870" font-weight="400" text-anchor="end">100%</text>
+<text x="78.00" y="1175" font-size="13" fill="#465870" font-weight="400" text-anchor="middle">5</text>
+<text x="148.91" y="1175" font-size="13" fill="#465870" font-weight="400" text-anchor="middle">10</text>
+<text x="242.64" y="1175" font-size="13" fill="#465870" font-weight="400" text-anchor="middle">25</text>
+<text x="313.55" y="1175" font-size="13" fill="#465870" font-weight="400" text-anchor="middle">50</text>
+<text x="384.45" y="1175" font-size="13" fill="#465870" font-weight="400" text-anchor="middle">100</text>
+<text x="478.19" y="1175" font-size="13" fill="#465870" font-weight="400" text-anchor="middle">250</text>
+<text x="549.09" y="1175" font-size="13" fill="#465870" font-weight="400" text-anchor="middle">500</text>
+<text x="620.00" y="1175" font-size="13" fill="#465870" font-weight="400" text-anchor="middle">1,000</text>
+<text x="349.00" y="1200" font-size="13" fill="#465870" font-weight="400" text-anchor="middle">Workers in roster · log scale</text>
+<circle cx="78.00" cy="910.00" r="3.5" fill="#38465d"/>
+<line x1="78.00" y1="910.00" x2="148.91" y2="910.00" stroke="#38465d" stroke-width="2.5"/>
+<circle cx="148.91" cy="910.00" r="3.5" fill="#38465d"/>
+<line x1="148.91" y1="910.00" x2="242.64" y2="910.00" stroke="#38465d" stroke-width="2.5"/>
+<circle cx="242.64" cy="910.00" r="3.5" fill="#38465d"/>
+<line x1="242.64" y1="910.00" x2="313.55" y2="910.00" stroke="#38465d" stroke-width="2.5"/>
+<circle cx="313.55" cy="910.00" r="3.5" fill="#38465d"/>
+<line x1="313.55" y1="910.00" x2="384.45" y2="910.00" stroke="#38465d" stroke-width="2.5"/>
+<circle cx="384.45" cy="910.00" r="3.5" fill="#38465d"/>
+<line x1="384.45" y1="910.00" x2="478.19" y2="910.00" stroke="#38465d" stroke-width="2.5"/>
+<circle cx="478.19" cy="910.00" r="3.5" fill="#38465d"/>
+<line x1="478.19" y1="910.00" x2="549.09" y2="910.00" stroke="#38465d" stroke-width="2.5"/>
+<circle cx="549.09" cy="910.00" r="3.5" fill="#38465d"/>
+<line x1="549.09" y1="910.00" x2="620.00" y2="910.00" stroke="#38465d" stroke-width="2.5"/>
+<circle cx="620.00" cy="910.00" r="3.5" fill="#38465d"/>
+<line x1="688.00" y1="920.00" x2="711.00" y2="920.00" stroke="#38465d" stroke-width="3"/>
+<text x="720.00" y="925" font-size="14" fill="#19273c" font-weight="400" text-anchor="start">Full roster</text>
+<text x="960.00" y="925" font-size="14" fill="#19273c" font-weight="700" text-anchor="end">100.0%</text>
+<text x="1064.00" y="925" font-size="14" fill="#19273c" font-weight="400" text-anchor="end">≥1,000</text>
+<circle cx="78.00" cy="910.00" r="3.5" fill="#007968"/>
+<line x1="78.00" y1="910.00" x2="148.91" y2="910.00" stroke="#007968" stroke-width="2.5"/>
+<circle cx="148.91" cy="910.00" r="3.5" fill="#007968"/>
+<line x1="148.91" y1="910.00" x2="242.64" y2="970.00" stroke="#007968" stroke-width="2.5"/>
+<circle cx="242.64" cy="970.00" r="3.5" fill="#007968"/>
+<line x1="242.64" y1="970.00" x2="313.55" y2="990.00" stroke="#007968" stroke-width="2.5"/>
+<circle cx="313.55" cy="990.00" r="3.5" fill="#007968"/>
+<line x1="313.55" y1="990.00" x2="384.45" y2="1003.33" stroke="#007968" stroke-width="2.5"/>
+<circle cx="384.45" cy="1003.33" r="3.5" fill="#007968"/>
+<line x1="384.45" y1="1003.33" x2="478.19" y2="1010.00" stroke="#007968" stroke-width="2.5"/>
+<circle cx="478.19" cy="1010.00" r="3.5" fill="#007968"/>
+<line x1="478.19" y1="1010.00" x2="549.09" y2="1010.00" stroke="#007968" stroke-width="2.5"/>
+<circle cx="549.09" cy="1010.00" r="3.5" fill="#007968"/>
+<line x1="549.09" y1="1010.00" x2="620.00" y2="1030.00" stroke="#007968" stroke-width="2.5"/>
+<circle cx="620.00" cy="1030.00" r="3.5" fill="#007968"/>
+<line x1="688.00" y1="946.00" x2="711.00" y2="946.00" stroke="#007968" stroke-width="3"/>
+<text x="720.00" y="951" font-size="14" fill="#19273c" font-weight="400" text-anchor="start">BM25 · instructions</text>
+<text x="960.00" y="951" font-size="14" fill="#19273c" font-weight="700" text-anchor="end">50.0%</text>
+<text x="1064.00" y="951" font-size="14" fill="#19273c" font-weight="400" text-anchor="end">10</text>
+<circle cx="78.00" cy="910.00" r="3.5" fill="#315cce"/>
+<line x1="78.00" y1="910.00" x2="148.91" y2="910.00" stroke="#315cce" stroke-width="2.5"/>
+<circle cx="148.91" cy="910.00" r="3.5" fill="#315cce"/>
+<line x1="148.91" y1="910.00" x2="242.64" y2="1051.11" stroke="#315cce" stroke-width="2.5"/>
+<circle cx="242.64" cy="1051.11" r="3.5" fill="#315cce"/>
+<line x1="242.64" y1="1051.11" x2="313.55" y2="1092.17" stroke="#315cce" stroke-width="2.5"/>
+<circle cx="313.55" cy="1092.17" r="3.5" fill="#315cce"/>
+<line x1="313.55" y1="1092.17" x2="384.45" y2="1111.85" stroke="#315cce" stroke-width="2.5"/>
+<circle cx="384.45" cy="1111.85" r="3.5" fill="#315cce"/>
+<line x1="384.45" y1="1111.85" x2="478.19" y2="1123.10" stroke="#315cce" stroke-width="2.5"/>
+<circle cx="478.19" cy="1123.10" r="3.5" fill="#315cce"/>
+<line x1="478.19" y1="1123.10" x2="549.09" y2="1126.66" stroke="#315cce" stroke-width="2.5"/>
+<circle cx="549.09" cy="1126.66" r="3.5" fill="#315cce"/>
+<line x1="549.09" y1="1126.66" x2="620.00" y2="1128.41" stroke="#315cce" stroke-width="2.5"/>
+<circle cx="620.00" cy="1128.41" r="3.5" fill="#315cce"/>
+<line x1="688.00" y1="972.00" x2="711.00" y2="972.00" stroke="#315cce" stroke-width="3"/>
+<text x="720.00" y="977" font-size="14" fill="#19273c" font-weight="400" text-anchor="start">BM25 · names</text>
+<text x="960.00" y="977" font-size="14" fill="#19273c" font-weight="700" text-anchor="end">9.0%</text>
+<text x="1064.00" y="977" font-size="14" fill="#19273c" font-weight="400" text-anchor="end">10</text>
+<circle cx="78.00" cy="910.00" r="3.5" fill="#af4b0b"/>
+<line x1="78.00" y1="910.00" x2="148.91" y2="910.00" stroke="#af4b0b" stroke-width="2.5"/>
+<circle cx="148.91" cy="910.00" r="3.5" fill="#af4b0b"/>
+<line x1="148.91" y1="910.00" x2="242.64" y2="1003.33" stroke="#af4b0b" stroke-width="2.5"/>
+<circle cx="242.64" cy="1003.33" r="3.5" fill="#af4b0b"/>
+<line x1="242.64" y1="1003.33" x2="313.55" y2="1150.00" stroke="#af4b0b" stroke-width="2.5"/>
+<circle cx="313.55" cy="1150.00" r="3.5" fill="#af4b0b"/>
+<line x1="313.55" y1="1150.00" x2="384.45" y2="1150.00" stroke="#af4b0b" stroke-width="2.5"/>
+<circle cx="384.45" cy="1150.00" r="3.5" fill="#af4b0b"/>
+<line x1="384.45" y1="1150.00" x2="478.19" y2="1150.00" stroke="#af4b0b" stroke-width="2.5"/>
+<circle cx="478.19" cy="1150.00" r="3.5" fill="#af4b0b"/>
+<line x1="478.19" y1="1150.00" x2="549.09" y2="1150.00" stroke="#af4b0b" stroke-width="2.5"/>
+<circle cx="549.09" cy="1150.00" r="3.5" fill="#af4b0b"/>
+<line x1="549.09" y1="1150.00" x2="620.00" y2="1150.00" stroke="#af4b0b" stroke-width="2.5"/>
+<circle cx="620.00" cy="1150.00" r="3.5" fill="#af4b0b"/>
+<line x1="688.00" y1="998.00" x2="711.00" y2="998.00" stroke="#af4b0b" stroke-width="3"/>
+<text x="720.00" y="1003" font-size="14" fill="#19273c" font-weight="400" text-anchor="start">Recency</text>
+<text x="960.00" y="1003" font-size="14" fill="#19273c" font-weight="700" text-anchor="end">0.0%</text>
+<text x="1064.00" y="1003" font-size="14" fill="#19273c" font-weight="400" text-anchor="end">10</text>
+<circle cx="78.00" cy="910.00" r="3.5" fill="#8d5a91"/>
+<line x1="78.00" y1="910.00" x2="148.91" y2="910.00" stroke="#8d5a91" stroke-width="2.5"/>
+<circle cx="148.91" cy="910.00" r="3.5" fill="#8d5a91"/>
+<line x1="148.91" y1="910.00" x2="242.64" y2="1054.00" stroke="#8d5a91" stroke-width="2.5"/>
+<circle cx="242.64" cy="1054.00" r="3.5" fill="#8d5a91"/>
+<line x1="242.64" y1="1054.00" x2="313.55" y2="1102.00" stroke="#8d5a91" stroke-width="2.5"/>
+<circle cx="313.55" cy="1102.00" r="3.5" fill="#8d5a91"/>
+<line x1="313.55" y1="1102.00" x2="384.45" y2="1126.00" stroke="#8d5a91" stroke-width="2.5"/>
+<circle cx="384.45" cy="1126.00" r="3.5" fill="#8d5a91"/>
+<line x1="384.45" y1="1126.00" x2="478.19" y2="1140.40" stroke="#8d5a91" stroke-width="2.5"/>
+<circle cx="478.19" cy="1140.40" r="3.5" fill="#8d5a91"/>
+<line x1="478.19" y1="1140.40" x2="549.09" y2="1145.20" stroke="#8d5a91" stroke-width="2.5"/>
+<circle cx="549.09" cy="1145.20" r="3.5" fill="#8d5a91"/>
+<line x1="549.09" y1="1145.20" x2="620.00" y2="1147.60" stroke="#8d5a91" stroke-width="2.5"/>
+<circle cx="620.00" cy="1147.60" r="3.5" fill="#8d5a91"/>
+<line x1="688.00" y1="1024.00" x2="711.00" y2="1024.00" stroke="#8d5a91" stroke-width="3"/>
+<text x="720.00" y="1029" font-size="14" fill="#19273c" font-weight="400" text-anchor="start">Random</text>
+<text x="960.00" y="1029" font-size="14" fill="#19273c" font-weight="700" text-anchor="end">1.0%</text>
+<text x="1064.00" y="1029" font-size="14" fill="#19273c" font-weight="400" text-anchor="end">10</text>
+<text x="34.00" y="1252" font-size="13" fill="#465870" font-weight="400" text-anchor="start">C90 is the last tested size before the first drop below 90% of the initial score. A dash indicates insufficient data or a zero initial score.</text>
+</svg>
