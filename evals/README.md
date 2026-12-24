@@ -1,11 +1,36 @@
 # Execution agent overload
 
-OpenPoke puts every worker's name in the interaction prompt. The eval asks two questions.
-Does the list contain an agent that already owns this task? Does Poke send the task to one of those agents?
+OpenPoke puts every worker's name in the interaction prompt. This eval measures whether Poke still gives
+work to the right worker as that list grows.
 
-Start with **chronological** and **followups**. Each turn starts from the recorded chat at that moment.
-The controlled stress test varies how many names Poke sees. The original experiment stays available
-for reproducing the saved numbers. All ranking and replay code lives in `evals/`.
+## Does a longer list hurt?
+
+It did in the original experiment. With about 10 workers listed, unmodified OpenPoke misplaced 5.6% of the
+messages that return to an earlier topic. With up to 151 listed, it misplaced 18.2%.
+
+| Workers listed | Right | Misplaced | Duplicate | Wrong worker | No worker | Right + extra |
+|---|---:|---:|---:|---:|---:|---:|
+| About 10 | 87.7% | 5.6% | 17 | 1 | 21 | 1 |
+| 50 | 77.5% | 12.0% | 34 | 5 | 33 | 1 |
+| Up to 151 | 73.5% | 18.2% | 52 | 7 | 26 | 1 |
+
+The last four columns count tries, out of 324 per size. Misplaced rose by 13 percentage points (95%
+interval +8 to +17). Of the 59 misplaced tries with the longest list, 52 were duplicates. Poke created a
+new worker for a task that already had one.
+
+**Treat these numbers as provisional.** The experiment had three flaws:
+
+- Its lists included workers created later in the chat, with backdated logs. All seven wrong-worker picks
+  with the longest list went to such workers.
+- Its small list kept the names mentioned in the conversation. For 43 of 108 returns, that left the owner
+  as the only name absent from the transcript. Excluding those cases, misplaced still rose from 11/195 to
+  38/195.
+- It hid prior workers from five new topics because they would later handle the topic.
+
+The [controlled stress test](#choose-a-replay) fixes all three, but **it has not been run on the model
+yet**. The simulation itself misplaced 10 of these 108 messages with about 102 workers on average.
+Neither rate estimates production traffic. `python -m evals.score` reproduces the table from 1,062 saved
+decisions under their original labels.
 
 ## Run offline
 
@@ -21,7 +46,7 @@ python -m evals.score
 python -m pytest tests
 ```
 
-### Candidate inclusion
+## Can a shorter list keep the right worker?
 
 A hit means **at least one** labeled owner is in the first k names. Each message contributes once.
 These results measure retrieval. Choosing a worker requires a separate model run.
@@ -34,10 +59,17 @@ These results measure retrieval. Choosing a worker requires a separate model run
 | 18 immediate follow-ups | Most recent request | 96.3% | 100.0% | 100.0% | 100.0% |
 | | BM25 on names | 1.7% | 9.9% | 22.4% | 35.1% |
 | | BM25 on names and earlier requests | 11.1% | 44.4% | 50.1% | 67.2% |
+| 8 returns, second user (`holdout`) | Most recent request | 12.5% | 12.5% | 25.0% | 62.5% |
+| | BM25 on names | 21.0% | 48.7% | 59.8% | 82.1% |
+| | BM25 on names and earlier requests | 37.5% | 87.5% | 87.5% | 100.0% |
+
+No single ranking works everywhere. BM25 on names and earlier requests keeps an owner in the top 10 for
+every visit opener, but for only half of the follow-ups and 7 of the 8 returns from the second user.
 
 The shortest gap since a labeled owner's last request was over 29 hours for the 108 openers.
 The follow-ups come seconds after an earlier handoff and include messages like “Send it”.
 The two groups exercise different kinds of memory. Keep their scores separate.
+With 8 questions, one answer moves the second user's score by 12.5 points.
 
 - `recency` sorts by the latest **agent request**. Background actions and tool results do not reset it.
 - `names` uses one worker name per document. `bm25` adds all of that worker's earlier handoff
@@ -51,7 +83,8 @@ The two groups exercise different kinds of memory. Keep their scores separate.
 
 ## Choose a replay
 
-Use the same `--sizes` values for `evals.shown` and `evals.run`.
+Use the same `--sizes` values for `evals.shown` and `evals.run`. Most of them name a kind of replay, not
+a number of workers.
 
 | Condition | Cases | What changes |
 |---|---:|---|
@@ -59,7 +92,7 @@ Use the same `--sizes` values for `evals.shown` and `evals.run`.
 | `followups` | 18 returning | Same cutoff, with six approvals, six corrections and six contextual requests. |
 | `stress10 stress50 stressall` | 100 returning, 19 new per size | Only visits with at least 50 prior workers. Compare 10, 50 and every prior name for the same messages. |
 | `holdout` | 8 returning, 4 new | Separate synthetic user with 28 workers, including similar names and shared contacts. |
-| `10 50 all` | 108 returning, 30 new per size | Reproduce the legacy experiment below. |
+| `10 50 all` | 108 returning, 30 new per size | Reproduce the original experiment above. |
 
 Every try resets the logs and roster, uses the saved transcript and freezes OpenPoke's user clock at
 the message time in America/New_York. The next turn starts from its own saved state. This avoids
@@ -72,10 +105,11 @@ unmentioned distractors. The full historical roster remains on disk for dispatch
 Use the default `server` method to isolate list size. Ranking a preselected stress subset also
 changes ordering and can remove an owner. Use chronological replay to evaluate retrieval.
 
-**Separate snapshot.** Once a comparison is fixed, run `python -m evals.baselines --holdout` or
-use `--sizes holdout` for rendering or routing. The 12 questions are alternative turns from one
-authored snapshot, each starting from the same state. This small public fixture is a check for
-overfitting. A second long chat would give stronger evidence of generalization.
+**Separate snapshot.** Run `python -m evals.baselines --holdout` or use `--sizes holdout` for rendering
+or routing. The three rankings above have now been scored on it, so a method tuned from here needs new
+questions for its final check. The 12 questions are alternative turns from one authored snapshot, each
+starting from the same state. This small public fixture is a check for overfitting. A second long chat
+would give stronger evidence of generalization.
 
 ## Compare model decisions
 
@@ -85,6 +119,9 @@ Each returning message gets three tries and each new topic gets one. Use a separ
 
 Set `CAP` to a total budget in dollars **per results file** and `BOUND` to a conservative upper bound
 in dollars for a single call including input and output. Check your chosen provider's pricing first.
+With Claude Haiku 5.5, `0.02` leaves room. The dearest of the 1,096 calls behind the saved answers cost
+$0.0056. At their average cost, one method takes about $1.70 for `chronological` and `followups`, and the
+three stress sizes take about $4.
 
 ```bash
 python -m evals.run full --sizes chronological followups --cap "$CAP" --max-call-cost "$BOUND"
@@ -95,12 +132,16 @@ python -m evals.score lexical --against full
 python -m evals.run stress --sizes stress10 stress50 stressall --cap "$CAP" --max-call-cost "$BOUND"
 ```
 
-The runner reserves the bound before each request and counts known charges on failures and retries.
-**The budget depends on that bound.** The provider sets the actual price. A larger or unknown charge
-can exceed the budget. Either condition stops new work and blocks automatic retries. In-flight calls
-can still complete. An interrupted run leaves a `.pending` file. Reconcile charges before clearing
-that marker or starting a new file. A clean budget stop can resume with a higher cap using the same
-code, data, model and replay settings. Results stay in `evals/results/<name>.jsonl`.
+The runner reserves the bound before each request. A failed call loses only that try. If its charge is
+unknown, such as after a timeout, it counts as the full bound, so **the budget depends on that bound**.
+Run the same command again to retry failed tries or to continue with a higher cap. Finished answers are
+never paid for twice. A call that costs more than the bound stops new work until you raise the bound.
+
+Continuing needs the same code, data, model and replay settings. A run that was killed leaves a `.pending`
+file. Check its charges before clearing that marker.
+
+Results stay in `evals/results/<name>.jsonl`. Commit them so that others can score them for free. They
+stay readable until something Poke was given changes. New labels simply mark the same answers again.
 
 ### Interpreting the scores
 
@@ -122,31 +163,10 @@ code, data, model and replay settings. Results stay in `evals/results/<name>.jso
   cover the entire prompt across calls when available. The report includes known cost and p95
   latency from ranking through the routing decision, excluding fixture setup and worker execution.
 
-## Legacy stress results
-
-`python -m evals.score` reproduces the 1,062 saved routing decisions under their original labels.
-The 324 returning tries per size gave the following results.
-
-| Workers listed | Right | Misplaced | Duplicate | Wrong worker | No worker | Right + extra |
-|---|---:|---:|---:|---:|---:|---:|
-| About 10 | 87.7% | 5.6% | 17 | 1 | 21 | 1 |
-| 50 | 77.5% | 12.0% | 34 | 5 | 33 | 1 |
-| Up to 151 | 73.5% | 18.2% | 52 | 7 | 26 | 1 |
-
-Misplaced rose by 13 percentage points (95% interval +8 to +17). The simulation itself misplaced
-10 of these 108 messages with about 102 workers on average. Neither rate estimates production traffic.
-
-The original sampler kept conversation-mentioned names plus the owner and filled from the whole
-chat. For 43 of 108 returns the owner was the only name absent from the transcript in the small list.
-Excluding those cases, misplaced still rose from 11/195 to 38/195. The sampler backdated logs for
-workers created later, and all seven wrong-worker picks at full size went to such workers. It also
-excluded prior workers from five new topics because they would later handle the topic. Keep these
-answers separate from new replays. The new conditions have no saved model decisions.
-
 ## Provenance and limits
 
 [Messages](data/messages.json), [workers](data/workers.json), [transcripts and logs](data/saved_chat.tar.xz)
-and [legacy decisions](data/baseline.json) come from one simulated five-month chat and its replays.
+and [original decisions](data/baseline.json) come from one simulated five-month chat and its replays.
 OpenPoke at `5b5f635` used Claude Haiku 5.5 for all roles, with a fake inbox. The chat contains 735
 messages across 156 planned topics. Claude wrote visit openers in advance. A simulated user, Robin,
 wrote follow-ups during the chat. OpenPoke created and named 151 workers. Prior handoffs identify
