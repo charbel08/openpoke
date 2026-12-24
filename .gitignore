@@ -33,6 +33,7 @@ __pycache__/
 # Data folder
 server/data/
 data/
+!evals/data/
 
 # Python virtual environment
 server/venv/
