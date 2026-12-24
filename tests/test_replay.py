@@ -109,11 +109,11 @@ def test_routing_policy_and_errors_are_reported_separately(chat, tmp_path, monke
 
     write("after", {"v206": {"gave_to": ["Atlas Air Lisbon Flights"]}, "v241": {"gave_to": []},
                     "v163": {"gave_to": ["Pearl Dental Check-up Request"]}, "v291": {"gave_to": ["Birthday Reminders"]},
-                    "v301": {"error": "timeout", "unknown_cost": True}})
+                    "v301": {"error": "timeout", "unknown_cost": 0.02}})
     write("before", {"v206": {"gave_to": ["Made up"]}})
     output = score.report(chat, "after", "before")
     for text in ["4/354 tries  INCOMPLETE", "Required returns (1)", "1 no worker (reply ungraded)",
-                 "1 allowed reuse, 1 false reuse", "1 errors", "known charges only", "p95 100 ms",
+                 "1 allowed reuse, 1 false reuse", "1 errors", "up to $0.02000 more", "p95 100 ms",
                  "paired returns 1", "+100 points (one topic, no interval)"]:
         assert text in output
     write("other", {"v206": {"gave_to": []}}, size="stress10")

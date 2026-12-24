@@ -3,7 +3,7 @@
     python -m evals.run shortlist --cap 2 --max-call-cost <upper-bound-in-dollars>
 
 The budget assumes the provider charges at most --max-call-cost per request.
-Answers go to evals/results/shortlist.jsonl. Repeat the command to resume a clean stop.
+Answers go to evals/results/shortlist.jsonl. Repeat the command to continue a run that stopped.
 """
 
 from __future__ import annotations
@@ -51,10 +51,10 @@ class _Meter:
     @classmethod
     def reset(cls, allowance: Decimal, bound: Decimal) -> None:
         cls.allowance, cls.bound = allowance, bound
-        cls.cost = cls.reserved = Decimal(0)
+        cls.cost = cls.unknown = cls.reserved = Decimal(0)
         cls.calls = 0
         cls.prompt_tokens: Optional[int] = 0
-        cls.unknown_cost = cls.bound_exceeded = False
+        cls.over_bound = Decimal(0)
 
     @classmethod
     def stop(cls) -> None:
@@ -68,7 +68,7 @@ class _MeteredClient(httpx.AsyncClient):
     async def post(self, *args: Any, **kwargs: Any) -> httpx.Response:
         if _Meter.stop_event is not None and _Meter.stop_event.is_set():
             raise RuntimeError("another request stopped the run")
-        if _Meter.cost + _Meter.reserved + _Meter.bound > _Meter.allowance:
+        if _Meter.cost + _Meter.unknown + _Meter.reserved + _Meter.bound > _Meter.allowance:
             raise RuntimeError("this try reached its spending limit")
         _Meter.reserved += _Meter.bound
         _Meter.calls += 1
@@ -82,9 +82,8 @@ class _MeteredClient(httpx.AsyncClient):
             if not cost.is_finite() or cost < 0:
                 raise ValueError("invalid charge")
         except Exception:
-            # Even a timed-out request may have been billed. Never treat it as a free retry.
-            _Meter.unknown_cost = True
-            _Meter.stop()
+            # Even a timed-out request may have been billed, so it uses up the most it could have cost.
+            _Meter.unknown += _Meter.bound
             raise
         finally:
             _Meter.reserved -= _Meter.bound
@@ -93,7 +92,7 @@ class _MeteredClient(httpx.AsyncClient):
         if _Meter.prompt_tokens is not None:
             _Meter.prompt_tokens = _Meter.prompt_tokens + tokens if isinstance(tokens, int) else None
         if cost > _Meter.bound:
-            _Meter.bound_exceeded = True
+            _Meter.over_bound = max(_Meter.over_bound, cost)
             _Meter.stop()
             raise RuntimeError(f"provider charged ${cost} above the per-call bound of ${_Meter.bound}")
         if response.is_success and body["choices"][0].get("finish_reason") == "error":
@@ -174,10 +173,12 @@ def play(message_id: str, size: Any, attempt: int, allowance: Decimal, max_call_
     row = {"message": message_id, "listed": size, "try": attempt, "calls": _Meter.calls, **poke.roster,
            "method": _method, "top_k": _k, "model": poke.model, "fixture": fixture_id(),
            "cost": float(_Meter.cost), "prompt_tokens": _Meter.prompt_tokens, "latency_ms": round(1000 * elapsed, 2)}
-    if _Meter.unknown_cost:
-        return {**row, "error": f"unknown provider charge: {result.error}", "unknown_cost": True}
-    if _Meter.bound_exceeded:
-        return {**row, "error": result.error, "bound_exceeded": True}
+    if _Meter.unknown:
+        row.update(error=f"unknown provider charge: {result.error}", unknown_cost=float(_Meter.unknown))
+    if _Meter.over_bound:
+        row.update(error=result.error, bound_exceeded=float(_Meter.over_bound))
+    if "error" in row:
+        return row
     given = poke.workers.given
     if result.success or result.error == "Reached tool iteration limit without final response":
         names, instructions = [g["name"] for g in given], [g["instructions"] for g in given]
@@ -194,6 +195,12 @@ def plan(chat: SavedChat, sizes: List[Any]) -> List[Try]:
     rounds = list(zip_longest(*(chat.messages_for(size) for size in sizes)))
     return [(m.id, size, attempt) for attempt in TRIES for group in rounds
             for size, m in zip(sizes, group) if m and (m.right or attempt == 1)]
+
+
+def _charge(row: Dict[str, Any]) -> Decimal:
+    """What a try cost, plus the most that any call without a reported charge could have cost."""
+
+    return Decimal(str(row["cost"])) + Decimal(str(row.get("unknown_cost", 0)))
 
 
 def run(pool: Executor, at_once: int, todo: List[Try], cap: float, path: Path, version: str,
@@ -219,15 +226,16 @@ def run(pool: Executor, at_once: int, todo: List[Try], cap: float, path: Path, v
 
     done = {(r["message"], r["listed"], r["try"]) for r in rows if "error" not in r}
     waiting = [t for t in todo if t not in done]
-    spent = sum((Decimal(str(r["cost"])) for r in rows), Decimal(0))
+    spent = sum(map(_charge, rows), Decimal(0))
+    dearest = max((Decimal(str(r.get("bound_exceeded", 0))) for r in rows), default=Decimal(0))
     running, failures = {}, 0
-    unsafe = any(r.get("unknown_cost") or r.get("bound_exceeded") for r in rows)
     with path.open("a") as file:
         while waiting or running:
             # Probe with one try first. At the end of the budget, a partial allowance can still pay for
             # a short turn. The meter refuses a new call unless the entire bound remains available.
             room = at_once if done else 1
-            while waiting and not unsafe and failures <= (FAILURES_ALLOWED if done else 0) and len(running) < room:
+            while (waiting and dearest <= bound and failures <= (FAILURES_ALLOWED if done else 0)
+                   and len(running) < room):
                 available = budget - spent - sum(running.values())
                 if available < bound:
                     break
@@ -238,11 +246,8 @@ def run(pool: Executor, at_once: int, todo: List[Try], cap: float, path: Path, v
             for finished in wait(running, return_when=FIRST_COMPLETED).done:
                 allowance = running.pop(finished)
                 row = {**finished.result(), "version": version}
-                charge = Decimal(str(row["cost"]))
-                if charge > allowance:
-                    row.update(error="charge exceeded the reserved allowance", bound_exceeded=True)
-                spent += charge
-                unsafe |= bool(row.get("unknown_cost") or row.get("bound_exceeded"))
+                spent += _charge(row)
+                dearest = max(dearest, Decimal(str(row.get("bound_exceeded", 0))))
                 file.write(json.dumps(row, ensure_ascii=False) + "\n")
                 file.flush()
                 if "error" in row:
@@ -251,10 +256,10 @@ def run(pool: Executor, at_once: int, todo: List[Try], cap: float, path: Path, v
                 else:
                     done.add((row["message"], row["listed"], row["try"]))
     pending.unlink()
-    if unsafe or spent > budget:
-        return f"Stopped. Verify provider charges before running again. Known cost: ${spent} of ${budget}."
+    if dearest > bound:
+        return f"Stopped. One call cost ${dearest}. Run it again with a higher --max-call-cost to continue."
     if waiting or failures:
-        return f"Stopped early. Spent: ${spent} of ${budget}. Failed tries: {failures}."
+        return f"Stopped early. Spent: ${spent} of ${budget}. Failed tries: {failures}. Run it again to continue."
     return "Finished."
 
 

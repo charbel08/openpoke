@@ -205,8 +205,9 @@ def report(chat: SavedChat, name: str = "", against: str = "") -> str:
                 lines.extend(paired(before, back, chat, f"{name} vs {against or 'legacy'}"))
     if "stress10" in matched and "stressall" in matched:
         lines.extend(paired(matched["stress10"], matched["stressall"], chat, "stressall vs stress10"))
-    qualifier = "known charges only" if any(r.get("unknown_cost") for r in rows) else "total charged"
-    lines.append(f"{len(answers)} answers, {len(rows)-len(answers)} errors, ${sum(r['cost'] for r in rows):.5f} {qualifier}")
+    lines.append(f"{len(answers)} answers, {len(rows)-len(answers)} errors, ${sum(r['cost'] for r in rows):.5f} charged")
+    if unknown := sum(r.get("unknown_cost", 0) for r in rows):
+        lines.append(f"Calls without a reported charge may have cost up to ${unknown:.5f} more.")
     return "\n".join(lines)
 
 

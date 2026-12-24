@@ -24,7 +24,8 @@ def replay(tmp_path, monkeypatch):
         reply = responses.pop(0)
         if isinstance(reply, Exception):
             raise reply
-        return httpx.Response(200, json=reply, request=httpx.Request("POST", url))
+        status, body = reply if isinstance(reply, tuple) else (200, reply)
+        return httpx.Response(status, json=body, request=httpx.Request("POST", url))
 
     monkeypatch.setattr(httpx.AsyncClient, "post", post)
     settings = get_settings()
@@ -60,25 +61,52 @@ def test_partial_budget_blocks_second_call_and_charges_first_before_retry(replay
     assert first["cost"] == second["cost"] == 0.004 and second["gave_to"] == []
 
 
-@pytest.mark.parametrize("last,flag", [
-    (response(None), "unknown_cost"),
-    (response(0.009), "bound_exceeded"),
-    (httpx.ReadTimeout("provider timed out"), "unknown_cost"),
+TODO = [(message, "chronological", 1) for message in ("v206", "v174", "v013", "v115", "v162")]
+
+
+@pytest.mark.parametrize("failure", [
+    response(None),
+    httpx.ReadTimeout("provider timed out"),
+    (429, {"error": {"message": "rate limited"}}),
+    (502, {"error": {"message": "provider down"}}),
 ])
-def test_final_call_with_uncertain_or_excessive_charge_blocks_retries(replay, tmp_path, last, flag):
+def test_a_failed_call_costs_one_try_and_not_the_run(replay, tmp_path, failure):
     responses, stop = replay
-    responses.extend([response(more=True)] * 7 + [last, response()])
+    responses.extend([response(), failure, response(), failure, response()])
     path = tmp_path / "answers.jsonl"
-    todo = [("v206", "chronological", 1), ("v174", "chronological", 1)]
-    with ThreadPoolExecutor(2) as pool:
-        assert run.run(pool, 2, todo, 0.032, path, "version", 0.004).startswith("Stopped")
-        assert stop.is_set()
-        stop.clear()  # A new process would not remember the error. The file must.
-        assert run.run(pool, 2, todo, 1, path, "version", 0.004).startswith("Stopped")
-    row, = run.read_answers(path)
-    assert row[flag] and row["calls"] == 8 and "gave_to" not in row and "error" in row
-    assert row["cost"] == (0.037 if flag == "bound_exceeded" else 0.028)
+    with ThreadPoolExecutor(1) as pool:
+        assert "Failed tries: 2" in run.run(pool, 1, TODO, 1, path, "version", 0.004)
+        assert not responses and not stop.is_set()
+        responses.extend([response(), response()])  # only the two failed tries are asked again
+        assert run.run(pool, 1, TODO, 1, path, "version", 0.004) == "Finished."
+    answered = [r["message"] for r in run.read_answers(path) if "gave_to" in r]
+    assert not responses and sorted(answered) == sorted(message for message, _, _ in TODO)
+
+
+def test_an_unknown_charge_counts_as_the_most_it_could_be(replay, tmp_path):
+    responses, _ = replay
+    responses.extend([response(more=True), httpx.ReadTimeout("provider timed out"), response()])
+    path = tmp_path / "answers.jsonl"
+    with ThreadPoolExecutor(1) as pool:
+        run.run(pool, 1, TODO, 0.011, path, "version", 0.004)
+        row, = run.read_answers(path)
+        assert (row["cost"], row["unknown_cost"]) == (0.004, 0.004) and "error" in row and "gave_to" not in row
+        # $0.008 may be gone, so another $0.004 call could pass the $0.011 cap.
+        assert run.run(pool, 1, TODO, 0.011, path, "version", 0.004).startswith("Stopped early")
     assert len(responses) == 1
+
+
+def test_a_call_above_the_bound_stops_the_run_until_the_bound_is_raised(replay, tmp_path):
+    responses, stop = replay
+    responses.extend([response(0.009), response()])
+    path = tmp_path / "answers.jsonl"
+    with ThreadPoolExecutor(1) as pool:
+        assert "higher --max-call-cost" in run.run(pool, 1, TODO[:1], 1, path, "version", 0.004)
+        assert stop.is_set()
+        stop.clear()  # a new process would not remember it, but the file does
+        assert "higher --max-call-cost" in run.run(pool, 1, TODO[:1], 1, path, "version", 0.004)
+        assert len(responses) == 1
+        assert run.run(pool, 1, TODO[:1], 1, path, "version", 0.01) == "Finished."
 
 
 def test_replay_records_clock_and_usage_across_calls(replay):
