@@ -1,0 +1,20 @@
+[
+  {"id": "f001", "kind": "context", "anchor": "v012", "source": "v013", "at": "2027-02-07 18:20:14", "message": "Make it 7", "topic": "011", "right": ["Birthday Reminders"]},
+  {"id": "f002", "kind": "approval", "anchor": "v013", "source": "v018", "at": "2027-02-08 11:45:33", "message": "Send it", "topic": "001", "right": ["Bellmont Hall Tessa Availability"]},
+  {"id": "f003", "kind": "approval", "anchor": "v056", "source": "v058", "at": "2027-02-26 09:05:21", "message": "Perfect, send", "topic": "008", "right": ["Gwen Tax Return Requirements"]},
+  {"id": "f004", "kind": "correction", "anchor": "v069", "source": "v072", "at": "2027-03-03 15:40:15", "message": "It says \"Robin would like\", make it \"I'd like\" then send", "topic": "024", "right": ["Millrace Lodge Aldertree Availability"]},
+  {"id": "f005", "kind": "context", "anchor": "v125", "source": "v127", "at": "2027-03-23 20:40:43", "message": "Can't you check it?", "topic": "073", "right": ["Priya Kaur Lunch Availability"]},
+  {"id": "f006", "kind": "correction", "anchor": "v154", "source": "v156", "at": "2027-04-02 20:15:41", "message": "He's turning 11, not 10. Fix that and send", "topic": "084", "right": ["Boulder Barn Climbing Party Availability"]},
+  {"id": "f007", "kind": "context", "anchor": "v175", "source": "v179", "at": "2027-04-12 20:50:37", "message": "Remind me tomorrow morning about this week's one then", "topic": "096", "right": ["Quarterly Tax Reminder Setup"]},
+  {"id": "f008", "kind": "approval", "anchor": "v194", "source": "v198", "at": "2027-04-16 09:18:03", "message": "Perfect, send it", "topic": "079", "right": ["Kai Mercer Interview Invite"]},
+  {"id": "f009", "kind": "approval", "anchor": "v224", "source": "v228", "at": "2027-04-26 15:10:41", "message": "Send it", "topic": "057", "right": ["Keystone Coach Transport Quote"]},
+  {"id": "f010", "kind": "context", "anchor": "v235", "source": "v236", "at": "2027-04-29 13:55:22", "message": "Great, that's enough. Ask him for the other four photos", "topic": "080", "right": ["Colin Mayfair Auction Prizes"]},
+  {"id": "f011", "kind": "correction", "anchor": "v256", "source": "v257", "at": "2027-05-05 19:15:45", "message": "Address is right. Take the budget out and send it", "topic": "120", "right": ["Marlow Hotel Room Enquiry 18-20 May"]},
+  {"id": "f012", "kind": "approval", "anchor": "v281", "source": "v282", "at": "2027-05-15 15:50:34", "message": "send it", "topic": "092", "right": ["Ben Mum 70th Contribution Check"]},
+  {"id": "f013", "kind": "correction", "anchor": "v288", "source": "v291", "at": "2027-05-18 11:30:34", "message": "No, a quote from her, for our website. Cut the price stuff", "topic": "130", "right": ["Priya Shah Offsite Outcome and Quote"]},
+  {"id": "f014", "kind": "context", "anchor": "v295", "source": "v296", "at": "2027-05-20 11:40:30", "message": "Not sure I've got any of that. Ask Fay if she still needs it", "topic": "115", "right": ["Calder Insurance Gala Incident Claim"]},
+  {"id": "f015", "kind": "correction", "anchor": "v326", "source": "v329", "at": "2027-06-01 11:20:16", "message": "Say we need it before 30 June, then send", "topic": "056", "right": ["Walter Knox Lease Renewal Rent Counter"]},
+  {"id": "f016", "kind": "correction", "anchor": "v353", "source": "v354", "at": "2027-06-10 08:55:16", "message": "Drop the 21 April bit then, and send it", "topic": "067", "right": ["Mr Abbott Leo Reading Support Draft"]},
+  {"id": "f017", "kind": "approval", "anchor": "v361", "source": "v366", "at": "2027-06-14 11:50:34", "message": "Yep", "topic": "149", "right": ["Kai Mercer First Week Check-in"]},
+  {"id": "f018", "kind": "context", "anchor": "v368", "source": "v378", "at": "2027-06-18 19:35:57", "message": "Yes please, and say we'd like to join in", "topic": "152", "right": ["Mr Abbott Gift Check"]}
+]

@@ -4,28 +4,18 @@ import asyncio
 import json
 import re
 from concurrent.futures import ThreadPoolExecutor
+from decimal import Decimal
 
 import httpx
 import pytest
 
 from evals import run, score, shown
-from evals.cases import DATA, SavedChat
+from evals.cases import DATA
 from server.agents.interaction_agent import agent, tools
 from server.config import get_settings
 from server.logging_config import logger
 from server.openrouter_client import request_chat_completion
-from server.services.conversation import get_conversation_log, get_working_memory_log
 from server.services.execution import get_agent_roster, get_execution_agent_logs
-
-
-@pytest.fixture
-def chat(tmp_path, monkeypatch):
-    """The saved chat. OpenPoke's own file locations are put back afterwards."""
-
-    for owner, name in ((get_agent_roster(), "_roster_path"), (get_execution_agent_logs(), "_base_dir"),
-                        (get_conversation_log(), "_path"), (get_working_memory_log(), "_path")):
-        monkeypatch.setattr(owner, name, getattr(owner, name))
-    return SavedChat(tmp_path)
 
 
 def returning(chat):
@@ -169,7 +159,7 @@ def ask(chat, tmp_path, monkeypatch):
 
     def one(*given, allowance=1.0):
         answers[:], asked[:] = given, []
-        return run.play(returning(run._chat)[0].id, "all", 1, allowance), asked
+        return run.play(returning(run._chat)[0].id, "all", 1, Decimal(str(allowance)), Decimal("0.004")), asked
 
     return one
 
@@ -215,14 +205,15 @@ def test_calls_from_any_part_of_openpoke_count_towards_the_limit(ask):
         asyncio.run(request_chat_completion(model="m", messages=[]))
     assert run._Meter.calls == 2
     row, asked = ask(REPLY, REPLY, HANDOVER, allowance=0.005)
-    assert "spending limit" in row["error"] and len(asked) == 2
+    assert "spending limit" in row["error"] and len(asked) == 1
 
 
 def spend(made):
     """Stands in for `play`: each try makes this many calls at $0.004, and None fails."""
 
-    def play(message, size, attempt, allowance):
+    def play(message, size, attempt, allowance, max_call_cost):
         calls = made.pop(0)
+        assert (calls or 0) * max_call_cost <= allowance
         row = {"message": message, "listed": size, "try": attempt, "calls": calls or 1, "cost": 0.004 * (calls or 0)}
         return {**row, "error": "broken"} if calls is None else {**row, "gave_to": []}
 
@@ -234,11 +225,11 @@ def test_a_run_stays_under_its_cap_and_continues_later(chat, tmp_path, monkeypat
     assert len(todo) == 354
     monkeypatch.setattr(run, "play", spend([1] + [8] * 400))
     with ThreadPoolExecutor(1) as pool:
-        assert run.run(pool, 8, todo, 0.5, path, "a").startswith("Stopped early")
-        assert 0.4 < sum(r["cost"] for r in score.read_answers(path)) <= 0.5
-        assert run.run(pool, 8, todo, 20, path, "a") == "Finished."
+        assert run.run(pool, 8, todo, 0.484, path, "a", 0.004).startswith("Stopped early")
+        assert sum(Decimal(str(r["cost"])) for r in score.read_answers(path)) == Decimal("0.484")
+        assert run.run(pool, 8, todo, 20, path, "a", 0.004) == "Finished."
         with pytest.raises(SystemExit):
-            run.run(pool, 8, todo, 20, path, "b")
+            run.run(pool, 8, todo, 20, path, "b", 0.004)
     rows = score.read_answers(path)
     assert sorted((r["message"], r["try"]) for r in rows) == sorted((m, t) for m, _, t in todo)
 
@@ -247,7 +238,7 @@ def test_a_first_failure_stops_the_run_and_is_tried_again_later(chat, tmp_path, 
     todo, path = run.plan(chat, ["all"])[:3], tmp_path / "answers.jsonl"
     monkeypatch.setattr(run, "play", spend([None, 1, None, 1, 1]))
     with ThreadPoolExecutor(1) as pool:
-        assert "Failed tries: 1" in run.run(pool, 8, todo, 1, path, "a") and len(score.read_answers(path)) == 1
-        assert run.run(pool, 8, todo, 1, path, "a").startswith("Finished. Failed tries: 1.")
-        assert run.run(pool, 8, todo, 1, path, "a") == "Finished."
+        assert "Failed tries: 1" in run.run(pool, 8, todo, 1, path, "a", 0.004) and len(score.read_answers(path)) == 1
+        assert "Failed tries: 1" in run.run(pool, 8, todo, 1, path, "a", 0.004)
+        assert run.run(pool, 8, todo, 1, path, "a", 0.004) == "Finished."
     assert {(r["message"], r["listed"], r["try"]) for r in score.read_answers(path) if "gave_to" in r} == set(todo)

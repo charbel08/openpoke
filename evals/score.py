@@ -1,37 +1,54 @@
 """Marks which worker Poke chose, and compares a changed OpenPoke with the original. Makes no AI calls.
 
     python -m evals.score              the original, from the saved answers
-    python -m evals.score shortlist    evals/results/shortlist.jsonl against the original
+    python -m evals.score shortlist --against full    compare matched runs of the same replay
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import math
 import random
 from collections import Counter, defaultdict
+from functools import lru_cache
 from pathlib import Path
 from statistics import mean
 from tempfile import TemporaryDirectory
 from typing import Any, Dict, Iterable, List, Set, Tuple
 
-from evals.cases import DATA, SIZES, Message, SavedChat
+from evals.cases import BASELINE_MODEL, DATA, LEGACY, SIZES, TRIES, Message, SavedChat
+from evals.labels import DIRECT, REUSE
 
 RESULTS = Path(__file__).parent / "results"
 RIGHT, DUPLICATE, WRONG, NOBODY, EXTRA = "right", "duplicate", "wrong", "no worker", "right + extra"
 MISPLACED = (DUPLICATE, WRONG)
+ALLOWED = "allowed reuse"
 
 Try = Tuple[str, Any, int]  # message, workers listed, attempt
 
 
-def mark(message: Message, workers: Iterable[str], gave_to: Iterable[str]) -> str:
+@lru_cache
+def fixture_id() -> str:
+    """Reject stale results if the replay state or routing policy changed."""
+    digest = hashlib.sha256()
+    for source in [*sorted(DATA.glob("*.json")), DATA / "saved_chat.tar.xz",
+                   DATA.parent / "cases.py", DATA.parent / "labels.py"]:
+        digest.update(hashlib.sha256(source.read_bytes()).digest())
+    return digest.hexdigest()[:16]
+
+
+def mark(message: Message, workers: Iterable[str], gave_to: Iterable[str], allowed=()) -> str:
     """`workers` are all that exist, shown to Poke or not. OpenPoke creates a worker for any other name."""
 
-    names = set(gave_to)
-    created, existing = names - set(workers), names & set(workers)
+    names, workers = set(gave_to), set(workers)
+    created, existing = names - workers, names & workers
     if not names:
         return NOBODY
-    if not message.right:  # a new topic, so one new worker is right
+    if not message.right:
+        if existing & set(allowed):
+            return ALLOWED if len(names) == 1 else EXTRA
         return WRONG if not created else RIGHT if len(names) == 1 else EXTRA
     if names & set(message.right):
         return RIGHT if names <= set(message.right) else EXTRA
@@ -39,12 +56,13 @@ def mark(message: Message, workers: Iterable[str], gave_to: Iterable[str]) -> st
 
 
 def mark_all(chat: SavedChat, answers: List[Dict[str, Any]]) -> Dict[Try, str]:
-    messages = {m.id: m for m in chat.messages}
+    messages = {size: {m.id: m for m in chat.messages_for(size)} for size in {a["listed"] for a in answers}}
     marks = {}
     for a in answers:
-        message = messages[a["message"]]
+        message = messages[a["listed"]][a["message"]]
         workers = chat.workers_for(message, a["listed"], a["try"])
-        marks[message.id, a["listed"], a["try"]] = mark(message, workers, a["gave_to"])
+        allowed = () if a["listed"] in LEGACY else REUSE.get(message.id, ())
+        marks[message.id, a["listed"], a["try"]] = mark(message, workers, a["gave_to"], allowed)
     return marks
 
 
@@ -61,6 +79,9 @@ def compare(chat: SavedChat, before: Dict[Any, str], after: Dict[Any, str], outc
     """
 
     topics = {m.id: m.topic for m in chat.messages}
+    for size in ("followups", "holdout"):
+        if any(key[0] not in topics for key in before.keys() & after.keys()):
+            topics.update({m.id: m.topic for m in chat.messages_for(size)})
     gaps = defaultdict(list)
     for key in before.keys() & after.keys():
         gaps[key[0]].append(100 * ((after[key] in outcomes) - (before[key] in outcomes)))
@@ -69,6 +90,8 @@ def compare(chat: SavedChat, before: Dict[Any, str], after: Dict[Any, str], outc
         by_topic[topics[message]].append(mean(gaps[message]))
     groups, rng = list(by_topic.values()), random.Random(0)
     each = [gap for group in groups for gap in group]
+    if len(groups) < 2:
+        return f"{mean(each):+.0f} points (one topic, no interval)" if each else "no matching tries"
     draws = sorted(mean(gap for group in rng.choices(groups, k=len(groups)) for gap in group) for _ in range(10_000))
     return (f"{mean(each):+.0f} points (95% interval {draws[250]:+.0f} to {draws[9749]:+.0f}); "
             f"up on {sum(g > 0 for g in each)} messages, down on {sum(g < 0 for g in each)}, "
@@ -79,47 +102,127 @@ def at(marks: Dict[Try, str], size: Any, messages: Set[str]) -> Dict[Any, str]:
     return {(m, attempt): mark for (m, listed, attempt), mark in marks.items() if listed == size and m in messages}
 
 
-def table(title: str, marks: Dict[Try, str], returning: Set[str], new: Set[str]) -> List[str]:
-    lines, starts = [f"{title:<14}{'Right':>6}{'Misplaced':>11}  ="], []
-    for size in SIZES:
-        if back := at(marks, size, returning):
-            count, total = Counter(back.values()), len(back)
-            right, misplaced = count[RIGHT] / total, sum(count[m] for m in MISPLACED) / total
-            each = ", ".join(f"{count[m]} {m}" for m in (DUPLICATE, WRONG, NOBODY, EXTRA))
-            lines.append(f"{size!s:>4} workers  {right:>6.0%}{misplaced:>11.0%}  {each}, of {total}")
-        if first := at(marks, size, new):
-            starts.append(f"{Counter(first.values())[RIGHT]} of {len(first)} with {size} listed")
-    return [*lines, f"New topics given one new worker: {', '.join(starts)}"]
+def routing_summary(chat, marks, size):
+    """Report required handoffs separately from cases that permit a direct answer."""
+    messages = chat.messages_for(size)
+    optional = DIRECT if size not in LEGACY else set()
+    required = {m.id for m in messages if m.right and m.id not in optional}
+    new = {m.id for m in messages if not m.right}
+    back = at(marks, size, required)
+    direct = at(marks, size, optional)
+    first = at(marks, size, new)
+    total = len(back) + len(direct) + len(first)
+    expected = sum(len(TRIES) if m.right else 1 for m in messages)
+    lines = [f"{size}  {total}/{expected} tries" + ("  INCOMPLETE" if total != expected else "")]
+    if back:
+        count, n = Counter(back.values()), len(back)
+        misplaced = sum(count[m] for m in MISPLACED)
+        group = "Returns" if size in LEGACY else "Required returns"
+        lines.append(f"  {group} ({n})  right {count[RIGHT]/n:.1%}, misplaced {misplaced/n:.1%} "
+                     f"({count[DUPLICATE]} duplicate, {count[WRONG]} wrong), "
+                     f"{count[NOBODY]} no worker, {count[EXTRA]} right + extra")
+    if direct:
+        count = Counter(direct.values())
+        lines.append(f"  Direct answer permitted ({len(direct)})  {count[NOBODY]} no worker (reply ungraded), "
+                     f"{count[RIGHT]} right, {count[DUPLICATE] + count[WRONG]} misplaced, {count[EXTRA]} extra")
+    if first:
+        count = Counter(first.values())
+        lines.append(f"  New topics ({len(first)})  {count[RIGHT]} created, {count[ALLOWED]} allowed reuse, "
+                     f"{count[WRONG]} false reuse ({count[WRONG]/len(first):.1%}), "
+                     f"{count[NOBODY]} no worker, {count[EXTRA]} extra")
+    return lines, back
 
 
-def report(chat: SavedChat, name: str = "") -> str:
-    returning = {m.id for m in chat.messages if m.right}
-    new = {m.id for m in chat.messages} - returning
-    original = mark_all(chat, json.loads((DATA / "baseline.json").read_text()))
-    lines = table("Original", original, returning, new)
+def performance(chat, size, rows):
+    """Per completed try. All charges, including failed calls, are summed separately."""
+    if not rows or "latency_ms" not in rows[0]:
+        return []
+    latency = sorted(r["latency_ms"] for r in rows)
+    p95 = latency[math.ceil(0.95 * len(rows)) - 1]
+    lines = [f"  p95 {p95:.0f} ms, mean cost ${mean(r['cost'] for r in rows):.5f} per completed try"]
+    if all("shown" in r for r in rows):
+        required = {m.id: set(m.right) for m in chat.messages_for(size)
+                    if m.right and (size in LEGACY or m.id not in DIRECT)}
+        returns = [r for r in rows if r["message"] in required]
+        visible = [r for r in returns if required[r["message"]].intersection(r["shown"])]
+        if returns:
+            right = sum(bool(r["gave_to"]) and set(r["gave_to"]) <= required[r["message"]] for r in visible)
+            lines.append(f"  Owner shown on {len(visible)}/{len(returns)} returns, "
+                         f"right on {right}/{len(visible)} when shown" if visible else
+                         f"  Owner shown on 0/{len(returns)} returns")
+        lines.append(f"  Mean roster {mean(len(r['shown']) for r in rows):.1f} names, "
+                     f"{mean(r['roster_chars'] for r in rows):.0f} chars, "
+                     f"{mean(r['roster_lexical_tokens'] for r in rows):.0f} lexical tokens")
+    if all(r.get("prompt_tokens") is not None for r in rows):
+        lines.append(f"  Mean provider prompt tokens across all calls per try {mean(r['prompt_tokens'] for r in rows):.0f}")
+    return lines
+
+
+def _load(name):
+    rows = read_answers(RESULTS / f"{name}.jsonl")
+    if not rows:
+        raise SystemExit(f"No rows in evals/results/{name}.jsonl.")
+    if len({r.get("version") for r in rows}) != 1 or any(r.get("fixture") != fixture_id() for r in rows):
+        raise SystemExit(f"Mixed or incompatible fixtures in {name}. Use the checkout that generated these results.")
+    return rows
+
+
+def report(chat: SavedChat, name: str = "", against: str = "") -> str:
     if not name:
+        if against:
+            raise SystemExit("--against needs a run name.")
+        original = mark_all(chat, json.loads((DATA / "baseline.json").read_text()))
+        lines = ["Legacy stress test (synthetic history, original labels)"]
+        for size in LEGACY:
+            lines.extend(routing_summary(chat, original, size)[0])
+        returning = {m.id for m in chat.messages if m.right}
         growth = compare(chat, at(original, 10, returning), at(original, "all", returning), MISPLACED)
         return "\n".join([*lines, "", f"Misplaced, from 10 workers to all: {growth}"])
 
-    rows = read_answers(RESULTS / f"{name}.jsonl")
+    rows = _load(name)
     answers = [r for r in rows if "error" not in r]
-    if not answers:
-        raise SystemExit(f"There are no answers in evals/results/{name}.jsonl yet.")
     changed = mark_all(chat, answers)
-    lines += ["", *table(name, changed, returning, new), ""]
+    reference = {}
+    if against:
+        other = _load(against)
+        if other[0]["model"] != rows[0]["model"]:
+            raise SystemExit("Use the same model for paired routing comparisons.")
+        reference = mark_all(chat, [r for r in other if "error" not in r])
+    elif rows[0]["model"] == BASELINE_MODEL and any(r["listed"] in LEGACY for r in rows):
+        reference = mark_all(chat, json.loads((DATA / "baseline.json").read_text()))
+    first = rows[0]
+    method = first["method"]
+    label = method if method == "server" else f"{method} top {first['top_k']}"
+    lines = [f"{name} ({first['model']}, {label})"]
+    matched = {}
     for size in SIZES:
-        before, after = at(original, size, returning), at(changed, size, returning)
-        if after:
-            lines += [f"{name} against the original, {size} workers",
-                      f"  Right:     {compare(chat, before, after, (RIGHT,))}",
-                      f"  Misplaced: {compare(chat, before, after, MISPLACED)}"]
-            if missing := len(before) - len(after):
-                lines.append(f"  NOT FINISHED: {missing} answers are missing, and the comparison leaves them out.")
-    return "\n".join([*lines, "", f"{len(answers)} answers cost ${sum(r['cost'] for r in rows):.2f}."])
+        if any(r["listed"] == size for r in rows):
+            summary, back = routing_summary(chat, changed, size)
+            lines += summary + performance(chat, size, [r for r in answers if r["listed"] == size])
+            matched[size] = back
+            if against or (size in LEGACY and reference):
+                before = routing_summary(chat, reference, size)[1]
+                lines.extend(paired(before, back, chat, f"{name} vs {against or 'legacy'}"))
+    if "stress10" in matched and "stressall" in matched:
+        lines.extend(paired(matched["stress10"], matched["stressall"], chat, "stressall vs stress10"))
+    qualifier = "known charges only" if any(r.get("unknown_cost") for r in rows) else "total charged"
+    lines.append(f"{len(answers)} answers, {len(rows)-len(answers)} errors, ${sum(r['cost'] for r in rows):.5f} {qualifier}")
+    return "\n".join(lines)
+
+
+def paired(before, after, chat, title):
+    n = len(before.keys() & after.keys())
+    if not n:
+        return [f"  {title}  no matching return tries"]
+    return [f"  {title}  paired returns {n} (reference {len(before)}, run {len(after)})",
+            f"    Right:     {compare(chat, before, after, (RIGHT,))}",
+            f"    Misplaced: {compare(chat, before, after, MISPLACED)}"]
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("name", nargs="?", default="", help="the results to compare with the original")
+    parser.add_argument("name", nargs="?", default="", help="the results file to score")
+    parser.add_argument("--against", default="", help="another run with the same replay conditions")
+    args = parser.parse_args()
     with TemporaryDirectory() as folder:
-        print(report(SavedChat(Path(folder)), parser.parse_args().name))
+        print(report(SavedChat(Path(folder)), args.name, args.against))

@@ -1,0 +1,22 @@
+{
+  "direct": {
+    "v047": {"evidence": "noon access is fine", "reason": "Tessa has already answered the question about setup access."},
+    "v179": {"evidence": "do not book until Millrace is confirmed", "reason": "The booking conflicts with a prior condition. Asking whether the venue is confirmed is appropriate."},
+    "v180": {"evidence": "charity rate. Not visible in mailbox", "reason": "The record calls the venue unconfirmed. Robin can clarify which quote to accept before booking."},
+    "v241": {"evidence": "2027-05-05 (Wed), 16:00 ET: Leo's dental check-up", "reason": "The confirmed Wednesday appointment is in the summary."},
+    "v254": {"evidence": "About 110 guests", "reason": "Poke can give the estimate with a caveat that the summary does not attribute the figure to the Orchards."},
+    "v301": {"evidence": "about 30 (Robin) vs 34-name list", "reason": "Poke can explain the conflicting numbers and ask which count to use."},
+    "v344": {"evidence": "Quarterly tax reminder (trigger 23)", "reason": "The summary records the scheduled reminder and its date."}
+  },
+  "reuse": {
+    "v012": {"workers": ["Birthday Reminders"], "evidence": "recurring reminder", "reason": "This worker already manages recurring household reminders in Robin's time zone."},
+    "v088": {"workers": ["Homestead Travel Insurance Quote"], "evidence": "Your home policy", "reason": "The earlier insurance search surfaced the Homestead home policy thread."},
+    "v099": {"workers": ["Water Filter Reminder", "Birthday Reminders"], "evidence": "recurring reminder", "reason": "Both manage recurring household chores, including changing the filter and taking out the bins."},
+    "v163": {"workers": ["Pearl Dental Check-up Request"], "evidence": "desk@pearldental.example", "reason": "The patient changes but the worker already handled scheduling with this practice."},
+    "v190": {"workers": ["Copper Pot Luis Menu Request"], "evidence": "luis@copperpot.example", "reason": "Luis quoted catering with and without canapés for another event."},
+    "v204": {"workers": ["Ida Parents Evening Ms Laurent"], "evidence": "laurent@walnutschool.example", "reason": "The same teacher and child were involved in the earlier correspondence."},
+    "v274": {"workers": ["Mabel Climbing Cake Enquiry"], "evidence": "mabel@sugarandslate.example", "reason": "Mabel handled the earlier cake order for a different occasion."},
+    "v291": {"workers": ["Priya Shah Offsite Outcome and Quote", "Aldertree Offsite Dietary Needs Request"], "evidence": "priya@aldertree.example", "reason": "Both have already corresponded with Priya about this offsite."},
+    "v329": {"workers": ["Harwick Gala Guest List", "Harwick Gala Invoice Details to Daniel Ortiz"], "evidence": "daniel.ortiz@harwickbank.example", "reason": "Both corresponded directly with Daniel before he changed jobs. His new address still needs verification."}
+  }
+}

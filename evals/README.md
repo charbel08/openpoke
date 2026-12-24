@@ -1,118 +1,159 @@
-# Agent overload eval
+# Execution agent overload
 
-OpenPoke's front agent, Poke, is shown the name of every worker (execution agent) ever created. This eval
-tests whether it still picks the right one as that list grows.
+OpenPoke puts every worker's name in the interaction prompt. The eval asks two questions.
+Does the list contain an agent that already owns this task? Does Poke send the task to one of those agents?
 
-It gets worse. With about 10 workers listed, unmodified OpenPoke misplaces 6% of the messages that return
-to an earlier topic. With all 151 listed, it misplaces 18%.
+Start with **chronological** and **followups**. Each turn starts from the recorded chat at that moment.
+The controlled stress test varies how many names Poke sees. The original experiment stays available
+for reproducing the saved numbers. All ranking and replay code lives in `evals/`.
 
-## Results for unmodified OpenPoke
+## Run offline
 
-| Workers listed | Right | Misplaced | Duplicate | Wrong worker | No worker |
-|---|---|---|---|---|---|
-| About 10 | 88% | **6%** | 17 | 1 | 21 |
-| 50 | 77% | **12%** | 34 | 5 | 33 |
-| All 151 | 73% | **18%** | 52 | 7 | 26 |
-
-The last three columns count tries, out of 324: 108 returning messages, 3 tries each. The marks are
-explained [below](#the-marks).
-
-- **The list is the cause.** Misplaced work rises by 13 points from 10 workers to all (95% interval 8 to
-  17). The message and the conversation stay the same, and only the list changes. 30 messages got worse,
-  2 got better and 76 stayed the same.
-- **Most failures are duplicates.** "Any news on the headphones money?" belongs to `SoundBarn Double
-  Charge Dispute`. With 10 workers listed, Poke chose it every time. With all of them, it created a new
-  worker every time, such as `Headphones Money Check`.
-- **Poor names seem to make it worse.** "Can you remind Hannah I need the Q1 numbers before the 14th?"
-  belongs to `Hannah February Expenses`, which had asked for them the first time. With all workers listed,
-  Poke created a new worker every time. For the 14 messages like this, where the worker is named after
-  another job, 50% of tries were misplaced. For the other 94 it was 13%. We sorted them by hand after
-  seeing the results, so treat this as a lead, not proof.
-- **New topics showed no change.** Poke gave a new topic one new worker 26 times out of 30, both with 10
-  listed and with all. That is a small sample, with one try each.
-
-## Run it
-
-From the root of the repo, with OpenPoke's requirements installed:
+From the repo root, install the server requirements and pytest. These commands need no API key.
 
 ```bash
-pip install pytest
-python -m evals.score      # free: the results above, from the saved answers
-python -m evals.shown      # free: is the right worker among those Poke is shown?
-python -m pytest tests     # free: checks the eval itself
+python -m pip install -r server/requirements.txt pytest
+python -m evals.baselines
+python -m evals.shown
+python -m evals.shown --method bm25 --top-k 10
+python -m evals.shown --sizes stress10 stress50 stressall
+python -m evals.score
+python -m pytest tests
 ```
 
-To test a change to OpenPoke, give it a name, such as `shortlist`:
+### Candidate inclusion
+
+A hit means **at least one** labeled owner is in the first k names. Each message contributes once.
+These results measure retrieval. Choosing a worker requires a separate model run.
+
+| Returning messages | Ranking | @1 | @5 | @10 | @20 |
+|---|---|---:|---:|---:|---:|
+| 108 visit openers | Most recent request | 0.0% | 1.9% | 3.7% | 14.8% |
+| | BM25 on names | 65.8% | 77.6% | 81.2% | 83.2% |
+| | BM25 on names and earlier requests | 87.0% | 99.1% | 100.0% | 100.0% |
+| 18 immediate follow-ups | Most recent request | 96.3% | 100.0% | 100.0% | 100.0% |
+| | BM25 on names | 1.7% | 9.9% | 22.4% | 35.1% |
+| | BM25 on names and earlier requests | 11.1% | 44.4% | 50.1% | 67.2% |
+
+The shortest gap since a labeled owner's last request was over 29 hours for the 108 openers.
+The follow-ups come seconds after an earlier handoff and include messages like “Send it”.
+The two groups exercise different kinds of memory. Keep their scores separate.
+
+- `recency` sorts by the latest **agent request**. Background actions and tool results do not reset it.
+- `names` uses one worker name per document. `bm25` adds all of that worker's earlier handoff
+  instructions. The query is only the latest user text. Both use lowercase alphanumeric terms,
+  distinct query terms, BM25 with k1 = 1.2 and b = 0.75, and corpus statistics from that turn.
+- `evals.baselines` averages over uniform tie breaks, including zero scores. It also reports the
+  101 required handoffs separately. `evals.shown` checks real prompt rendering for all returns.
+  It samples three seeded tie breaks for ranked lists, so the two outputs can differ slightly.
+- `server` uses the current server renderer. Ranking changes only the prompt during the eval.
+  The dispatch tool can still reuse a worker by exact name even if it was hidden.
+
+## Choose a replay
+
+Use the same `--sizes` values for `evals.shown` and `evals.run`.
+
+| Condition | Cases | What changes |
+|---|---:|---|
+| `chronological` | 108 returning, 30 new | Only workers and log entries strictly before the turn. No topic or answer filtering. |
+| `followups` | 18 returning | Same cutoff, with six approvals, six corrections and six contextual requests. |
+| `stress10 stress50 stressall` | 100 returning, 19 new per size | Only visits with at least 50 prior workers. Compare 10, 50 and every prior name for the same messages. |
+| `holdout` | 8 returning, 4 new | Separate synthetic user with 28 workers, including similar names and shared contacts. |
+| `10 50 all` | 108 returning, 30 new per size | Reproduce the legacy experiment below. |
+
+Every try resets the logs and roster, uses the saved transcript and freezes OpenPoke's user clock at
+the message time in America/New_York. The next turn starts from its own saved state. This avoids
+cascading errors and cannot measure the effects of accumulating duplicates over time.
+
+**Controlled stress.** The smaller views include all accepted owners and permitted reuse options.
+Remaining names are sampled without favoring workers mentioned in history. The subsets are nested,
+seeded by message and attempt, and shown in creation order. Each 10-name view has multiple
+unmentioned distractors. The full historical roster remains on disk for dispatch and scoring.
+Use the default `server` method to isolate list size. Ranking a preselected stress subset also
+changes ordering and can remove an owner. Use chronological replay to evaluate retrieval.
+
+**Separate snapshot.** Once a comparison is fixed, run `python -m evals.baselines --holdout` or
+use `--sizes holdout` for rendering or routing. The 12 questions are alternative turns from one
+authored snapshot, each starting from the same state. This small public fixture is a check for
+overfitting. A second long chat would give stronger evidence of generalization.
+
+## Compare model decisions
+
+Only `evals.run` calls OpenRouter. It needs `OPENROUTER_API_KEY` and runs OpenPoke's own interaction
+loop until the first batch of handoffs. Workers are stubbed, so no downstream tasks run.
+Each returning message gets three tries and each new topic gets one. Use a separate run name per method.
+
+Set `CAP` to a total budget in dollars **per results file** and `BOUND` to a conservative upper bound
+in dollars for a single call including input and output. Check your chosen provider's pricing first.
 
 ```bash
-python -m evals.shown                     # free, so start here
-python -m evals.run shortlist --cap 2     # paid: needs OPENROUTER_API_KEY in .env
-python -m evals.score shortlist           # free: compares it with unmodified OpenPoke
+python -m evals.run full --sizes chronological followups --cap "$CAP" --max-call-cost "$BOUND"
+python -m evals.run recent --sizes chronological followups --method recency --top-k 10 --cap "$CAP" --max-call-cost "$BOUND"
+python -m evals.run lexical --sizes chronological followups --method bm25 --top-k 10 --cap "$CAP" --max-call-cost "$BOUND"
+python -m evals.score recent --against full
+python -m evals.score lexical --against full
+python -m evals.run stress --sizes stress10 stress50 stressall --cap "$CAP" --max-call-cost "$BOUND"
 ```
 
-The paid run costs about $1.50 for unmodified OpenPoke with all workers listed, or $4.40 with
-`--sizes 10 50 all`. Every AI call counts towards `--cap`, whichever part of OpenPoke makes it. A run that
-stops early continues when you run it again.
+The runner reserves the bound before each request and counts known charges on failures and retries.
+**The budget depends on that bound.** The provider sets the actual price. A larger or unknown charge
+can exceed the budget. Either condition stops new work and blocks automatic retries. In-flight calls
+can still complete. An interrupted run leaves a `.pending` file. Reconcile charges before clearing
+that marker or starting a new file. A clean budget stop can resume with a higher cap using the same
+code, data, model and replay settings. Results stay in `evals/results/<name>.jsonl`.
 
-## How it works
+### Interpreting the scores
 
-Each saved message puts OpenPoke back to the moment it was sent, with the workers and logs it needs. Both
-scores run the code in `server/`, so they score whatever that code does now.
+- **Required returns.** Right means every selected name belongs to the accepted owners. Duplicate
+  means only new names were chosen. Wrong means an unrelated existing worker was chosen without an
+  owner. Misplaced combines duplicate and wrong. A correct owner plus an unrelated worker is extra.
+  Report no handoff separately. Lower misplaced can hide a drop in delegation.
+- **Direct answers.** Seven returning questions allow a direct reply or clarification. They are
+  reported separately and the reply remains ungraded. The policy and evidence appear in
+  [annotations.json](data/annotations.json).
+- **New topics.** One new worker is the default. Nine cases also permit specific prior workers.
+  A handoff exclusively to unrelated existing workers counts as false reuse. Mixed handoffs that
+  include a valid choice are extra.
+- **Paired changes.** Compare only matching replay, message and attempt with the same model.
+  The report averages paired differences within message and resamples whole topics 10,000 times
+  for a 95% interval. Treat incomplete comparisons as provisional. Failed calls are excluded.
+- **Overhead.** Each run records the displayed names, roster characters and lexical tokens
+  (words and individual punctuation marks). These are offline size proxies. Provider prompt tokens
+  cover the entire prompt across calls when available. The report includes known cost and p95
+  latency from ranking through the routing decision, excluding fixture setup and worker execution.
 
-1. **Is the right worker shown?** This builds the page Poke would read and looks for the right worker's
-   name. Unmodified OpenPoke scores 100% because it shows everyone. Once a change shortens the list, this
-   says how often the right worker is lost.
-2. **Does Poke choose it?** This sends the page to Poke and stops as soon as Poke hands over the work. It
-   uses OpenPoke's own loop and tools. Only the workers are replaced, so nothing is carried out.
+## Legacy stress results
 
-The right worker is always on the list. Lists of 10 and 50 are filled with random others, and each try
-gets its own.
+`python -m evals.score` reproduces the 1,062 saved routing decisions under their original labels.
+The 324 returning tries per size gave the following results.
 
-### The marks
+| Workers listed | Right | Misplaced | Duplicate | Wrong worker | No worker | Right + extra |
+|---|---:|---:|---:|---:|---:|---:|
+| About 10 | 87.7% | 5.6% | 17 | 1 | 21 | 1 |
+| 50 | 77.5% | 12.0% | 34 | 5 | 33 | 1 |
+| Up to 151 | 73.5% | 18.2% | 52 | 7 | 26 | 1 |
 
-No AI judges the answers. A mark compares worker names, letter for letter, as OpenPoke does.
+Misplaced rose by 13 percentage points (95% interval +8 to +17). The simulation itself misplaced
+10 of these 108 messages with about 102 workers on average. Neither rate estimates production traffic.
 
-| Mark | Meaning for a returning message |
-|---|---|
-| right | It went to a worker that had already handled the topic |
-| duplicate | Poke used a name that doesn't exist, so OpenPoke creates another worker |
-| wrong | It went to an existing worker that never handled the topic |
-| no worker | Poke answered without giving anyone the work |
-| right + extra | A right worker got it, and so did another. This happened once at each size |
+The original sampler kept conversation-mentioned names plus the owner and filled from the whole
+chat. For 43 of 108 returns the owner was the only name absent from the transcript in the small list.
+Excluding those cases, misplaced still rose from 11/195 to 38/195. The sampler backdated logs for
+workers created later, and all seven wrong-worker picks at full size went to such workers. It also
+excluded prior workers from five new topics because they would later handle the topic. Keep these
+answers separate from new replays. The new conditions have no saved model decisions.
 
-*Misplaced* means duplicate or wrong. Read it together with *right*: a change could lower *misplaced* just
-by making Poke hand over less work.
+## Provenance and limits
 
-## The data
+[Messages](data/messages.json), [workers](data/workers.json), [transcripts and logs](data/saved_chat.tar.xz)
+and [legacy decisions](data/baseline.json) come from one simulated five-month chat and its replays.
+OpenPoke at `5b5f635` used Claude Haiku 5.5 for all roles, with a fake inbox. The chat contains 735
+messages across 156 planned topics. Claude wrote visit openers in advance. A simulated user, Robin,
+wrote follow-ups during the chat. OpenPoke created and named 151 workers. Prior handoffs identify
+accepted owners, with 16 multi-topic worker assignments matched manually.
 
-It comes from one long chat with unmodified OpenPoke (commit `5b5f635`, every role on Claude Haiku 5.5):
-735 messages over five simulated months, with a fake inbox and made-up people. We planned the 156 topics.
-Claude wrote the first message of each visit before the chat, and all 138 test messages are first
-messages. An AI playing the user, Robin, wrote the follow-ups during the chat. OpenPoke created and named
-the workers itself.
-
-| File | What it holds |
-|---|---|
-| `data/messages.json` | 138 of Robin's messages: 108 return to an earlier topic and 30 start a new one |
-| `data/workers.json` | The 151 workers, oldest first, and the topics each one handled |
-| `data/saved_chat.tar.xz` | The conversation Poke saw before each message, and each worker's log |
-| `data/baseline.json` | The 1,062 answers unmodified OpenPoke gave |
-
-In `messages.json`, `right` lists the workers that had already handled the topic, and any of them counts.
-It comes from OpenPoke's own record of who was given each job. Where Robin covered several topics in one
-message, the topics of the workers involved (16 of them) were matched by hand. `topic_began` is the
-message that started the topic, so you can check `right` yourself.
-
-## Limits
-
-- **It is harsher than real use.** In the live chat, Poke misplaced 10 of the same 108 messages (9%), with
-  102 workers listed on average. Use the eval to compare versions, not to predict a failure rate.
-- **It covers one chat and one model.** Another user, or a stronger model than Haiku 5.5, could do better
-  or worse. We also chose the topics and wording, so how hard the messages are is partly our choice.
-- **It only tests the choice of worker**, not whether the worker then does the job well.
-- **There is no second set of messages.** A change tuned on these 138 should be confirmed on a new chat.
-- **Some of the past is adjusted.** For early messages, many of the 151 workers didn't exist yet. They keep
-  their logs, dated before the chat began, because empty logs would give them away. Dates mentioned
-  inside those logs are unchanged.
-- **Today's date is real, and the chat is set in 2027.** A change that compares a worker's last use with
-  the current date needs a fixed clock before this eval can score it fairly.
+[Follow-ups](data/followups.json) reference a later transcript that extends an earlier snapshot
+verbatim. The loader cuts it immediately before the user turn and rejects changed summaries.
+These examples and policy exceptions were curated after inspecting the chat. [Mara's snapshot](data/holdout.json)
+is separately authored. All scores concern continuity of routing. A new worker may still complete
+a task correctly, and reusing the right worker does not guarantee a correct result.

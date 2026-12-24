@@ -1,0 +1,123 @@
+"""Check historical membership, prompt masking and scoring without a provider."""
+
+import json
+from dataclasses import replace
+from datetime import datetime
+
+import pytest
+
+from evals import score, shown
+from evals.cases import STRESS, TRIES, _named_in
+from evals.labels import REUSE
+from server.services.conversation import get_conversation_log, get_working_memory_log
+from server.services.execution import get_agent_roster, get_execution_agent_logs
+from server.utils import timezones
+
+
+def test_chronological_membership_needs_no_labels(chat):
+    assert not chat.workers_for(chat.messages[0])
+    for m in chat.messages + chat.followups:
+        roster = chat.workers_for(m)
+        assert set(m.right) <= set(roster)
+        assert roster == [w for w in chat.workers if chat._history[w][0].split('"')[1] < m.at]
+        changed = replace(m, topic="different", right=("imaginary",), conversation="")
+        assert roster == chat.workers_for(changed, "chronological", 3)
+    by_id = {m.id: m for m in chat.messages}
+    assert "Pearl Dental Check-up Request" in chat.workers_for(by_id["v163"])
+    assert "Atlas Air Compensation Payment Check" not in chat.workers_for(by_id["v206"])
+
+
+def test_request_cutoff_is_strict_on_disk_and_in_retrieval(chat):
+    name = chat.workers[0]
+    log = get_execution_agent_logs()
+    first, second = [line.split('"')[1] for line in chat._history[name] if line.startswith("<agent_request")][:2]
+    turn = replace(chat.messages[0], at=first)
+    assert name not in chat.workers_for(turn)
+    turn = replace(turn, at=second)
+    chat.set_up(turn, "chronological", 1)
+    prior = list(log.iter_entries(name))
+    assert all(stamp < second for _, stamp, _ in prior)
+    requests = [(ts, body) for kind, ts, body in prior if kind == "agent_request"]
+    assert chat.requests_for(turn)[name] == requests and len(requests) == 1
+
+
+def test_each_trial_resets_state_and_the_clock(chat):
+    m = chat.messages[10]
+    chat.set_up(m, "chronological", 1)
+    with chat.clock(m):
+        assert timezones.now_in_user_timezone("%Y-%m-%d %H:%M:%S") == m.at
+        assert timezones.now_in_user_timezone().tzinfo.key == "America/New_York"
+        get_conversation_log().record_user_message("earlier try")
+        get_execution_agent_logs().record_request("Ghost", "earlier try")
+    assert timezones.datetime is datetime
+    chat.set_up(m, "chronological", 2)
+    assert not get_conversation_log().load_transcript()
+    assert not get_working_memory_log().render_transcript()
+    assert not list(get_execution_agent_logs().iter_entries("Ghost"))
+
+
+def test_stress_views_are_matched_nested_and_have_unmentioned_distractors(chat):
+    small, medium, full = [chat.messages_for(s) for s in STRESS]
+    assert small == medium == full
+    assert (len(full), sum(bool(m.right) for m in full)) == (119, 100)
+    for m in full:
+        for t in TRIES:
+            few, more, all_names = [chat.candidates(m, size, t) for size in STRESS]
+            assert (len(few), len(more)) == (10, 50)
+            allowed = set(m.right).union(REUSE.get(m.id, ()))
+            assert allowed <= set(few) <= set(more) <= set(all_names)
+            assert all_names == chat.workers_for(m)
+            assert len(set(few) - _named_in(m.conversation, chat.workers) - allowed) >= 2
+
+
+@pytest.mark.parametrize("size,method", [("stress10", "server"), ("chronological", "recency"),
+                                         ("chronological", "names"), ("chronological", "bm25")])
+def test_hidden_workers_still_exist_for_tools_and_scoring(chat, size, method):
+    m = next(m for m in chat.messages if m.id == "v206")
+    prior = chat.set_up(m, size, 1)
+    with shown.display(chat, m, size, 1, method, 10):
+        visible = shown.roster_stats(chat.page(m))["shown"]
+        assert len(visible) == 10 and get_agent_roster().get_agents() == prior
+    assert shown.roster_stats(chat.page(m))["shown"] == prior
+    hidden = next(w for w in prior if w not in visible and w not in m.right)
+    row = {"message": m.id, "listed": size, "try": 1, "gave_to": [hidden]}
+    assert score.mark_all(chat, [row])[m.id, size, 1] == score.WRONG
+
+
+def test_holdout_is_a_separate_snapshot(chat):
+    probes = chat.messages_for("holdout")
+    assert len(set(m.id for m in probes)) == len(probes) == 12
+    assert sum(bool(m.right) for m in probes) == 8
+    assert not {m.id for m in probes} & {m.id for m in chat.messages + chat.followups}
+    for m in probes:
+        requests = chat.requests_for(m, "holdout")
+        assert len(requests) == 28 and not requests.keys() & set(chat.workers)
+        assert set(m.right) <= requests.keys()
+        assert all(len(entries) == 1 and entries[0][0] < m.at for entries in requests.values())
+
+
+def test_routing_policy_and_errors_are_reported_separately(chat, tmp_path, monkeypatch):
+    monkeypatch.setattr(score, "RESULTS", tmp_path)
+    def write(name, answers, size="chronological", fixture=None):
+        with (tmp_path / f"{name}.jsonl").open("w") as f:
+            for mid, result in answers.items():
+                row = dict(message=mid, listed=size, model="mock", method="server", cost=0.01, version="v",
+                           fixture=fixture or score.fixture_id(), latency_ms=100, prompt_tokens=75)
+                row["try"] = 1
+                row.update(result)
+                print(json.dumps(row), file=f)
+
+    write("after", {"v206": {"gave_to": ["Atlas Air Lisbon Flights"]}, "v241": {"gave_to": []},
+                    "v163": {"gave_to": ["Pearl Dental Check-up Request"]}, "v291": {"gave_to": ["Birthday Reminders"]},
+                    "v301": {"error": "timeout", "unknown_cost": True}})
+    write("before", {"v206": {"gave_to": ["Made up"]}})
+    output = score.report(chat, "after", "before")
+    for text in ["4/354 tries  INCOMPLETE", "Required returns (1)", "1 no worker (reply ungraded)",
+                 "1 allowed reuse, 1 false reuse", "1 errors", "known charges only", "p95 100 ms",
+                 "paired returns 1", "+100 points (one topic, no interval)"]:
+        assert text in output
+    write("other", {"v206": {"gave_to": []}}, size="stress10")
+    assert "no matching return tries" in score.report(chat, "after", "other")
+    write("stale", {"v206": {"gave_to": []}}, fixture="older")
+    with pytest.raises(SystemExit, match="incompatible"):
+        score.report(chat, "stale")
