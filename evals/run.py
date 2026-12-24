@@ -16,18 +16,20 @@ import logging
 import math
 import multiprocessing
 from concurrent.futures import FIRST_COMPLETED, Executor, ProcessPoolExecutor, wait
+from contextlib import AbstractContextManager
 from decimal import Decimal
+from functools import partial
 from itertools import zip_longest
 from pathlib import Path
 from tempfile import TemporaryDirectory, mkdtemp
 from time import perf_counter
 from types import SimpleNamespace
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 
 import httpx
 
 import server
-from evals.cases import BASELINE_MODEL, DATA, SIZES, TRIES, SavedChat
+from evals.cases import BASELINE_MODEL, DATA, SIZES, TRIES, Message, SavedChat
 from evals.score import RESULTS, Try, read_answers, report
 from evals.shown import add_options, display, roster_stats
 from server.agents.interaction_agent import tools
@@ -144,6 +146,12 @@ def start(folder: str, model: str, stop_event: Any = None, method: str = "server
     global _chat, _method, _k
     _method, _k = method, k
     _chat = SavedChat(Path(mkdtemp(dir=folder)))
+    configure(model, stop_event)
+
+
+def configure(model: str, stop_event: Any) -> None:
+    """Shared process setup for recorded and generated examples."""
+
     _Meter.stop_event = stop_event
     httpx.AsyncClient = _MeteredClient
     logger.setLevel(logging.CRITICAL)  # failures are in the results, and the rest is a line per step
@@ -158,6 +166,13 @@ def play(message_id: str, size: Any, attempt: int, allowance: Decimal, max_call_
     message = next(m for m in _chat.messages_for(size) if m.id == message_id)
     _Meter.reset(allowance, max_call_cost)
     _chat.set_up(message, size, attempt)
+    row = route(message, display(_chat, message, size, attempt, _method, _k))
+    return {"message": message_id, "listed": size, "try": attempt, **row,
+            "method": _method, "top_k": _k, "fixture": _chat.fingerprint(size)}
+
+
+def route(message: Message, panel: AbstractContextManager) -> Dict[str, Any]:
+    """Run the interaction loop after the caller has reset the meter and installed the full roster."""
 
     async def answer() -> Any:
         poke = _Poke(message.conversation)
@@ -165,13 +180,12 @@ def play(message_id: str, size: Any, attempt: int, allowance: Decimal, max_call_
         await _finish_background_work()
         return poke, result
 
-    with _chat.clock(message):
+    with SavedChat.clock(message):
         started = perf_counter()
-        with display(_chat, message, size, attempt, _method, _k):
+        with panel:
             poke, result = asyncio.run(answer())
         elapsed = perf_counter() - started
-    row = {"message": message_id, "listed": size, "try": attempt, "calls": _Meter.calls, **poke.roster,
-           "method": _method, "top_k": _k, "model": poke.model, "fixture": _chat.fingerprint(size),
+    row = {"calls": _Meter.calls, **poke.roster, "model": poke.model,
            "cost": float(_Meter.cost), "prompt_tokens": _Meter.prompt_tokens, "latency_ms": round(1000 * elapsed, 2)}
     if _Meter.unknown:
         row.update(error=f"unknown provider charge: {result.error}", unknown_cost=float(_Meter.unknown))
@@ -204,7 +218,7 @@ def _charge(row: Dict[str, Any]) -> Decimal:
 
 
 def run(pool: Executor, at_once: int, todo: List[Try], cap: float, path: Path, version: str,
-        max_call_cost: float) -> str:
+        max_call_cost: float, *, job: Optional[Callable[[Try], Callable]] = None) -> str:
     """Reserve a disjoint allowance for each worker, then settle its actual charges, including retries."""
 
     if not all(math.isfinite(value) and value > 0 for value in (cap, max_call_cost)):
@@ -240,7 +254,9 @@ def run(pool: Executor, at_once: int, todo: List[Try], cap: float, path: Path, v
                 if available < bound:
                     break
                 allowance = min(available, InteractionAgentRuntime.MAX_TOOL_ITERATIONS * bound)
-                running[pool.submit(play, *waiting.pop(0), allowance, bound)] = allowance
+                key = waiting.pop(0)
+                trial = job(key) if job else partial(play, *key)
+                running[pool.submit(trial, allowance, bound)] = allowance
             if not running:
                 break
             for finished in wait(running, return_when=FIRST_COMPLETED).done:

@@ -3,6 +3,10 @@
 OpenPoke puts every worker's name in the interaction prompt. This eval measures whether Poke still gives
 work to the right worker as that list grows.
 
+For a matched size sweep from 5 through 1,000 workers, see the
+[controlled overload benchmark](overload/README.md). It pairs synthetic tasks across sizes, varies one
+factor per experiment and reports retrieval and routing separately.
+
 ## Does a longer list hurt?
 
 It did in the original experiment. With about 10 workers listed, unmodified OpenPoke misplaced 5.6% of the
@@ -113,7 +117,8 @@ would give stronger evidence of generalization.
 
 ## Compare model decisions
 
-Only `evals.run` calls OpenRouter. It needs `OPENROUTER_API_KEY` and runs OpenPoke's own interaction
+`evals.run` and `evals.overload live` call OpenRouter. The replay below uses
+`OPENROUTER_API_KEY` and runs OpenPoke's own interaction
 loop until the first batch of handoffs. Workers are stubbed, so no downstream tasks run.
 Each returning message gets three tries and each new topic gets one. Use a separate run name per method.
 

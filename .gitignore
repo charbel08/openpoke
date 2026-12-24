@@ -48,3 +48,5 @@ server/plans/
 
 # Marks a paid evaluation run in progress
 evals/results/*.pending
+evals/results/**/*.pending
+evals/results/overload/
