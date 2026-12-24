@@ -7,7 +7,7 @@ from datetime import datetime
 import pytest
 
 from evals import score, shown
-from evals.cases import STRESS, TRIES, _named_in
+from evals.cases import STRESS, TRIES, SavedChat, _named_in
 from evals.labels import REUSE
 from server.services.conversation import get_conversation_log, get_working_memory_log
 from server.services.execution import get_agent_roster, get_execution_agent_logs
@@ -102,7 +102,7 @@ def test_routing_policy_and_errors_are_reported_separately(chat, tmp_path, monke
         with (tmp_path / f"{name}.jsonl").open("w") as f:
             for mid, result in answers.items():
                 row = dict(message=mid, listed=size, model="mock", method="server", cost=0.01, version="v",
-                           fixture=fixture or score.fixture_id(), latency_ms=100, prompt_tokens=75)
+                           fixture=fixture or chat.fingerprint(size), latency_ms=100, prompt_tokens=75)
                 row["try"] = 1
                 row.update(result)
                 print(json.dumps(row), file=f)
@@ -121,3 +121,26 @@ def test_routing_policy_and_errors_are_reported_separately(chat, tmp_path, monke
     write("stale", {"v206": {"gave_to": []}}, fixture="older")
     with pytest.raises(SystemExit, match="incompatible"):
         score.report(chat, "stale")
+
+
+def test_saved_answers_outlive_label_changes_but_not_data_changes(tmp_path, chat):
+    def changed(edit, size="chronological"):
+        other = SavedChat(tmp_path)
+        edit(other)
+        return other.fingerprint(size) != chat.fingerprint(size)
+
+    def relabel(other):
+        other.messages = [replace(m, right=(), topic="another") for m in other.messages]
+
+    def reword(other):
+        other.messages[5] = replace(other.messages[5], text="Something else")
+
+    def rewrite_log(other):
+        other._history[other.workers[0]] = [line.replace("Tessa", "Tess") for line in other._history[other.workers[0]]]
+
+    def move_worker(other):
+        other._first[other.workers[0]] = "2027-03-01 00:00:00"
+
+    assert not changed(lambda other: None) and not changed(relabel)
+    assert all(changed(edit) for edit in (reword, rewrite_log, move_worker))
+    assert not changed(reword, "holdout")  # each replay stands alone

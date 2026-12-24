@@ -7,12 +7,10 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import math
 import random
 from collections import Counter, defaultdict
-from functools import lru_cache
 from pathlib import Path
 from statistics import mean
 from tempfile import TemporaryDirectory
@@ -27,16 +25,6 @@ MISPLACED = (DUPLICATE, WRONG)
 ALLOWED = "allowed reuse"
 
 Try = Tuple[str, Any, int]  # message, workers listed, attempt
-
-
-@lru_cache
-def fixture_id() -> str:
-    """Reject stale results if the replay state or routing policy changed."""
-    digest = hashlib.sha256()
-    for source in [*sorted(DATA.glob("*.json")), DATA / "saved_chat.tar.xz",
-                   DATA.parent / "cases.py", DATA.parent / "labels.py"]:
-        digest.update(hashlib.sha256(source.read_bytes()).digest())
-    return digest.hexdigest()[:16]
 
 
 def mark(message: Message, workers: Iterable[str], gave_to: Iterable[str], allowed=()) -> str:
@@ -158,12 +146,12 @@ def performance(chat, size, rows):
     return lines
 
 
-def _load(name):
+def _load(chat, name):
     rows = read_answers(RESULTS / f"{name}.jsonl")
     if not rows:
         raise SystemExit(f"No rows in evals/results/{name}.jsonl.")
-    if len({r.get("version") for r in rows}) != 1 or any(r.get("fixture") != fixture_id() for r in rows):
-        raise SystemExit(f"Mixed or incompatible fixtures in {name}. Use the checkout that generated these results.")
+    if len({r.get("version") for r in rows}) != 1 or any(r.get("fixture") != chat.fingerprint(r["listed"]) for r in rows):
+        raise SystemExit(f"{name} is incompatible: Poke was given something else then. Use the checkout that made it.")
     return rows
 
 
@@ -179,12 +167,12 @@ def report(chat: SavedChat, name: str = "", against: str = "") -> str:
         growth = compare(chat, at(original, 10, returning), at(original, "all", returning), MISPLACED)
         return "\n".join([*lines, "", f"Misplaced, from 10 workers to all: {growth}"])
 
-    rows = _load(name)
+    rows = _load(chat, name)
     answers = [r for r in rows if "error" not in r]
     changed = mark_all(chat, answers)
     reference = {}
     if against:
-        other = _load(against)
+        other = _load(chat, against)
         if other[0]["model"] != rows[0]["model"]:
             raise SystemExit("Use the same model for paired routing comparisons.")
         reference = mark_all(chat, [r for r in other if "error" not in r])

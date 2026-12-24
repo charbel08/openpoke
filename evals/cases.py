@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import random
 import re
@@ -166,6 +167,22 @@ class SavedChat:
         if size in LEGACY and self._first[name] >= moment:
             return [line.replace(_stamp(line), _earlier(_stamp(line)), 1) for line in lines]
         return [line for line in lines if _stamp(line) < moment]
+
+    @lru_cache(maxsize=None)
+    def fingerprint(self, size: Size) -> str:
+        """Identifies what Poke was given in this replay: messages, conversations, workers and their logs.
+
+        Saved answers can be scored for as long as this stays the same. Code and labels are left out on
+        purpose, because marks are always worked out again from the answers.
+        """
+        logs = self._holdout[1] if size == "holdout" else self._history
+        digest = hashlib.sha256(json.dumps(logs, sort_keys=True).encode())
+        for m in self.messages_for(size):
+            tries = [(self.workers_for(m, size, attempt), self.candidates(m, size, attempt)) for attempt in TRIES]
+            existing = sorted({name for names, _ in tries for name in names})
+            cutoffs = [(name, len(self._history_before(name, m.at, size))) for name in existing]
+            digest.update(json.dumps([m.id, m.at, m.text, m.conversation, tries, cutoffs]).encode())
+        return digest.hexdigest()[:16]
 
     def requests_for(self, message: Message, size: Size = "chronological", attempt: int = 1):
         """Use the same log cutoff and decoding as the disk replay. Never index tool results."""

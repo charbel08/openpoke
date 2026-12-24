@@ -28,7 +28,7 @@ import httpx
 
 import server
 from evals.cases import BASELINE_MODEL, DATA, SIZES, TRIES, SavedChat
-from evals.score import RESULTS, Try, read_answers, report, fixture_id
+from evals.score import RESULTS, Try, read_answers, report
 from evals.shown import add_options, display, roster_stats
 from server.agents.interaction_agent import tools
 from server.agents.interaction_agent.runtime import InteractionAgentRuntime
@@ -171,7 +171,7 @@ def play(message_id: str, size: Any, attempt: int, allowance: Decimal, max_call_
             poke, result = asyncio.run(answer())
         elapsed = perf_counter() - started
     row = {"message": message_id, "listed": size, "try": attempt, "calls": _Meter.calls, **poke.roster,
-           "method": _method, "top_k": _k, "model": poke.model, "fixture": fixture_id(),
+           "method": _method, "top_k": _k, "model": poke.model, "fixture": _chat.fingerprint(size),
            "cost": float(_Meter.cost), "prompt_tokens": _Meter.prompt_tokens, "latency_ms": round(1000 * elapsed, 2)}
     if _Meter.unknown:
         row.update(error=f"unknown provider charge: {result.error}", unknown_cost=float(_Meter.unknown))
