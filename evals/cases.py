@@ -8,11 +8,13 @@ import re
 import tarfile
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from functools import lru_cache
 from html import escape
 from pathlib import Path
-from typing import List, Tuple, Union
+from typing import Dict, FrozenSet, List, Tuple, Union
 
 from server.agents.interaction_agent.agent import prepare_message_with_history
+from server.services.conversation import get_conversation_log, get_working_memory_log
 from server.services.execution import get_agent_roster, get_execution_agent_logs
 
 DATA = Path(__file__).parent / "data"
@@ -34,16 +36,16 @@ class Message:
 
 
 class SavedChat:
-    """The messages and workers of the long chat. Worker files go to `folder`, never to server/data."""
+    """The messages and workers of the long chat. OpenPoke's files go to `folder`, never to server/data."""
 
     def __init__(self, folder: Path):
         self._roster, self._logs = get_agent_roster(), get_execution_agent_logs()
         self._roster._roster_path, self._logs._base_dir = folder / "roster.json", folder
+        get_conversation_log()._path, get_working_memory_log()._path = folder / "chat.txt", folder / "memory.txt"
 
-        with tarfile.open(DATA / "saved_chat.tar.xz") as archive:
-            files = {f.name: archive.extractfile(f).read().decode() for f in archive}
+        files = _saved_files()
         workers = json.loads((DATA / "workers.json").read_text())
-        self.workers = [w["name"] for w in workers]
+        self.workers = tuple(w["name"] for w in workers)
         self._topics = {w["name"]: w["topics"] for w in workers}
         self._history = {w: files[f"workers/{self._logs._log_path(w).name}"].splitlines() for w in self.workers}
         self.messages = [
@@ -54,7 +56,7 @@ class SavedChat:
     def set_up(self, message: Message, size: Union[int, str], attempt: int) -> List[str]:
         """Give OpenPoke this many workers, with what each had done by then. Returns their names."""
 
-        names = self._choose(message, size, attempt)
+        names = self.workers_for(message, size, attempt)
         for old in self._logs._base_dir.glob("*.log"):
             old.unlink()
         for name in names:
@@ -68,13 +70,12 @@ class SavedChat:
 
         return prepare_message_with_history(message.text, message.conversation)[0]["content"]
 
-    def _choose(self, message: Message, size: Union[int, str], attempt: int) -> List[str]:
+    def workers_for(self, message: Message, size: Union[int, str], attempt: int) -> List[str]:
         """The right workers, any the conversation names, and random others, oldest first."""
 
         # Workers this topic only got later would be a second right answer, so they are left out.
         later = {w for w in self.workers if message.topic in self._topics[w]} - set(message.right)
-        named = {w for w in self.workers if escape(w, quote=False) in message.conversation}
-        kept = (named | set(message.right)) - later
+        kept = (_named_in(message.conversation, self.workers) | set(message.right)) - later
         others = [w for w in self.workers if w not in kept | later]
         random.Random(f"{message.id}/{attempt}").shuffle(others)
         if size != "all":
@@ -91,6 +92,17 @@ class SavedChat:
         stamped = [(_TIMESTAMP.search(line).group(1), line) for line in self._history[name]]
         so_far = [line for stamp, line in stamped if stamp < moment]
         return so_far or [line.replace(stamp, _earlier(stamp), 1) for stamp, line in stamped]
+
+
+@lru_cache
+def _saved_files() -> Dict[str, str]:
+    with tarfile.open(DATA / "saved_chat.tar.xz") as archive:
+        return {f.name: archive.extractfile(f).read().decode() for f in archive}
+
+
+@lru_cache(maxsize=None)  # a slow search, and the same for every list
+def _named_in(conversation: str, workers: Tuple[str, ...]) -> FrozenSet[str]:
+    return frozenset(w for w in workers if escape(w, quote=False) in conversation)
 
 
 def _earlier(stamp: str) -> str:
