@@ -1,6 +1,7 @@
 """Offline replay and budget regression tests. Never contact a provider."""
 
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import suppress
 from decimal import Decimal
 from pathlib import Path
 from threading import Event
@@ -12,6 +13,7 @@ from evals import run
 from server.agents.interaction_agent import tools
 from server.config import get_settings
 from server.logging_config import logger
+from server.openrouter_client import request_chat_completion
 from server.services.conversation import get_conversation_log, get_working_memory_log
 from server.services.execution import get_agent_roster, get_execution_agent_logs
 
@@ -94,6 +96,22 @@ def test_an_unknown_charge_counts_as_the_most_it_could_be(replay, tmp_path):
         # $0.008 may be gone, so another $0.004 call could pass the $0.011 cap.
         assert run.run(pool, 1, TODO, 0.011, path, "version", 0.004).startswith("Stopped early")
     assert len(responses) == 1
+
+
+@pytest.mark.parametrize("allowance, calls_left", [("0.007", 1), ("0.008", 0)])
+def test_a_failed_side_call_spoils_the_try_and_uses_its_allowance(replay, monkeypatch, allowance, calls_left):
+    responses, _ = replay
+    responses.extend([(429, {}), response()])
+    execute = run._Poke.execute
+
+    async def with_side_call(self, text):
+        with suppress(Exception):  # as a change to OpenPoke might do
+            await request_chat_completion(model="m", messages=[])
+        return await execute(self, text)
+
+    monkeypatch.setattr(run._Poke, "execute", with_side_call)
+    row = run.play("v206", "chronological", 1, Decimal(allowance), Decimal("0.004"))
+    assert "error" in row and "gave_to" not in row and len(responses) == calls_left
 
 
 def test_a_call_above_the_bound_stops_the_run_until_the_bound_is_raised(replay, tmp_path):
