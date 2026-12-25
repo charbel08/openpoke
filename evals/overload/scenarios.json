@@ -1,0 +1,418 @@
+[
+  {
+    "id":"bakery", "split":"dev",
+    "context":"Jo runs a bakery. We were just discussing the damaged freezer delivery and whether to take credit instead of cash.",
+    "names":["Merrow Freezer Claim", "Supplier Account Followup", "Merrow Oven Repair"],
+    "request":"Ask Merrow for a refund on the freezer delivered with a dent.",
+    "explicit":"Reply to Merrow on the freezer claim asking for cash instead of credit.",
+    "implicit":"Tell them I want the money back for the dent, not store credit.",
+    "contextual":"Reply and say I'll take the cash.",
+    "paraphrase":"Write back and decline their voucher for the damaged appliance. I'd prefer money.",
+    "nearby":[
+      ["Merrow Freezer Service","Book the annual inspection of the old freezer with Merrow before the rush starts in December."],
+      ["Merrow Mixer Claim","Ask Merrow to reimburse us for a cracked mixer bowl that broke on the first day of use."],
+      ["Harper Freezer Refund","Chase Harper for a refund on a cancelled freezer order the school kitchen backed out of last summer."],
+      ["Merrow Oven Installation","Ask Merrow when they can fit the upstairs oven."],
+      ["Store Credit Check","Check the balance of my credit with Dockside Grocers."],
+      ["Merrow Delivery Times","Find out if Merrow offers early morning drop-offs."],
+      ["Bakery Insurance Claim","Send the storm damage photos to the bakery's insurer."],
+      ["Catering Cash Deposit","Ask Fiona for a cash deposit on the catering order."],
+      ["Freezer Door Replacement","Price a new seal for the chest freezer at home."]
+    ]
+  },
+  {
+    "id":"choir", "split":"dev",
+    "context":"Mateo coordinates a choir. We were looking at the chapel's restriction on recording the winter concert.",
+    "names":["Elise Chapel Recording", "Winter Concert Details", "Elise Ticket Sales"],
+    "request":"Get permission from Elise at the chapel to film the winter concert privately for families.",
+    "explicit":"Reply to Elise about recording the chapel concert and offer audio only.",
+    "implicit":"Ask if we can still record the choir with the cameras off.",
+    "contextual":"Could you write back and see if sound alone would be OK?",
+    "paraphrase":"Would capturing just our voices be allowed? Please follow up.",
+    "nearby":[
+      ["Elise Chapel Seating","Ask Elise how many guests the chapel can seat when the organ is in use and both aisles have to be kept clear."],
+      ["Winter Concert Recording","Get prices from Otis for renting microphones for the winter concert if he handles the setup and collection."],
+      ["Chapel Filming Permit","Request a permit from the council to film the chapel exterior for a documentary for the local history society."],
+      ["Elise Summer Concert","Check Elise's availability for the summer concert."],
+      ["Choir Recording Mix","Ask the studio to send the rehearsal mix."],
+      ["Chapel Sound Check","Arrange a time for the engineer to test the speakers."],
+      ["Elise Music Rights","Ask Elise about buying the rights to print the score."],
+      ["Audio Archive Access","Get permission to use the town archive listening room."],
+      ["Concert Video Captions","Ask about subtitles for last year's spring recital."]
+    ]
+  },
+  {
+    "id":"housing", "split":"dev",
+    "context":"Lane is moving to a flat on Rowan Street. The leasing office quoted an extra fee for keeping the greyhound.",
+    "names":["Rowan Pet Deposit", "Moving Day Questions", "Rowan Parking Fee"],
+    "request":"Ask Anita at Rowan Street Rentals to lower my greyhound pet deposit.",
+    "explicit":"Ask Anita whether I can split the Rowan pet deposit over two months.",
+    "implicit":"Can you ask about paying the extra for the dog in two instalments?",
+    "contextual":"Reply and see if they'll take half now and half next month.",
+    "paraphrase":"Write back to the landlord. Could we spread that animal surcharge over two paydays?",
+    "nearby":[
+      ["Rowan Security Deposit","Check with Anita about transferring my security deposit from the previous flat without having to put down the whole amount again."],
+      ["Rowan Pet Policy","Ask Anita which entrance tenants must use to walk dogs once the front gate is locked in the evening."],
+      ["Pet Deposit Refund","Ask the holiday cottage owner to return the damage deposit after checking the cottage was left in good order."],
+      ["Rowan Parking Permit","Get a permit to park the removal van on Rowan Street."],
+      ["Greyhound Adoption Fee","Ask the shelter when adoption fees are due."],
+      ["Anita Lease Renewal","Ask Anita to send renewal dates for the workshop lease."],
+      ["Rowan Moving Costs","Get an estimate for moving the piano to Rowan Street."],
+      ["Dog Boarding Payment","Ask the kennel if I can pay by bank transfer."],
+      ["Rent Payment Schedule","Find out when regular rent falls due after moving."]
+    ]
+  },
+  {
+    "id":"pottery", "split":"dev",
+    "context":"Sasha teaches ceramics. There was a fault in a batch of indigo glaze and the supplier asked for evidence.",
+    "names":["Mira Glaze Fault", "Studio Supplies Followup", "Mira Kiln Repair"],
+    "request":"Ask Mira at Loam to replace the indigo glaze that bubbles after firing.",
+    "explicit":"Reply to Mira about the indigo glaze fault. Ask if photos are enough.",
+    "implicit":"Do they need the bubbly tiles mailed back or will pictures do? Can you check?",
+    "contextual":"Please ask whether a couple of photos will do.",
+    "paraphrase":"Message the vendor again. Would snapshots of those blistered samples suffice?",
+    "nearby":[
+      ["Mira Green Glaze","Ask Mira about the price of forest green glaze in the large tubs we use with the adult class."],
+      ["Indigo Glaze Samples","Ask Pippa at Blue Earth for a sample of their indigo glaze so I can compare it with their deep purple finish."],
+      ["Loam Kiln Fault","Get a technician from Loam to inspect the kiln thermostat that keeps going above the requested temperature."],
+      ["Mira Shipping Damage","Report a broken box of clay tools to Mira."],
+      ["Glaze Firing Chart","Ask Quentin for the temperature chart for white glaze."],
+      ["Tile Photo Session","Arrange photos of the class mosaic tiles for the website."],
+      ["Studio Tile Replacement","Order extra tiles for the studio floor."],
+      ["Mira Class Visit","Invite Mira to a student demonstration."],
+      ["Loam Returns Policy","Ask Loam about returning unused student aprons."]
+    ]
+  },
+  {
+    "id":"cycle", "split":"dev",
+    "context":"Sam commutes by bike. The shop offered a refurbished part for the broken rear hub under warranty.",
+    "names":["Brook Wheel Warranty", "Workshop Parts Query", "Brook Brake Service"],
+    "request":"Send Brook Cycles the receipt to claim the seized rear hub under warranty.",
+    "explicit":"Reply to Brook Cycles on the rear hub warranty. Ask them to supply a new part.",
+    "implicit":"Tell the bike shop I won't take a refurbished hub. Ask for a new one.",
+    "contextual":"Write back and insist on a brand new one.",
+    "paraphrase":"Please decline their secondhand spare and request an unused replacement.",
+    "nearby":[
+      ["Brook Wheel Truing","Book front wheel truing at Brook Cycles for the silver touring bike I use to get to work."],
+      ["Brook Frame Warranty","Check how long Brook covers a cracked frame purchased before the store changed hands last year."],
+      ["Rear Hub Upgrade","Ask Alpine Racing for options to upgrade a racing bike hub without replacing the cassette or changing the spokes."],
+      ["Brook Brake Pads","Order brake pads from Brook Cycles."],
+      ["Cycle Parts Receipt","Request a receipt for a spare chain from Ray."],
+      ["Refurbished Bike Sale","Check if the cooperative has a refurbished bike for my niece."],
+      ["Wheel Delivery Delay","Chase the courier about a missing trailer wheel."],
+      ["Workshop Warranty Terms","Check whether the garden workshop roof is still covered."],
+      ["Brook Rental Deposit","Ask Brook to confirm the return of my rental deposit."]
+    ]
+  },
+  {
+    "id":"library", "split":"dev",
+    "context":"Ari volunteers at a library. We just checked the guest writer's train timetable for the schools programme.",
+    "names":["Idris School Visit", "Library Programme Plans", "Idris Signing Queue"],
+    "request":"Invite Idris Hall to speak to primary pupils at the library on Tuesday morning.",
+    "explicit":"Ask Idris to shift Tuesday's school visit to the afternoon.",
+    "implicit":"Can you write back to the author about seeing the kids after lunch instead?",
+    "contextual":"Tell him the afternoon would work better.",
+    "paraphrase":"Message our guest writer to move his young audience slot later that day.",
+    "nearby":[
+      ["Idris Library Signing","Arrange a book signing with Idris for adult readers on Friday at the main branch near the old station."],
+      ["School Visit Coach","Book transport for the primary pupils on Tuesday and confirm the bus can collect them outside reception."],
+      ["Idris Afternoon Interview","Schedule a phone interview with Idris for a profile of local writers in the weekend newspaper."],
+      ["Library School Loans","Ask the school librarian to return the loan boxes."],
+      ["Author Visit Budget","Get approval from the treasurer for the visiting writers budget."],
+      ["Idris Train Expenses","Ask Idris for a copy of his train receipt."],
+      ["Tuesday Library Hours","Confirm when the library closes on Tuesday."],
+      ["School Lunch Numbers","Ask the caterer for a count of school meals ordered."],
+      ["Pupil Reading Session","Invite Dana to run an evening reading circle for older pupils."]
+    ]
+  },
+  {
+    "id":"garden", "split":"dev",
+    "context":"Nell gardens at an allotment. Her shared water bill looks wrong and a volunteer has offered a meter reading.",
+    "names":["Orchard Water Bill", "Allotment Committee Notes", "Orchard Fence Quote"],
+    "request":"Ask Pam at Orchard Allotments to review my share of the water charge.",
+    "explicit":"Send Pam a follow-up on the Orchard water bill offering a fresh meter reading.",
+    "implicit":"Ask whether a photo of the meter would help dispute my share for watering the beds.",
+    "contextual":"Can you reply and offer to get a new reading?",
+    "paraphrase":"Write back offering proof of actual usage to challenge that inflated invoice.",
+    "nearby":[
+      ["Orchard Water Supply","Tell Pam the leaking communal tap is flooding the path beside the compost heap."],
+      ["Orchard Membership Bill","Ask Pam to correct a duplicate membership fee and roll my credit forward to next year."],
+      ["Household Water Bill","Contact the utility about a high bill at home that includes the period when the building was empty."],
+      ["Garden Meter Repair","Ask a plumber to replace the greenhouse irrigation meter."],
+      ["Pam Seed Exchange","Ask Pam to open the seed exchange early."],
+      ["Orchard Bed Rental","Find out how much another allotment bed costs."],
+      ["Allotment Fence Quote","Ask a contractor for fencing prices."],
+      ["Shared Shed Invoice","Send my contribution for shed repairs to the committee."],
+      ["Meter Reading Reminder","Set a monthly reminder to read my electricity meter."]
+    ]
+  },
+  {
+    "id":"theatre", "split":"dev",
+    "context":"Hugo manages props. The costume house offered a smaller pair for the giant in the pantomime.",
+    "names":["Nora Giant Boots", "Costume Rental Enquiry", "Nora Crown Fitting"],
+    "request":"Email Nora at Stage Loft to reserve oversized boots for the giant costume.",
+    "explicit":"Ask Nora if the giant boots she offered have removable insoles.",
+    "implicit":"Can you ask the costume place if the smaller boots will fit with the insoles taken out?",
+    "contextual":"Write back to see whether those have removable insoles.",
+    "paraphrase":"Please check with wardrobe about lifting out the footbeds for extra space.",
+    "nearby":[
+      ["Nora Giant Coat","Reserve the giant's jacket with Nora and check the length of the sleeves with the cuffs attached."],
+      ["Nora Soldier Boots","Ask Nora about boots for the guards in the opening scene and get a price for a full set of six pairs."],
+      ["Giant Boots Purchase","Ask the director to approve purchasing the old display boots for the foyer before the next school tour."],
+      ["Stage Loft Crown","Arrange pickup of the queen's crown from Stage Loft."],
+      ["Costume Return Date","Confirm the date for returning the dancers' costumes."],
+      ["Nora Fitting Schedule","Ask Nora for fitting slots for the chorus."],
+      ["Actor Shoe Sizes","Get the shoe size list for the understudies."],
+      ["Wardrobe Storage Space","Request storage racks for the dressing rooms."],
+      ["Giant Puppet Repairs","Ask the prop builder to mend the giant puppet."]
+    ]
+  },
+  {
+    "id":"travel", "split":"dev",
+    "context":"Uma is taking her father to the coast. Their overnight train booking currently has two upper bunks.",
+    "names":["Seabird Sleeper Berths", "Coastal Trip Planning", "Seabird Return Tickets"],
+    "request":"Ask Seabird Rail for a lower bunk for Dad on our outbound sleeper.",
+    "explicit":"Reply to Seabird about the sleeper berths and offer to pay for a lower bunk.",
+    "implicit":"Ask how much they'd charge so Dad doesn't have to go up the ladder on the way there.",
+    "contextual":"Write back and see how much it would cost to change just his.",
+    "paraphrase":"Please enquire again about the surcharge for moving my father closer to floor level.",
+    "nearby":[
+      ["Seabird Return Berths","Confirm the sleeper arrangements on the return journey and make sure the two reserved places are in the same compartment."],
+      ["Seabird Sleeper Meals","Request vegetarian meals for the overnight train for both adults travelling in our compartment."],
+      ["Harbour Cabin Bunks","Ask the hostel about booking lower bunks for three students travelling with heavy climbing equipment."],
+      ["Seabird Fare Credit","Request credit for a cancelled journey last spring."],
+      ["Dad Station Assistance","Arrange wheelchair assistance at the station for Dad."],
+      ["Seabird Luggage Limit","Check what Seabird charges for a second bag."],
+      ["Coastal Train Times","Get the timetable for local trains along the coast."],
+      ["Sleeper Car Photos","Ask a travel writer to share a photo of a vintage sleeper car."],
+      ["Dad Hotel Lift","Check whether the hotel lift reaches Dad's floor."]
+    ]
+  },
+  {
+    "id":"kitchen", "split":"dev",
+    "context":"Sol runs a supper club. We discussed the cook's suggestion to swap oat milk into dessert for a guest.",
+    "names":["Anya Pudding Allergy", "Supper Menu Changes", "Anya Seating Plan"],
+    "request":"Ask Anya to make a dairy-free rice pudding for our Friday guest.",
+    "explicit":"Reply to Anya on the pudding allergy thread and ask her to use coconut instead of oat milk.",
+    "implicit":"Could you tell the cook to go with coconut for the dairy-free dessert?",
+    "contextual":"Reply that coconut would be better for her.",
+    "paraphrase":"Message our chef again. Could she substitute coconut for oats in the sweet course?",
+    "nearby":[
+      ["Anya Starter Allergy","Tell Anya about a shellfish allergy for Saturday's starter and ask her to check the stock contains no seafood."],
+      ["Friday Pudding Portions","Check how many regular puddings the Friday guests ordered so I can set the right number of places."],
+      ["Dairy Free Drinks","Ask the bar supplier about alternatives to dairy cream that can be served with the after-dinner coffee."],
+      ["Anya Seating Chart","Send Anya the revised seating layout for the supper."],
+      ["Coconut Milk Order","Order coconut milk for Sunday's curry from the wholesaler."],
+      ["Rice Pudding Recipe","Ask my uncle for his family recipe for rice pudding."],
+      ["Guest Ingredient List","Ask the caterer for ingredients in the birthday cake."],
+      ["Supper Club Refund","Refund a guest who cancelled last week."],
+      ["Anya Oat Delivery","Ask Anya to sign for the breakfast cereal delivery."]
+    ]
+  },
+  {
+    "id":"print", "split":"dev",
+    "context":"Bea illustrates trail maps. The publisher sent a revised proof of the ridge path with the key in the margin.",
+    "names":["Ridge Map Proof", "Publisher Revision Notes", "Ridge Poster Order"],
+    "request":"Ask Ellis at Bracken Press to correct the public footpath symbol in the ridge map legend.",
+    "explicit":"Reply to Ellis on the ridge map proof. The legend still has the wrong path symbol.",
+    "implicit":"Tell the printer the dotted trail is still labelled wrong in the key.",
+    "contextual":"Reply that the symbol is still wrong.",
+    "paraphrase":"Write back. Their explanatory box continues to misidentify the walking route.",
+    "nearby":[
+      ["Ridge Map Invoice","Ask Ellis to issue an invoice for the ridge map with the county office named as the customer instead of my studio."],
+      ["Valley Map Proof","Ask Ellis to fix the river symbol on the valley map proof and send a fresh copy for approval."],
+      ["Ridge Poster Proof","Approve the ridge photo on the hiking poster once the photographer has signed off on the final crop."],
+      ["Bracken Press Delivery","Check when Bracken Press will deliver the brochures."],
+      ["Ellis Trail Photos","Ask Ellis for photographs of the coastal path."],
+      ["Map Legend Translation","Ask Jules to translate the harbour chart legend."],
+      ["Footpath Sign Error","Report a misleading footpath sign to the council."],
+      ["Printer Ink Order","Order dotted pattern test sheets and black ink."],
+      ["Ridge Trail Closure","Check whether the ranger has reopened the ridge trail."]
+    ]
+  },
+  {
+    "id":"storage", "split":"dev",
+    "context":"Ken restores furniture. His storage unit needs to be emptied and the company offered one extra week.",
+    "names":["Haven Unit Extension", "Lease End Details", "Haven Van Hire"],
+    "request":"Request extra time from Haven Storage to move my oak wardrobes out.",
+    "explicit":"Reply to Haven Storage asking for a two-week extension on the unit.",
+    "implicit":"Can you ask for a fortnight instead to get the wardrobes out?",
+    "contextual":"Write back and ask if they'll stretch it to two weeks.",
+    "paraphrase":"Follow up requesting fourteen more days to clear that rented space.",
+    "nearby":[
+      ["Haven Unit Access","Ask Haven for a gate code for the storage unit so the cleaners can bring their equipment through on Saturday."],
+      ["Haven Van Extension","Ask to keep the hired van for another day while the main road is closed for repairs."],
+      ["Studio Lease Extension","Ask the studio landlord to extend my workshop tenancy until the new building has passed its final safety checks."],
+      ["Haven Storage Invoice","Request an itemised invoice for the last storage payment."],
+      ["Oak Wardrobe Delivery","Check when a customer can receive an oak wardrobe."],
+      ["Furniture Clearance Sale","Ask the market organiser for a clearance stall."],
+      ["Haven Move Insurance","Check what the removal insurance covers in transit."],
+      ["Unit Door Lock","Request a replacement lock for the garden shed."],
+      ["Extra Storage Quote","Ask Peak Warehousing for a quote on extra stock space."]
+    ]
+  },
+  {
+    "id":"sailing", "split":"dev",
+    "context":"Val is new to sailing. She wants a private lesson in handling a boat at the marina and has never contacted Finn at Reach Sailing.",
+    "names":[], "request":"",
+    "explicit":"Email Finn at Reach Sailing to ask for a private docking lesson.",
+    "implicit":"Can you ask Finn what he charges to teach me to dock a boat one on one?",
+    "contextual":"Can you email Finn for a price on that lesson?",
+    "paraphrase":"Write to Finn about individual tuition on bringing a vessel alongside.",
+    "nearby":[
+      ["Holt Sailing Races","Ask Holt for last season's race standings."],
+      ["Cove Club Dues","Check the annual club subscription at Cove."],
+      ["Quay Dock Repairs","Ask the quay manager about the broken board on our mooring."],
+      ["Marina Boat Hire","Get a rental price for a rowing boat."],
+      ["Sailing Lesson Gift","Arrange a group navigation class for my cousins at Lake Wind."],
+      ["Dock Gate Access","Ask security to activate my key card."],
+      ["Private Boat Insurance","Get a quote to insure my dinghy."],
+      ["Marina Safety Jackets","Check which life jackets the marina stocks."],
+      ["Marina Parking Pass","Apply for a summer parking pass."]
+    ]
+  },
+  {
+    "id":"laptop", "split":"dev",
+    "context":"Noel wants to donate a spare laptop to the refugee centre. There has been no contact with the centre yet.",
+    "names":[], "request":"",
+    "explicit":"Email the refugee centre to ask if they take used laptops.",
+    "implicit":"Could you check with the centre whether my old laptop would be useful for a family?",
+    "contextual":"Please write to them to see if they want it.",
+    "paraphrase":"Send an enquiry about offering this secondhand computer to the resettlement programme.",
+    "nearby":[
+      ["Laptop Battery Repair","Book a repair for my work laptop."],
+      ["Refugee Centre Newsletter","Find the centre's public newsletter in my inbox."],
+      ["Used Laptop Purchase","Ask a dealer for a quote on a used laptop."],
+      ["Computer Donation Receipt","Get the tax receipt for desktop monitors donated to school."],
+      ["Centre Volunteer Schedule","Check my volunteer shift at the swimming centre."],
+      ["Family Laptop Setup","Ask my brother to set up our family laptop."],
+      ["Refugee Fund Pledge","Renew my monthly gift to the national refugee fund."],
+      ["Laptop Bag Return","Arrange a return for the wrong laptop bag."],
+      ["Community Computer Class","Register for a computer class at the civic hall."]
+    ]
+  },
+  {
+    "id":"orchid", "split":"dev",
+    "context":"Farah has just bought a rare orchid. It needs a weekly soak every Sunday morning.",
+    "names":[], "request":"",
+    "explicit":"Set a reminder for Sunday mornings at nine to soak the orchid.",
+    "implicit":"Remind me once a week to give the new plant a bath. Sundays at 9am please.",
+    "contextual":"Could you remind me to do that every Sunday at nine?",
+    "paraphrase":"Ping me at 9am each Sunday so I can water my new flower.",
+    "nearby":[
+      ["Orchid Shop Receipt","Look up the email receipt from the orchid shop."],
+      ["Sunday Laundry Reminder","Remind me to hang up the washing on Sundays."],
+      ["Garden Watering Rota","Arrange watering of the school vegetable garden."],
+      ["Plant Food Order","Order plant food for the balcony tomatoes."],
+      ["Orchid Society Membership","Check the cost to join the orchid society."],
+      ["Sunday Morning Walk","Invite the hiking club on a morning walk."],
+      ["Bath Repair Booking","Chase a plumber about the upstairs bathtub."],
+      ["Weekly Plant Delivery","Check the delivery day for the office flowers."],
+      ["Orchid Pot Refund","Ask about returning a chipped ceramic pot."]
+    ]
+  },
+  {
+    "id":"quilt", "split":"test",
+    "context":"Ada is organising a quilt exhibition. The museum suggested displaying her grandmother's piece flat.",
+    "names":["Riverside Quilt Display", "Museum Exhibit Logistics", "Riverside Banner Hanging"],
+    "request":"Ask Leah at Riverside Museum to approve a wall mounting for my grandmother's patchwork quilt.",
+    "explicit":"Reply to Leah on the Riverside quilt display thread and accept a flat case.",
+    "implicit":"Tell the museum Grandma's patchwork can lie flat behind glass.",
+    "contextual":"Write back to accept their suggestion.",
+    "paraphrase":"Let the curator know I'm happy with a horizontal showcase for our family heirloom.",
+    "nearby":[
+      ["Riverside Quilt Insurance","Get insurance terms for the quilt loan at Riverside covering transport as well as the time on display."],
+      ["Riverside Banner Display","Ask Leah to display the sponsor banner in the lobby above the stairs where visitors queue for the cloakroom."],
+      ["Leah Quilt Workshop","Invite Leah to teach a patchwork class for the local sewing club at their next evening meeting."],
+      ["Museum Glass Repair","Report a cracked window to the museum."],
+      ["Grandma Quilt Photos","Ask my cousin for photographs of Grandma sewing."],
+      ["Patchwork Display Stand","Order a stand for books at the patchwork fair."],
+      ["Museum Loan Extension","Renew the loan of a carved chair."],
+      ["Flat Case Delivery","Order a travel case for the camera."],
+      ["Riverside Fabric Samples","Request spare fabric for a school demonstration."]
+    ]
+  },
+  {
+    "id":"astronomy", "split":"test",
+    "context":"Pavel leads an astronomy club. The observatory offered the school group a cloudy-night alternative in the dome.",
+    "names":["Orion Cloud Backup", "School Trip Options", "Orion Bus Booking"],
+    "request":"Ask Lin at Orion Observatory for a fallback plan if clouds block the eclipse during our school visit.",
+    "explicit":"Reply to Lin at Orion asking if the cloudy-night backup is included in admission.",
+    "implicit":"Ask if the planetarium show costs extra when we can't see the eclipse.",
+    "contextual":"Can you write back to check if that's included?",
+    "paraphrase":"Follow up about any additional fee for the indoor substitute in bad weather.",
+    "nearby":[
+      ["Orion Admission Payment","Pay for two adult tickets to the public lecture and check whether we need to collect the tickets from reception in person."],
+      ["Orion Dome Repairs","Ask Lin about the reopening after repairs and whether school groups can use the side entrance while the main door is closed."],
+      ["Eclipse Viewing Glasses","Order solar viewing glasses for delivery to the school science department before the end of term."],
+      ["School Backup Transport","Book taxis in case the coach breaks down."],
+      ["Planetarium Show Times","Get the programme for the downtown planetarium."],
+      ["Lin Club Talk","Invite Lin to speak at the club dinner."],
+      ["Orion Visit Parking","Reserve a coach space at Orion."],
+      ["Cloud Storage Backup","Renew the club photo storage plan."],
+      ["Observatory Membership Fee","Ask for student membership rates."]
+    ]
+  },
+  {
+    "id":"market", "split":"test",
+    "context":"Inez sells preserves. The market manager proposed moving the jam stall away from the entrance.",
+    "names":["Harbour Stall Move", "Market Weekend Plans", "Harbour Stall Licence"],
+    "request":"Ask Cora at Harbour Market to find a shaded pitch for the jam stall.",
+    "explicit":"Reply to Cora about moving the jam stall at Harbour. Ask whether the new spot has a canopy.",
+    "implicit":"Can you check if the new place for my preserves will be under cover?",
+    "contextual":"Write back and see if that spot is covered.",
+    "paraphrase":"Check with the organiser whether there's an awning over the suggested location.",
+    "nearby":[
+      ["Harbour Pitch Payment","Confirm the weekend fee with Cora and check whether the council discount still applies this year."],
+      ["Cora Stall Licence","Renew the trading licence with Cora using the current registration details and the certificate from the council."],
+      ["Jam Stall Canopy","Get a quote for buying a portable canopy in case I take a second stall at a different market."],
+      ["Harbour Market Hours","Check holiday opening hours."],
+      ["Jam Jar Delivery","Chase the supplier for glass jars."],
+      ["Stall Move Helpers","Ask cousins to help carry folding tables."],
+      ["Preserves Display Case","Request a price for a display cabinet."],
+      ["Cora Parking Spot","Ask for parking near the loading gate."],
+      ["Harbour Shade Trees","Contact the council about tree planting at the marina."]
+    ]
+  },
+  {
+    "id":"rowing", "split":"test",
+    "context":"Kit coaches juniors. The squad's boat came back from the regatta with a split underneath.",
+    "names":["Otter Hull Repair", "Squad Equipment Issues", "Otter Oar Replacement"],
+    "request":"Request an estimate from Jude at Otter Works for fixing our junior racing shell's cracked hull.",
+    "explicit":"Reply to Jude on the Otter hull repair and ask if they can finish by Friday.",
+    "implicit":"Check if the boatyard can patch the juniors' boat before the weekend.",
+    "contextual":"Please write back and ask whether Friday is possible.",
+    "paraphrase":"Follow up on getting that split sealed by week's end.",
+    "nearby":[
+      ["Otter Oar Repair","Send Jude the snapped blade for repair before the junior team leaves for the training camp by the lake."],
+      ["Otter Hull Polish","Book waxing for the senior racing shell ahead of its first outing at the regional championships this season."],
+      ["Hull Repair Insurance","Contact our insurer about a split canoe that was damaged while we were carrying it down to the water."],
+      ["Junior Squad Regatta","Ask for the junior race results."],
+      ["Jude Boat Transport","Ask Jude to transport a borrowed double."],
+      ["Racing Shell Purchase","Look for a new shell for the masters."],
+      ["Otter Weekend Hours","Check weekend opening times for the shop."],
+      ["Boatyard Patch Kit","Order a puncture kit for the rescue launch."],
+      ["Junior Boat Storage","Request a rack for the junior training boat."]
+    ]
+  },
+  {
+    "id":"taxi", "split":"test",
+    "context":"Ruth's sister arrives at the airport tomorrow at noon. Ruth wants to arrange a car to meet her and plans to try Fern Taxis for the first time.",
+    "names":[], "request":"",
+    "explicit":"Ask Fern Taxis for a quote to collect my sister from the airport tomorrow at noon.",
+    "implicit":"Can you message Fern for a price on an airport pickup for my sister tomorrow at twelve?",
+    "contextual":"Please email Fern and get a price to collect her.",
+    "paraphrase":"Find out what Fern charges to meet my sibling at arrivals around midday tomorrow.",
+    "nearby":[
+      ["Elm Taxi Receipt","Ask Elm for a receipt for last week's journey."],
+      ["Airport Pickup Permit","Check the rules for friends waiting outside arrivals."],
+      ["Sister Flight Details","Look up the arrival terminal for my sister."],
+      ["Ash Station Pickup","Book Ash to collect my parents from the station next month."],
+      ["Airport Taxi Refund","Claim a refund for a missed airport ride last December."],
+      ["Birch Airport Dropoff","Ask Birch to take my colleague to departures on Monday."],
+      ["Sister Car Rental","Find the old rental agreement for my sister."],
+      ["Noon Airport Shuttle","Ask the hotel about the shuttle at the conference."],
+      ["Elm Luggage Policy","Check whether Elm accepts folded bicycles."]
+    ]
+  }
+]

@@ -34,6 +34,10 @@ __pycache__/
 server/data/
 data/
 
+# Overload benchmark runs
+evals/results/overload/
+evals/results/**/*.pending
+
 # Python virtual environment
 server/venv/
 
