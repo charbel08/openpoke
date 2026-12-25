@@ -1,0 +1,289 @@
+"""Every paid request goes through here: OpenPoke's own, and the ones that write and check messages.
+
+OpenPoke speaks OpenRouter's format, so each request is translated for Anthropic's API and the answer translated back.
+The words the model reads stay the same. Only the second checker, which is not a Claude model, goes through OpenRouter.
+A shared ledger refuses any request that could pass the spending cap.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import os
+import re
+import uuid
+from pathlib import Path
+from typing import Any, Callable, Optional
+
+import httpx
+
+HAIKU, SONNET, OTHER = "claude-haiku-5-5", "claude-sonnet-5", "openai/gpt-5.6-luna-pro"
+ANTHROPIC, OPENROUTER = "https://api.anthropic.com/v1/messages", "https://openrouter.ai/api/v1/chat/completions"
+MAX_TOKENS = 8_000  # room for thinking. OpenPoke sets no limit, but Anthropic's API needs one
+RETRY = {429, 500, 502, 503, 504, 529}  # refused before any work was done, so not charged
+
+# Dollars per million tokens: input, cache write (5 minutes), cache read, output. Read from the price pages of Anthropic
+# and OpenRouter on 25 December 2026. Haiku costs five times as much for a prompt over 100,000 tokens.
+PRICES = {HAIKU: (0.10, 0.125, 0.01, 0.50), SONNET: (2.00, 2.50, 0.20, 10.00), OTHER: (0.20, 0.25, 0.02, 1.20)}
+
+
+def price(model: str, usage: dict) -> float:
+    fresh, written = usage["input_tokens"], usage.get("cache_creation_input_tokens") or 0
+    read, rates = usage.get("cache_read_input_tokens") or 0, PRICES[model]
+    long = 5 if model == HAIKU and fresh + written + read > 100_000 else 1
+    return long * sum(n * rate for n, rate in zip((fresh, written, read, usage["output_tokens"]), rates)) / 1e6
+
+
+def most(model: str, body: dict) -> float:
+    """The most one request could cost: nothing reused, a token per 1.5 characters (2.2 is normal), a full answer."""
+    size = int(len(json.dumps(body, ensure_ascii=False)) / 1.5)
+    return price(model, {"input_tokens": 0, "cache_creation_input_tokens": size, "output_tokens": body["max_tokens"]})
+
+
+# -- The ledger --
+
+
+class OverBudget(RuntimeError):
+    pass
+
+
+class NotCharged(RuntimeError):
+    pass
+
+
+class Ledger:
+    """One file for all spending. A request is written down at the most it could cost before it is sent, and at its real
+    cost afterwards. If the computer stops in between, the higher number stands."""
+
+    def __init__(self, path: Path, cap: float, total: Any):
+        self.path, self.cap, self.total = path, cap, total  # total is shared by every process
+
+    @staticmethod
+    def spent(path: Path) -> float:
+        entries: dict[str, float] = {}
+        for line in path.read_text().splitlines() if path.exists() else []:
+            row = json.loads(line)
+            entries[row["id"]] = row["cost"]
+        return sum(entries.values())
+
+    def _write(self, row: dict) -> None:
+        with self.path.open("a") as file:
+            file.write(json.dumps(row) + "\n")
+
+    def reserve(self, bound: float, model: str) -> str:
+        with self.total.get_lock():
+            if self.total.value + bound > self.cap:
+                raise OverBudget(f"${self.total.value:.2f} of ${self.cap:.2f} is spent or set aside")
+            self.total.value += bound
+            request = uuid.uuid4().hex[:12]
+            self._write({"id": request, "model": model, "cost": bound, "sent": True})
+        return request
+
+    def settle(self, request: str, bound: float, cost: float, model: str, usage: dict) -> None:
+        with self.total.get_lock():
+            self.total.value += cost - bound
+            self._write({"id": request, "model": model, "cost": cost, **usage})
+
+
+# -- Translating --
+
+
+def _marked(text: str) -> dict:
+    return {"type": "text", "text": text, "cache_control": {"type": "ephemeral"}}
+
+
+def _pieces(text: str) -> list[dict]:
+    """Cut Poke's page where repeated text ends, so that text costs a tenth the next time. Not a character is changed.
+
+    The conversation is cut every ten lines, so a longer one can reuse a shorter one. The list is only worth marking
+    when other requests show the same one.
+    """
+    conversation, end, rest = text.partition("</conversation_history>")
+    if not end:
+        return [{"type": "text", "text": text}]
+    lines = conversation.splitlines(keepends=True)
+    tens = ["".join(lines[n : n + 10]) for n in range(0, len(lines), 10)]
+    parts = [{"type": "text", "text": ten} for ten in tens[:-1]]
+    if parts:
+        parts[-1] = _marked(parts[-1]["text"])
+    parts.append(_marked(tens[-1] + end))
+    names, end, message = rest.partition("</active_agents>")
+    if end and Line.same_list:
+        return [*parts, _marked(names + end), {"type": "text", "text": message}]
+    return [*parts, {"type": "text", "text": rest}]
+
+
+def to_anthropic(payload: dict) -> dict:
+    system, messages = [], []
+    for message in payload["messages"]:
+        role, content = message["role"], message.get("content") or ""
+        if role == "system":
+            system.append(_marked(content))
+            continue
+        if role == "tool":
+            role, blocks = "user", [{"type": "tool_result", "tool_use_id": message["tool_call_id"], "content": content}]
+        elif role == "assistant":
+            blocks = [{"type": "text", "text": content}] if content.strip() else []
+            blocks += [
+                {
+                    "type": "tool_use",
+                    "id": call["id"],
+                    "name": call["function"]["name"],
+                    "input": json.loads(call["function"]["arguments"] or "{}"),
+                }
+                for call in message.get("tool_calls", [])
+            ]
+        else:
+            blocks = _pieces(content)
+        if messages and messages[-1]["role"] == role:
+            messages[-1]["content"] += blocks  # the results of one reply's tools go back together
+        else:
+            messages.append({"role": role, "content": blocks})
+    body = {"model": payload["model"], "max_tokens": payload.get("max_tokens", MAX_TOKENS), "messages": messages}
+    if system:
+        body["system"] = system
+    if payload.get("tools"):
+        body["tools"] = [
+            {
+                "name": t["function"]["name"],
+                "description": t["function"]["description"],
+                "input_schema": t["function"]["parameters"],
+            }
+            for t in payload["tools"]
+        ]
+    if payload.get("schema"):
+        body["output_config"] = {"format": {"type": "json_schema", "schema": payload["schema"]}}
+    return body
+
+
+def to_openrouter(payload: dict) -> dict:
+    return {
+        "model": payload["model"],
+        "messages": payload["messages"],
+        "max_tokens": payload["max_tokens"],
+        "response_format": {
+            "type": "json_schema",
+            "json_schema": {"name": "answer", "strict": True, "schema": payload["schema"]},
+        },
+    }
+
+
+def _openrouter_usage(usage: dict) -> dict:
+    cached = (usage.get("prompt_tokens_details") or {}).get("cached_tokens") or 0
+    return {
+        "input_tokens": usage["prompt_tokens"] - cached,
+        "cache_read_input_tokens": cached,
+        "output_tokens": usage["completion_tokens"],
+    }
+
+
+def from_anthropic(answer: dict) -> dict:
+    if answer["stop_reason"] not in ("end_turn", "tool_use"):
+        raise RuntimeError(f"the model stopped early: {answer['stop_reason']}")
+    text = "".join(b["text"] for b in answer["content"] if b["type"] == "text")
+    calls = [
+        {"id": b["id"], "type": "function", "function": {"name": b["name"], "arguments": json.dumps(b["input"])}}
+        for b in answer["content"]
+        if b["type"] == "tool_use"
+    ]
+    return {
+        "choices": [{"message": {"role": "assistant", "content": text, **({"tool_calls": calls} if calls else {})}}]
+    }
+
+
+# -- Sending --
+
+
+class Line:
+    """This process's connection: the ledger, what the current job has used, and a stand-in for rehearsals."""
+
+    ledger: Optional[Ledger] = None
+    rehearse: Optional[Callable[[dict], dict]] = None
+    same_list = False  # whether other requests show the same list of workers
+    used: dict = {}
+    failed: Optional[str] = None
+
+    @classmethod
+    def reset(cls) -> None:
+        cls.same_list = False
+        cls.used, cls.failed = {"calls": 0, "cost": 0.0, "input": 0, "cached": 0, "output": 0}, None
+
+
+def key_name(model: str) -> str:
+    return "OPENROUTER_API_KEY" if model == OTHER else "ANTHROPIC_API_KEY"
+
+
+async def _post(client: httpx.AsyncClient, model: str, body: dict) -> dict:
+    key = os.environ[key_name(model)]
+    url, headers = (
+        (OPENROUTER, {"authorization": f"Bearer {key}"})
+        if model == OTHER
+        else (ANTHROPIC, {"x-api-key": key, "anthropic-version": "2023-06-01"})
+    )
+    for wait in (2, 5, 15, 30, 60, None):
+        response = await httpx.AsyncClient.send(
+            client, client.build_request("POST", url, json=body, timeout=600, headers=headers)
+        )
+        if response.status_code not in RETRY or wait is None:
+            break
+        await asyncio.sleep(max(wait, float(response.headers.get("retry-after") or 0)))
+    if response.is_error:
+        detail = re.sub(r"\s+", " ", response.text)[:300]
+        raise NotCharged(f"The provider refused the request ({response.status_code}): {detail}")
+    return response.json()
+
+
+async def send(client: httpx.AsyncClient, payload: dict) -> dict:
+    """One paid request, in OpenRouter's format on both sides."""
+    model = payload["model"]
+    direct = model == OTHER and not Line.rehearse  # already in the right format
+    body = to_openrouter(payload) if direct else to_anthropic(payload)
+    bound = most(model, body)
+    try:
+        request = Line.ledger.reserve(bound, model)
+        try:
+            answer = Line.rehearse(body) if Line.rehearse else await _post(client, model, body)
+        except NotCharged:
+            Line.ledger.settle(request, bound, 0.0, model, {})
+            raise
+        usage = _openrouter_usage(answer["usage"]) if direct else answer["usage"]
+        cost = answer["usage"]["cost"] if direct else price(model, usage)
+        counts = {
+            "input": usage["input_tokens"]
+            + (usage.get("cache_creation_input_tokens") or 0)
+            + (usage.get("cache_read_input_tokens") or 0),
+            "cached": usage.get("cache_read_input_tokens") or 0,
+            "output": usage["output_tokens"],
+        }
+        Line.ledger.settle(request, bound, cost, model, counts)
+        for key, value in {"calls": 1, "cost": cost, **counts}.items():
+            Line.used[key] += value
+        return answer if direct else from_anthropic(answer)
+    except Exception as exc:
+        Line.failed = f"{type(exc).__name__}: {exc}"  # OpenPoke hides errors, so keep it for the results
+        raise
+
+
+class Client(httpx.AsyncClient):
+    """OpenPoke sends every request through httpx.AsyncClient, so this one takes its place."""
+
+    async def post(self, url: Any, *, json: dict, **_: Any) -> httpx.Response:
+        return httpx.Response(200, json=await send(self, json), request=httpx.Request("POST", url))
+
+
+def ask(model: str, system: str, text: str, schema: dict, max_tokens: int = 24_000) -> dict:
+    """A question of our own, answered as JSON that fits the schema."""
+
+    async def go() -> dict:
+        async with Client() as client:
+            return await send(
+                client,
+                {
+                    "model": model,
+                    "schema": schema,
+                    "max_tokens": max_tokens,
+                    "messages": [{"role": "system", "content": system}, {"role": "user", "content": text}],
+                },
+            )
+
+    return json.loads(asyncio.run(go())["choices"][0]["message"]["content"])

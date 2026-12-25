@@ -1,0 +1,122 @@
+# Every kind of topic a simulated person can bring up: job | who handles it | things
+# {thing}, {place}, {person}, {child}, {pet}, {work} and {supply} are filled in for each person. A kind is skipped if they
+# have no child or pet. "Who" is the last word of a made-up firm ("Heating" gives "Harlow Heating"), "friend" for a named
+# person, or "nobody" for a reminder. Two kinds with the same "who" can end up with the same firm, as in real life.
+get the {thing} at {place} repaired | Heating | boiler, shower, radiator in the hall, hot water tap, towel rail, thermostat
+get the {thing} at {place} repaired | Appliance Repairs | washing machine, dishwasher, oven, fridge, tumble dryer, extractor fan, hob, freezer
+get someone to look at the {thing} at {place} | Building Services | damp patch, leaking roof, cracked ceiling, loose banister, broken gutter, sticking front door, draughty window, squeaky floorboards, crumbling step, wonky fence
+get a quote to {thing} at {place} | Decorators | paint the hallway, wallpaper the back room, repaint the window frames, sand the floors, tile the bathroom, plaster the ceiling
+get the {thing} cleaned at {place} | Cleaning | carpets, windows, oven, gutters, sofa, chimney, patio, curtains, mattress, blinds
+have the {thing} at {place} | Gardens | hedge trimmed, old tree cut down, lawn reseeded, fence replaced, ivy removed, flower beds dug over, tree stump taken out
+get the {thing} at {place} checked | Electrical | fuse box, outside lights, burglar alarm, smoke alarms, sockets, doorbell, storage heater
+get new keys or locks: {thing}, {place} | Locksmiths | spare front door key, lock on the back door, window locks, letterbox lock, padlock without a key
+arrange pest control for {thing} at {place} | Pest Control | mice, a wasps' nest, ants, moths, pigeons, rats by the bins
+query the {thing} for {place} | Energy | last bill, meter reading, direct debit, smart meter that stopped working, final bill, refund they promised
+complain about {thing} at {place} | Broadband | the internet dropping out, the slow speed, a missed engineer visit, the wrong bill, the router they sent, a price rise
+ask the council about {thing} near {place} | Council | missed bin collections, a pothole, a broken street light, a parking permit, a fallen tree, the noise at night, a dropped kerb, a skip licence, bulky waste
+sort out insurance for {thing} | Insurance | the house contents, the car, a bicycle, a phone, the holiday, a stolen bag, a water leak claim, a scratched car claim, jewellery, dental cover
+get a refund for {thing} | Stores | trainers that split, a kettle that leaks, the wrong size coat, a broken suitcase, headphones that crackle, a lamp that never worked, a jumper that shrank, a chipped mirror, a faulty toaster, sunglasses, a drill, a raincoat
+chase the delivery of {thing} | Home | a bookcase, a mattress, a coffee table, garden chairs, a wardrobe, curtains, a desk, a rug, a set of pans, a floor lamp, a bed frame, dining chairs, a barbecue, a mirror
+swap {thing} for another size or colour | Clothing | a blue dress, walking boots, a wool coat, swimming trunks, a suit jacket, slippers, a waterproof jacket, jeans, a party shirt, gloves
+ask whether they have {thing} in stock | Hardware | a tall ladder, wood stain, a paddling pool, shelf brackets, a dehumidifier, a wheelbarrow, picture hooks, a pressure washer, snow shovels, a bird feeder
+cancel {thing} | Subscriptions | the film streaming, the meal kits, the wine box, a magazine, the coffee deliveries, a language app, the razor blades, the gardening monthly, cloud storage, the audiobook plan, the snack box, a dating app
+book a {thing} for {person} | Dental | check-up, hygienist visit, filling, brace fitting, crown, emergency appointment
+book an {thing} for {person} | Opticians | eye test, appointment for new glasses, urgent look at a sore eye, contact lens fitting
+book {thing} for {person} | Surgery | a blood test, a flu jab, a repeat prescription, a blood pressure check, travel jabs, a hearing check, a chat about sleeping badly, a referral letter, a sick note, a mole check
+book {thing} for {person} | Physio | a first session for a bad back, a knee assessment, a sports massage, help with a stiff neck, an ankle check, shoulder exercises
+book a {thing} for {person} | Hair | haircut, colour appointment, wedding hairdo, beard trim, scalp treatment, fringe trim
+sign {person} up for {thing} | Leisure | swimming lessons, a beginners' yoga class, a spin class, badminton, a climbing taster, dance classes, tai chi, judo
+sign {person} up for {thing} | College | evening Spanish, a first aid course, a cookery course, life drawing, a sewing class, guitar lessons, a photography course, pottery, creative writing
+find out about {thing} for {child} | Primary School | a lost jumper, the packed lunch rules, the trip money, a spelling test, the nativity costume, after-school club, a nut allergy form, the sports day time, a bully, a music lesson
+ask about {thing} for {child} | Clubs | football trials, a scout camp, a holiday club, a chess club place, trampoline lessons, a birthday party, a drama group, a kayaking day
+plan {thing} for {person} | Events | a surprise party, a birthday lunch, a leaving do, a picnic, an anniversary dinner, a games night
+order {thing} for {person} | Gifts | a birthday present, an engraved watch, a photo book, a hamper, a personalised mug, a jigsaw, a scarf, a get-well box, a thank-you gift
+order {thing} | Bakery | a birthday cake, two dozen cupcakes, gluten-free bread, a tower of pastries, a cake shaped like a train, sourdough for Saturday, a lemon tart, mince pies
+book a table for {thing} | Kitchen | a birthday dinner, Sunday lunch, a quick lunch before the theatre, a big family meal, a first date, an early supper, brunch with friends, a work lunch, a farewell meal, a vegan dinner
+get tickets for {thing} | Box Office | the comedy night, a ballet, a jazz concert, the musical, a film festival, a magic show, the pantomime, a chess final, the opera, a poetry reading, a folk concert, a science talk
+sort out train travel to {thing} | Rail | York, Bristol, Glasgow, Cardiff, Norwich, Brighton, Newcastle, Exeter, Penzance, Oxford, Bath, Liverpool, Inverness, Whitby
+change or query a flight to {thing} | Air | Rome, Berlin, Porto, Athens, Dublin, Oslo, Geneva, Malaga, Prague, Reykjavik, Istanbul, Nice, Vienna, Copenhagen
+ask about a room in {thing} | Hotel | Whitby, St Ives, Edinburgh, Paris, Amsterdam, Keswick, Bruges, Bath, Seville, Lyon, Galway, Ghent, Skye, Lake Como
+hire a {thing} | Hire | van for a weekend, car for the airport, carpet cleaner, marquee, cement mixer, bouncy castle, floor sander, chainsaw, roof box, set of fancy dress costumes, trailer, canoe
+get the car's {thing} sorted | Garage | front tyres, service, failed MOT, windscreen chip, brakes, air con, flat battery, dented door, strange rattle, warning light, exhaust, wipers
+appeal or pay {thing} | Parking | a fine from the station, a fine outside the hospital, a clamping charge, a bus lane fine, a ticket from the supermarket, a permit that ran out
+get {thing} for {pet} | Vets | a check-up, the yearly jabs, worming tablets, something for itching, a claw trim, a weigh-in, a look at a limp
+arrange {thing} for {pet} | Pet Care | someone to look in at Easter, a week's boarding in August, a carrier, a new bed, a special diet, a sitter for a wedding day
+sort out {thing} | Bank | a card that was swallowed, a payment I don't recognise, a new savings account, a lost PIN, an overdraft fee, a cheque that bounced, a transfer that went missing, a bigger card limit, a joint account
+sort out {thing} | Passport Office | a renewal, a child's first passport, a name change, a lost passport, a damaged passport, a fast-track slot
+ask about {thing} | Accountants | the tax return, a tax code that looks wrong, a pension letter, expenses for last year, a late filing notice, a payslip, home office costs, gift tax
+ask about {thing} | Solicitors | a will, the house deeds, a boundary dispute, power of attorney, a tenancy agreement, a letter from a debt firm, a name on the title, probate
+report lost {thing} | Lost Property | glasses on the train, an umbrella on the bus, a child's bear at the café, a wallet at the cinema, a laptop charger on the plane, a scarf at the museum, house keys at the pool, a hat on the ferry, a ring at the spa
+get {thing} printed | Print | holiday photos, invitations, a poster for the kitchen, a calendar, business cards, a big canvas, name labels, a banner
+get the {thing} fixed | Electronics | laptop screen, phone battery, tablet, games console, camera, printer, television, smart watch, record player, e-reader
+get {thing} mended or altered | Tailors | a winter coat, a torn suit, wedding trousers, a zip on a bag, curtains that are too long, a school blazer, a silk dress, leather shoes
+give away or sell {thing} | Auctions | an old piano, a stamp collection, a dining table, a painting, a bicycle, a box of records, a pram, a silver teapot, a sewing machine
+offer help with {thing} | Charity | the food collection, a sponsored walk, the soup run, the tree planting, a coat drive, the charity shop, a blood drive, the beach clean
+borrow or return {thing} | Library | an overdue atlas, a cookbook, an audiobook, a meeting room, a rare map, a set of plays, a travel guide, a museum pass
+ask a friend about {thing} | friend | borrowing a tent, a lift to the airport, a weekend visit, a soup recipe, the name of their builder, a spare sofa, swapping houses, babysitting on Friday, their old bike, the photos from the lake, a book club date, walking the coast path, a room to rent, a job at their firm, returning my drill, a ticket they can't use
+settle money with a friend for {thing} | friend | the cabin weekend, a concert ticket, the group dinner, a shared taxi, petrol, a leaving present, the ski trip, a broken vase, a bet, theatre tickets, a loan for a van, the stag weekend
+invite a friend to {thing} | friend | a housewarming, a barbecue, a quiz night, a christening, a walk on Sunday, a card game evening, a film night, a garden party, a long lunch, a bonfire
+ask about {thing} for {work} | friend | the photos, the final numbers, a missing form, a volunteer slot, a change of date, the running order, their dietary needs, a lift, the speech, a reference
+get a price for {thing} for {work} | Design | a logo, a leaflet, a new banner, a web page, a short video, a set of signs
+book {thing} for {work} | Venues | a meeting room, a hall, an outdoor space, overnight storage, a stage, extra parking
+arrange {thing} for {work} | Catering | tea and cake for thirty, sandwiches, a hot lunch, a drinks reception, breakfast rolls, a vegetarian buffet
+query {thing} for {work} | Partners | the invoice, a late payment, the contract, the deposit, the insurance papers, the deadline, a cancelled order, the terms, a complaint, a delivery slot
+ask what {thing} of {supply} would cost | Supplies | a small batch, a bulk order, a year's supply, next-day delivery
+sort out a problem with {supply}: {thing} | Trade | short delivery, wrong colour, wrong size, arrived damaged, never turned up, charged twice
+interview someone for {work}, {thing} | friend | a first chat, a trial day, checking their dates, an offer, a polite no
+remind me to {thing} | nobody | take vitamins at breakfast, renew the library card, water the ferns, back up my photos, stretch at eleven, check the tyre pressure, put the bins out, descale the kettle, ring the bank on Monday, turn off the outside tap, book the flu jab in October, defrost the freezer, change the bed, read before sleep, test the smoke alarm, buy stamps, clear the gutters, drink more water, clean the fish tank, sort the recycling, submit expenses, check the oil, charge the camera, update my CV, wash the car, do my knee exercises, order new filters, pay the window cleaner, unsubscribe from the trial, iron a shirt for Thursday
+remind me about {person}: {thing} | nobody | their birthday, their exam date, picking them up, their medication, a call on Sunday, their flight landing, returning their keys, sending a card
+ask about {thing} | Museum | a private tour, a school visit, a lost membership card, a photography permit, a talk on Romans, a volunteer day, wheelchair access, a family ticket
+ask about {thing} | Leisure | freezing the membership, a missing refund, the sauna being shut, a squash court, a lost locker key, lane swimming times, a personal trainer
+ask about {thing} | Community Centre | a room for a meeting, a language exchange, the toy library, a keep-fit class, a noticeboard spot, a lost jacket, the lunch club
+report {thing} near {place} | Water | a burst pipe, brown tap water, low pressure, a blocked drain in the road, a leaking meter
+ask the letting agent about {thing} at {place} | Lettings | the deposit, a rent rise, the inventory, a second set of keys, repainting, the end date, a new fridge, subletting a room, noisy pipes
+talk to a neighbour about {thing} | friend | a shared fence, a barking dog, overhanging branches, a parcel they took in, loud music, their scaffolding, a parking space, feeding the fish
+ask a tradesperson about {thing} at {place} | Joinery | fitted shelves, a new worktop, a stair gate, a loft ladder, a window seat, a made-to-measure door, a cat flap
+get a quote for {thing} at {place} | Installations | solar panels, an electric car charger, underfloor heating, a wood burner, double glazing, a new boiler, air conditioning, a water softener
+get a quote for {thing} | Removals | moving a piano, a small house move, storage for three months, clearing a garage, shipping a crate abroad, moving an office
+order {thing} | Groceries | a weekly vegetable box, a turkey for Christmas, party drinks, oat milk by the case, baby food, a big bag of rice, cheese for a board, sparkling water
+order {thing} | Books | a cookery bestseller, a bird guide, a signed novel, a children's atlas, a poetry collection, an exam guide, a biography, a road atlas, a comic book set
+order {thing} | Garden Centre | tomato plants, an apple tree, tulip bulbs, bark chippings, a compost bin, hanging baskets, a water butt, lavender, garden twine
+ask when {thing} will be ready | Framing | a framed map, a wedding photo, an oil painting, a football shirt in a frame, a certificate, a child's drawing
+ask when {thing} will be ready | Dry Cleaning | a silk blouse, a dinner jacket, a big duvet, a wool blanket, a wedding dress, velvet cushions
+ask when {thing} will be ready | Jewellers | a resized ring, a watch with a new battery, a mended necklace, an engraved locket, polished cufflinks
+ask when {thing} will be ready | Cycles | a commuter bike, a puncture, a child's bike with new brakes, a bent wheel, a tandem
+get help with {thing} | Computing | a laptop that won't start, a virus warning, lost files, a new email address, a slow computer, a printer that won't connect, a locked account, setting up a video call
+ask about {thing} | Phones | a contract that ends soon, roaming charges, a cracked screen, a lost SIM card, keeping my number, a wrong bill, no signal indoors
+ask about {thing} | Pensions | a forecast letter, moving an old pension, a missed payment, a change of address, taking a lump sum
+ask about {thing} | Mortgages | a fixed rate that ends soon, paying off early, borrowing more, a missed letter, adding a name, a payment holiday
+ask about {thing} for {person} | Hospital | an appointment letter, a scan result, visiting hours, a cancelled operation, parking for a day visit, a referral that is late
+ask about {thing} for {person} | Care | a home visit, a stairlift, a walking frame, a day centre place, meals at home, a night sitter, a pendant alarm
+ask about {thing} for {person} | Travel | a ski weekend, a cruise, a walking holiday, a visa, a coach trip, a villa, a city break, a safari
+ask about {thing} for {person} | University | an open day, a missed deadline, a room in halls, a short course, a transcript, a scholarship, a lost student card
+ask a teacher about {thing} | Tutors | maths help, piano grades, French conversation, exam technique, essay feedback, singing lessons, violin hire
+ask about {thing} | Ferries | a cabin upgrade, a missed crossing, taking a dog on board, a van space, a summer timetable, a foot passenger ticket
+ask about {thing} | Campsite | a pitch with power, a family yurt, an early arrival, dogs on site, firewood, a lost tent bag
+ask about {thing} | Coaches | a day trip to the coast, a group booking for forty, a missed connection, extra luggage, a lost ticket
+ask about {thing} | Studios | a family portrait, a podcast recording, a dance space, a passport photo, an art class for adults, a pottery taster
+order or fix {thing} | Glazing | a glass table top, a shower screen, a greenhouse pane, a bathroom mirror, a cracked shopfront
+order or fix {thing} | Upholstery | a sagging armchair, a window seat cushion, dining chair covers, a torn car seat, a footstool, a headboard
+order or fix {thing} | Kitchens | a cupboard door, a dripping tap, a new sink, a drawer that sticks, a worktop with a burn, a bin cupboard
+reply to {thing} | Recruitment | a job offer, an interview invitation, a request for references, a question about notice, a part-time role, a salary question
+reply to {thing} | Research | a survey about sleep, a request for an interview, a trial for a new app, a history project about the street, a taste test
+arrange {thing} | Cars | selling the old hatchback, a test drive, a lease quote, a part exchange, a courtesy car, a roof rack
+arrange {thing} | Waste | a skip for a week, collecting an old fridge, garden waste bags, paint tins to get rid of, a broken sofa to go, old tyres
+arrange {thing} | Couriers | sending a guitar, a parcel that never arrived, a signed-for letter, collecting a return, a customs form, a fragile vase
+arrange {thing} | Security | a camera by the gate, a key holder, a new alarm code, a guard for one night, a safe
+ask about {thing} | Allotments | a bigger plot, the water tap, a shared shed, the yearly fee, keeping hens, a waiting list place
+ask about {thing} | Theatre | an audition, a costume hire, a backstage tour, a lost programme, a wheelchair space, group tickets, a workshop for teens
+ask about {thing} | Sports Club | a trial session, a lost kit bag, the yearly fee, a referee shortage, a match date, a team photo, a coaching badge
+order {thing} | Flowers | birthday flowers, a sympathy wreath, a tall house plant, two dozen roses, a get-well bunch, a table centrepiece, a buttonhole
+buy {thing} second-hand | Market | a dining bench, a road bike, a film camera, a leather sofa, a high chair, a telescope, a typewriter, a rowing machine, a fish tank, a bread maker, a chest freezer, a dressing-up box
+ask about {thing} | Museum Shop | a sold-out print, a replica coin, a poster tube, a jigsaw with a missing piece
+get a refund for {thing} | Tickets | a cancelled concert, a double booking, a postponed match, a wrong date, a lost booking code, a show I was too ill for
+ask a specialist about {thing} | Antiques | a chipped jug, an old map, a set of medals, a rocking chair, a signed letter, a brass telescope, a silver spoon
+order {thing} | Uniforms | a school tie, a chef's hat, a lab coat, a PE kit, hi-vis jackets, a scout shirt, embroidered polo shirts
+order {thing} | Toys | a wooden train set, a dolls' house, a kite, a marble run, a science kit, a scooter, a giant teddy, building bricks
+order {thing} | Fabrics | velvet by the metre, blackout lining, oilcloth, a zip kit, patchwork squares, net curtain, upholstery tacks
+ask about {thing} | Chemist | a prescription that isn't ready, hay fever tablets, a missing item, a blood pressure monitor, a private jab, sun cream for sensitive skin
+ask about {thing} | Outdoors | hiring skis, waterproofing a tent, a lost climbing rope, a map for the hills, a wetsuit, a canoe lesson, a head torch recall
+ask a guide about {thing} | Tours | a food walk, a boat trip to the island, a castle tour, a birdwatching day, a cooking class, a private driver, a vineyard visit
+ask about {thing} | Radio | a song request, an interview slot, a lost prize, a jingle, an advert that was wrong
+reply to {thing} | Residents Group | a request for a volunteer, a street party plan, a complaint about bikes, a petition, a vote on the garden, a noise survey
