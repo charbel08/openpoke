@@ -76,7 +76,7 @@ def names(person: dict, q: dict, arm: str, attempt: int) -> list[str]:
     return visible
 
 
-def panel(person: dict, q: dict, arm: str, attempt: int, tokenizer=None) -> dict | None:
+def panel(person: dict, q: dict, arm: str, attempt: int) -> dict | None:
     """Keyword arguments shared by poke.prompt and poke.route. Only the prepared text goes to the runner."""
     if exclusion(person, q, arm):
         return None
@@ -93,5 +93,6 @@ def panel(person: dict, q: dict, arm: str, attempt: int, tokenizer=None) -> dict
         "same_list": arm == A[-1],
     }
     if arm in C:
-        given["body"] = pad(person["workers"], visible, tokenizer, "neutral" if arm == C[0] else "prose")
+        filler = "neutral" if arm == C[0] else "prose"
+        given["body"] = pad(person["workers"], visible, filler, person["filler"][filler]["ratio"])
     return given

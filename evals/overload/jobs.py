@@ -8,6 +8,7 @@ import json
 import math
 import multiprocessing
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
+from functools import lru_cache
 from itertools import groupby
 from pathlib import Path
 from typing import Callable, Optional
@@ -22,15 +23,23 @@ def read(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()] if path.exists() else []
 
 
+@lru_cache(maxsize=1)
 def openpoke() -> str:
-    """A fingerprint of OpenPoke's own code, so that answers from another version are never mixed in."""
+    """A fingerprint of OpenPoke's own code and of what the benchmark sends and records with it, so that answers from
+    another version are never mixed in. A comment or a new price here changes neither, so paid answers stay valid."""
     digest = hashlib.sha256()
     for source in sorted([*SERVER.rglob("*.py"), *SERVER.rglob("*.md")]):
         if "venv" not in source.parts:
             digest.update(str(source.relative_to(SERVER)).encode() + source.read_bytes())
-    for name in ("models.py", "poke.py", "panels.py", "padding.py", "rehearse.py"):
-        digest.update(name.encode() + Path(__file__).with_name(name).read_bytes())
+    with ProcessPoolExecutor(1) as pool:  # it changes settings, so not in this process
+        digest.update(pool.submit(_dry_run).result().encode())
     return digest.hexdigest()
+
+
+def _dry_run() -> str:
+    from evals.overload import poke
+
+    return fingerprint(poke.dry_run())
 
 
 def fingerprint(*parts) -> str:
@@ -97,9 +106,7 @@ def run(
         total = multiprocessing.Value("d", models.Ledger.spent(ledger))
         failures, stop = 0, None
         with (
-            ProcessPoolExecutor(
-                at_once, initializer=_start, initargs=(model, ledger, cap, total, rehearse)
-            ) as pool,
+            ProcessPoolExecutor(at_once, initializer=_start, initargs=(model, ledger, cap, total, rehearse)) as pool,
             path.open("a", encoding="utf-8") as file,
         ):
             for _, group in groupby(waiting, key=lambda t: t.get("group")):
@@ -141,7 +148,5 @@ def run(
             flush=True,
         )
         if stop:
-            raise SystemExit(
-                f"Stopped: {stop}. Everything so far is saved. Run the same command again to continue."
-            )
+            raise SystemExit(f"Stopped: {stop}. Everything so far is saved. Run the same command again to continue.")
     return answers(path, tasks)

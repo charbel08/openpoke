@@ -1,4 +1,0 @@
-metric,cases,topics,matched_panels,historical,hybrid,hybrid_minus_historical,low,high
-bm25_at10,94,66,282,1.0,1.0,0.0,0.0,0.0
-bm25-context_at10,94,66,282,0.48936170212765956,1.0,0.5106382978723404,0.4019607843137255,0.6292134831460674
-mix_at10,94,66,282,1.0,1.0,0.0,0.0,0.0

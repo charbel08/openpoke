@@ -18,7 +18,7 @@ from zoneinfo import ZoneInfo
 
 import httpx
 
-from evals.overload.models import ChargeExceeded, Client, Line, OverBudget
+from evals.overload.models import HAIKU, ChargeExceeded, Client, Line, OverBudget
 from evals.overload.padding import render
 from server.agents.interaction_agent import agent, tools
 from server.agents.interaction_agent.runtime import InteractionAgentRuntime
@@ -218,3 +218,33 @@ def play(turns: list[dict]) -> dict:
                 report = "\n".join(f"[SUCCESS] {name}: {turn['report']}" for name in names[:1])
                 _turn(report, turn["back_at"], None, from_worker=True)
         return {"gave": gave, "conversation": _Poke()._load_conversation_transcript()}
+
+
+def dry_run() -> list:
+    """Two tiny made-up tasks with fixed answers: everything the model would be sent, and everything that is saved."""
+    sent = []
+
+    def answer(body: dict) -> dict:
+        sent.append(json.loads(json.dumps(body)))
+        calls = [("send_message_to_user", {"message": "On it."})]
+        if "<new_agent_message>" not in json.dumps(body["messages"][0]):
+            calls += [("send_message_to_agent", {"agent_name": name, "instructions": "Do it"}) for name in ("B", "New")]
+        blocks = [{"type": "tool_use", "id": f"call-{n}", "name": a, "input": b} for n, (a, b) in enumerate(calls)]
+        return {
+            "stop_reason": "tool_use",
+            "content": blocks,
+            "usage": {"input_tokens": 1, "output_tokens": 1},
+        }
+
+    use(HAIKU)
+    Line.ledger = SimpleNamespace(reserve=lambda *_: "", settle=lambda *_: None)
+    Line.rehearse = answer
+    Line.reset()
+    moment, chat = "2027-09-21T13:18", "\n".join(f"<user_message>line {n}</user_message>" for n in range(12))
+    saved = [
+        route("ok", moment, chat, ["A", "B"], same_list, ["A", "B", "C"], body)
+        for same_list, body in ((True, None), (False, render(["A"]) + "\nneutral\n" + render(["B"])))
+    ]
+    turn = {"topic": "t", "text": "hello", "report": "Done.", "at": moment, "back_at": "2027-09-21T13:20"}
+    saved.append(play([turn, {**turn, "text": "thanks", "report": ""}]))
+    return [sent, saved]

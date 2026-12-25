@@ -81,8 +81,10 @@ FINDABLE = {
     "nobody",
 }
 
-# How many of each to write, and how many of those the test needs. The spares replace any that fail a check.
+# How many of each to write, and how many of those the test needs. The spares replace any that fail a check. A person who
+# is still short gets the next set, of the same size.
 WRITE = {"return": 30, "new": 20, "follow-up": 12}
+SETS = 3
 NEED = {"return": 15, "new": 10, "follow-up": 5}
 
 AGAIN = [
@@ -233,49 +235,48 @@ def plan(person_id: str) -> dict:
         live[-1].update(draw())
     live[-1]["beat"] = "waiting"
 
-    asks, jobs_of = [], Counter(t["contact"] for t in topics)
-    hints = [h for h in HINTS for _ in range(WRITE["return"] // len(HINTS))]
-    rng.shuffle(hints)
-    step = len(older) / WRITE["return"]
-    for n, hint in enumerate(hints):  # spread evenly from the oldest topic to the newest
-        topic = older[int((n + rng.random()) * step)]
-        ways = REMINDER_AGAIN if topic["who"] == "nobody" else AGAIN
-        if topic["contact"] is None or (hint == "contact" and jobs_of[topic["contact"]] > 1):
-            hint = "thing"  # there is no name to give, or the name alone would fit several topics
-        asks.append(
-            {
-                "kind": "return",
-                "topic": topic["id"],
-                "hint": hint,
-                "now": rng.choice(ways).format(name=rng.choice(_names()["first"])),
-            }
-        )
-    rng.shuffle(asks)
+    jobs_of = Counter(t["contact"] for t in topics)
     nameable = {who for _, _, who, _, _ in pool} - USUAL - {"nobody"}
-    for n in range(WRITE["new"]):
-        # Half name a firm or person who never came up before. The other half name nobody.
-        named = n % 2 == 0
-        topic = draw(nameable if named else FINDABLE)
-        topic["contact"] = contacts.fresh(topic["who"]) if named else None
-        asks.append({"kind": "new", "topic": None, "about": topic, "hint": "contact" if topic["contact"] else "thing"})
-    recent = [t for t in live[:-1] if t["who"] != "nobody"][-14:]
-    changes = ["agree to it", "ask for one change to it"]
-    for n in range(WRITE["follow-up"]):
-        short = n < len(changes)
-        topic = live[-1] if short else recent.pop(rng.randrange(len(recent)))
-        # A completed job cannot be cancelled or chased for a missing answer.
-        ways = AGAIN[4:6] if topic["beat"] == "done" else AGAIN[:-1]
-        asks.append(
-            {
-                "kind": "follow-up",
-                "topic": topic["id"],
-                "hint": "short" if short else "thing",
-                "now": changes[n] if short else rng.choice(ways),
-            }
-        )
+    recent = [t for t in live[:-1] if t["who"] != "nobody"]
+    returned = set()
+
+    def questions(number: int) -> list[dict]:
+        found = []
+        hints = [h for h in HINTS for _ in range(WRITE["return"] // len(HINTS))]
+        rng.shuffle(hints)
+        step = len(older) / WRITE["return"]
+        for n, hint in enumerate(hints):  # spread evenly from the oldest topic to the newest
+            while (topic := older[int((n + rng.random()) * step)])["id"] in returned:
+                pass
+            returned.add(topic["id"])
+            ways = REMINDER_AGAIN if topic["who"] == "nobody" else AGAIN
+            if topic["contact"] is None or (hint == "contact" and jobs_of[topic["contact"]] > 1):
+                hint = "thing"  # there is no name to give, or the name alone would fit several topics
+            now = rng.choice(ways).format(name=rng.choice(_names()["first"]))
+            found.append({"kind": "return", "topic": topic["id"], "hint": hint, "now": now})
+        rng.shuffle(found)
+        for n in range(WRITE["new"]):
+            # Half name a firm or person who never came up before. The other half name nobody.
+            named = n % 2 == 0
+            topic = draw(nameable if named else FINDABLE)
+            topic["contact"] = contacts.fresh(topic["who"]) if named else None
+            found.append({"kind": "new", "topic": None, "about": topic, "hint": "contact" if named else "thing"})
+        # The first set can answer the draft at the very end of the chat. Each set takes the latest topics still unused.
+        changes = ["agree to it", "ask for one change to it"] if number == 1 else []
+        for now in changes:
+            found.append({"kind": "follow-up", "topic": live[-1]["id"], "hint": "short", "now": now})
+        needed = WRITE["follow-up"] - len(changes)
+        for topic in rng.sample(recent[-(needed + 4) :], needed):
+            recent.remove(topic)
+            # A completed job cannot be cancelled or chased for a missing answer.
+            ways = AGAIN[4:6] if topic["beat"] == "done" else AGAIN[:-1]
+            found.append({"kind": "follow-up", "topic": topic["id"], "hint": "thing", "now": rng.choice(ways)})
+        return [{**ask, "set": number} for ask in found]
+
+    asks = [ask for number in range(1, SETS + 1) for ask in questions(number)]
     by_id = {t["id"]: t for t in topics}
     for n, ask in enumerate(asks, 1):
-        ask["id"] = f"{person_id}-{n:02}"
+        ask["id"] = f"{person_id}-{n:03}"
         topic = by_id[ask["topic"]] if ask["topic"] else {**ask["about"], "id": None}
         ask["similar"] = lookalikes(topic, topics, most=None)
         ask["lookalikes"] = ask["similar"][:5]  # the writer sees five. Workers are ranked after naming.

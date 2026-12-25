@@ -1,86 +1,65 @@
-"""Length controls for the roster body. Removed rows never become dispatch targets."""
+"""Filler that makes a short list as long as the full one, to see what a long prompt does by itself.
+
+Names cost more tokens than plain words, so equal word counts are not equal lengths. Anthropic's free token counter says
+how many words of filler are as long as the names they replace.
+"""
 
 from __future__ import annotations
 
-import json
 import re
-from functools import lru_cache
 from html import escape
-from itertools import chain, cycle, islice
-from pathlib import Path
+from itertools import cycle, islice
+
+from evals.overload import models
+
+FILLERS = {
+    "neutral": ["neutral"],
+    "prose": [
+        "A soft breeze moved quietly across the still blue lake.",
+        "The last light of day faded slowly behind the hills.",
+        "The clouds drifted past and the sky grew clear again.",
+        "Tiny waves rolled in and broke gently on the shore.",
+        "The trees stood still as shadows fell across the valley.",
+    ],
+}
+CLOSE = 0.01  # the filler may be this much longer or shorter than the names
 
 
 def render(names) -> str:
     return "\n".join(f'<agent name="{escape(name)}" />' for name in names)
 
 
-@lru_cache(maxsize=1)
-def _tokenizer(path):
-    from tokenizers import Tokenizer
-
-    data = json.loads(Path(path).read_text())
-    data.update(truncation=None, padding=None)
-    tokenizer = Tokenizer.from_str(json.dumps(data))
-    return tokenizer if hasattr(tokenizer, "encode") else tokenizer.compile()
-
-
-def count(text: str, tokenizer_path=None) -> int:
-    if tokenizer_path:
-        return len(_tokenizer(tokenizer_path).encode(text, add_special_tokens=False).ids)
+def words(text: str) -> int:
     return len(re.findall(r"\w+|[^\w\s]", text))
 
 
-# Cache individual rows across sweeps without retaining whole rosters or their prefixes.
-_row_count = lru_cache(maxsize=16384)(count)
-_PROSE = (
-    "A soft breeze moved quietly across the still blue lake.",
-    "The last light of day faded slowly behind the hills.",
-    "The clouds drifted past and the sky grew clear again.",
-    "Tiny waves rolled in and broke gently on the shore.",
-    "The trees stood still as shadows fell across the valley.",
-)
+def pad(full: list[str], kept: list[str], filler: str, ratio: float) -> str:
+    """The full list with filler in place of every name that isn't kept, so the kept ones stay where they were.
+
+    Each line gets `ratio` words of filler for every word it had. What is lost by rounding goes to the next line.
+    """
+    keep, lines, owed = set(kept), [], 0.0
+    if len(set(full)) != len(full) or len(keep) != len(kept) or not keep <= set(full):
+        raise ValueError("Expected distinct names and a part of the full list")
+    for n, name in enumerate(full):
+        line = render([name])
+        if name not in keep:
+            owed += words(line) * ratio
+            sentence = FILLERS[filler][n % len(FILLERS[filler])]
+            line = " ".join(islice(cycle(sentence.split()), max(1, round(owed))))
+            owed -= max(1, round(owed))
+        lines.append(line)
+    return "\n".join(lines)
 
 
-@lru_cache(maxsize=512)
-def _filler(units: int, ending: str, phrase: str, tokenizer_path) -> str:
-    # Prefer whole words. A character-level tokenizer may need a partial last word.
-    sample = " ".join(islice(cycle(phrase.split()), units + 1))
-    word_ends = (match.end() for match in re.finditer(r"\S+", sample))
-    for stop in chain(word_ends, range(1, len(sample))):
-        line = sample[:stop] + ending
-        if count(line, tokenizer_path) == units:
-            return line
-    raise ValueError("Could not match the removed row's length exactly")
-
-
-def pad(full_names, retained_names, tokenizer_path=None, variant="neutral") -> str:
-    """Keep retained rows in full-roster order and match their exact prefix lengths."""
-    if variant not in ("neutral", "prose"):
-        raise ValueError(f"Unknown filler variant {variant!r}")
-    names, retained = list(full_names), list(retained_names)
-    keep = set(retained)
-    if len(set(names)) != len(names) or len(keep) != len(retained) or not keep.issubset(names):
-        raise ValueError("Expected distinct names and a subset of the full roster")
-    full = render(names)
-    if len(keep) == len(names):
-        return full
-
-    lines = full.splitlines(keepends=True)
-    result = []
-    for i, (name, line) in enumerate(zip(names, lines, strict=True)):
-        if name in keep:
-            # The lexical counter is additive at newlines. Local tokenizers can merge
-            # across rows, so verify every retained boundary on the assembled text.
-            if tokenizer_path:
-                expected = count("".join(lines[:i]), tokenizer_path)
-                if count("".join(result), tokenizer_path) != expected:
-                    raise ValueError("Could not match the prefix before a retained worker")
-            result.append(line)
-        else:
-            phrase = "neutral" if variant == "neutral" else _PROSE[i % len(_PROSE)]
-            ending = "\n" if line.endswith("\n") else ""
-            result.append(_filler(_row_count(line, tokenizer_path), ending, phrase, tokenizer_path))
-    body = "".join(result)
-    if count(full, tokenizer_path) != count(body, tokenizer_path):
-        raise ValueError("Could not match the full roster length")
-    return body
+def measure(names: list[str], filler: str, model: str) -> dict:
+    """How many words of this filler are as long as one word of this list. Counts tokens, which is free."""
+    goal, ratio = models.count(model, render(names)), 1.0
+    for _ in range(6):
+        tokens = models.count(model, pad(names, [], filler, ratio))
+        if abs(tokens / goal - 1) <= CLOSE:
+            return {"ratio": ratio, "tokens": tokens, "list_tokens": goal}
+        ratio = round(ratio * goal / tokens, 4)
+        if not 0.2 < ratio < 5:
+            break  # no real text is this far off, so the counts must be wrong
+    raise ValueError(f"The {filler} filler does not get close to {goal} tokens")

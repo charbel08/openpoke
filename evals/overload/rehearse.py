@@ -17,6 +17,7 @@ from pathlib import Path
 
 # Measured on 990 earlier calls of the same Poke with Haiku 5.5.
 CHARACTERS_PER_TOKEN, POKE_ANSWER = 2.3, 690
+PLAIN = 1.3  # tokens for each word of a line that is only words. A guess, but plain words do take fewer than names
 THINKING = 3_000  # a guess for our own requests, to be replaced by what the pilot shows
 WRONG = {10: 0.04, 30: 0.08, 100: 0.14, 300: 0.20, 1000: 0.30}  # the planted error at each length
 
@@ -26,9 +27,9 @@ def _chance(*parts) -> random.Random:
 
 
 def _tokens(value) -> int:
-    return (
-        int(len(value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)) / CHARACTERS_PER_TOKEN) + 1
-    )
+    text, plain = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False), []
+    rest = re.sub(r"^[A-Za-z .]+$", lambda line: plain.append(line[0]) or "", text, flags=re.MULTILINE)
+    return int(len(rest) / CHARACTERS_PER_TOKEN + PLAIN * sum(len(line.split()) for line in plain)) + 1
 
 
 def _usage(body: dict, output: int) -> dict:
@@ -61,6 +62,8 @@ def _usage(body: dict, output: int) -> dict:
 
 
 def answer(body: dict) -> dict:
+    if "max_tokens" not in body:  # only counting
+        return {"input_tokens": _tokens(body["messages"][0]["content"])}
     if "output_config" in body:
         items = [json.loads(line) for line in body["messages"][0]["content"][0]["text"].splitlines()]
         fields = body["output_config"]["format"]["schema"]["properties"]["items"]["items"]["properties"]

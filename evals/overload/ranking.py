@@ -24,14 +24,14 @@ def _counts(text: str) -> Counter[str]:
 def scores(
     method: str, query: str, requests: dict[str, list[tuple[str, str]]], *, history: str = ""
 ) -> dict[str, float | str | tuple]:
-    """Mix follows PR #1. Only the explicitly context-aware baseline uses the transcript."""
+    """Mix lists the three most recent workers first, then the best BM25 matches. Only bm25-context reads the conversation."""
     if method == "mix":
         latest = scores("recency", query, requests)
         matches = scores("bm25", query, requests)
         recent = sorted(requests, key=lambda name: (latest[name], matches[name]), reverse=True)[:3]
         return {n: (1, latest[n]) if n in recent else (0, matches[n]) for n in requests}
     if method == "bm25-context":
-        # Same bounded context for every source. Exclude XML tags and time attributes.
+        # The end of the conversation, without its tags and times.
         text = unescape(re.sub(r"<[^>]+>", " ", history))
         query += " " + " ".join(_tokens(text)[-256:])
         method = "bm25"

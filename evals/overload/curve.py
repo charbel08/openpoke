@@ -31,21 +31,19 @@ def write_table(path: Path, rows: list[dict]):
             writer.writerows(rows)
 
 
-def tasks(data: dict[str, dict], arms: list[str], tries: int, model: str, tokenizer=None) -> list[dict]:
+def tasks(data: dict[str, dict], arms: list[str], tries: int, model: str) -> list[dict]:
     """Keep paired attempts together by ID, while randomizing presentation order within person."""
     if tries < 1 or len(set(arms)) != len(arms) or not arms or set(arms) - set(ARMS):
         raise ValueError("Choose distinct known arms and at least one try")
     code, found = openpoke(), []
     for who, person in data.items():
-        # Freeze the labels, instructions and history as well as what is displayed.
-        version = fingerprint(person, code, model)
         block = []
         for q in person["questions"]:
             for arm in arms:
                 if panels.exclusion(person, q, arm):
                     continue
                 for n in range(1, tries + 1):
-                    given = panels.panel(person, q, arm, n, tokenizer)
+                    given = panels.panel(person, q, arm, n)
                     if given is None:
                         raise ValueError(f"Unexpected missing panel for {q['id']} {arm}")
                     block.append(
@@ -53,7 +51,7 @@ def tasks(data: dict[str, dict], arms: list[str], tries: int, model: str, tokeni
                             "key": f"{q['id']}/{arm}/{n}",
                             "group": who,
                             "input": given,
-                            "print": fingerprint(version, given),
+                            "print": fingerprint(given, code, model),  # everything the answer depends on
                         }
                     )
         random.Random(f"order {who}").shuffle(block)
@@ -72,9 +70,7 @@ def mark(right: list[str], registry: list[str], gave_to: list[str]) -> str:
     if not given:
         return "no worker"
     if not right:
-        return (
-            "wrong worker" if given.intersection(registry) else "right" if len(given) == 1 else "right plus extra"
-        )
+        return "wrong worker" if given.intersection(registry) else "right" if len(given) == 1 else "right plus extra"
     if given <= set(right):
         return "right"
     if given & set(right):

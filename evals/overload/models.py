@@ -20,6 +20,7 @@ import httpx
 
 HAIKU, SONNET, OTHER = "claude-haiku-5-5", "claude-sonnet-5", "openai/gpt-5.6-luna-pro"
 ANTHROPIC, OPENROUTER = "https://api.anthropic.com/v1/messages", "https://openrouter.ai/api/v1/chat/completions"
+COUNT = ANTHROPIC + "/count_tokens"  # free
 MAX_TOKENS = 8_000  # room for thinking. OpenPoke sets no limit, but Anthropic's API needs one
 RETRY = {429, 500, 502, 503, 504, 529}  # refused before any work was done, so not charged
 
@@ -228,12 +229,12 @@ def key_name(model: str) -> str:
     return "OPENROUTER_API_KEY" if model == OTHER else "ANTHROPIC_API_KEY"
 
 
-async def _post(client: httpx.AsyncClient, model: str, body: dict) -> dict:
+async def _post(client: httpx.AsyncClient, model: str, body: dict, url: str = ANTHROPIC) -> dict:
     key = os.environ[key_name(model)]
     url, headers = (
         (OPENROUTER, {"authorization": f"Bearer {key}"})
         if model == OTHER
-        else (ANTHROPIC, {"x-api-key": key, "anthropic-version": "2023-06-01"})
+        else (url, {"x-api-key": key, "anthropic-version": "2023-06-01"})
     )
     for wait in (2, 5, 15, 30, 60, None):
         response = await httpx.AsyncClient.send(
@@ -284,6 +285,17 @@ class Client(httpx.AsyncClient):
 
     async def post(self, url: Any, *, json: dict, **_: Any) -> httpx.Response:
         return httpx.Response(200, json=await send(self, json), request=httpx.Request("POST", url))
+
+
+def count(model: str, text: str) -> int:
+    """How many tokens Claude reads in this text. Anthropic doesn't charge for counting, so the ledger isn't involved."""
+    body = {"model": model, "messages": [{"role": "user", "content": text}]}
+
+    async def go() -> dict:
+        async with Client() as client:
+            return Line.rehearse(body) if Line.rehearse else await _post(client, model, body, COUNT)
+
+    return asyncio.run(go())["input_tokens"]
 
 
 def ask(model: str, system: str, text: str, schema: dict, max_tokens: int = 24_000) -> dict:

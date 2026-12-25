@@ -1,6 +1,6 @@
 import pytest
 
-from evals.overload import curve, panels, padding
+from evals.overload import curve, padding, panels
 from evals.overload.models import HAIKU
 
 
@@ -20,6 +20,7 @@ def data():
             "workers": workers,
             "conversation": "c",
             "questions": asks,
+            "filler": {f: {"ratio": 1.0, "tokens": 100, "list_tokens": 100} for f in padding.FILLERS},
         }
     }
 
@@ -37,18 +38,9 @@ def test_longer_lists_contain_the_shorter_ones(data, which):
 def test_lookalikes_are_all_in_or_all_out(data):
     person = data["p"]
     for asked in person["questions"]:
-        without, with_them = (
-            set(curve.names(person, asked, a, 1)) for a in ("100, no lookalikes", "100, lookalikes")
-        )
+        without, with_them = (set(curve.names(person, asked, a, 1)) for a in ("100, no lookalikes", "100, lookalikes"))
         assert len(without) == len(with_them) == 100
         assert not without & set(asked["lookalikes"]) and set(asked["lookalikes"]) <= with_them
-
-
-def test_filler_preserves_lexical_length(data):
-    person = data["p"]
-    for arm in panels.C:
-        given = panels.panel(person, person["questions"][0], arm, 1)
-        assert padding.count(given["body"]) == padding.count(padding.render(person["workers"]))
 
 
 def test_tasks_start_with_the_full_list(data):
@@ -56,8 +48,11 @@ def test_tasks_start_with_the_full_list(data):
     assert len(found) == len({t["key"] for t in found}) == 2 * (len(curve.ARMS) - len(panels.D)) * 3
     assert found[0]["input"]["same_list"] and "/1000/" in found[0]["key"]
     assert all(("body" in t["input"]) == (t["key"].split("/")[1] in panels.C) for t in found)
+    prints = {t["print"] for t in found}
+    data["p"]["selection"] = {"note": "nothing the model sees"}
+    assert prints == {t["print"] for t in curve.tasks(data, list(curve.ARMS), 3, HAIKU)}
     data["p"]["conversation"] = "changed"
-    assert not {t["print"] for t in found} & {t["print"] for t in curve.tasks(data, list(curve.ARMS), 3, HAIKU)}
+    assert not prints & {t["print"] for t in curve.tasks(data, list(curve.ARMS), 3, HAIKU)}
 
 
 @pytest.mark.parametrize(

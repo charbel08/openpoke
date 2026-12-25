@@ -1,74 +1,78 @@
-"""In-place length controls, including retained workers on either side of a gap."""
+"""The filler has to be as long as the names it replaces, in the model's own tokens."""
 
-from types import SimpleNamespace
+import json
+import multiprocessing
 
+import httpx
 import pytest
 
-from evals.overload import padding
-from evals.overload.padding import count, pad, render
+from evals.overload import models, padding
+from evals.overload.models import HAIKU, Line
+from evals.overload.padding import FILLERS, pad, render, words
+
+NAMES = [f"Person {n} Query" for n in range(1000)]
+NAMES[30], NAMES[500] = 'Mixed "quotes" & symbols', "Owner <A&B>"
 
 
-def check_positions(names, retained, body, tokenizer=None):
-    full = render(names)
-    assert count(full, tokenizer) == count(body, tokenizer)
-    rows = body.splitlines(keepends=True)
-    assert len(rows) == len(names)
-    for name, source, actual in zip(names, full.splitlines(keepends=True), rows):
-        assert count(source, tokenizer) == count(actual, tokenizer)
-        if name in retained:
-            assert actual == source
-            tag = render([name])
-            assert count(full.partition(tag)[0], tokenizer) == count(body.partition(tag)[0], tokenizer)
+@pytest.mark.parametrize("filler", FILLERS)
+@pytest.mark.parametrize("ratio", [0.6, 1.0, 1.7])
+def test_kept_names_stay_where_they_were(filler, ratio):
+    kept = [NAMES[n] for n in (999, 500, 0, 1, 250, 501, 880)]
+    body = pad(NAMES, kept, filler, ratio)
+    full, lines = render(NAMES).splitlines(), body.splitlines()
+    assert len(lines) == len(full)
+    before = filled = 0
+    for name, old, new in zip(NAMES, full, lines):
+        if name in kept:
+            assert new == old
+            assert abs(filled - before * ratio) <= 4  # as much filler as there should be, all the way down
         else:
-            assert actual.strip() and "<" not in actual and ">" not in actual and name not in actual
-
-
-@pytest.mark.parametrize("variant", ["neutral", "prose"])
-def test_keeps_exact_rows_and_positions_in_full_order(variant):
-    names = [f"Person {i} Query" for i in range(1000)]
-    names[30] = 'Mixed "quotes" & symbols'
-    names[500] = "Owner <A&B>"
-    retained = [names[i] for i in (999, 500, 0, 1, 250, 501, 880)]
-    body = pad(iter(names), reversed(retained), variant=variant)
-    check_positions(names, retained, body)
-    assert body == pad(names, retained, variant=variant)
+            assert new and "<" not in new and name not in new
+            before, filled = before + words(old), filled + len(new.split())
     assert '<agent name="Owner &lt;A&amp;B&gt;" />' in body
-    assert ("neutral" in body) == (variant == "neutral")
 
 
-@pytest.mark.parametrize("variant", ["neutral", "prose"])
-def test_local_tokenizer_matches_each_prefix_including_trailing_gaps(tmp_path, variant):
-    tokenizers = pytest.importorskip("tokenizers")
-    tokenizer = tokenizers.Tokenizer(tokenizers.models.WordLevel({"?": 0}, unk_token="?"))
-    tokenizer.pre_tokenizer = tokenizers.pre_tokenizers.WhitespaceSplit()
-    path = tmp_path / "tokenizer.json"
-    tokenizer.save(str(path))
-    names = ["Short", "Two Words", "Name With Four Words", "Green", "Blue", "Last Name"]
-    retained = ["Blue", "Two Words"]
-    body = pad(names, retained, path, variant)
-    assert count(body, path) == 23
-    check_positions(names, retained, body, path)
-
-
-def test_empty_or_complete_panels_and_invalid_inputs():
+def test_a_full_list_needs_no_filler_and_wrong_names_are_refused():
     names = ["One", "Two"]
-    assert pad(names, names[::-1]) == render(names)
-    check_positions(names, [], pad(names, []))
-    with pytest.raises(ValueError, match="variant"):
-        pad(names, [], variant="invalid")
+    assert pad(names, names[::-1], "neutral", 1) == render(names)
     for full, kept in ((names, ["Three"]), (names, ["One", "One"]), (names * 2, [])):
-        with pytest.raises(ValueError, match="subset"):
-            pad(full, kept)
+        with pytest.raises(ValueError, match="part of the full list"):
+            pad(full, kept, "neutral", 1)
 
 
-@pytest.mark.parametrize("retained, error", [(["Third"], "prefix"), (["First"], "full roster")])
-def test_cross_row_tokenization_drift_fails_closed(monkeypatch, retained, error):
-    def encode(text, add_special_tokens):
-        assert not add_special_tokens
-        # A unit disappears across a row boundary, despite each isolated row matching.
-        merged = "neutral" in text and text.count("\n") >= 2
-        return SimpleNamespace(ids=range(len(text.split()) - int(merged)))
+@pytest.mark.parametrize("filler", FILLERS)
+def test_names_that_cost_more_tokens_get_more_filler(monkeypatch, filler):
+    """Equal word counts were about 40% too short, because a name takes more tokens than a plain word."""
 
-    monkeypatch.setattr(padding, "_tokenizer", lambda path: SimpleNamespace(encode=encode))
-    with pytest.raises(ValueError, match=error):
-        pad(["First", "Second", "Third"], retained, tokenizer_path="cross-row")
+    def tokens(model, text):
+        return 7 + sum(22 if line.startswith("<agent") else len(line.split()) for line in text.splitlines())
+
+    monkeypatch.setattr(models, "count", tokens)
+    found = padding.measure(NAMES, filler, HAIKU)
+    assert found["ratio"] > 1.5 and found["list_tokens"] == 22_007
+    padded = tokens(HAIKU, pad(NAMES, NAMES[:10], filler, found["ratio"]))
+    assert padded == pytest.approx(found["list_tokens"], rel=2 * padding.CLOSE)
+
+
+def test_filler_that_never_fits_is_an_error(monkeypatch):
+    monkeypatch.setattr(models, "count", lambda model, text: 100 if "<agent" in text else 5)
+    with pytest.raises(ValueError, match="does not get close"):
+        padding.measure(NAMES, "neutral", HAIKU)
+
+
+def test_counting_is_free_and_asks_anthropic(monkeypatch, tmp_path):
+    sent = []
+
+    async def send(self, request, **_):
+        sent.append(request)
+        return httpx.Response(200, json={"input_tokens": 123}, request=request)
+
+    monkeypatch.setattr(httpx.AsyncClient, "send", send)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "secret-a")
+    monkeypatch.setattr(Line, "rehearse", None)
+    ledger = models.Ledger(tmp_path / "s.jsonl", 1.0, multiprocessing.Value("d", 0.0))
+    monkeypatch.setattr(Line, "ledger", ledger)
+    assert models.count(HAIKU, "hello") == 123
+    assert str(sent[0].url) == "https://api.anthropic.com/v1/messages/count_tokens"
+    assert json.loads(sent[0].content) == {"model": HAIKU, "messages": [{"role": "user", "content": "hello"}]}
+    assert ledger.total.value == 0 and not ledger.path.exists()

@@ -5,7 +5,7 @@ from html import escape
 import pytest
 
 from evals.overload import panels
-from evals.overload.padding import count, render
+from evals.overload.padding import FILLERS, render, words
 
 
 @pytest.fixture
@@ -13,7 +13,8 @@ def case():
     workers = [f"Job {i:04}" for i in range(1000)]
     owner = workers[500] = 'Lee & "Co"'
     history = f"Earlier {escape(owner)}. [SUCCESS] {escape(escape(owner))}: Done. {owner} replied."
-    person = {"today": "2027-09-21T13:18", "workers": workers, "conversation": history}
+    filler = {f: {"ratio": 1.5, "tokens": 100, "list_tokens": 100} for f in FILLERS}
+    person = {"today": "2027-09-21T13:18", "workers": workers, "conversation": history, "filler": filler}
     q = {
         "id": "user-42",
         "kind": "follow-up",
@@ -82,11 +83,12 @@ def test_controls_retain_the_same_ten_in_full_order(case):
     assert first["body"] != second["body"]
     for shown in (first, second):
         assert shown["names"] == short["names"]
-        assert count(shown["body"]) == count(full)
-        for name in shown["names"]:
-            token = render([name])
-            assert token in shown["body"]
-            assert count(shown["body"].partition(token)[0]) == count(full.partition(token)[0])
+        lines = shown["body"].splitlines()
+        assert [n for n, (a, b) in enumerate(zip(full.splitlines(), lines, strict=True)) if a == b] == [
+            person["workers"].index(name) for name in short["names"]
+        ]
+        replaced = words(full) - words(render(short["names"]))
+        assert sum(len(s.split()) for s in lines if "<" not in s) == pytest.approx(1.5 * replaced, abs=1)
 
 
 def test_history_and_display_cross_independently(case):

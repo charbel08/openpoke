@@ -6,7 +6,6 @@ make/run require an explicit choice of --rehearse or --paid. Every other command
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import math
 import os
@@ -14,10 +13,10 @@ from collections import Counter
 from functools import partial
 from pathlib import Path
 
-from evals.overload import curve, jobs, models, panels, plan
+from evals.overload import curve, jobs, models, padding, panels, plan
 
 HERE = Path(__file__).parent
-MODELS = {"haiku": models.HAIKU, "sonnet": models.SONNET}
+MODEL = models.HAIKU  # the only model this tests
 EXPERIMENTS = {
     "A": panels.A,
     "B": panels.B,
@@ -29,11 +28,6 @@ EXPERIMENTS = {
 def parser() -> argparse.ArgumentParser:
     cli = argparse.ArgumentParser(prog="python -m evals.overload", description=__doc__)
     commands = cli.add_subparsers(dest="command", required=True)
-    validate = commands.add_parser(
-        "validate", help="reproduce #1 from saved answers and expand recorded lists offline"
-    )
-    validate.add_argument("--pr1", type=Path, required=True, help="pinned PR #1 checkout")
-    validate.add_argument("--out", type=Path, required=True)
     for name, detail in (
         ("make", "build and freeze people"),
         ("run", "run matched first handoffs"),
@@ -56,15 +50,11 @@ def parser() -> argparse.ArgumentParser:
         if name != "make":
             one.add_argument("--out", type=Path, help="directory for derived tables or review prompts")
         if name in ("run", "score"):
-            one.add_argument("--model", choices=MODELS, default="haiku")
             design = one.add_mutually_exclusive_group()
             design.add_argument("--arms", nargs="+", choices=curve.ARMS)
             design.add_argument("--experiment", choices=EXPERIMENTS)
         if name in ("run", "score", "offline"):
             one.add_argument("--tries", type=int, default=3)
-            one.add_argument(
-                "--tokenizer", type=Path, help="optional local tokenizer.json for the length controls"
-            )
         if name == "review":
             one.add_argument("--answers", nargs="+", type=Path, help="one JSONL file per independent reviewer")
     return cli
@@ -83,6 +73,7 @@ def cohort(home, ids):
             or Counter(q["kind"] for q in questions) != plan.NEED
             or len({q["id"] for q in questions}) != len(questions)
             or set(person.get("requests", {})) != set(person["workers"])
+            or set(person.get("filler", {})) != set(padding.FILLERS)
             or any("similar" not in q or panels.exclusion(person, q, "10") for q in questions)
         ):
             raise ValueError(f"Incomplete or outdated cohort for {who}. Check selection counts and rebuild.")
@@ -91,22 +82,20 @@ def cohort(home, ids):
 
 
 def run(args, home, data, paid):
-    model = MODELS[args.model]
     arms = list(EXPERIMENTS[args.experiment] if args.experiment else args.arms or panels.ARMS)
-    tasks = curve.tasks(data, arms, args.tries, model, args.tokenizer)
-    source = "Rehearsal with planted errors" if args.rehearse else f"First handoffs by {model}"
+    tasks = curve.tasks(data, arms, args.tries, MODEL)
+    source = "Rehearsal with planted errors" if args.rehearse else f"First handoffs by {MODEL}"
     manifest = dict(
         source=source,
-        model=model,
+        model=MODEL,
         arms=arms,
         tries=args.tries,
         people=list(data),
         fixtures=jobs.fingerprint(data),
         code=jobs.openpoke(),
-        units=hashlib.sha256(args.tokenizer.read_bytes()).hexdigest() if args.tokenizer else "lexical",
         trials={t["key"]: t["print"] for t in tasks},
     )
-    results = home / "results" / f"{args.model}.jsonl"
+    results = home / "results" / "haiku.jsonl"
     folder = args.out or home / "reports" / jobs.fingerprint(manifest)
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / "manifest.json"
@@ -116,7 +105,7 @@ def run(args, home, data, paid):
     if args.command == "run":
         from evals.overload import poke
 
-        rows = paid(results, tasks, poke.route, model)
+        rows = paid(results, tasks, poke.route, MODEL)
     else:
         rows = jobs.answers(results, tasks)
     if len(rows) != len(tasks):
@@ -128,14 +117,8 @@ def run(args, home, data, paid):
 
 
 def execute(args):
-    if args.command == "validate":
-        from evals.overload import recorded
-
-        return recorded.validate(args.pr1, args.out)
     if getattr(args, "tries", 1) < 1:
         raise ValueError("Choose at least one try")
-    if getattr(args, "tokenizer", None) and not args.tokenizer.is_file():
-        raise ValueError("Supply a local tokenizer.json")
     ids = sorted({i for name in args.people for i in plan.group(name)})
     home = HERE / "rehearsal" if args.rehearse else HERE
     paid = None
@@ -146,10 +129,14 @@ def execute(args):
             raise ValueError("Use a finite positive budget and at least one process")
         if args.rehearse:
             print("Rehearsal only. All dollar amounts are simulated.", flush=True)
+            stamp, now = home / "stand-in", jobs.fingerprint(Path(rehearse.__file__).read_text(encoding="utf-8"))
+            if stamp.exists() and stamp.read_text() != now:
+                raise ValueError(f"The stand-in changed since the last rehearsal. Delete {home} and start again.")
             (home / "cache").mkdir(parents=True, exist_ok=True)
+            stamp.write_text(now)
             os.environ["OVERLOAD_REHEARSAL_CACHE"] = str(home / "cache")
         else:
-            used = list(models.PRICES) if args.command == "make" else [MODELS[args.model]]
+            used = list(models.PRICES) if args.command == "make" else [MODEL]
             if unset := {models.key_name(m) for m in used if not os.getenv(models.key_name(m))}:
                 raise ValueError(f"Missing {' and '.join(sorted(unset))}")
         paid = partial(
@@ -168,7 +155,7 @@ def execute(args):
         folder = args.out or home / "reports" / args.command / jobs.fingerprint(data)
         if args.command == "review":
             return audit.review(data, folder, args.answers)
-        return audit.offline(data, folder, args.tries, args.tokenizer, args.rehearse)
+        return audit.offline(data, folder, args.tries, args.rehearse)
     run(args, home, data, paid)
 
 

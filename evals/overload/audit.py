@@ -33,9 +33,7 @@ def _fixed_handoff(data, tries):
 def _baselines(person, q, names):
     """Ordered baselines use the displayed names. Rankers can access earlier handoffs to those workers."""
     right = tuple(q["right"])
-    stats = dict(
-        always_new=int(not right), last_visible=int(names[-1] in right), random_at1=len(right) / len(names)
-    )
+    stats = dict(always_new=int(not right), last_visible=int(names[-1] in right), random_at1=len(right) / len(names))
     if not right:
         return stats
     requests = {name: person["requests"][name] for name in names}
@@ -46,7 +44,7 @@ def _baselines(person, q, names):
     return stats
 
 
-def _check(person, q, variants, tokenizer):
+def _check(person, q, variants):
     """Validate the actual panel inputs, before any effects are estimated."""
     master = person["workers"]
     for arm, panel in variants.items():
@@ -80,10 +78,15 @@ def _check(person, q, variants, tokenizer):
             or any(left.index(n) != right.index(n) for n in q["right"])
         ):
             raise ValueError("Interference comparison changed the wrong slots")
-    full_length = padding.count(padding.render(full), tokenizer)
+    rows = padding.render(full).splitlines()
     for arm in panels.C:
-        if variants[arm]["names"] != short or padding.count(variants[arm]["body"], tokenizer) != full_length:
-            raise ValueError("Padding changed length or retained workers")
+        body = variants[arm]["body"].splitlines()
+        same = {n for n, (a, b) in enumerate(zip(rows, body, strict=True)) if a == b}
+        if variants[arm]["names"] != short or same != {full.index(name) for name in short}:
+            raise ValueError("Padding moved or changed a retained worker")
+    for filler in person["filler"].values():
+        if abs(filler["tokens"] / filler["list_tokens"] - 1) > padding.CLOSE:
+            raise ValueError("Padding is not as long as the full list")
     if panels.D[0] in variants:
         shown, hidden, masked, both = (variants[a] for a in panels.D)
         if (
@@ -99,7 +102,7 @@ def _check(person, q, variants, tokenizer):
             raise ValueError("History and visibility do not vary independently")
 
 
-def offline(data, folder, tries, tokenizer, rehearsal):
+def offline(data, folder, tries, rehearsal):
     """Only rank the natural size sweep. Controlled visibility in the other arms is a design property."""
     source = "rehearsal" if rehearsal else "frozen"
     fixed = _fixed_handoff(data, tries)
@@ -113,7 +116,7 @@ def offline(data, folder, tries, tokenizer, rehearsal):
             for n in range(1, tries + 1):
                 variants = {}
                 for arm in panels.ARMS:
-                    given = panels.panel(person, q, arm, n, tokenizer)
+                    given = panels.panel(person, q, arm, n)
                     if given is None:
                         continue
                     variants[arm] = given
@@ -123,7 +126,7 @@ def offline(data, folder, tries, tokenizer, rehearsal):
                     )
                     if arm in panels.A:
                         ranked[kind, arm].append(_baselines(person, q, names))
-                _check(person, q, variants, tokenizer)
+                _check(person, q, variants)
         print(f"Checked {who}", flush=True)
     design, baselines = [], []
     for (kind, arm), rows in designs.items():

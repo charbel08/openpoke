@@ -1,13 +1,17 @@
 import json
 import re
+import shutil
+import subprocess
+import sys
 import time
 from collections import Counter
 from functools import partial
 from html import unescape
+from pathlib import Path
 
 import pytest
 
-from evals.overload import curve, jobs, make, plan, poke, rehearse
+from evals.overload import curve, jobs, make, padding, plan, poke, rehearse
 from evals.overload.models import HAIKU, OTHER, SONNET, Ledger
 
 
@@ -49,6 +53,9 @@ def test_a_whole_person(made):
     assert Counter(q["hint"] for q in person["questions"] if q["kind"] == "new") == {"contact": 5, "thing": 5}
     assert {k: sum(v.values()) for k, v in person["selection"]["by_kind"].items()} == plan.WRITE
     assert set(person["requests"]) == set(person["workers"])
+    for filler in padding.FILLERS:
+        assert person["filler"][filler]["tokens"] == pytest.approx(person["filler"][filler]["list_tokens"], rel=0.01)
+        assert person["filler"][filler]["ratio"] > 1.1  # the stand-in, too, reads more tokens in a name than in a word
     for log in person["requests"].values():
         assert log and all(at < person["today"] and text for at, text in log)
         assert log == sorted(log, key=lambda pair: pair[0])
@@ -66,7 +73,7 @@ def test_a_whole_person(made):
 def test_only_questions_that_both_checkers_agree_on(made):
     home, _ = made
     said = {}
-    for name in ("check-sonnet", "check-other"):
+    for name in ("check-sonnet-1", "check-other-1"):
         for row in jobs.read(home / "build" / f"{name}.jsonl"):
             for item in row["items"]:
                 said.setdefault(item["id"], []).append(item["answer"])
@@ -84,7 +91,7 @@ def test_only_questions_that_both_checkers_agree_on(made):
 
 
 @pytest.mark.parametrize("error", ["duplicate", "omitted", "unknown", "cross-batch"])
-def test_rejects_invalid_checker_batches_before_accepting_votes(tmp_path, error):
+def test_rejects_invalid_checker_batches_before_accepting_votes(tmp_path, monkeypatch, error):
     def malformed(path, tasks, work, model):
         rows = {}
         for task in tasks:
@@ -107,16 +114,18 @@ def test_rejects_invalid_checker_batches_before_accepting_votes(tmp_path, error)
     builder = make.Builder([], malformed, tmp_path, tmp_path / "out")
     asks = [{"id": f"ellen-{n:02}"} for n in range(11)]
     builder.plans = {"ellen": {"topics": [{"id": "t1", "at": "2026-01-01T12:00"}], "asks": asks}}
+    monkeypatch.setattr(make, "ROUNDS", 1)
     builder.text = {"ellen": {q["id"]: {"text": f"Request {i}"} for i, q in enumerate(asks)}}
     with pytest.raises(ValueError, match="exactly one checker"):
-        builder.check()
+        builder.check(1, {"ellen": asks})
 
 
 def test_resolves_every_eligible_topic_to_distinct_workers_and_earlier_requests(tmp_path):
     builder = make.Builder([], None, tmp_path, tmp_path / "out")
     topics = [{"id": str(n), "at": f"2026-01-01T12:{n:02}"} for n in range(10)]
-    question = dict(id="q", topic="0", kind="return", hint="thing", similar=[t["id"] for t in topics[1:]])
+    question = dict(id="q", set=1, topic="0", kind="return", hint="thing", similar=[t["id"] for t in topics[1:]])
     builder.plans = {"ellen": {"topics": topics, "asks": [question]}}
+    builder.asked = {"ellen": [question]}
     builder.text = {"ellen": {t["id"]: {"text": f"Initial {t['id']}"} for t in topics}}
     builder.text["ellen"]["q"] = {"text": "This future question must never appear in a worker log."}
     builder.checked = {"q": {model: dict(answer="same", earlier="0", id="opaque") for model in (SONNET, OTHER)}}
@@ -125,6 +134,7 @@ def test_resolves_every_eligible_topic_to_distinct_workers_and_earlier_requests(
         for n, name in enumerate(["Owner", "Missing", "Shared", "Shared", "A", "B", "C", "D", "E", "F"])
     }
     del builder.named["ellen/1"]
+    builder.named["ellen/9"]["gave_to"].append(" ")  # a blank name is nobody
     builder.named["ellen/0"]["instructions"] = ["Original instructions"]
     builder.chats = {
         "ellen": {
@@ -145,20 +155,67 @@ def test_resolves_every_eligible_topic_to_distinct_workers_and_earlier_requests(
     assert data["selection"]["failed_naming_calls"] == 1
 
 
-@pytest.mark.parametrize("workers, missing", [(999, 0), (1000, 1)])
-def test_incomplete_build_writes_diagnostics_without_publishing(tmp_path, monkeypatch, workers, missing):
-    monkeypatch.setattr(make, "NEED", {"return": missing, "new": 0, "follow-up": 0})
+def _builder(tmp_path, people):
+    """People with this many workers each and no questions, without any model."""
     builder = make.Builder([], None, tmp_path, tmp_path / "out")
-    topics = [{"id": str(n), "at": "2026-01-01T12:00"} for n in range(workers)]
-    builder.plans = {"ellen": {"topics": topics, "asks": []}}
-    builder.text = {"ellen": {t["id"]: {"text": "Old request"} for t in topics}}
-    builder.named = {f"ellen/{n}": {"gave_to": [f"Worker {n}"]} for n in range(workers)}
-    builder.chats = {"ellen": {"gave": [], "conversation": ""}}
-    with pytest.raises(SystemExit, match="Incomplete benchmark"):
+    builder.named = {}
+    builder.chats = {who: {"gave": [], "conversation": ""} for who in people}
+    for who, workers in people.items():
+        topics = [{"id": str(n), "at": "2026-01-01T12:00"} for n in range(workers)]
+        builder.plans[who] = {"topics": topics, "asks": []}
+        builder.asked[who] = []
+        builder.text[who] = {t["id"]: {"text": "Old request"} for t in topics}
+        builder.named |= {f"{who}/{n}": {"gave_to": [f"Worker {n}"]} for n in range(workers)}
+        builder.filler[who] = dict.fromkeys(padding.FILLERS, {})
+    return builder
+
+
+def test_somebody_who_is_short_does_not_hold_up_the_others(tmp_path, monkeypatch):
+    monkeypatch.setattr(make, "NEED", {"return": 0, "new": 0, "follow-up": 0})
+    builder = _builder(tmp_path, {"ellen": 1000, "dwayne": 999, "fiona": 1000, "arjun": 1000})
+    del builder.filler["arjun"]["prose"]
+    said = (
+        r"2 of 4 people are finished and saved. Still short: dwayne \(1 workers\); arjun \(the length of the filler\)"
+    )
+    with pytest.raises(SystemExit, match=said):
         builder.freeze()
-    assert not builder.ready.exists()
-    counts = json.loads((tmp_path / "selection-ellen.json").read_text())
-    assert counts["listed_workers"] == workers and counts["shortfalls"]["return"] == missing
+    assert {p.stem for p in builder.ready.glob("*.json")} == {"ellen", "fiona"}
+    assert json.loads((tmp_path / "selection-dwayne.json").read_text())["listed_workers"] == 999
+    monkeypatch.setattr(make, "NEED", {"return": 1, "new": 0, "follow-up": 0})
+    with pytest.raises(SystemExit, match=r"0 of 1 .* ellen \(1 return\)"):
+        _builder(tmp_path / "b", {"ellen": 1000}).freeze()
+
+
+def _picky(body):
+    """Checkers that reject a third of the questions, which used to leave most people one or two short."""
+    found = rehearse.answer(body)
+    if "earlier" in str(body.get("output_config")):
+        items = json.loads(found["content"][0]["text"])["items"]
+        for item in items:
+            if int(item["id"], 16) % 3 == 0:
+                item.update(answer="unclear", earlier="")
+        found["content"][0]["text"] = json.dumps({"items": items})
+    return found
+
+
+def test_whoever_is_short_gets_more_questions_of_the_missing_kind(made, tmp_path, monkeypatch):
+    home, _ = made
+    monkeypatch.setattr(make, "NEED", {"return": 24, "new": 10, "follow-up": 5})
+    for name in ("first", "live", "names", "chats", "later-1"):
+        (tmp_path / f"{name}.jsonl").write_text((home / "build" / f"{name}.jsonl").read_text())
+    paid = partial(jobs.run, ledger=tmp_path / "s.jsonl", cap=5, at_once=6, rehearse=_picky)
+    make.build(["ellen"], paid, tmp_path, tmp_path / "people")
+    person = curve.load(tmp_path / "people")["ellen"]
+    assert Counter(q["kind"] for q in person["questions"]) == make.NEED
+    audit = json.loads((tmp_path / "selection-ellen.json").read_text())
+    more = [q for q in audit["questions"] if q["set"] > 1]
+    first = [q for q in audit["questions"] if q["set"] == 1]
+    assert len(first) == sum(plan.WRITE.values()) and more
+    kept = Counter(q["kind"] for q in first if q["result"] == "kept")
+    assert {q["kind"] for q in more} == {kind for kind, n in make.NEED.items() if kept[kind] < n}
+    spent = Ledger.spent(tmp_path / "s.jsonl")
+    make.build(["ellen"], paid, tmp_path, tmp_path / "people")
+    assert Ledger.spent(tmp_path / "s.jsonl") == spent  # and nothing is bought twice
 
 
 def test_running_again_costs_nothing(made):
@@ -220,7 +277,7 @@ def _no_chats(body):
 
 def test_a_missing_chat_stops_the_build(made, tmp_path):
     home, _ = made
-    for name in ("first", "live", "later", "names"):
+    for name in ("first", "live", "names"):
         (tmp_path / f"{name}.jsonl").write_text((home / "build" / f"{name}.jsonl").read_text())
     paid = partial(jobs.run, ledger=tmp_path / "s.jsonl", cap=5, at_once=2, rehearse=_no_chats)
     with pytest.raises(SystemExit, match="1 of the chats failed"):
@@ -244,3 +301,28 @@ def test_an_answer_to_an_older_question_does_not_count(tmp_path):
     (tmp_path / "r.jsonl").write_text('{"key": "a", "print": "old"}\n{"key": "b", "print": "1", "error": "x"}\n')
     assert not jobs.answers(tmp_path / "r.jsonl", [{"key": "a", "print": "new"}, {"key": "b", "print": "1"}])
     assert jobs.answers(tmp_path / "r.jsonl", [{"key": "a", "print": "old"}])
+
+
+def test_a_comment_or_a_price_does_not_throw_away_paid_answers(tmp_path):
+    """The benchmark's own files are copied, edited and fingerprinted in a new process."""
+    root = Path(jobs.__file__).parents[2]
+    shutil.copytree(root / "evals", tmp_path / "evals", ignore=shutil.ignore_patterns("rehearsal", "__pycache__"))
+    (tmp_path / "server").symlink_to(root / "server")
+
+    def fingerprint(name=None, old="", new=""):
+        path = tmp_path / "evals/overload" / (name or "jobs.py")
+        before = path.read_text()
+        assert old in before
+        path.write_text(before.replace(old, new, 1) if old else before + new)
+        script = "from evals.overload import jobs\nif __name__ == '__main__':\n    print(jobs.openpoke())\n"
+        (tmp_path / "show.py").write_text(script)
+        shown = subprocess.run([sys.executable, "show.py"], cwd=tmp_path, capture_output=True, text=True, check=True)
+        path.write_text(before)
+        return shown.stdout.strip().splitlines()[-1]
+
+    same = fingerprint()
+    for name in ("poke.py", "models.py", "panels.py", "padding.py", "rehearse.py"):
+        assert fingerprint(name, new="\n# a comment\n") == same
+    assert fingerprint("models.py", "HAIKU: (0.10,", "HAIKU: (0.20,") == same
+    assert fingerprint("models.py", "MAX_TOKENS = 8_000", "MAX_TOKENS = 9_000") != same  # sent
+    assert fingerprint("poke.py", '"reply": result.response', '"reply": ""') != same  # recorded

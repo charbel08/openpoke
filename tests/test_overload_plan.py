@@ -31,13 +31,18 @@ def test_questions(plans):
     for made in plans.values():
         topics = {t["id"]: t for t in made["topics"]}
         jobs_of = Counter(t["contact"] for t in made["topics"])
-        assert Counter(q["kind"] for q in made["asks"]) == plan.WRITE
+        for number in range(1, plan.SETS + 1):
+            assert Counter(q["kind"] for q in made["asks"] if q["set"] == number) == plan.WRITE
+        assert [q["set"] for q in made["asks"]] == sorted(q["set"] for q in made["asks"])
         assert len({q["id"] for q in made["asks"]}) == len(made["asks"])
         old = [q for q in made["asks"] if q["kind"] == "return"]
         assert len({q["topic"] for q in old}) == len(old)
         assert not any("beat" in topics[q["topic"]] for q in old)  # not in the conversation Poke sees
-        ages = sorted(int(q["topic"][1:]) for q in old)
-        assert ages[0] < 100 and ages[-1] > 1100  # from the oldest to the newest
+        recent = [q["topic"] for q in made["asks"] if q["kind"] == "follow-up" and q["hint"] != "short"]
+        assert len(set(recent)) == len(recent) and all("beat" in topics[i] for i in recent)
+        for number in range(1, plan.SETS + 1):
+            ages = sorted(int(q["topic"][1:]) for q in old if q["set"] == number)
+            assert ages[0] < 100 and ages[-1] > 1100  # from the oldest to the newest
         for q in made["asks"]:
             if q["kind"] == "new":  # nobody it could belong to
                 assert q["about"]["job"] not in {t["job"] for t in topics.values()}

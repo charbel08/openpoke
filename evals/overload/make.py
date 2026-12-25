@@ -1,7 +1,7 @@
 """Turn a person's plan into a frozen test: written messages, workers named by Poke, a conversation and checked answers.
 
-Each step is saved, so a stopped run continues and nothing is paid for twice. The order matters: every message is
-written before any worker has a name, so no wording can lean on a name.
+Each step is saved, so a stopped run continues and nothing is paid for twice. The writers never see a worker's name, so
+no wording can lean on one.
 """
 
 from __future__ import annotations
@@ -14,10 +14,10 @@ from datetime import datetime, timedelta
 from functools import partial
 from pathlib import Path
 
-from evals.overload import curve, poke
+from evals.overload import curve, padding, poke
 from evals.overload.models import HAIKU, OTHER, SONNET, ask
 from evals.overload.jobs import fingerprint, openpoke
-from evals.overload.plan import HINTS, NEED, people, plan
+from evals.overload.plan import HINTS, NEED, SETS, people, plan
 
 LONGEST = 1000  # workers on the longest list
 ROUNDS = 3  # how often to ask again for messages that fail a check
@@ -117,6 +117,11 @@ def _write(model: str, system: str, items: list[dict], shape: str) -> dict:
     return {"items": answers}
 
 
+def _group(question: dict) -> str:
+    """New topics that name a firm and ones that don't are counted separately, so that half name nobody."""
+    return f"new/{question['hint']}" if question["kind"] == "new" else question["kind"]
+
+
 def _voice(prompt: str, person: dict, **more) -> str:
     return prompt.format(
         about=person["about"],
@@ -158,6 +163,9 @@ class Builder:
         self.plans = {i: plan(i) for i in ids}
         self.paid, self.folder, self.ready = paid, folder, ready  # paid is jobs.run with the ledger and the cap
         self.text: dict[str, dict[str, dict]] = {i: {} for i in ids}  # topic or question id -> what was written
+        self.checked: dict[str, dict[str, dict]] = defaultdict(dict)  # question -> model -> answer
+        self.asked: dict[str, list[dict]] = {i: [] for i in ids}  # the questions that were needed so far
+        self.filler: dict[str, dict[str, dict]] = defaultdict(dict)  # how much filler is as long as the list
 
     def _rounds(self, step: str, model: str, wanted: dict[str, list[dict]], system, size: int, bad) -> None:
         """Ask for every item, check it, and ask again for the ones that fail."""
@@ -186,7 +194,7 @@ class Builder:
         print(f"  {step}: {lost} still fail a check after {ROUNDS} rounds and are left out")
 
     def write(self) -> None:
-        """The first text about every topic, then the texts the test will ask."""
+        """The first text about every topic."""
         topics = {i: {t["id"]: t for t in p["topics"]} for i, p in self.plans.items()}
 
         def facts(t):
@@ -210,10 +218,28 @@ class Builder:
         self._rounds("first", HAIKU, early, lambda who: _voice(FIRST, people()[who]), 40, bad_first)
         self._rounds("live", SONNET, late, lambda who: _voice(LIVE, people()[who]), 15, bad_live)
 
+    def ask(self) -> None:
+        """Write and check the questions. Whoever is still short gets the next set, for only the kinds that are missing."""
+        for number in range(1, SETS + 1):
+            new = {}
+            for who, p in self.plans.items():
+                found = self._select(who, p)["selection"]
+                enough = found["workers"] >= LONGEST  # without a full list there is no test, so don't pay for questions
+                new[who] = [q for q in p["asks"] if enough and q["set"] == number and found["missing"][_group(q)]]
+                self.asked[who] += new[who]
+            if not any(new.values()):
+                return
+            print(f"Questions, set {number}, for {sum(map(bool, new.values()))} people")
+            self.later(number, new)
+            self.check(number, new)
+
+    def later(self, number: int, new: dict[str, list[dict]]) -> None:
+        """The texts the test will ask."""
+        topics = {i: {t["id"]: t for t in p["topics"]} for i, p in self.plans.items()}
         wanted, about = {}, {}
-        for who, p in self.plans.items():
+        for who, asks in new.items():
             wanted[who] = []
-            for q in p["asks"]:
+            for q in asks:
                 topic = topics[who].get(q["topic"]) or q["about"]
                 about[q["id"]] = topic, q["hint"]
                 if q["topic"] and q["topic"] not in self.text[who]:
@@ -243,7 +269,12 @@ class Builder:
             return fault(item["text"], topic["contact"], hint, topic["thing"])
 
         self._rounds(
-            "later", SONNET, wanted, lambda who: _voice(LATER, people()[who], today=self.today(who)), 12, bad_later
+            f"later-{number}",
+            SONNET,
+            wanted,
+            lambda who: _voice(LATER, people()[who], today=self.today(who)),
+            12,
+            bad_later,
         )
 
     def today(self, who: str) -> str:
@@ -282,20 +313,24 @@ class Builder:
         self.named = self.paid(self.folder / "names.jsonl", tasks, poke.route, HAIKU)
         self.chats = self._all("chats", chats, poke.play, HAIKU)
 
-    def _all(self, step: str, tasks: list[dict], work, model: str) -> dict[str, dict]:
+    def _all(self, step: str, tasks: list[dict], work, model: str, tries: int = 1) -> dict[str, dict]:
         """For steps where a missing answer would spoil the test."""
-        rows = self.paid(self.folder / f"{step}.jsonl", tasks, work, model)
-        if len(rows) < len(tasks):
+        for _ in range(tries):
+            rows = self.paid(self.folder / f"{step}.jsonl", tasks, work, model)
+            if len(rows) == len(tasks):
+                break
+        else:
             raise SystemExit(
                 f"{len(tasks) - len(rows)} of the {step} failed. Run the same command again to retry them."
             )
         return rows
 
-    def check(self) -> None:
+    def check(self, number: int, new: dict[str, list[dict]]) -> None:
         """Two checkers from different companies say where each question belongs. They never see the plan."""
         tasks: dict[str, list[dict]] = {SONNET: [], OTHER: []}
         questions = {}
-        for who, p in self.plans.items():
+        for who, asks in new.items():
+            p = self.plans[who]
             history = "\n".join(
                 f"{t['id']} | {t['at'][:10]} | {self.text[who][t['id']]['text']}"
                 for t in p["topics"]
@@ -313,7 +348,7 @@ class Builder:
             )
             system = CHECK.format(today=self.today(who), history=history, ending=ending)
             items = []
-            for q in p["asks"]:
+            for q in asks:
                 if q["id"] in self.text[who]:
                     text = self.text[who][q["id"]]["text"]
                     opaque = fingerprint("check", who, text)  # sequential question IDs encode the planned class
@@ -328,14 +363,25 @@ class Builder:
                     tasks[model].append(
                         {"key": f"{who}/{n // 10}", "group": who, "input": given, "print": fingerprint(given)}
                     )
-        self.checked: dict[str, dict[str, dict]] = defaultdict(dict)  # question -> model -> answer
-        for file, model in (("check-sonnet", SONNET), ("check-other", OTHER)):
-            rows = self._all(file, tasks[model], _write, model)
+        for file, model in ((f"check-sonnet-{number}", SONNET), (f"check-other-{number}", OTHER)):
+            rows = self._all(file, tasks[model], _write, model, ROUNDS)
             for task in tasks[model]:
                 answers = rows[task["key"]]["items"]
                 _check_batch(task["input"]["items"], answers)  # also check resumed batches
                 for item in answers:
                     self.checked[questions[item["id"]]][model] = item
+
+    def measure(self) -> None:
+        """How much filler is as long as each person's full list."""
+        tasks = []
+        for who, p in self.plans.items():
+            names = self._select(who, p)["workers"]
+            for filler in padding.FILLERS if len(names) == LONGEST else ():
+                given = {"names": names, "filler": filler, "model": HAIKU}
+                tasks.append({"key": f"{who}/{filler}", "input": given, "print": fingerprint(given)})
+        for key, row in self.paid(self.folder / "filler.jsonl", tasks, padding.measure, HAIKU).items():
+            who, filler = key.split("/")
+            self.filler[who][filler] = {k: row[k] for k in ("ratio", "tokens", "list_tokens")}
 
     def _history(self, who: str, topics: list[dict]) -> tuple[dict, dict, dict]:
         """Associate workers with every earlier handoff, including subsequent turns in the chat."""
@@ -347,7 +393,7 @@ class Builder:
             instructions = row.get("instructions") or []
             for i, name in enumerate(names):
                 if not name.strip():
-                    raise ValueError(f"{who}/{topic}: blank worker name")
+                    continue  # nobody was named, so nothing can be asked about this topic
                 if name not in workers[topic]:
                     workers[topic].append(name)
                 text = instructions[i] if i < len(instructions) else ""
@@ -369,10 +415,10 @@ class Builder:
 
     def _select(self, who: str, p: dict) -> dict:
         workers, made, requests = self._history(who, p["topics"])
-        kept, need = [], dict(NEED)
-        new_left = {"contact": NEED["new"] // 2, "thing": NEED["new"] // 2}
+        kept, missing = [], Counter({"return": NEED["return"], "follow-up": NEED["follow-up"]})
+        missing.update({"new/contact": NEED["new"] // 2, "new/thing": NEED["new"] // 2})
         by_kind, by_hint = defaultdict(Counter), defaultdict(Counter)
-        for q in p["asks"]:
+        for q in self.asked[who]:
             topic, kind, hint = q["topic"], q["kind"], q["hint"]
             answers, names = self.checked.get(q["id"], {}), workers.get(topic, [])
             planned = ("same", topic) if topic else ("new", "")
@@ -386,13 +432,11 @@ class Builder:
                 q["result"] = "disagreed"
             elif topic and (len(names) != 1 or made[names[0]] != [topic]):
                 q["result"] = "no single worker"
-            elif not need[kind] or (kind == "new" and not new_left[hint]):
+            elif not missing[_group(q)]:
                 q["result"] = "spare"
             else:
                 q["result"] = "kept"
-                need[kind] -= 1
-                if kind == "new":
-                    new_left[hint] -= 1
+                missing[_group(q)] -= 1
                 # A topic can have no worker, or several topics can share one. Rank names only
                 # after resolving every eligible topic so the next-best worker fills a gap.
                 similar = list(dict.fromkeys(n for i in q["similar"] for n in workers[i] if n not in names))
@@ -422,8 +466,7 @@ class Builder:
         selection = {
             "by_kind": by_kind,
             "by_hint": by_hint,
-            "shortfalls": need,
-            "new_shortfalls": new_left,
+            "missing": missing,
             "topics": len(workers),
             "missing_texts": sum(i not in self.text[who] for i in workers),
             "unassigned_topics": sum(not names for names in workers.values()),
@@ -444,44 +487,53 @@ class Builder:
             "questions": kept,
             "conversation": self.chats[who]["conversation"],
             "requests": {n: sorted(requests[n], key=lambda pair: pair[0]) for n in roster},
+            "filler": self.filler[who],
             "selection": selection,
         }
 
     def freeze(self) -> None:
-        """Publish only complete people. Persist the selection audit even if a quota fails."""
+        """Save every finished person, even if somebody else is still short, and say who is."""
         self.folder.mkdir(parents=True, exist_ok=True)
-        ready, problems = {}, []
+        self.ready.mkdir(parents=True, exist_ok=True)
+        short = []
         for who, p in self.plans.items():
-            data = ready[who] = self._select(who, p)
+            data = self._select(who, p)
             counts = data["selection"]
             audit = {
                 **counts,
                 "questions": [
-                    {key: q[key] for key in ("id", "kind", "hint", "topic", "result")}
+                    {key: q[key] for key in ("id", "set", "kind", "hint", "topic", "result")}
                     | {"checks": self.checked.get(q["id"], {})}
-                    for q in p["asks"]
+                    for q in self.asked[who]
                 ],
             }
             (self.folder / f"selection-{who}.json").write_text(json.dumps(audit, indent=1) + "\n", encoding="utf-8")
             print(
-                f"  {who}: {len(data['questions'])} kept, {counts['workers']} workers, "
+                f"  {who}: {len(data['questions'])} questions kept, {counts['workers']} workers, "
                 f"{counts['shared_workers']} with more than one topic"
             )
-            if any(counts["shortfalls"].values()) or len(data["workers"]) != LONGEST:
-                problems.append(f"{who}: {len(data['workers'])}/{LONGEST} workers, missing {counts['shortfalls']}")
-        self.review()
-        if problems:
-            raise SystemExit("Incomplete benchmark. Check selection-*.json. " + "; ".join(problems))
-        self.ready.mkdir(parents=True, exist_ok=True)
-        for who, data in ready.items():
+            left = [f"{n} {kind}" for kind, n in counts["missing"].items() if n]
+            if len(data["workers"]) < LONGEST:
+                left = [f"{LONGEST - len(data['workers'])} workers"]
+            elif set(data["filler"]) != set(padding.FILLERS):
+                left.append("the length of the filler")
+            if left:
+                short.append(f"{who} ({', '.join(left)})")
+                continue
             (self.ready / f"{who}.json").write_text(
                 json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
+            )
+        self.review()
+        if short:
+            raise SystemExit(
+                f"{len(self.plans) - len(short)} of {len(self.plans)} people are finished and saved. Still short: "
+                f"{'; '.join(short)}. See selection-*.json. To go on without them, name the others after --people."
             )
 
     def review(self) -> None:
         """A sheet for a person to check: every disagreement, and 50 questions where everyone agreed."""
         rows, rng = [], random.Random("review")
-        asks = [(who, q) for who, p in self.plans.items() for q in p["asks"] if q["id"] in self.text[who]]
+        asks = [(who, q) for who, asked in self.asked.items() for q in asked if q["id"] in self.text[who]]
         agreed = [a for a in asks if a[1]["result"] == "kept"]
         for who, q in [a for a in asks if a[1]["result"] == "disagreed"] + rng.sample(agreed, min(50, len(agreed))):
 
@@ -511,7 +563,7 @@ class Builder:
 
 def build(ids: list[str], paid: partial, folder: Path, ready: Path) -> None:
     builder = Builder(ids, paid, folder, ready)
-    for step in (builder.write, builder.name, builder.check, builder.freeze):
+    for step in (builder.write, builder.name, builder.ask, builder.measure, builder.freeze):
         step()
     print("Simple rules that need no model, on the longest list:")
     for rule, right in curve.tricks({i: p for i, p in curve.load(ready).items() if i in ids}).items():

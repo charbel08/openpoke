@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from evals.overload import __main__ as cli, audit, curve, jobs, models, panels, plan, poke
+from evals.overload import __main__ as cli, audit, curve, jobs, models, padding, panels, plan, poke
 
 
 @pytest.fixture
@@ -37,6 +37,7 @@ def data(monkeypatch, tmp_path):
         workers=workers,
         conversation="[SUCCESS] Topic 0999: ready",
         requests={w: [["2026-01-01", "hello"]] for w in workers},
+        filler={f: {"ratio": 1.5, "tokens": 100, "list_tokens": 100} for f in padding.FILLERS},
     )
     directory = tmp_path / "rehearsal" / "people"
     directory.mkdir(parents=True)
@@ -127,7 +128,7 @@ def test_blinded_review_uses_actual_prompt_validates_ids_and_never_filters(data,
 def test_offline_design_and_baseline_diagnostics(data, tmp_path):
     who = next(iter(data))
     data[who]["questions"] = [data[who]["questions"][i] for i in (0, 15, -1)]
-    audit.offline(data, tmp_path, 1, None, True)
+    audit.offline(data, tmp_path, 1, True)
     with (tmp_path / "fixed.csv").open() as f:
         assert len({row["unchanged_dispatch_accuracy"] for row in csv.DictReader(f)}) == 1
     with (tmp_path / "baselines.csv").open() as f:
@@ -136,6 +137,9 @@ def test_offline_design_and_baseline_diagnostics(data, tmp_path):
     assert all(row["last_visible"] == "1.0" for row in rows if row["kind"] == "follow-up")
     assert all(not row["bm25_at10"] for row in rows if row["kind"] == "new")
     assert not (tmp_path / "effects.csv").exists()
+    data[who]["filler"]["prose"]["tokens"] = 60  # as much too short as equal word counts were
+    with pytest.raises(ValueError, match="not as long"):
+        audit.offline(data, tmp_path, 1, True)
 
 
 def _two_calls():
