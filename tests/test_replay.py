@@ -8,7 +8,7 @@ import pytest
 
 from evals import score, shown
 from evals.cases import STRESS, TRIES, SavedChat, _named_in
-from evals.labels import REUSE
+from evals.labels import DIRECT, REUSE
 from server.services.conversation import get_conversation_log, get_working_memory_log
 from server.services.execution import get_agent_roster, get_execution_agent_logs
 from server.utils import timezones
@@ -149,7 +149,30 @@ def test_saved_answers_outlive_label_changes_but_not_data_changes(tmp_path, chat
 def test_the_saved_list_size_run_still_gives_the_published_result(chat):
     output = score.report(chat, "stress")
     for text in ["right 93.3%, misplaced 5.0% (14 duplicate, 0 wrong)", "right 85.5%, misplaced 9.6% (25 duplicate, 2 wrong)",
-                 "right 83.7%, misplaced 12.8% (33 duplicate, 3 wrong)", "957 answers, 0 errors, $4.04402 charged"]:
+                 "right 83.7%, misplaced 12.8% (33 duplicate, 3 wrong)", "957 answers, 0 errors, $4.04402 charged",
+                 "One accepted worker (237)  right 92.4%, misplaced 5.5%",
+                 "One accepted worker (237)  right 84.0%, misplaced 12.2%",
+                 "29 of 33 duplicates were told of a contact the right worker had been given"]:
         assert text in output
     # A drop of 9.6 points must never read as 10, which was the mark set before the run.
     assert "Right:     -9.6 points" in output.split("stressall vs stress10")[1]
+    assert "Right:     -8.4 points" in output.split("stressall vs stress10, one accepted worker")[1]
+    rows = score.read_answers(score.RESULTS / "stress.jsonl")
+    required = {r["message"] for r in rows if r["listed"] == "stressall"} & {
+        m.id for m in chat.messages_for("stressall") if m.right and m.id not in DIRECT}
+    listed = [len(r["shown"]) for r in rows if r["listed"] == "stressall" and r["message"] in required]
+    assert (len(required), min(listed), max(listed), sum(r["calls"] for r in rows)) == (94, 53, 150, 980)
+
+
+def test_a_duplicate_counts_as_informed_only_with_a_contact_from_the_right_workers_requests(chat):
+    m = next(m for m in chat.messages if m.id == "v132")
+    back = {(m.id, 1): score.DUPLICATE}
+
+    def informed(text, marks=back):
+        row = {"message": m.id, "try": 1, "instructions": [text]}
+        return score.informed_duplicates(chat, "stressall", [row], marks)
+
+    assert informed("Ask cards@danversbank.example about it")[0].startswith("  1 of 1")
+    assert informed(f"Search {score.USER} for headphones")[0].startswith("  0 of 1")
+    assert informed("Write to someone@else.example")[0].startswith("  0 of 1")
+    assert informed("cards@danversbank.example", {(m.id, 1): score.RIGHT}) == []

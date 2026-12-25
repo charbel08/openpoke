@@ -10,6 +10,7 @@ import argparse
 import json
 import math
 import random
+import re
 from collections import Counter, defaultdict
 from pathlib import Path
 from statistics import mean
@@ -23,6 +24,8 @@ RESULTS = Path(__file__).parent / "results"
 RIGHT, DUPLICATE, WRONG, NOBODY, EXTRA = "right", "duplicate", "wrong", "no worker", "right + extra"
 MISPLACED = (DUPLICATE, WRONG)
 ALLOWED = "allowed reuse"
+USER = "robin.hale@halemail.example"  # in most requests, so it says nothing about the task
+_ADDRESS = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 
 Try = Tuple[str, Any, int]  # message, workers listed, attempt
 
@@ -109,6 +112,10 @@ def routing_summary(chat, marks, size):
         lines.append(f"  {group} ({n})  right {count[RIGHT]/n:.1%}, misplaced {misplaced/n:.1%} "
                      f"({count[DUPLICATE]} duplicate, {count[WRONG]} wrong), "
                      f"{count[NOBODY]} no worker, {count[EXTRA]} right + extra")
+        alone = [mark for (mid, _), mark in back.items() if mid in one_owner(messages)]
+        if size not in LEGACY and alone:
+            lines.append(f"  One accepted worker ({len(alone)})  right {alone.count(RIGHT)/len(alone):.1%}, "
+                         f"misplaced {sum(m in MISPLACED for m in alone)/len(alone):.1%}")
     if direct:
         count = Counter(direct.values())
         lines.append(f"  Direct answer permitted ({len(direct)})  {count[NOBODY]} no worker (reply ungraded), "
@@ -119,6 +126,24 @@ def routing_summary(chat, marks, size):
                      f"{count[WRONG]} false reuse ({count[WRONG]/len(first):.1%}), "
                      f"{count[NOBODY]} no worker, {count[EXTRA]} extra")
     return lines, back
+
+
+def one_owner(messages) -> Set[str]:
+    return {m.id for m in messages if len(m.right) == 1}
+
+
+def informed_duplicates(chat, size, rows, back):
+    """A new worker can still get the right context. Count those told of a contact the right worker was given."""
+    messages = {m.id: m for m in chat.messages_for(size)}
+    duplicates = [r for r in rows if back.get((r["message"], r["try"])) == DUPLICATE and "instructions" in r]
+    informed = 0
+    for r in duplicates:
+        m = messages[r["message"]]
+        requests = chat.requests_for(m, size, r["try"])
+        known = {a for owner in m.right for _, body in requests[owner] for a in _ADDRESS.findall(body)} - {USER}
+        informed += bool(known.intersection(_ADDRESS.findall(" ".join(r["instructions"]))))
+    return [f"  {informed} of {len(duplicates)} duplicates were told of a contact the right worker had been given"
+            ] if duplicates else []
 
 
 def performance(chat, size, rows):
@@ -186,7 +211,8 @@ def report(chat: SavedChat, name: str = "", against: str = "") -> str:
     for size in SIZES:
         if any(r["listed"] == size for r in rows):
             summary, back = routing_summary(chat, changed, size)
-            lines += summary + performance(chat, size, [r for r in answers if r["listed"] == size])
+            here = [r for r in answers if r["listed"] == size]
+            lines += summary + informed_duplicates(chat, size, here, back) + performance(chat, size, here)
             matched[size] = back
             if against or (size in LEGACY and reference):
                 before = routing_summary(chat, reference, size)[1]
@@ -194,6 +220,10 @@ def report(chat: SavedChat, name: str = "", against: str = "") -> str:
     for small, large in (("stress10", "stress50"), ("stress50", "stressall"), ("stress10", "stressall")):
         if small in matched and large in matched:
             lines.extend(paired(matched[small], matched[large], chat, f"{large} vs {small}"))
+    if "stress10" in matched and "stressall" in matched:
+        alone = one_owner(chat.messages_for("stressall"))
+        few, every = ({k: v for k, v in matched[s].items() if k[0] in alone} for s in ("stress10", "stressall"))
+        lines.extend(paired(few, every, chat, "stressall vs stress10, one accepted worker"))
     lines.append(f"{len(answers)} answers, {len(rows)-len(answers)} errors, ${sum(r['cost'] for r in rows):.5f} charged")
     if unknown := sum(r.get("unknown_cost", 0) for r in rows):
         lines.append(f"Calls without a reported charge may have cost up to ${unknown:.5f} more.")
