@@ -11,6 +11,7 @@ from evals.overload import __main__ as cli, audit, curve, jobs, models, padding,
 @pytest.fixture
 def data(monkeypatch, tmp_path):
     monkeypatch.setattr(cli, "HERE", tmp_path)
+    monkeypatch.setattr(models, "count", lambda model, text: len(text) // 4)
     who = plan.group("development")[0]
     workers = [f"Topic {i:04}" for i in range(1000)]
     questions = []
@@ -37,8 +38,9 @@ def data(monkeypatch, tmp_path):
         workers=workers,
         conversation="[SUCCESS] Topic 0999: ready",
         requests={w: [["2026-01-01", "hello"]] for w in workers},
-        filler={f: {"ratio": 1.5, "tokens": 100, "list_tokens": 100} for f in padding.FILLERS},
     )
+    pages = panels.pages(person)
+    person["filler"] = {f: padding.measure(workers, pages, f, models.HAIKU) for f in padding.FILLERS}
     directory = tmp_path / "rehearsal" / "people"
     directory.mkdir(parents=True)
     (directory / f"{who}.json").write_text(json.dumps(person))
@@ -50,7 +52,7 @@ def write(path, rows):
     path.write_text("".join(json.dumps(row) + "\n" for row in rows))
 
 
-def test_replay_only_the_requested_person_arms_attempts_and_fingerprints(data, tmp_path, monkeypatch):
+def test_replay_only_the_requested_person_arms_attempts_and_fingerprints(data, tmp_path, monkeypatch, capsys):
     who = next(iter(data))
     tasks = curve.tasks(data, ["10", "1000"], 3, models.HAIKU)
     log = tmp_path / "rehearsal/results/haiku.jsonl"
@@ -68,8 +70,10 @@ def test_replay_only_the_requested_person_arms_attempts_and_fingerprints(data, t
     before = (out / "results.csv").read_bytes()
     cli.main(["score", *args])
     assert (out / "results.csv").read_bytes() == before
-    with pytest.raises(SystemExit):
-        cli.main(["score", *args, "--tries", "2"])
+    for tries, said in (("2", "describes another study"), ("0", "Choose 1 to 3 tries"), ("4", "Choose 1 to 3 tries")):
+        with pytest.raises(SystemExit):
+            cli.main(["score", *args, "--tries", tries])
+        assert said in capsys.readouterr().err
 
     # The same job keys for a different conversation must never be scored.
     data[who]["conversation"] = "A genuinely different transcript"
@@ -137,9 +141,22 @@ def test_offline_design_and_baseline_diagnostics(data, tmp_path):
     assert all(row["last_visible"] == "1.0" for row in rows if row["kind"] == "follow-up")
     assert all(not row["bm25_at10"] for row in rows if row["kind"] == "new")
     assert not (tmp_path / "effects.csv").exists()
-    data[who]["filler"]["prose"]["tokens"] = 60  # as much too short as equal word counts were
-    with pytest.raises(ValueError, match="not as long"):
-        audit.offline(data, tmp_path, 1, True)
+    with (tmp_path / "design.csv").open() as f:
+        gaps = {row["arm"]: row["largest_length_gap"] for row in csv.DictReader(f)}
+    assert all(0 <= float(gaps[arm]) <= padding.CLOSE for arm in panels.C) and not gaps["10"]
+    first = data[who]["questions"][0]["id"]
+    data[who]["filler"]["prose"]["pages"][f"{first}/1"]["tokens"] *= 0.6  # as short as equal word counts were
+    audit.offline(data, tmp_path, 1, True)
+    with (tmp_path / "exclusions.csv").open() as f:
+        assert [r["arm"] for r in csv.DictReader(f) if "not as long" in r["reason"]] == ["10, prose"]
+
+
+def test_a_person_from_before_every_page_was_measured_is_refused(data, tmp_path):
+    who = next(iter(data))
+    data[who]["filler"] = {f: {"ratio": 1.5, "tokens": 100, "list_tokens": 100} for f in padding.FILLERS}
+    (tmp_path / "rehearsal/people" / f"{who}.json").write_text(json.dumps(data[who]))
+    with pytest.raises(ValueError, match="outdated"):
+        cli.cohort(tmp_path / "rehearsal", [who])
 
 
 def _two_calls():

@@ -45,8 +45,9 @@ There are 20 people in the test. Five more are kept apart for trying out fixes, 
 - **A:** longer lists contain the shorter ones, oldest worker first, as OpenPoke shows them.
 - **B:** two tasks are lookalikes if they share enough of the firm, the first name, the thing and the kind of job. Only five
   names are swapped, and the right worker stays in its place. Questions without five lookalikes are left out.
-- **C:** the ten names stay where they are in the full list. Names take more tokens than plain words, so the amount of
-  filler is set with Anthropic's free token counter, to within 1%. There are two kinds: one repeated word, and short sentences.
+- **C:** the ten names stay where they are in the full list. Names take more tokens than plain words, so Anthropic's free token
+  counter measures every page with filler. The filler is adjusted until the page is within 1% of the full list, and a page that
+  can't get there isn't used. There are two kinds: one repeated word, and short sentences.
 - **D:** only for follow-ups. With the name in neither place, the question may have no findable answer.
 
 ## How the test is made
@@ -54,7 +55,8 @@ There are 20 people in the test. Five more are kept apart for trying out fixes, 
 1. **Plan.** Each person gets 1,250 tasks over 21 months. Every date and right answer is fixed before anything is written.
 2. **Write.** Haiku and Sonnet 5 write the messages from the plan. They never see a worker's name.
 3. **Name.** OpenPoke's own Poke names a worker for each task. The last 60 tasks are played as one chat, which gives the
-   conversation used in the test.
+   conversation used in the test. If Poke gives a task to a second worker, even after the first one reports back, nothing is
+   asked about that task.
 4. **Check.** Sonnet 5 and GPT-5.6 Luna Pro each say where a message belongs, without seeing the plan. A question only counts
    if both agree with the plan.
 5. **Top up.** Anyone who is short of questions gets up to two more sets, only of the kind that is missing. Finished people
@@ -70,9 +72,10 @@ Sonnet is only a writer and checker here, so that Haiku doesn't choose the quest
   list the last name is often right for follow-ups, so look at [those scores](example/rehearsal/baselines.csv) first. In a rehearsal,
   word matching looks far too good, because the stand-in puts a number in every message.
 - **Each question is compared with itself** at every size. Ranges are 95% and redraw whole people, so one person gives no range.
-- **An unfinished run gives no result.**
-- **A saved answer counts only if nothing that matters has changed:** the exact input, the model, OpenPoke's code, and what the
-  benchmark sends and records. Comments, prices and the stand-in don't matter, so editing them costs nothing.
+- **An unfinished run gives no result.** A chat whose summary fails isn't saved either, and `make` removes a person's old file
+  before it starts, so a failed build can't leave an outdated one behind.
+- **A saved answer counts only if nothing that matters has changed:** the full request, the model, OpenPoke's code, and what the
+  benchmark records. Comments, prices and the stand-in don't matter, so editing them costs nothing.
 
 ## Limits
 
@@ -110,9 +113,11 @@ python -m evals.overload run --paid --people ellen dwayne --cap 10
 The least certain part is how long the models think while writing and checking. The pilot will show it.
 
 - `--people` takes `test`, `development`, `all` or single names. `--experiment A` runs one experiment, and `--tries` sets how
-  often each question is asked (3 by default).
+  often each question is asked (3 by default, which is also the most).
 - `--cap` counts everything ever spent here, not only this run. Each request is written to `spending.jsonl` at its highest likely
   price before it is sent, and at its real price afterwards. The provider's own bill is what counts.
+- A failed request only counts as free if it was clearly refused, such as by a rate limit. After a server error or a timeout it
+  may have been charged, so it stays at its highest price. On a bad day the cap can therefore stop a run early.
 - Run the same command again to continue after a stop. If the cap stops a chat halfway, look at `spending.jsonl` first, because
   that chat starts again.
 - `score` rebuilds the tables from saved answers.

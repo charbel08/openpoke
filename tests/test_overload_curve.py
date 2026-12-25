@@ -1,11 +1,12 @@
 import pytest
 
-from evals.overload import curve, padding, panels
+from evals.overload import curve, models, padding, panels
 from evals.overload.models import HAIKU
 
 
 @pytest.fixture
-def data():
+def data(monkeypatch):
+    monkeypatch.setattr(models, "count", lambda model, text: len(text) // 4)
     workers = [f"Worker number {n:04}" for n in range(1000)]
     asks = [
         {"id": "p-01", "kind": "return", "text": "a", "right": [workers[500]], "lookalikes": workers[10:15]},
@@ -13,16 +14,15 @@ def data():
     ]
     for ask in asks:
         ask["similar"] = ask["lookalikes"] + workers[20:28]
-    return {
-        "p": {
-            "person": "p",
-            "today": "2027-09-21T13:18",
-            "workers": workers,
-            "conversation": "c",
-            "questions": asks,
-            "filler": {f: {"ratio": 1.0, "tokens": 100, "list_tokens": 100} for f in padding.FILLERS},
-        }
+    person = {
+        "person": "p",
+        "today": "2027-09-21T13:18",
+        "workers": workers,
+        "conversation": "c",
+        "questions": asks,
     }
+    person["filler"] = {f: padding.measure(workers, panels.pages(person), f, HAIKU) for f in padding.FILLERS}
+    return {"p": person}
 
 
 @pytest.mark.parametrize("which", [0, 1])
@@ -69,6 +69,10 @@ def test_tasks_start_with_the_full_list(data):
         ([], ["B"], "wrong worker"),
         ([], ["New", "Newer"], "right plus extra"),
         ([], [], "no worker"),
+        (["A"], [""], "no worker"),  # a blank name is nobody
+        ([], [" \n"], "no worker"),
+        (["A"], ["A", ""], "right plus extra"),
+        ([], ["New", " "], "right plus extra"),
     ],
 )
 def test_marks(right, gave_to, outcome):

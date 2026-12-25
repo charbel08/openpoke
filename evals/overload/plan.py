@@ -13,6 +13,7 @@ from pathlib import Path
 HERE = Path(__file__).parent
 TOPICS = 1250  # more than the longest list, because Poke gives some topics a name it has used before
 LIVE = 60  # the last topics are played out in full, which gives the conversation Poke sees
+APART = 10  # minutes from one of those topics to the next, because each takes up to six
 START, DAYS, AWAKE = datetime(2026, 1, 5, 8), 625, 14 * 60  # two topics a day, between 8:00 and 22:00
 # People tend to have one of these, so the same one keeps coming up.
 USUAL = {
@@ -228,6 +229,9 @@ def plan(person_id: str) -> dict:
     moments = [START + timedelta(days=m // AWAKE, minutes=m % AWAKE) for m in minutes]
     topics = [{"id": f"t{n:04}", "at": at.isoformat(timespec="minutes"), **draw()} for n, at in enumerate(moments, 1)]
     older, live = topics[:-LIVE], topics[-LIVE:]
+    for before, topic in zip(live, live[1:]):  # the chat finishes one topic before it starts the next
+        earliest = datetime.fromisoformat(before["at"]) + timedelta(minutes=APART)
+        topic["at"] = max(topic["at"], earliest.isoformat(timespec="minutes"))
 
     for topic in live:  # how the worker answers, so that the conversation has drafts and questions in it
         topic["beat"] = "done" if topic["who"] == "nobody" else rng.choice(["draft", "question", "done"])

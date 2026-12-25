@@ -65,9 +65,10 @@ def tasks(data: dict[str, dict], arms: list[str], tries: int, model: str) -> lis
 
 
 def mark(right: list[str], registry: list[str], gave_to: list[str]) -> str:
-    """An existing worker is still an existing worker when omitted from the prompt."""
+    """An existing worker is still an existing worker when omitted from the prompt. A blank name is nobody, and next to
+    another name it is one handoff too many."""
     given = set(gave_to)
-    if not given:
+    if not any(name.strip() for name in given):
         return "no worker"
     if not right:
         return "wrong worker" if given.intersection(registry) else "right" if len(given) == 1 else "right plus extra"

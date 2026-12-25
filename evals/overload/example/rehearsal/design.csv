@@ -1,32 +1,32 @@
-source,kind,arm,questions,trials,visible,min_similar,max_similar,owner_visible
-rehearsal,return,10,300,900,10,0,2,1.0
-rehearsal,return,30,300,900,30,0,3,1.0
-rehearsal,return,100,300,900,100,0,8,1.0
-rehearsal,return,300,300,900,300,0,17,1.0
-rehearsal,return,1000,300,900,1000,0,39,1.0
-rehearsal,return,"100, no lookalikes",231,693,100,0,0,1.0
-rehearsal,return,"100, lookalikes",231,693,100,5,5,1.0
-rehearsal,return,"10, long prompt",300,900,10,0,2,1.0
-rehearsal,return,"10, prose",300,900,10,0,2,1.0
-rehearsal,new,10,200,600,10,0,1,
-rehearsal,new,30,200,600,30,0,2,
-rehearsal,new,100,200,600,100,0,5,
-rehearsal,new,300,200,600,300,0,8,
-rehearsal,new,1000,200,600,1000,0,21,
-rehearsal,new,"10, long prompt",200,600,10,0,1,
-rehearsal,new,"10, prose",200,600,10,0,1,
-rehearsal,new,"100, no lookalikes",79,237,100,0,0,
-rehearsal,new,"100, lookalikes",79,237,100,5,5,
-rehearsal,follow-up,10,100,300,10,0,1,1.0
-rehearsal,follow-up,30,100,300,30,0,3,1.0
-rehearsal,follow-up,100,100,300,100,0,5,1.0
-rehearsal,follow-up,300,100,300,300,0,12,1.0
-rehearsal,follow-up,1000,100,300,1000,0,27,1.0
-rehearsal,follow-up,"100, no lookalikes",90,270,100,0,0,1.0
-rehearsal,follow-up,"100, lookalikes",90,270,100,5,5,1.0
-rehearsal,follow-up,"10, long prompt",100,300,10,0,1,1.0
-rehearsal,follow-up,"10, prose",100,300,10,0,1,1.0
-rehearsal,follow-up,"10, history+ list+",93,279,10,0,1,1.0
-rehearsal,follow-up,"10, history+ list-",93,279,10,0,1,0.0
-rehearsal,follow-up,"10, history- list+",93,279,10,0,1,1.0
-rehearsal,follow-up,"10, history- list-",93,279,10,0,1,0.0
+source,kind,arm,questions,trials,visible,min_similar,max_similar,owner_visible,largest_length_gap
+rehearsal,return,10,300,900,10,0,2,1.0,
+rehearsal,return,30,300,900,30,0,3,1.0,
+rehearsal,return,100,300,900,100,0,8,1.0,
+rehearsal,return,300,300,900,300,0,17,1.0,
+rehearsal,return,1000,300,900,1000,0,39,1.0,
+rehearsal,return,"100, no lookalikes",232,696,100,0,0,1.0,
+rehearsal,return,"100, lookalikes",232,696,100,5,5,1.0,
+rehearsal,return,"10, long prompt",300,900,10,0,2,1.0,0.007068036204617156
+rehearsal,return,"10, prose",300,900,10,0,2,1.0,0.007068036204617156
+rehearsal,new,10,200,600,10,0,2,,
+rehearsal,new,30,200,600,30,0,2,,
+rehearsal,new,100,200,600,100,0,5,,
+rehearsal,new,300,200,600,300,0,9,,
+rehearsal,new,1000,200,600,1000,0,22,,
+rehearsal,new,"10, long prompt",200,600,10,0,2,,0.00690250215703192
+rehearsal,new,"10, prose",200,600,10,0,2,,0.00690250215703192
+rehearsal,new,"100, no lookalikes",79,237,100,0,0,,
+rehearsal,new,"100, lookalikes",79,237,100,5,5,,
+rehearsal,follow-up,10,100,300,10,0,1,1.0,
+rehearsal,follow-up,30,100,300,30,0,2,1.0,
+rehearsal,follow-up,100,100,300,100,0,5,1.0,
+rehearsal,follow-up,300,100,300,300,0,10,1.0,
+rehearsal,follow-up,1000,100,300,1000,0,23,1.0,
+rehearsal,follow-up,"100, no lookalikes",87,261,100,0,0,1.0,
+rehearsal,follow-up,"100, lookalikes",87,261,100,5,5,1.0,
+rehearsal,follow-up,"10, long prompt",100,300,10,0,1,1.0,0.006661242753991714
+rehearsal,follow-up,"10, prose",100,300,10,0,1,1.0,0.006661242753991714
+rehearsal,follow-up,"10, history+ list+",93,279,10,0,1,1.0,
+rehearsal,follow-up,"10, history+ list-",93,279,10,0,1,0.0,
+rehearsal,follow-up,"10, history- list+",93,279,10,0,1,1.0,
+rehearsal,follow-up,"10, history- list-",93,279,10,0,1,0.0,

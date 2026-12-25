@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from evals.overload import curve, jobs, make, padding, plan, poke, rehearse
+from evals.overload import curve, jobs, make, models, padding, panels, plan, poke, rehearse
 from evals.overload.models import HAIKU, OTHER, SONNET, Ledger
 
 
@@ -54,8 +54,10 @@ def test_a_whole_person(made):
     assert {k: sum(v.values()) for k, v in person["selection"]["by_kind"].items()} == plan.WRITE
     assert set(person["requests"]) == set(person["workers"])
     for filler in padding.FILLERS:
-        assert person["filler"][filler]["tokens"] == pytest.approx(person["filler"][filler]["list_tokens"], rel=0.01)
-        assert person["filler"][filler]["ratio"] > 1.1  # the stand-in, too, reads more tokens in a name than in a word
+        measured = person["filler"][filler]
+        assert measured["pages"].keys() == panels.pages(person).keys() and len(measured["pages"]) == 90
+        assert all(padding.gap(measured, page) <= padding.CLOSE for page in measured["pages"])
+        assert min(p["ratio"] for p in measured["pages"].values()) > 1.1  # a name is more tokens than a word
     for log in person["requests"].values():
         assert log and all(at < person["today"] and text for at, text in log)
         assert log == sorted(log, key=lambda pair: pair[0])
@@ -153,6 +155,27 @@ def test_resolves_every_eligible_topic_to_distinct_workers_and_earlier_requests(
     ]
     assert data["requests"]["Shared"] == [["2026-01-01T12:02", "Initial 2"], ["2026-01-01T12:03", "Initial 3"]]
     assert data["selection"]["failed_naming_calls"] == 1
+
+
+def test_a_task_that_two_workers_have_is_not_asked_about(tmp_path):
+    """Poke passed task 1 on after a report, and gave task 2 to a worker without a name as well."""
+    builder = make.Builder([], None, tmp_path, tmp_path / "out")
+    topics = [{"id": str(n), "at": f"2026-01-01T1{n}:00", "beat": "done"} for n in range(3)]
+    builder.asked["ellen"] = [
+        dict(id=f"q{n}", set=1, topic=str(n), kind="return", hint="thing", similar=[]) for n in range(3)
+    ]
+    builder.text["ellen"] = {i: {"text": f"Text {i}"} for i in ("0", "1", "2", "q0", "q1", "q2")}
+    for n in range(3):
+        builder.checked[f"q{n}"] = {m: dict(answer="same", earlier=str(n), id="x") for m in (SONNET, OTHER)}
+    handed = [("0", ["A"]), ("1", ["B"]), ("1", ["C"]), ("2", ["D", " "])]
+    gave = [
+        dict(topic=t, names=names, instructions=["Do it"] * len(names), at="2026-01-01T12:00") for t, names in handed
+    ]
+    builder.named, builder.chats = {}, {"ellen": {"gave": gave, "conversation": ""}}
+    builder.plans["ellen"] = {"topics": topics, "asks": builder.asked["ellen"]}
+    data = builder._select("ellen", builder.plans["ellen"])
+    assert [q["result"] for q in builder.asked["ellen"]] == ["kept", "no single worker", "no single worker"]
+    assert data["workers"] == ["A", "B", "C", "D"]  # Poke made C too, so it is on the list
 
 
 def _builder(tmp_path, people):
@@ -277,12 +300,15 @@ def _no_chats(body):
 
 def test_a_missing_chat_stops_the_build(made, tmp_path):
     home, _ = made
+    (tmp_path / "people").mkdir()
+    for who in ("ellen", "dwayne"):
+        (tmp_path / "people" / f"{who}.json").write_text("from an older build")
     for name in ("first", "live", "names"):
         (tmp_path / f"{name}.jsonl").write_text((home / "build" / f"{name}.jsonl").read_text())
     paid = partial(jobs.run, ledger=tmp_path / "s.jsonl", cap=5, at_once=2, rehearse=_no_chats)
     with pytest.raises(SystemExit, match="1 of the chats failed"):
         make.build(["ellen"], paid, tmp_path, tmp_path / "people")
-    assert not (tmp_path / "people").exists()
+    assert [p.stem for p in (tmp_path / "people").iterdir()] == ["dwayne"]  # an old Ellen can't be used by mistake
 
 
 def _broken(body):
@@ -316,7 +342,9 @@ def test_a_comment_or_a_price_does_not_throw_away_paid_answers(tmp_path):
         path.write_text(before.replace(old, new, 1) if old else before + new)
         script = "from evals.overload import jobs\nif __name__ == '__main__':\n    print(jobs.openpoke())\n"
         (tmp_path / "show.py").write_text(script)
-        shown = subprocess.run([sys.executable, "show.py"], cwd=tmp_path, capture_output=True, text=True, check=True)
+        # -B, because Python can take two edits within a second for the same file and reuse what it compiled
+        command = [sys.executable, "-B", "show.py"]
+        shown = subprocess.run(command, cwd=tmp_path, capture_output=True, text=True, check=True)
         path.write_text(before)
         return shown.stdout.strip().splitlines()[-1]
 
@@ -326,3 +354,47 @@ def test_a_comment_or_a_price_does_not_throw_away_paid_answers(tmp_path):
     assert fingerprint("models.py", "HAIKU: (0.10,", "HAIKU: (0.20,") == same
     assert fingerprint("models.py", "MAX_TOKENS = 8_000", "MAX_TOKENS = 9_000") != same  # sent
     assert fingerprint("poke.py", '"reply": result.response', '"reply": ""') != same  # recorded
+    assert fingerprint("models.py", '"2023-06-01"', '"2024-01-01"') != same  # sent as well
+
+
+def test_our_own_requests_count_only_while_they_stay_the_same(monkeypatch):
+    given = {"model": SONNET, "system": "s", "items": [{"id": "1"}], "shape": "check"}
+
+    def key():
+        return make._task("k", given)["print"]
+
+    same = key()
+    monkeypatch.setitem(models.PRICES, SONNET, (9.0, 9.0, 9.0, 9.0))
+    assert key() == same
+    with monkeypatch.context() as patch:
+        patch.setitem(make.SHAPES, "check", make.SHAPES["first"])
+        assert key() != same
+    with monkeypatch.context() as patch:
+        patch.setattr(make, "question", partial(models.question, max_tokens=9_000))
+        assert key() != same
+    with monkeypatch.context() as patch:
+        patch.setattr(models, "VERSION", {"anthropic-version": "2024-01-01"})
+        assert key() != same
+    assert key() == same
+
+
+def test_other_filler_is_measured_again(tmp_path, monkeypatch):
+    seen = []
+
+    def paid(path, tasks, work, model):
+        seen.append({t["key"]: t["print"] for t in tasks})
+        return {}
+
+    monkeypatch.setattr(make, "NEED", {"return": 0, "new": 0, "follow-up": 0})
+    builder = _builder(tmp_path, {"ellen": 1000, "dwayne": 999})
+    builder.paid = paid
+    builder.measure()
+    builder.measure()
+    monkeypatch.setitem(padding.FILLERS, "prose", ["Something else entirely."])
+    builder.measure()
+    monkeypatch.setattr(padding, "CLOSE", 0.005)
+    builder.measure()
+    first, again, text, close = seen
+    assert first == again and first.keys() == {"ellen/neutral", "ellen/prose"}  # nobody who isn't finished
+    assert text["ellen/neutral"] == first["ellen/neutral"] and text["ellen/prose"] != first["ellen/prose"]
+    assert not set(close.values()) & set(text.values())

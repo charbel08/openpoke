@@ -146,7 +146,10 @@ def _poke(body: dict) -> list[dict]:
     conversation, _, rest = page.partition("</conversation_history>")
     names, _, turn = rest.partition("</active_agents>")
     if "<new_agent_message>" in turn:
-        return [_call("send_message_to_user", message=turn.split(">")[1].split("<")[0].strip())]
+        calls = [_call("send_message_to_user", message=turn.split(">")[1].split("<")[0].strip())]
+        if _chance(page).random() < 0.02:  # now and then it passes the task on, so two workers have it
+            calls.append(_call("send_message_to_agent", agent_name="Second opinions", instructions="Please check this"))
+        return calls
     names = [unescape(n) for n in re.findall(r'<agent name="([^"]*)"', names)]
     text, chance = turn.split("<new_user_message>")[1].split("</new_user_message>")[0].strip(), _chance(page)
     number = re.search(r"number (\d+)", text)

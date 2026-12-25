@@ -6,7 +6,8 @@ import random
 import re
 from html import escape
 
-from evals.overload.padding import pad
+from evals.overload.jobs import fingerprint
+from evals.overload.padding import CLOSE, gap, pad
 
 SIZES = (10, 30, 100, 300, 1000)
 A = tuple(map(str, SIZES))
@@ -14,6 +15,8 @@ B = ("100, no lookalikes", "100, lookalikes")
 C = ("10, long prompt", "10, prose")
 D = ("10, history+ list+", "10, history+ list-", "10, history- list+", "10, history- list-")
 ARMS = A + B + C + D
+FILLER = dict(zip(C, ("neutral", "prose")))
+TRIES = 3  # the most often a question can be asked, because make measures the filler for this many
 
 
 def _masked(history: str, owner: str) -> str:
@@ -42,6 +45,8 @@ def exclusion(person: dict, q: dict, arm: str) -> str | None:
             return "invalid lookalikes"
         if len(workers - similar) < 100:
             return "too few dissimilar workers"
+    if arm in C and any(gap(person["filler"][FILLER[arm]], f"{q['id']}/{n}") > CLOSE for n in range(1, TRIES + 1)):
+        return "filler not as long as the full list"
     if arm in D:
         if q["kind"] != "follow-up":
             return "not a follow-up"
@@ -76,6 +81,11 @@ def names(person: dict, q: dict, arm: str, attempt: int) -> list[str]:
     return visible
 
 
+def pages(person: dict) -> dict[str, list[str]]:
+    """The ten names on every page that will also have filler."""
+    return {f"{q['id']}/{n}": names(person, q, "10", n) for q in person["questions"] for n in range(1, TRIES + 1)}
+
+
 def panel(person: dict, q: dict, arm: str, attempt: int) -> dict | None:
     """Keyword arguments shared by poke.prompt and poke.route. Only the prepared text goes to the runner."""
     if exclusion(person, q, arm):
@@ -93,6 +103,8 @@ def panel(person: dict, q: dict, arm: str, attempt: int) -> dict | None:
         "same_list": arm == A[-1],
     }
     if arm in C:
-        filler = "neutral" if arm == C[0] else "prose"
-        given["body"] = pad(person["workers"], visible, filler, person["filler"][filler]["ratio"])
+        page = person["filler"][FILLER[arm]]["pages"][f"{q['id']}/{attempt}"]
+        given["body"] = pad(person["workers"], visible, FILLER[arm], page["ratio"])
+        if fingerprint(given["body"]) != page["print"]:
+            raise ValueError(f"The filler for {q['id']} is not what was measured. Run make again.")
     return given

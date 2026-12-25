@@ -133,7 +133,7 @@ def test_prices():
 def test_a_call_is_recorded_at_its_real_cost(ledger, monkeypatch):
     sent = reply(
         monkeypatch,
-        (529, {}),
+        (429, {}),
         (200, {"stop_reason": "end_turn", "usage": USAGE, "content": [{"type": "text", "text": "hi"}]}),
     )
     assert post()["choices"][0]["message"]["content"] == "hi"
@@ -165,14 +165,54 @@ def test_the_second_checker_goes_to_openrouter(ledger, monkeypatch):
     assert Ledger.spent(ledger.path) == pytest.approx(0.002) and Line.used["cached"] == 60
 
 
-def test_a_refused_request_is_free_and_a_lost_one_is_not(ledger, monkeypatch):
-    reply(monkeypatch, (400, {"error": "bad"}), httpx.ReadTimeout("lost"))
-    with pytest.raises(RuntimeError, match="400"):
+@pytest.mark.parametrize(
+    "status, tries, free",
+    [
+        (400, 1, True),
+        (413, 1, True),
+        (429, 6, True),
+        (408, 1, False),
+        (409, 1, False),
+        (500, 3, False),
+        (504, 3, False),
+        (520, 1, False),
+        (524, 1, False),
+        (529, 3, False),
+    ],
+)
+def test_only_a_clear_refusal_is_free(ledger, monkeypatch, status, tries, free):
+    """The provider may have charged for the others, so each try keeps its own money set aside."""
+    sent = reply(monkeypatch, *[(status, {"error": "bad"})] * 6)
+    with pytest.raises(RuntimeError, match=str(status)):
         post()
-    assert Ledger.spent(ledger.path) == 0 and "secret" not in Line.failed
+    rows = [json.loads(line) for line in ledger.path.read_text().splitlines()]
+    most = [row["cost"] for row in rows if row.get("sent")]
+    assert len(sent) == len(most) == tries and min(most) > 0.004
+    assert Ledger.spent(ledger.path) == pytest.approx(0 if free else sum(most)) == pytest.approx(ledger.total.value)
+    assert "secret" not in Line.failed
+
+
+def test_a_lost_request_is_not_free(ledger, monkeypatch):
+    reply(monkeypatch, httpx.ReadTimeout("lost"))
     with pytest.raises(httpx.ReadTimeout):
         post()
     assert Ledger.spent(ledger.path) > 0.004  # the most it could have cost
+
+
+def test_a_failed_try_stays_in_the_ledger_after_a_good_one(ledger, monkeypatch):
+    good = {"stop_reason": "end_turn", "usage": USAGE, "content": [{"type": "text", "text": "hi"}]}
+    reply(monkeypatch, (504, {}), (200, good))
+    post()
+    most = json.loads(ledger.path.read_text().splitlines()[0])["cost"]
+    assert Ledger.spent(ledger.path) == pytest.approx(most + 0.00015) == pytest.approx(ledger.total.value)
+
+
+def test_a_new_try_needs_room_under_the_cap(ledger, monkeypatch):
+    sent = reply(monkeypatch, (504, {}), (504, {}))
+    ledger.total.value = 0.994  # room for one request at its highest price, not for two
+    with pytest.raises(models.OverBudget):
+        post()
+    assert len(sent) == 1
 
 
 def test_the_cap_holds_before_sending(ledger, monkeypatch):

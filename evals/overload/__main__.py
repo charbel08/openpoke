@@ -54,7 +54,7 @@ def parser() -> argparse.ArgumentParser:
             design.add_argument("--arms", nargs="+", choices=curve.ARMS)
             design.add_argument("--experiment", choices=EXPERIMENTS)
         if name in ("run", "score", "offline"):
-            one.add_argument("--tries", type=int, default=3)
+            one.add_argument("--tries", type=int, default=panels.TRIES)
         if name == "review":
             one.add_argument("--answers", nargs="+", type=Path, help="one JSONL file per independent reviewer")
     return cli
@@ -73,7 +73,7 @@ def cohort(home, ids):
             or Counter(q["kind"] for q in questions) != plan.NEED
             or len({q["id"] for q in questions}) != len(questions)
             or set(person.get("requests", {})) != set(person["workers"])
-            or set(person.get("filler", {})) != set(padding.FILLERS)
+            or {f for f, measured in person.get("filler", {}).items() if "pages" in measured} != set(padding.FILLERS)
             or any("similar" not in q or panels.exclusion(person, q, "10") for q in questions)
         ):
             raise ValueError(f"Incomplete or outdated cohort for {who}. Check selection counts and rebuild.")
@@ -117,8 +117,8 @@ def run(args, home, data, paid):
 
 
 def execute(args):
-    if getattr(args, "tries", 1) < 1:
-        raise ValueError("Choose at least one try")
+    if not 1 <= getattr(args, "tries", 1) <= panels.TRIES:
+        raise ValueError(f"Choose 1 to {panels.TRIES} tries")
     ids = sorted({i for name in args.people for i in plan.group(name)})
     home = HERE / "rehearsal" if args.rehearse else HERE
     paid = None

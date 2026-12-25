@@ -22,7 +22,13 @@ HAIKU, SONNET, OTHER = "claude-haiku-5-5", "claude-sonnet-5", "openai/gpt-5.6-lu
 ANTHROPIC, OPENROUTER = "https://api.anthropic.com/v1/messages", "https://openrouter.ai/api/v1/chat/completions"
 COUNT = ANTHROPIC + "/count_tokens"  # free
 MAX_TOKENS = 8_000  # room for thinking. OpenPoke sets no limit, but Anthropic's API needs one
-RETRY = {429, 500, 502, 503, 504, 529}  # refused before any work was done, so not charged
+VERSION = {"anthropic-version": "2023-06-01"}
+
+# Turned away before any work was done, so free. Anthropic doesn't say whether other failed requests are, so each of
+# those stays in the ledger at the most it could have cost.
+REFUSED = {400, 401, 402, 403, 404, 413, 422, 429}
+TRIES = {429: 6, 500: 3, 502: 3, 503: 3, 504: 3, 529: 3}  # how often to send a request that ends like this
+WAITS = (2, 5, 15, 30, 60)
 
 # Dollars per million tokens: input, cache write (5 minutes), cache read, output. Read from the price pages of Anthropic
 # and OpenRouter on 25 December 2026. Haiku costs five times as much for a prompt over 100,000 tokens.
@@ -53,8 +59,13 @@ class ChargeExceeded(RuntimeError):
     pass
 
 
-class NotCharged(RuntimeError):
-    pass
+class Failed(RuntimeError):
+    """The provider answered with an error."""
+
+    def __init__(self, response: httpx.Response):
+        self.status, self.after = response.status_code, float(response.headers.get("retry-after") or 0)
+        detail = re.sub(r"\s+", " ", response.text)[:300]
+        super().__init__(f"The provider answered with an error ({self.status}): {detail}")
 
 
 class Ledger:
@@ -229,38 +240,53 @@ def key_name(model: str) -> str:
     return "OPENROUTER_API_KEY" if model == OTHER else "ANTHROPIC_API_KEY"
 
 
-async def _post(client: httpx.AsyncClient, model: str, body: dict, url: str = ANTHROPIC) -> dict:
-    key = os.environ[key_name(model)]
-    url, headers = (
-        (OPENROUTER, {"authorization": f"Bearer {key}"})
-        if model == OTHER
-        else (url, {"x-api-key": key, "anthropic-version": "2023-06-01"})
+def outgoing(payload: dict) -> dict:
+    """Everything that is sent for this request, except the key. Saved answers count only while this stays the same."""
+    if payload["model"] == OTHER and not Line.rehearse:  # the stand-in only reads Anthropic's format
+        return {"url": OPENROUTER, "headers": {}, "json": to_openrouter(payload)}
+    return {"url": ANTHROPIC, "headers": VERSION, "json": to_anthropic(payload)}
+
+
+async def _post(client: httpx.AsyncClient, request: dict) -> dict:
+    if Line.rehearse:
+        return Line.rehearse(request["json"])
+    key = os.environ[key_name(request["json"]["model"])]
+    secret = {"authorization": f"Bearer {key}"} if request["url"] == OPENROUTER else {"x-api-key": key}
+    response = await httpx.AsyncClient.send(
+        client,
+        client.build_request(
+            "POST", request["url"], json=request["json"], timeout=600, headers={**request["headers"], **secret}
+        ),
     )
-    for wait in (2, 5, 15, 30, 60, None):
-        response = await httpx.AsyncClient.send(
-            client, client.build_request("POST", url, json=body, timeout=600, headers=headers)
-        )
-        if response.status_code not in RETRY or wait is None:
-            break
-        await asyncio.sleep(max(wait, float(response.headers.get("retry-after") or 0)))
     if response.is_error:
-        detail = re.sub(r"\s+", " ", response.text)[:300]
-        raise NotCharged(f"The provider refused the request ({response.status_code}): {detail}")
+        raise Failed(response)
     return response.json()
+
+
+async def _patiently(attempt: Callable) -> dict:
+    """Try again when the provider is busy or broken."""
+    for n in range(1, len(WAITS) + 2):
+        try:
+            return await attempt()
+        except Failed as exc:
+            if n >= TRIES.get(exc.status, 1):
+                raise
+            await asyncio.sleep(max(WAITS[n - 1], exc.after))
 
 
 async def send(client: httpx.AsyncClient, payload: dict) -> dict:
     """One paid request, in OpenRouter's format on both sides."""
-    model = payload["model"]
-    direct = model == OTHER and not Line.rehearse  # already in the right format
-    body = to_openrouter(payload) if direct else to_anthropic(payload)
-    bound = most(model, body)
-    try:
-        request = Line.ledger.reserve(bound, model)
+    model, request = payload["model"], outgoing(payload)
+    direct, bound = request["url"] == OPENROUTER, most(model, request["json"])
+
+    async def attempt() -> dict:
+        """Each try is set aside by itself, because a failed one may have been charged."""
+        entry = Line.ledger.reserve(bound, model)
         try:
-            answer = Line.rehearse(body) if Line.rehearse else await _post(client, model, body)
-        except NotCharged:
-            Line.ledger.settle(request, bound, 0.0, model, {})
+            answer = await _post(client, request)
+        except Failed as exc:
+            if exc.status in REFUSED:
+                Line.ledger.settle(entry, bound, 0.0, model, {})
             raise
         usage = _openrouter_usage(answer["usage"]) if direct else answer["usage"]
         cost = answer["usage"]["cost"] if direct else price(model, usage)
@@ -271,10 +297,13 @@ async def send(client: httpx.AsyncClient, payload: dict) -> dict:
             "cached": usage.get("cache_read_input_tokens") or 0,
             "output": usage["output_tokens"],
         }
-        Line.ledger.settle(request, bound, cost, model, counts)
+        Line.ledger.settle(entry, bound, cost, model, counts)
         for key, value in {"calls": 1, "cost": cost, **counts}.items():
             Line.used[key] += value
         return answer if direct else from_anthropic(answer)
+
+    try:
+        return await _patiently(attempt)
     except Exception as exc:
         Line.failed = f"{type(exc).__name__}: {exc}"  # OpenPoke hides errors, so keep it for the results
         raise
@@ -293,24 +322,20 @@ def count(model: str, text: str) -> int:
 
     async def go() -> dict:
         async with Client() as client:
-            return Line.rehearse(body) if Line.rehearse else await _post(client, model, body, COUNT)
+            return await _patiently(lambda: _post(client, {"url": COUNT, "headers": VERSION, "json": body}))
 
     return asyncio.run(go())["input_tokens"]
 
 
-def ask(model: str, system: str, text: str, schema: dict, max_tokens: int = 24_000) -> dict:
-    """A question of our own, answered as JSON that fits the schema."""
+def question(model: str, system: str, text: str, schema: dict, max_tokens: int = 24_000) -> dict:
+    """A question of our own, to be answered as JSON that fits the schema."""
+    messages = [{"role": "system", "content": system}, {"role": "user", "content": text}]
+    return {"model": model, "schema": schema, "max_tokens": max_tokens, "messages": messages}
 
+
+def ask(payload: dict) -> dict:
     async def go() -> dict:
         async with Client() as client:
-            return await send(
-                client,
-                {
-                    "model": model,
-                    "schema": schema,
-                    "max_tokens": max_tokens,
-                    "messages": [{"role": "system", "content": system}, {"role": "user", "content": text}],
-                },
-            )
+            return await send(client, payload)
 
     return json.loads(asyncio.run(go())["choices"][0]["message"]["content"])

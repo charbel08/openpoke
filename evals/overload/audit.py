@@ -79,14 +79,11 @@ def _check(person, q, variants):
         ):
             raise ValueError("Interference comparison changed the wrong slots")
     rows = padding.render(full).splitlines()
-    for arm in panels.C:
+    for arm in variants.keys() & set(panels.C):
         body = variants[arm]["body"].splitlines()
         same = {n for n, (a, b) in enumerate(zip(rows, body, strict=True)) if a == b}
         if variants[arm]["names"] != short or same != {full.index(name) for name in short}:
             raise ValueError("Padding moved or changed a retained worker")
-    for filler in person["filler"].values():
-        if abs(filler["tokens"] / filler["list_tokens"] - 1) > padding.CLOSE:
-            raise ValueError("Padding is not as long as the full list")
     if panels.D[0] in variants:
         shown, hidden, masked, both = (variants[a] for a in panels.D)
         if (
@@ -106,7 +103,7 @@ def offline(data, folder, tries, rehearsal):
     """Only rank the natural size sweep. Controlled visibility in the other arms is a design property."""
     source = "rehearsal" if rehearsal else "frozen"
     fixed = _fixed_handoff(data, tries)
-    designs, ranked, exclusions = defaultdict(list), defaultdict(list), Counter()
+    designs, ranked, exclusions, gaps = defaultdict(list), defaultdict(list), Counter(), defaultdict(list)
     for who, person in data.items():
         for q in person["questions"]:
             kind = q["kind"]
@@ -124,6 +121,8 @@ def offline(data, folder, tries, rehearsal):
                     designs[kind, arm].append(
                         (len(names), len(set(names) & set(q["similar"])), bool(set(names) & set(q["right"])))
                     )
+                    if arm in panels.C:
+                        gaps[kind, arm].append(padding.gap(person["filler"][panels.FILLER[arm]], f"{q['id']}/{n}"))
                     if arm in panels.A:
                         ranked[kind, arm].append(_baselines(person, q, names))
                 _check(person, q, variants)
@@ -142,6 +141,7 @@ def offline(data, folder, tries, rehearsal):
                 min_similar=min(matches),
                 max_similar=max(matches),
                 owner_visible=fmean(visible) if kind != "new" else None,
+                largest_length_gap=max(gaps[kind, arm], default=None),
             )
         )
     for (kind, arm), rows in ranked.items():

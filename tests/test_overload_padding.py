@@ -6,7 +6,7 @@ import multiprocessing
 import httpx
 import pytest
 
-from evals.overload import models, padding
+from evals.overload import jobs, models, padding
 from evals.overload.models import HAIKU, Line
 from evals.overload.padding import FILLERS, pad, render, words
 
@@ -40,24 +40,41 @@ def test_a_full_list_needs_no_filler_and_wrong_names_are_refused():
             pad(full, kept, "neutral", 1)
 
 
+def _tokens(model, text):
+    """A name takes more tokens than a plain word, and a very long name takes far more."""
+    return sum(len(line) // 3 if line.startswith("<agent") else len(line.split()) for line in text.splitlines())
+
+
 @pytest.mark.parametrize("filler", FILLERS)
-def test_names_that_cost_more_tokens_get_more_filler(monkeypatch, filler):
-    """Equal word counts were about 40% too short, because a name takes more tokens than a plain word."""
+def test_every_page_is_as_long_as_the_full_list(monkeypatch, filler):
+    """One measurement for everybody isn't enough, because each page keeps other names."""
+    monkeypatch.setattr(models, "count", _tokens)
+    names = [*NAMES[:990], *(f"Person {n} " + "Query " * 100 for n in range(990, 1000))]
+    pages = {"short names": names[:10], "long names": names[-10:]}
+    found = padding.measure(names, pages, filler, HAIKU)
+    goal = found["list_tokens"]
+    assert goal == _tokens(HAIKU, render(names)) and found["pages"]["short names"]["ratio"] > 1
+    for page, kept in pages.items():
+        saved = found["pages"][page]
+        body = pad(names, kept, filler, saved["ratio"])
+        assert saved["tokens"] == _tokens(HAIKU, body) and saved["print"] == jobs.fingerprint(body)
+        assert padding.gap(found, page) == abs(saved["tokens"] / goal - 1) <= padding.CLOSE
+    wrong = pad(names, pages["long names"], filler, found["pages"]["short names"]["ratio"])
+    assert abs(_tokens(HAIKU, wrong) / goal - 1) > padding.CLOSE
 
-    def tokens(model, text):
-        return 7 + sum(22 if line.startswith("<agent") else len(line.split()) for line in text.splitlines())
 
-    monkeypatch.setattr(models, "count", tokens)
-    found = padding.measure(NAMES, filler, HAIKU)
-    assert found["ratio"] > 1.5 and found["list_tokens"] == 22_007
-    padded = tokens(HAIKU, pad(NAMES, NAMES[:10], filler, found["ratio"]))
-    assert padded == pytest.approx(found["list_tokens"], rel=2 * padding.CLOSE)
+def test_filler_that_never_fits(monkeypatch):
+    marked = render([NAMES[0]])
 
+    def stubborn(model, text):  # whatever is tried, a page with the first name comes out too long
+        return 1000 if text == render(NAMES) or marked not in text else 1050
 
-def test_filler_that_never_fits_is_an_error(monkeypatch):
-    monkeypatch.setattr(models, "count", lambda model, text: 100 if "<agent" in text else 5)
+    monkeypatch.setattr(models, "count", stubborn)
+    found = padding.measure(NAMES, {"bad": NAMES[:10], "good": NAMES[10:20]}, "neutral", HAIKU)
+    assert set(found["pages"]) == {"good"} and padding.gap(found, "bad") > padding.CLOSE
+    monkeypatch.setattr(models, "count", lambda model, text: 100 if text == render(NAMES) else 5)
     with pytest.raises(ValueError, match="does not get close"):
-        padding.measure(NAMES, "neutral", HAIKU)
+        padding.measure(NAMES, {"any": NAMES[:10]}, "neutral", HAIKU)
 
 
 def test_counting_is_free_and_asks_anthropic(monkeypatch, tmp_path):

@@ -1,4 +1,5 @@
 from collections import Counter
+from datetime import datetime, timedelta
 
 import pytest
 
@@ -25,6 +26,14 @@ def test_every_topic_is_a_different_job_and_in_order(plans):
         assert len({t["job"] for t in topics}) == len(topics) == plan.TOPICS
         assert [t["at"] for t in topics] == sorted({t["at"] for t in topics})
         assert topics[-1]["beat"] == "waiting" and topics[-1]["contact"]
+
+
+def test_the_chat_never_goes_back_in_time():
+    """The second report comes six minutes after a topic starts."""
+    for who in plan.people():
+        starts = [datetime.fromisoformat(t["at"]) for t in plan.plan(who)["topics"] if "beat" in t]
+        assert len(starts) == plan.LIVE
+        assert min(b - a for a, b in zip(starts, starts[1:])) >= timedelta(minutes=plan.APART) > timedelta(minutes=6)
 
 
 def test_questions(plans):

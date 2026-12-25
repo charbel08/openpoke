@@ -14,8 +14,8 @@ from datetime import datetime, timedelta
 from functools import partial
 from pathlib import Path
 
-from evals.overload import curve, padding, poke
-from evals.overload.models import HAIKU, OTHER, SONNET, ask
+from evals.overload import curve, padding, panels, poke
+from evals.overload.models import HAIKU, OTHER, SONNET, ask, outgoing, question
 from evals.overload.jobs import fingerprint, openpoke
 from evals.overload.plan import HINTS, NEED, SETS, people, plan
 
@@ -109,9 +109,17 @@ def _check_batch(asked: list[dict], answers: list[dict]) -> None:
         raise ValueError("Expected exactly one checker answer per requested ID in this batch")
 
 
+def _request(model: str, system: str, items: list[dict], shape: str) -> dict:
+    return question(model, system, "\n".join(json.dumps(item, ensure_ascii=False) for item in items), SHAPES[shape])
+
+
+def _task(key: str, given: dict, **more) -> dict:
+    """The saved answer to this counts only while everything that is sent stays the same."""
+    return {"key": key, "input": given, "print": fingerprint(outgoing(_request(**given))), **more}
+
+
 def _write(model: str, system: str, items: list[dict], shape: str) -> dict:
-    lines = "\n".join(json.dumps(item, ensure_ascii=False) for item in items)
-    answers = ask(model, system, lines, SHAPES[shape])["items"]
+    answers = ask(_request(model, system, items, shape))["items"]
     if shape == "check":
         _check_batch(items, answers)  # malformed replies become retryable failures in the job log
     return {"items": answers}
@@ -165,7 +173,7 @@ class Builder:
         self.text: dict[str, dict[str, dict]] = {i: {} for i in ids}  # topic or question id -> what was written
         self.checked: dict[str, dict[str, dict]] = defaultdict(dict)  # question -> model -> answer
         self.asked: dict[str, list[dict]] = {i: [] for i in ids}  # the questions that were needed so far
-        self.filler: dict[str, dict[str, dict]] = defaultdict(dict)  # how much filler is as long as the list
+        self.filler: dict[str, dict[str, dict]] = defaultdict(dict)  # how much filler each page needs
 
     def _rounds(self, step: str, model: str, wanted: dict[str, list[dict]], system, size: int, bad) -> None:
         """Ask for every item, check it, and ask again for the ones that fail."""
@@ -180,7 +188,7 @@ class Builder:
                         "items": missing[n : n + size],
                         "shape": step if step in SHAPES else "later",
                     }
-                    tasks.append({"key": f"{who}/{turn}/{n // size}", "input": given, "print": fingerprint(given)})
+                    tasks.append(_task(f"{who}/{turn}/{n // size}", given))
             if not tasks:
                 return
             asked = {t["key"]: {item["id"] for item in t["input"]["items"]} for t in tasks}
@@ -360,9 +368,7 @@ class Builder:
             for n in range(0, len(items), 10):
                 for model in tasks:
                     given = {"model": model, "system": system, "items": items[n : n + 10], "shape": "check"}
-                    tasks[model].append(
-                        {"key": f"{who}/{n // 10}", "group": who, "input": given, "print": fingerprint(given)}
-                    )
+                    tasks[model].append(_task(f"{who}/{n // 10}", given, group=who))
         for file, model in ((f"check-sonnet-{number}", SONNET), (f"check-other-{number}", OTHER)):
             rows = self._all(file, tasks[model], _write, model, ROUNDS)
             for task in tasks[model]:
@@ -372,20 +378,31 @@ class Builder:
                     self.checked[questions[item["id"]]][model] = item
 
     def measure(self) -> None:
-        """How much filler is as long as each person's full list."""
+        """How much filler makes each page as long as the person's full list."""
         tasks = []
         for who, p in self.plans.items():
-            names = self._select(who, p)["workers"]
-            for filler in padding.FILLERS if len(names) == LONGEST else ():
-                given = {"names": names, "filler": filler, "model": HAIKU}
-                tasks.append({"key": f"{who}/{filler}", "input": given, "print": fingerprint(given)})
+            person = self._select(who, p)
+            if len(person["workers"]) != LONGEST or any(person["selection"]["missing"].values()):
+                continue  # not finished, so there is nothing to measure
+            for filler in padding.FILLERS:
+                given = {
+                    "names": person["workers"],
+                    "pages": panels.pages(person),
+                    "filler": filler,
+                    "model": HAIKU,
+                }
+                looks = padding.pad(person["workers"], [], filler, 1.0)
+                tasks.append(
+                    {"key": f"{who}/{filler}", "input": given, "print": fingerprint(given, looks, padding.CLOSE)}
+                )
         for key, row in self.paid(self.folder / "filler.jsonl", tasks, padding.measure, HAIKU).items():
             who, filler = key.split("/")
-            self.filler[who][filler] = {k: row[k] for k in ("ratio", "tokens", "list_tokens")}
+            self.filler[who][filler] = {k: row[k] for k in ("list_tokens", "pages")}
 
-    def _history(self, who: str, topics: list[dict]) -> tuple[dict, dict, dict]:
-        """Associate workers with every earlier handoff, including subsequent turns in the chat."""
-        workers = {t["id"]: [] for t in topics}
+    def _history(self, who: str, topics: list[dict]) -> tuple[dict, dict, dict, set]:
+        """Associate workers with every earlier handoff, including the ones after a worker's report. Also returns the
+        topics where Poke gave no name."""
+        workers, blank = {t["id"]: [] for t in topics}, set()
         dates = {t["id"]: t["at"] for t in topics}
         requests = defaultdict(list)
 
@@ -393,7 +410,8 @@ class Builder:
             instructions = row.get("instructions") or []
             for i, name in enumerate(names):
                 if not name.strip():
-                    continue  # nobody was named, so nothing can be asked about this topic
+                    blank.add(topic)  # so nothing can be asked about it
+                    continue
                 if name not in workers[topic]:
                     workers[topic].append(name)
                 text = instructions[i] if i < len(instructions) else ""
@@ -411,10 +429,10 @@ class Builder:
         for topic, names in workers.items():
             for name in names:
                 made[name].append(topic)
-        return workers, made, requests
+        return workers, made, requests, blank
 
     def _select(self, who: str, p: dict) -> dict:
-        workers, made, requests = self._history(who, p["topics"])
+        workers, made, requests, blank = self._history(who, p["topics"])
         kept, missing = [], Counter({"return": NEED["return"], "follow-up": NEED["follow-up"]})
         missing.update({"new/contact": NEED["new"] // 2, "new/thing": NEED["new"] // 2})
         by_kind, by_hint = defaultdict(Counter), defaultdict(Counter)
@@ -430,7 +448,7 @@ class Builder:
                 q["result"] = "missing checker"
             elif any((a["answer"], a["earlier"]) != planned for a in answers.values()):
                 q["result"] = "disagreed"
-            elif topic and (len(names) != 1 or made[names[0]] != [topic]):
+            elif topic and (len(names) != 1 or made[names[0]] != [topic] or topic in blank):
                 q["result"] = "no single worker"
             elif not missing[_group(q)]:
                 q["result"] = "spare"
@@ -515,7 +533,7 @@ class Builder:
             left = [f"{n} {kind}" for kind, n in counts["missing"].items() if n]
             if len(data["workers"]) < LONGEST:
                 left = [f"{LONGEST - len(data['workers'])} workers"]
-            elif set(data["filler"]) != set(padding.FILLERS):
+            elif not left and set(data["filler"]) != set(padding.FILLERS):
                 left.append("the length of the filler")
             if left:
                 short.append(f"{who} ({', '.join(left)})")
@@ -562,6 +580,8 @@ class Builder:
 
 
 def build(ids: list[str], paid: partial, folder: Path, ready: Path) -> None:
+    for who in ids:  # an older version of a person must not be used if this stops halfway
+        (ready / f"{who}.json").unlink(missing_ok=True)
     builder = Builder(ids, paid, folder, ready)
     for step in (builder.write, builder.name, builder.ask, builder.measure, builder.freeze):
         step()

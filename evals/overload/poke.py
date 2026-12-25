@@ -18,13 +18,14 @@ from zoneinfo import ZoneInfo
 
 import httpx
 
-from evals.overload.models import HAIKU, ChargeExceeded, Client, Line, OverBudget
+from evals.overload.models import HAIKU, VERSION, ChargeExceeded, Client, Line, OverBudget
 from evals.overload.padding import render
 from server.agents.interaction_agent import agent, tools
 from server.agents.interaction_agent.runtime import InteractionAgentRuntime
 from server.config import get_settings
 from server.logging_config import logger
 from server.services.conversation import get_conversation_log, get_working_memory_log
+from server.services.conversation.summarization import scheduler
 from server.services.execution import get_agent_roster, get_execution_agent_logs
 from server.utils import timezones
 
@@ -78,6 +79,24 @@ def _world(names: list[str], summaries: bool):
             memory._initialize_file()
             roster.load()
             yield
+
+
+@contextmanager
+def _summaries_must_work():
+    """OpenPoke hides a failed summary and carries on with a longer conversation. This keeps the error, to end the chat."""
+    summarize, failed = scheduler.summarize_conversation, []
+
+    async def careful():
+        for left in reversed(range(0 if failed else CHAT_TRIES)):
+            try:
+                return await summarize()
+            except Exception as exc:
+                if not left or isinstance(exc, (OverBudget, ChargeExceeded)):
+                    failed.append(exc)
+                    raise
+
+    with patch.object(scheduler, "summarize_conversation", careful):
+        yield failed
 
 
 async def _settled() -> None:
@@ -197,26 +216,30 @@ def play(turns: list[dict]) -> dict:
 
     Poke sees the workers made in this chat, and OpenPoke writes its own summaries of older messages.
     """
+    times = [moment for turn in turns for moment in (turn["at"], turn["back_at"])]
+    if times != sorted(times):
+        raise ValueError("The chat goes back in time")
     gave = []
-    with _world([], summaries=True):
+
+    def handed(topic: str, at: str, text: str, poke: _Poke) -> dict:
+        by_worker = {}
+        for handoff in poke.workers.given:
+            by_worker.setdefault(handoff["name"], []).append(handoff["instructions"])
+        instructions = ["\n".join(group) for group in by_worker.values()]
+        return {"topic": topic, "at": at, "text": text, "names": list(by_worker), "instructions": instructions}
+
+    with _world([], summaries=True), _summaries_must_work() as failed:
         for turn in turns:
             poke, _ = _turn(turn["text"], turn["at"], None)
-            by_worker = {}
-            for handoff in poke.workers.given:
-                by_worker.setdefault(handoff["name"], []).append(handoff["instructions"])
-            names = list(by_worker)
-            gave.append(
-                {
-                    "topic": turn["topic"],
-                    "at": turn["at"],
-                    "text": turn["text"],
-                    "names": names,
-                    "instructions": ["\n".join(group) for group in by_worker.values()],
-                }
-            )
-            if names and turn["report"]:
-                report = "\n".join(f"[SUCCESS] {name}: {turn['report']}" for name in names[:1])
-                _turn(report, turn["back_at"], None, from_worker=True)
+            gave.append(handed(turn["topic"], turn["at"], turn["text"], poke))
+            worker = next((name for name in gave[-1]["names"] if name.strip()), None)
+            if worker and turn["report"]:
+                poke, _ = _turn(f"[SUCCESS] {worker}: {turn['report']}", turn["back_at"], None, from_worker=True)
+                if poke.workers.given:  # Poke passed the task on after the report, so somebody else may have it now
+                    gave.append(handed(turn["topic"], turn["back_at"], turn["report"], poke))
+            if failed:
+                Line.failed = f"{type(failed[0]).__name__}: {failed[0]}"
+                raise failed[0]
         return {"gave": gave, "conversation": _Poke()._load_conversation_transcript()}
 
 
@@ -227,8 +250,8 @@ def dry_run() -> list:
     def answer(body: dict) -> dict:
         sent.append(json.loads(json.dumps(body)))
         calls = [("send_message_to_user", {"message": "On it."})]
-        if "<new_agent_message>" not in json.dumps(body["messages"][0]):
-            calls += [("send_message_to_agent", {"agent_name": name, "instructions": "Do it"}) for name in ("B", "New")]
+        names = ("Later",) if "<new_agent_message>" in json.dumps(body["messages"][0]) else ("B", "New")
+        calls += [("send_message_to_agent", {"agent_name": name, "instructions": "Do it"}) for name in names]
         blocks = [{"type": "tool_use", "id": f"call-{n}", "name": a, "input": b} for n, (a, b) in enumerate(calls)]
         return {
             "stop_reason": "tool_use",
@@ -246,5 +269,6 @@ def dry_run() -> list:
         for same_list, body in ((True, None), (False, render(["A"]) + "\nneutral\n" + render(["B"])))
     ]
     turn = {"topic": "t", "text": "hello", "report": "Done.", "at": moment, "back_at": "2027-09-21T13:20"}
-    saved.append(play([turn, {**turn, "text": "thanks", "report": ""}]))
-    return [sent, saved]
+    later = {"text": "thanks", "report": "", "at": "2027-09-21T13:22", "back_at": "2027-09-21T13:24"}
+    saved.append(play([turn, {**turn, **later}]))
+    return [VERSION, sent, saved]

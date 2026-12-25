@@ -3,7 +3,7 @@ import multiprocessing
 import httpx
 import pytest
 
-from evals.overload import poke
+from evals.overload import jobs, poke
 from evals.overload.models import HAIKU, ChargeExceeded, Ledger, Line, OverBudget
 from server.services.execution import get_agent_roster
 
@@ -195,3 +195,67 @@ def test_a_played_chat_grows_a_list_and_gets_summaries(model):
     assert chat["conversation"].startswith("<conversation_summary>Summary.</conversation_summary>")
     assert "[SUCCESS] Job 39: Done 39." in chat["conversation"] and "Done 1." not in chat["conversation"]
     assert '<agent name="Job 38" />\n</active_agents>' in page(seen[-2])
+
+
+def _turns(n):
+    days = [f"2027-09-{i + 1:02}" for i in range(n)]
+    return [
+        {"topic": f"t{i}", "text": f"Job {i}", "report": "Done.", "at": f"{day}T08:00", "back_at": f"{day}T08:02"}
+        for i, day in enumerate(days)
+    ]
+
+
+def test_a_task_passed_on_after_a_report_has_two_owners(model):
+    """Poke can answer a worker's report by giving the next step to somebody else."""
+    seen, script = model
+    script.extend([[hand("First")], [hand("Second", "book it"), say("Booked.")]])
+    gave = poke.play(_turns(1))["gave"]
+    assert [(g["topic"], g["at"][-5:], g["names"], g["instructions"]) for g in gave] == [
+        ("t0", "08:00", ["First"], ["do it"]),
+        ("t0", "08:02", ["Second"], ["book it"]),
+    ]
+    assert len(seen) == 2
+
+
+def test_a_blank_name_never_reports_back(model):
+    seen, script = model
+    script.extend([[hand(" ")], [hand(""), hand("Real")], [say("Done.")]])
+    chat = poke.play(_turns(2))
+    assert [g["names"] for g in chat["gave"]] == [[" "], ["", "Real"]]
+    assert (
+        len(seen) == 3 and chat["conversation"].count("[SUCCESS]") == chat["conversation"].count("[SUCCESS] Real:") == 1
+    )
+
+
+def test_a_chat_cannot_go_back_in_time(model):
+    first, second = _turns(2)
+    with pytest.raises(ValueError, match="back in time"):
+        poke.play([first, {**second, "at": first["at"]}])
+
+
+@pytest.mark.parametrize(
+    "error, broken, asked", [(RuntimeError, 1, 2), (RuntimeError, 99, 3), (OverBudget, 99, 1), (ChargeExceeded, 99, 1)]
+)
+def test_a_chat_without_its_summary_is_not_saved(model, monkeypatch, error, broken, asked):
+    """OpenPoke hides this failure. It may be tried again, unless it is about money."""
+    tried = []
+
+    def answer(body):
+        if not body.get("tools"):
+            tried.append(body)
+            if len(tried) <= broken:
+                raise error("no summary")
+            content = [{"type": "text", "text": "Summary."}]
+        else:
+            late = "<new_agent_message>" in page(body).rpartition("</active_agents>")[2]
+            calls = [say("Done.")] if late else [say("On it."), hand("Worker")]
+            content = [{"type": "tool_use", "id": name, "name": name, "input": values} for name, values in calls]
+        return {"stop_reason": "end_turn", "content": content, "usage": {"input_tokens": 1, "output_tokens": 1}}
+
+    monkeypatch.setattr(Line, "rehearse", staticmethod(answer))
+    row = jobs._work(poke.play, {"key": "ellen", "print": "x", "input": {"turns": _turns(29)}})
+    if broken == 1:
+        assert "error" not in row and row["conversation"].startswith("<conversation_summary>Summary.")
+    else:
+        assert row["error"] == f"{error.__name__}: no summary" and "conversation" not in row
+    assert len(tried) == asked

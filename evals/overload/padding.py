@@ -1,7 +1,7 @@
 """Filler that makes a short list as long as the full one, to see what a long prompt does by itself.
 
-Names cost more tokens than plain words, so equal word counts are not equal lengths. Anthropic's free token counter says
-how many words of filler are as long as the names they replace.
+Names cost more tokens than plain words, so equal word counts are not equal lengths. Anthropic's free token counter
+measures every page that has filler, and the filler is adjusted until the page is as long as the full list.
 """
 
 from __future__ import annotations
@@ -11,6 +11,7 @@ from html import escape
 from itertools import cycle, islice
 
 from evals.overload import models
+from evals.overload.jobs import fingerprint
 
 FILLERS = {
     "neutral": ["neutral"],
@@ -22,7 +23,7 @@ FILLERS = {
         "The trees stood still as shadows fell across the valley.",
     ],
 }
-CLOSE = 0.01  # the filler may be this much longer or shorter than the names
+CLOSE = 0.01  # a page may be this much longer or shorter than the full list
 
 
 def render(names) -> str:
@@ -52,14 +53,22 @@ def pad(full: list[str], kept: list[str], filler: str, ratio: float) -> str:
     return "\n".join(lines)
 
 
-def measure(names: list[str], filler: str, model: str) -> dict:
-    """How many words of this filler are as long as one word of this list. Counts tokens, which is free."""
-    goal, ratio = models.count(model, render(names)), 1.0
-    for _ in range(6):
-        tokens = models.count(model, pad(names, [], filler, ratio))
-        if abs(tokens / goal - 1) <= CLOSE:
-            return {"ratio": ratio, "tokens": tokens, "list_tokens": goal}
-        ratio = round(ratio * goal / tokens, 4)
-        if not 0.2 < ratio < 5:
-            break  # no real text is this far off, so the counts must be wrong
-    raise ValueError(f"The {filler} filler does not get close to {goal} tokens")
+def measure(names: list[str], pages: dict[str, list[str]], filler: str, model: str) -> dict:
+    """Finds the right amount of filler for each page, given the names it keeps. A page that never fits is left out."""
+    goal, ratio, found = models.count(model, render(names)), 1.0, {}
+    for page, kept in pages.items():
+        for _ in range(6):
+            body = pad(names, kept, filler, ratio)
+            tokens = models.count(model, body)
+            if abs(tokens / goal - 1) <= CLOSE:
+                found[page] = {"ratio": ratio, "tokens": tokens, "print": fingerprint(body)}
+                break
+            ratio = round(ratio * goal / tokens, 4)  # also a good start for the next page
+            if not 0.2 < ratio < 5:  # no real text is this far off, so the counts must be wrong
+                raise ValueError(f"The {filler} filler does not get close to {goal} tokens")
+    return {"list_tokens": goal, "pages": found}
+
+
+def gap(measured: dict, page: str) -> float:
+    """How much longer or shorter this page is than the full list, as a share of the list."""
+    return abs(measured["pages"][page]["tokens"] / measured["list_tokens"] - 1) if page in measured["pages"] else 1.0
