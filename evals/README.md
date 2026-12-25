@@ -3,17 +3,21 @@
 OpenPoke puts every worker's name in the interaction prompt. This eval measures whether Poke still gives
 work to the right worker as that list grows.
 
-## Does a longer list hurt?
+## Does the full list hurt routing?
 
-Yes. Unmodified OpenPoke got the same 94 messages with 10, 50 and all earlier workers listed. Each one
-returns to an earlier topic and needs a handoff. Only the list changed, and it always included the right
-worker. The model was Claude Haiku 5.5, with three tries per message and size.
+Yes. **Routing continuity drops when a short list that always includes the right worker grows to the full
+historical list.** Continuity means that a returning message goes to the worker that already has the task.
+
+Unmodified OpenPoke got the same 94 messages with 10, 50 and all earlier workers listed. Each one returns
+to an earlier topic and needs a handoff. Only the list changed. The model was Claude Haiku 5.5, with three
+tries per message and size. The lists of 10 and 50 act as a perfect shortlist. They do not show how
+OpenPoke behaves early in a chat, when few workers exist.
 
 | Workers listed | Right | Misplaced | Duplicate | Wrong worker | No worker | Right + extra |
 |---|---:|---:|---:|---:|---:|---:|
 | 10 | 93.3% | 5.0% | 14 | 0 | 4 | 1 |
 | 50 | 85.5% | 9.6% | 25 | 2 | 14 | 0 |
-| All (51 to 150) | 83.7% | 12.8% | 33 | 3 | 10 | 0 |
+| All (53 to 150) | 83.7% | 12.8% | 33 | 3 | 10 | 0 |
 
 The last four columns count tries, out of 282 per size. From 10 workers to all:
 
@@ -24,9 +28,19 @@ The last four columns count tries, out of 282 per size. From 10 workers to all:
 - **Most of the drop came by 50 workers.** The further change from 50 to all was 1.8 points and could be
   chance (interval from a drop of 6.7 to a gain of 2.9).
 
+Two checks on what this means:
+
+- **It holds when only one worker counts as right.** 15 of the 94 messages accept more than one worker.
+  On the other 79, right fell from 92.4% to 84.0% (8.4 points, interval 3.2 to 14.2) and misplaced rose
+  from 5.5% to 12.2% (6.8 points, 1.9 to 12.0).
+- **A duplicate can still have the right context.** With the full list, Poke told the new worker about a
+  contact that the right worker had been given in 29 of 33 duplicates. Those tasks may still succeed. The
+  cost is a split history and one more name on the list. This eval does not measure whether tasks succeed.
+
 This is one simulated chat, one model and at most 150 workers, so these rates do not estimate production
-traffic. The run made 957 tries with no errors and cost $4.04. `python -m evals.score stress` reproduces
-it from the [saved answers](results/stress.jsonl). [Choose a replay](#choose-a-replay) explains the setup.
+traffic. The run made 957 tries (980 provider calls) with no errors and cost $4.04.
+`python -m evals.score stress` reproduces it from the [saved answers](results/stress.jsonl).
+[Choose a replay](#choose-a-replay) explains the setup.
 
 ### The original experiment
 
@@ -132,8 +146,8 @@ Each returning message gets three tries and each new topic gets one. Use a separ
 
 Set `CAP` to a total budget in dollars **per results file** and `BOUND` to a conservative upper bound
 in dollars for a single call including input and output. Check your chosen provider's pricing first.
-With Claude Haiku 5.5, `0.02` leaves room. The dearest of the 1,096 calls behind the saved answers cost
-$0.0056. At their average cost, one method takes about $1.70 for `chronological` and `followups`. The
+With Claude Haiku 5.5, `0.02` leaves room. The dearest of the 1,096 calls in the original experiment
+cost $0.0056. At their average cost, one method takes about $1.70 for `chronological` and `followups`. The
 three stress sizes cost $4.04.
 
 ```bash
