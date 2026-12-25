@@ -1,20 +1,45 @@
 # Does Poke get worse as its list of workers grows?
 
-**Not run on a real model yet.** Everything here has been rehearsed with a free stand-in for the models. The tables in
-[example/rehearsal](example/rehearsal) come from that rehearsal. Their mistakes are planted, so they say nothing about Poke.
-
-OpenPoke gives each task its own worker, and shows Poke a list of all their names. Nothing ever leaves that list. This
+OpenPoke gives each task its own worker and shows Poke a list of all their names. Nothing ever leaves that list. This
 benchmark measures whether Poke sends work to the wrong worker more often once the list is long. It tests Claude
 Haiku 5.5, and OpenPoke's own code is unchanged.
 
+**So far, yes.** In a pilot with two made-up people, messages about old tasks reached the right worker 73% of the time with 10
+workers listed, and 38% with 1,000. The full test, with 20 other people, has not been run yet.
+
+## Pilot results
+
+How often the first handoff was right. Each person has 30 questions, and each was asked three times at every size.
+
+| Workers listed | Old tasks | New tasks | Follow-ups | Average of all questions |
+|---:|---:|---:|---:|---:|
+| 10 | 73% | 100% | 100% | **87%** |
+| 30 | 61% | 100% | 100% | **81%** |
+| 100 | 56% | 100% | 100% | **78%** |
+| 300 | 46% | 100% | 97% | **72%** |
+| 1,000 | 38% | 100% | 97% | **68%** |
+
+![Share of right handoffs at each list size, for old tasks, new tasks and follow-ups](example/pilot/curves.svg)
+
+- **The drop is consistent.** Of the 30 questions about old tasks, 15 got worse from 10 to 1,000 workers and none got better.
+  Ellen went from 69% to 36%, and Dwayne from 78% to 40%.
+- **Poke mostly makes duplicates.** Of the 90 tries at 1,000 workers, 34 were right, 26 made a new worker for an old task, 19 went
+  to a wrong worker and 2 went to the right worker plus another. In the other 9, Poke asked which task was meant, which also
+  counts as wrong.
+- **Vague messages suffer most.** The few messages that name the firm were always right. Messages that only hint at the task
+  fell from 44% to 8%.
+- **The answer is often in OpenPoke's own records.** Poke sees only names and the recent chat. A plain word search through what
+  each worker was told to do puts the right one first for 77% of old tasks at 1,000 workers, and in the top 10 for 90%.
+
+**Two people show that the problem exists, not how big it is.** All the tables are in [example/pilot](example/pilot).
+
 ## An example
 
-1. In May 2026, Sofia asks Poke to get rid of a wasps' nest at her parents' house. Poke creates a worker for it.
-2. Sixteen months later the wasps are back. She says so without naming the firm.
-3. The right answer is that same worker. There are also workers for the wasps' nests at home and at the darkroom she rents.
+1. Ellen's floor lamp is late, so she asks Poke to chase the shop. Poke creates the worker `Ellery Home Order Chase`.
+2. Later she writes: "On my late floor lamp order, can it go to the museum rather than home?"
+3. The right answer is that same worker. With 10 workers listed, Poke picks it. With 1,000, it makes a new one every time.
 
-Poke gets this message with 10, 30, 100, 300 and 1,000 workers on the list. The right worker is always listed, and the
-message and conversation stay the same, so any drop comes from the longer list.
+The right worker is always on the list, and the message and conversation stay the same, so any drop comes from the longer list.
 
 ## What counts as right
 
@@ -24,113 +49,91 @@ message and conversation stay the same, so any drop comes from the longer list.
 | Starts a new task | 10 | One new worker |
 | Follows up on the recent chat | 5 | The worker that has it, and only that one |
 
-- **The main result** is how often old tasks go to the right worker with 1,000 workers listed, compared with 10. The other
-  two kinds are reported separately.
-- **Mistakes** are counted as a duplicate (a new worker for an old task), a wrong worker, an extra worker, or nobody.
-- **Model refusals and output limits count as incorrect.** The `refusal` and `max_tokens` columns in `results.csv` count
-  these separately. Each stays in its original pair, including when a run resumes. Partial tool calls are discarded.
-- **All 1,000 workers exist in every version.** Only the list Poke sees changes. Giving a new task to an existing worker is
-  a mistake even when that worker isn't listed.
+- **The main result** is old tasks with 1,000 workers listed, compared with 10.
 - **Only the first handoff is judged.** Workers don't carry anything out, so no email is sent.
-
-There are 20 people in the test. Five more are kept apart for trying out fixes, so that no fix is tuned on the test.
+- **Refusals and cut-off answers count as wrong.** There were none in the pilot.
 
 ## The four experiments
 
-| | What changes | What it answers |
-|---|---|---|
-| **A. Size** | The list grows from 10 to 30, 100, 300 and 1,000 workers | Does a longer list hurt? |
-| **B. Lookalikes** | 100 workers, with none or exactly five that are easy to confuse | Is it because of similar tasks? |
-| **C. Length** | 10 workers, plus filler as long as the full list | Is it the names, or just a long prompt? |
-| **D. Memory** | Ten workers. The right name is on the list or not, and in the conversation or not | Does Poke use the list, or the chat? |
+| | What changes | What it answers | Pilot |
+|---|---|---|---|
+| **A. Size** | 10, 30, 100, 300 or 1,000 workers listed | Does a longer list hurt? | Yes, 73% to 38% |
+| **B. Lookalikes** | 100 workers, with none or five that are easy to confuse | Is it because of similar tasks? | No sign of it, 46% and 44% |
+| **C. Length** | 10 workers, plus filler as long as the full list | Is it just a long prompt? | Partly, 73% to 58% |
+| **D. Memory** | 10 workers, with the right name in the list, the chat, both or neither | Does Poke use the list or the chat? | Either is enough |
 
 - **A:** longer lists contain the shorter ones, oldest worker first, as OpenPoke shows them.
-- **B:** two tasks are lookalikes if they share enough of the firm, the first name, the thing and the kind of job. Only five
-  names are swapped, and the right worker stays in its place. Questions without five lookalikes are left out.
-- **C:** the ten names stay where they are in the full list. Names take more tokens than plain words, so Anthropic's free token
-  counter measures every page with filler. The filler is adjusted until the page is within 1% of the full list, and a page that
-  can't get there isn't used. There are two kinds: one repeated word, and short sentences.
-- **D:** only for follow-ups. With the name in neither place, the question may have no findable answer.
+- **B:** only five names are swapped, and questions without five lookalikes are left out (11 of 30 old tasks in the pilot).
+- **C:** filler is one repeated word, or short sentences. Both scored 58%. Every page is within 1% of the full list's length.
+- **D:** follow-ups only. Both 100%, list only 100%, chat only 89%, neither 11%.
 
 ## How the test is made
 
 1. **Plan.** Each person gets 1,250 tasks over 21 months. Every date and right answer is fixed before anything is written.
-2. **Write.** Haiku and Sonnet 5 write the messages from the plan. They never see a worker's name.
-3. **Name.** OpenPoke's own Poke names a worker for each task. The last 60 tasks are played as one chat, which gives the
-   conversation used in the test. After a worker reports back, Poke can notify the user and then delegate in another
-   tool round. Both workers are recorded against the same task, which makes it ineligible as a single-owner question.
-4. **Check.** Sonnet 5 and GPT-5.6 Luna Pro each say where a message belongs, without seeing the plan. A question only counts
-   if both agree with the plan.
-5. **Top up.** Anyone who is short of questions gets up to two more sets, only of the kind that is missing. Finished people
-   are saved even if somebody else is still short.
+2. **Write.** Haiku and Sonnet 5.6 write the messages from the plan, without seeing any worker's name.
+3. **Name.** OpenPoke's own Poke names a worker for each task. The last 60 tasks are played as one chat, with OpenPoke's own
+   summaries, and that chat is the conversation used in the test.
+4. **Check.** Sonnet 5.6 and GPT-5.6 Luna Pro each say where a message belongs, without seeing the plan. A question only counts
+   if both agree with the plan. Anyone short of questions gets up to two more sets.
 
-Sonnet is only a writer and checker here, so that Haiku doesn't choose the questions it is tested on.
+There are 20 people in the test. Five more, including the two in the pilot, are kept apart for trying out fixes, so that no fix
+is tuned on the test.
 
 ## What keeps it honest
 
-- **An agent that never changes its answer must never change its score.** [This check](example/rehearsal/fixed.csv) runs with
-  every `offline` audit and fails if a longer list alone moves the score.
-- **Simple rules are scored too**, such as "always a new worker", "the last one on the list" and word matching (BM25). On a short
-  list the last name is often right for follow-ups, so look at [those scores](example/rehearsal/baselines.csv) first. In a rehearsal,
-  word matching looks far too good, because the stand-in puts a number in every message.
-- **Each question is compared with itself** at every size. Ranges are 95% and redraw whole people, so one person gives no range.
-- **An unfinished run gives no result.** Transport failures leave a trial open for retry. A failed summary invalidates the chat.
-  Before rebuilding, `make` removes each selected person's old file so a failed build can't leave outdated data behind.
-- **Saved answers are matched to their inputs.** The cache checks the model, OpenPoke's code and sample requests and outcomes,
-  including a handoff after a separate notification. Rebuild older frozen histories with `make` before using them.
+- **Each question is compared with itself** at every size.
+- **An agent that never changes its answer must never change its score.** `offline` checks this and fails otherwise.
+- **Simple rules don't pass.** Always making a new worker gets 33%, and always picking the last one on the list gets 5%.
+- **It finds a drop that we planted.** In a free rehearsal with all 20 people, the stand-in model was set to get 26 points worse,
+  and the benchmark measured 24 (range 20 to 29). Those tables are in [example/rehearsal](example/rehearsal) and say nothing
+  about Poke.
+- **An unfinished run gives no result**, and saved answers only count while the request that produced them is unchanged.
 
 ## Limits
 
 - The people are made up, and Claude writes their messages.
+- Some hints can't be solved from a list of names. Four of the 30 old-task questions were wrong in every try, even with 10
+  workers. That lowers every score, but doesn't cause the drop.
 - Poke names most workers without seeing a list, so it can't reuse one at that point. Tasks that end up sharing a worker are
-  not asked about. A person needs 1,000 different workers, or is left out.
+  not asked about.
 - The conversation covers the last 60 tasks, not all 21 months.
-- The two checkers read every earlier message, but Poke sees only names and the recent conversation. `review` shows people
-  exactly what Poke sees, to check that the answer can be found.
+- No person has reviewed the questions yet, only the two checkers. `review` exports them for that.
 
 ## Run it
 
-Free. The stand-in goes through every step, and the amounts it prints are simulated:
+Free. The first line rebuilds the pilot's tables from the saved answers, and the last three try every step with a stand-in:
 
 ```bash
 python -m pip install -r server/requirements.txt pytest
+python -m evals.overload score --people ellen dwayne
 python -m pytest -q tests
 python -m evals.overload make --rehearse --people ellen --cap 100
 python -m evals.overload offline --rehearse --people ellen
 python -m evals.overload run --rehearse --people ellen --cap 100
 ```
 
-Paid. These need `ANTHROPIC_API_KEY` and `OPENROUTER_API_KEY` (only for the second checker) in `.env`. Start with the pilot:
+Paid. These need `ANTHROPIC_API_KEY` and `OPENROUTER_API_KEY` (only for the second checker) in `.env`:
 
 ```bash
-python -m evals.overload make --paid --people ellen dwayne --cap 10
-python -m evals.overload run --paid --people ellen dwayne --cap 10
+python -m evals.overload make --paid --people test --cap 55
+python -m evals.overload run --paid --people test --cap 55
 ```
 
-| Estimated cost | Make the test | Ask Haiku | Total |
+| Cost | Make the test | Ask Haiku | Total |
 |---|---:|---:|---:|
-| Pilot, 2 people | $3.50 | $1.80 | $5.30 |
-| Full test, 20 people | $35 | $18 | $53 |
-
-The least certain part is how long the models think while writing and checking. The pilot will show it.
+| Pilot, 2 people (actual) | $2.40 | $1.80 | $4.20 |
+| Full test, 20 people (estimate) | $24 | $18 | $42 |
 
 - `--people` takes `test`, `development`, `all` or single names. `--experiment A` runs one experiment, and `--tries` sets how
   often each question is asked (3 by default, which is also the most).
 - `--cap` counts everything ever spent here, not only this run. Each request is written to `spending.jsonl` at its highest likely
-  price before it is sent, and at its real price afterwards. The provider's own bill is what counts.
-- The ledger releases a reservation when the provider rejects a request before processing it, for instance at a rate limit.
-  A model refusal still records usage. After a server error or timeout the reservation stays in place.
-- Run the same command again to continue after a stop. If the cap stops a chat halfway, look at `spending.jsonl` first, because
-  that chat starts again.
-- `score` rebuilds the tables from saved answers.
+  price before it is sent, and at its real price afterwards.
+- Run the same command again to continue after a stop. A chat that was stopped halfway starts again.
 
-## Have people check it
+To have people check the questions, give them only `prompts.jsonl` from the first command. They answer with lines such as
+`{"id": "...", "answer": "<worker name>"}`, or `NEW` or `AMBIGUOUS`, and the second command grades them:
 
 ```bash
-python -m evals.overload review --people test --out evals/overload/reports/blind
-python -m evals.overload review --people test --out evals/overload/reports/blind --answers one.jsonl two.jsonl
+python -m evals.overload review --people ellen dwayne --out evals/overload/reports/blind
+python -m evals.overload review --people ellen dwayne --out evals/overload/reports/blind --answers one.jsonl two.jsonl
 ```
-
-The first command writes `prompts.jsonl`, the pages Poke sees with ten workers. Give reviewers only that file. They answer with one
-line per prompt, such as `{"id": "...", "answer": "<worker name>"}`, or `NEW` or `AMBIGUOUS`. The second command shows how often they
-all agree with the right answers. `build/review.md` lists every question the two checkers rejected, and 50 they accepted.

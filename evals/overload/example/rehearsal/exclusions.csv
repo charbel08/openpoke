@@ -3,8 +3,8 @@ follow-up,"10, history+ list+",owner absent from history,7
 follow-up,"10, history+ list-",owner absent from history,7
 follow-up,"10, history- list+",owner absent from history,7
 follow-up,"10, history- list-",owner absent from history,7
-follow-up,"100, lookalikes",need five distinct lookalikes,13
-follow-up,"100, no lookalikes",need five distinct lookalikes,13
+follow-up,"100, lookalikes",need five distinct lookalikes,12
+follow-up,"100, no lookalikes",need five distinct lookalikes,12
 new,"10, history+ list+",not a follow-up,200
 new,"10, history+ list-",not a follow-up,200
 new,"10, history- list+",not a follow-up,200
@@ -15,5 +15,5 @@ return,"10, history+ list+",not a follow-up,300
 return,"10, history+ list-",not a follow-up,300
 return,"10, history- list+",not a follow-up,300
 return,"10, history- list-",not a follow-up,300
-return,"100, lookalikes",need five distinct lookalikes,68
-return,"100, no lookalikes",need five distinct lookalikes,68
+return,"100, lookalikes",need five distinct lookalikes,64
+return,"100, no lookalikes",need five distinct lookalikes,64
