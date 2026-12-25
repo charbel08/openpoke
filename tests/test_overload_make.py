@@ -120,7 +120,6 @@ def test_a_whole_person(made):
         assert not any(name.startswith("Errands") for name in q["right"])  # a worker with two topics proves nothing
         assert set(q["right"]) | set(q["similar"]) <= set(person["workers"])
         assert set(q["right"]).isdisjoint(q["similar"])
-        assert q["lookalikes"] == q["similar"][:5]
         assert len(set(q["similar"])) == len(q["similar"])
         if q["kind"] != "new" and "number" in q["text"]:  # the stand-in names each worker after its number
             assert q["right"][0].endswith(q["text"].split("number ")[1][:4])
@@ -206,7 +205,6 @@ def test_resolves_every_eligible_topic_to_distinct_workers_and_earlier_requests(
     }
     data = builder._select("ellen", builder.plans["ellen"])
     assert data["questions"][0]["similar"] == ["Shared", "A", "B", "C", "D", "E", "F"]
-    assert data["questions"][0]["lookalikes"] == ["Shared", "A", "B", "C", "D"]
     assert data["requests"]["Owner"] == [
         ["2026-01-01T12:00", "Original instructions"],
         ["2026-01-01T12:10", "Revised instructions"],

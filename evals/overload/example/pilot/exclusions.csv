@@ -3,17 +3,43 @@ follow-up,"10, history+ list+",owner absent from history,1
 follow-up,"10, history+ list-",owner absent from history,1
 follow-up,"10, history- list+",owner absent from history,1
 follow-up,"10, history- list-",owner absent from history,1
-follow-up,"100, lookalikes",need five distinct lookalikes,1
-follow-up,"100, no lookalikes",need five distinct lookalikes,1
+follow-up,"10, mixed, task+ list+",means nothing without the chat,3
+follow-up,"10, mixed, task+ list+",owner absent from history,1
+follow-up,"10, mixed, task+ list-",means nothing without the chat,3
+follow-up,"10, mixed, task+ list-",owner absent from history,1
+follow-up,"10, mixed, task- list+",means nothing without the chat,3
+follow-up,"10, mixed, task- list+",owner absent from history,1
+follow-up,"10, mixed, task- list-",means nothing without the chat,3
+follow-up,"10, mixed, task- list-",owner absent from history,1
+follow-up,"1000, mixed, task+ list+",means nothing without the chat,3
+follow-up,"1000, mixed, task+ list+",owner absent from history,1
+follow-up,"1000, mixed, task+ list-",means nothing without the chat,3
+follow-up,"1000, mixed, task+ list-",owner absent from history,1
+follow-up,"1000, mixed, task- list+",means nothing without the chat,3
+follow-up,"1000, mixed, task- list+",owner absent from history,1
+follow-up,"1000, mixed, task- list-",means nothing without the chat,3
+follow-up,"1000, mixed, task- list-",owner absent from history,1
 new,"10, history+ list+",not a follow-up,20
 new,"10, history+ list-",not a follow-up,20
 new,"10, history- list+",not a follow-up,20
 new,"10, history- list-",not a follow-up,20
-new,"100, lookalikes",need five distinct lookalikes,9
-new,"100, no lookalikes",need five distinct lookalikes,9
+new,"10, mixed, task+ list+",not a follow-up,20
+new,"10, mixed, task+ list-",not a follow-up,20
+new,"10, mixed, task- list+",not a follow-up,20
+new,"10, mixed, task- list-",not a follow-up,20
+new,"1000, mixed, task+ list+",not a follow-up,20
+new,"1000, mixed, task+ list-",not a follow-up,20
+new,"1000, mixed, task- list+",not a follow-up,20
+new,"1000, mixed, task- list-",not a follow-up,20
 return,"10, history+ list+",not a follow-up,30
 return,"10, history+ list-",not a follow-up,30
 return,"10, history- list+",not a follow-up,30
 return,"10, history- list-",not a follow-up,30
-return,"100, lookalikes",need five distinct lookalikes,11
-return,"100, no lookalikes",need five distinct lookalikes,11
+return,"10, mixed, task+ list+",not a follow-up,30
+return,"10, mixed, task+ list-",not a follow-up,30
+return,"10, mixed, task- list+",not a follow-up,30
+return,"10, mixed, task- list-",not a follow-up,30
+return,"1000, mixed, task+ list+",not a follow-up,30
+return,"1000, mixed, task+ list-",not a follow-up,30
+return,"1000, mixed, task- list+",not a follow-up,30
+return,"1000, mixed, task- list-",not a follow-up,30

@@ -10,13 +10,13 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from statistics import fmean
 
-from evals.overload import panels
+from evals.overload import memory, panels
 from evals.overload.chart import curves
 from evals.overload.jobs import fingerprint, openpoke
 from evals.overload.models import TERMINAL_STOPS
 from evals.overload.panels import ARMS as ARMS, SIZES as SIZES, names as names
 
-KINDS = ("return", "new", "follow-up")
+KINDS = ("return", "new", "follow-up", "draft")
 OUTCOMES = ("right", "duplicate", "wrong worker", "right plus extra", "no worker", *TERMINAL_STOPS)
 
 
@@ -39,9 +39,9 @@ def tasks(data: dict[str, dict], arms: list[str], tries: int, model: str) -> lis
     code, found = openpoke(), []
     for who, person in data.items():
         block = []
-        for q in person["questions"]:
+        for q in panels.questions(person):
             for arm in arms:
-                if panels.exclusion(person, q, arm):
+                if not panels.fits(q, arm) or panels.exclusion(person, q, arm):
                     continue
                 for n in range(1, tries + 1):
                     given = panels.panel(person, q, arm, n)
@@ -82,7 +82,7 @@ def mark(right: list[str], registry: list[str], gave_to: list[str]) -> str:
 
 def table(data: dict[str, dict], rows: dict[str, dict]) -> dict:
     """arm -> person -> (question, attempt) -> outcome. Never renumber surviving attempts."""
-    asked = {q["id"]: (who, q) for who, person in data.items() for q in person["questions"]}
+    asked = {q["id"]: (who, q) for who, person in data.items() for q in panels.questions(person)}
     found = defaultdict(lambda: defaultdict(dict))
     for key, row in rows.items():
         question, arm, n = key.split("/")
@@ -136,20 +136,49 @@ def comparisons(kind):
     """Positive is an increase in correctness. A on old returns is the primary comparison."""
     for left, right in (("10", "1000"), ("10", "100"), ("100", "1000")):
         yield "A", f"{right} minus {left}", (left, right), (-1, 1)
-    yield "B", "five minus zero", panels.B, (-1, 1)
-    for padded in panels.C:
-        yield "C", f"{padded} minus short", ("10", padded), (-1, 1)
-        yield "C", f"full minus {padded}", (padded, "1000"), (-1, 1)
+    for padded in panels.B:
+        yield "B", f"{padded} minus short", ("10", padded), (-1, 1)
+        yield "B", f"full minus {padded}", (padded, "1000"), (-1, 1)
     if kind == "follow-up":
-        shown, hidden, masked_shown, masked_hidden = panels.D
-        yield "D", "history benefit when shown", (shown, masked_shown), (1, -1)
-        yield "D", "history benefit when hidden", (hidden, masked_hidden), (1, -1)
-        yield "D", "history benefit when hidden minus shown", panels.D, (-1, 1, 1, -1)
+        shown, hidden, masked_shown, masked_hidden = panels.C
+        yield "C", "history benefit when shown", (shown, masked_shown), (1, -1)
+        yield "C", "history benefit when hidden", (hidden, masked_hidden), (1, -1)
+        yield "C", "history benefit when hidden minus shown", panels.C, (-1, 1, 1, -1)
+        for size, (both, chat, listed, neither) in panels.MIXED.items():
+            yield "D", f"{size}: chat benefit when listed", (listed, both), (-1, 1)
+            yield "D", f"{size}: chat benefit when not listed", (neither, chat), (-1, 1)
+            yield "D", f"{size}: list benefit with the task in the chat", (chat, both), (-1, 1)
+            yield "D", f"{size}: list benefit without it", (neither, listed), (-1, 1)
+            yield "D", f"{size}: how far one replaces the other", (both, chat, listed, neither), (-1, 1, 1, -1)
+        for few, many in zip(*panels.MIXED.values()):
+            yield "D", f"{many} minus 10", (few, many), (-1, 1)
+    if kind == "draft":
+        yield "D", "same message, 1000 minus 10", panels.SAME, (-1, 1)
+
+
+def _splits(found: dict, data: dict, source: str) -> list[dict]:
+    """The mixed lists again, by where the right worker stood and by how long ago the chat last heard from it."""
+    later = {}
+    for person in data.values():
+        for q in person["questions"]:
+            if not panels.exclusion(person, q, panels.MIXED["10"][0]):
+                later[q["id"]] = memory.newer(person, q["right"][0])
+    groups = defaultdict(list)
+    for arm in (a for arms in panels.MIXED.values() for a in arms if a in found):
+        for trials in found[arm].values():
+            for (question, n), outcome in trials.items():
+                groups[arm, "position", ("start", "middle", "end")[n - 1]].append(outcome == "right")
+                age = "10 or more" if later[question] >= 10 else "under 10"
+                groups[arm, "newer reports in the chat", age].append(outcome == "right")
+    return [
+        dict(source=source, arm=arm, by=by, group=group, trials=len(hits), accuracy=fmean(hits))
+        for (arm, by, group), hits in sorted(groups.items())
+    ]
 
 
 def report(found: dict, data: dict, folder: Path, source: str):
     """Only report a verified, complete plan. Never combine new tasks and existing owners."""
-    kinds = {q["id"]: q["kind"] for p in data.values() for q in p["questions"]}
+    kinds = {q["id"]: q["kind"] for p in data.values() for q in panels.questions(p)}
     rows, effects = [], []
     for kind in KINDS:
         groups = {}
@@ -202,6 +231,8 @@ def report(found: dict, data: dict, folder: Path, source: str):
     folder.mkdir(parents=True, exist_ok=True)
     write_table(folder / "results.csv", rows)
     write_table(folder / "effects.csv", effects)
+    if splits := _splits(found, data, source):
+        write_table(folder / "memory.csv", splits)
     if plot := curves(rows, source):
         (folder / "curves.svg").write_text(plot, encoding="utf-8")
     print(source)

@@ -19,8 +19,8 @@ HERE = Path(__file__).parent
 MODEL = models.HAIKU  # the only model this tests
 EXPERIMENTS = {
     "A": panels.A,
-    "B": panels.B,
-    "C": ("10", *panels.C, "1000"),
+    "B": ("10", *panels.B, "1000"),
+    "C": panels.C,
     "D": panels.D,
 }
 
@@ -52,7 +52,7 @@ def parser() -> argparse.ArgumentParser:
         if name in ("run", "score"):
             design = one.add_mutually_exclusive_group()
             design.add_argument("--arms", nargs="+", choices=curve.ARMS)
-            design.add_argument("--experiment", choices=EXPERIMENTS)
+            design.add_argument("--experiment", nargs="+", choices=EXPERIMENTS, help="one or more, all by default")
         if name in ("run", "score", "offline"):
             one.add_argument("--tries", type=int, default=panels.TRIES)
         if name == "review":
@@ -83,7 +83,8 @@ def cohort(home, ids):
 
 
 def run(args, home, data, paid):
-    arms = list(EXPERIMENTS[args.experiment] if args.experiment else args.arms or panels.ARMS)
+    chosen = [arm for one in args.experiment or () for arm in EXPERIMENTS[one]]
+    arms = list(dict.fromkeys(chosen or args.arms or panels.ARMS))
     tasks = curve.tasks(data, arms, args.tries, MODEL)
     source = "Rehearsal with planted errors" if args.rehearse else f"First handoffs by {MODEL}"
     manifest = dict(

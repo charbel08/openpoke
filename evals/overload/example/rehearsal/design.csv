@@ -1,32 +1,36 @@
-source,kind,arm,questions,trials,visible,min_similar,max_similar,owner_visible,largest_length_gap
-rehearsal,return,10,300,900,10,0,3,1.0,
-rehearsal,return,30,300,900,30,0,3,1.0,
-rehearsal,return,100,300,900,100,0,6,1.0,
-rehearsal,return,300,300,900,300,0,15,1.0,
-rehearsal,return,1000,300,900,1000,0,38,1.0,
-rehearsal,return,"10, long prompt",300,900,10,0,3,1.0,0.007162450472416926
-rehearsal,return,"10, prose",300,900,10,0,3,1.0,0.007162450472416926
-rehearsal,return,"100, no lookalikes",236,708,100,0,0,1.0,
-rehearsal,return,"100, lookalikes",236,708,100,5,5,1.0,
-rehearsal,new,10,200,600,10,0,2,,
-rehearsal,new,30,200,600,30,0,2,,
-rehearsal,new,100,200,600,100,0,4,,
-rehearsal,new,300,200,600,300,0,8,,
-rehearsal,new,1000,200,600,1000,0,20,,
-rehearsal,new,"10, long prompt",200,600,10,0,2,,0.007143219008055146
-rehearsal,new,"10, prose",200,600,10,0,2,,0.007143219008055146
-rehearsal,new,"100, no lookalikes",79,237,100,0,0,,
-rehearsal,new,"100, lookalikes",79,237,100,5,5,,
-rehearsal,follow-up,10,100,300,10,0,1,1.0,
-rehearsal,follow-up,30,100,300,30,0,3,1.0,
-rehearsal,follow-up,100,100,300,100,0,4,1.0,
-rehearsal,follow-up,300,100,300,300,0,11,1.0,
-rehearsal,follow-up,1000,100,300,1000,0,23,1.0,
-rehearsal,follow-up,"100, no lookalikes",88,264,100,0,0,1.0,
-rehearsal,follow-up,"100, lookalikes",88,264,100,5,5,1.0,
-rehearsal,follow-up,"10, long prompt",100,300,10,0,1,1.0,0.007060855430255031
-rehearsal,follow-up,"10, prose",100,300,10,0,1,1.0,0.007060855430255031
-rehearsal,follow-up,"10, history+ list+",93,279,10,0,1,1.0,
-rehearsal,follow-up,"10, history+ list-",93,279,10,0,1,0.0,
-rehearsal,follow-up,"10, history- list+",93,279,10,0,1,1.0,
-rehearsal,follow-up,"10, history- list-",93,279,10,0,1,0.0,
+source,kind,arm,questions,trials,visible,owner_visible,largest_length_gap
+rehearsal,return,10,300,900,10,1.0,
+rehearsal,return,30,300,900,30,1.0,
+rehearsal,return,100,300,900,100,1.0,
+rehearsal,return,300,300,900,300,1.0,
+rehearsal,return,1000,300,900,1000,1.0,
+rehearsal,return,"10, long prompt",300,900,10,1.0,0.007162450472416926
+rehearsal,return,"10, prose",300,900,10,1.0,0.007162450472416926
+rehearsal,new,10,200,600,10,,
+rehearsal,new,30,200,600,30,,
+rehearsal,new,100,200,600,100,,
+rehearsal,new,300,200,600,300,,
+rehearsal,new,1000,200,600,1000,,
+rehearsal,new,"10, long prompt",200,600,10,,0.007143219008055146
+rehearsal,new,"10, prose",200,600,10,,0.007143219008055146
+rehearsal,follow-up,10,100,300,10,1.0,
+rehearsal,follow-up,30,100,300,30,1.0,
+rehearsal,follow-up,100,100,300,100,1.0,
+rehearsal,follow-up,300,100,300,300,1.0,
+rehearsal,follow-up,1000,100,300,1000,1.0,
+rehearsal,follow-up,"10, long prompt",100,300,10,1.0,0.007060855430255031
+rehearsal,follow-up,"10, prose",100,300,10,1.0,0.007060855430255031
+rehearsal,follow-up,"10, history+ list+",93,279,10,1.0,
+rehearsal,follow-up,"10, history+ list-",93,279,10,0.0,
+rehearsal,follow-up,"10, history- list+",93,279,10,1.0,
+rehearsal,follow-up,"10, history- list-",93,279,10,0.0,
+rehearsal,follow-up,"10, mixed, task+ list+",54,162,10,1.0,
+rehearsal,follow-up,"10, mixed, task+ list-",54,162,10,0.0,
+rehearsal,follow-up,"10, mixed, task- list+",54,162,10,1.0,
+rehearsal,follow-up,"10, mixed, task- list-",54,162,10,0.0,
+rehearsal,follow-up,"1000, mixed, task+ list+",54,162,1000,1.0,
+rehearsal,follow-up,"1000, mixed, task+ list-",54,162,999,0.0,
+rehearsal,follow-up,"1000, mixed, task- list+",54,162,1000,1.0,
+rehearsal,follow-up,"1000, mixed, task- list-",54,162,999,0.0,
+rehearsal,draft,"10, same message",101,303,10,1.0,
+rehearsal,draft,"1000, same message",101,303,1000,1.0,

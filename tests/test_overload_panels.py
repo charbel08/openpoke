@@ -22,7 +22,6 @@ def case(monkeypatch):
         "text": "ok send that",
         "right": [owner],
         "similar": workers[10:110],
-        "lookalikes": workers[10:15],
     }
     pages = panels.pages({**person, "questions": [q]})
     person["filler"] = {f: padding.measure(workers, pages, f, HAIKU) for f in FILLERS}
@@ -31,7 +30,7 @@ def case(monkeypatch):
 
 def test_registry_and_query_constant_across_all_arms(case):
     person, q = case
-    for arm in panels.ARMS:
+    for arm in panels.A + panels.B + panels.C:
         shown = panels.panel(person, q, arm, 2)
         assert shown["registry"] is person["workers"]
         assert len(set(shown["names"])) == len(shown["names"]) == int(arm.partition(",")[0])
@@ -53,38 +52,13 @@ def test_nested_sweep_preserves_chronology_and_owner(case):
         assert previous == person["workers"]
 
 
-@pytest.mark.parametrize("new", [False, True])
-def test_lookalikes_replace_only_five_slots(case, new):
-    person, q = case
-    if new:
-        q.update(kind="new", right=[])
-    for attempt in range(1, 6):
-        before, after = [panels.panel(person, q, arm, attempt)["names"] for arm in panels.B]
-        assert not set(before).intersection(q["similar"])
-        assert set(after).intersection(q["similar"]) == set(q["lookalikes"])
-        assert sum(a != b for a, b in zip(before, after, strict=True)) == 5
-        if not new:
-            owner = q["right"][0]
-            assert before.index(owner) == after.index(owner)
-
-
-def test_insufficient_or_invalid_lookalikes_exclude_both_arms_only(case):
-    person, q = case
-    for selected in (q["lookalikes"][:4], ["Job 0010"] * 5, person["workers"][-5:]):
-        q["lookalikes"] = selected
-        assert panels.panel(person, q, "10", 1)
-        for arm in panels.B:
-            assert "lookalikes" in panels.exclusion(person, q, arm)
-            assert panels.panel(person, q, arm, 1) is None
-
-
 def test_controls_retain_the_same_ten_in_full_order(case):
     person, q = case
     short = panels.panel(person, q, "10", 1)
     full = render(person["workers"])
-    first, second = [panels.panel(person, q, arm, 1) for arm in panels.C]
+    first, second = [panels.panel(person, q, arm, 1) for arm in panels.B]
     assert first["body"] != second["body"]
-    for shown, arm in ((first, panels.C[0]), (second, panels.C[1])):
+    for shown, arm in ((first, panels.B[0]), (second, panels.B[1])):
         assert shown["names"] == short["names"]
         assert len(shown["body"]) == pytest.approx(len(full), rel=0.011)  # the count here is by letters
         lines = shown["body"].splitlines()
@@ -98,7 +72,7 @@ def test_controls_retain_the_same_ten_in_full_order(case):
 
 def test_a_page_with_the_wrong_length_is_left_out(case):
     person, q = case
-    neutral, prose = panels.C
+    neutral, prose = panels.B
     pages = person["filler"]["neutral"]["pages"]
     pages[f"{q['id']}/2"]["tokens"] *= 1.02
     assert panels.panel(person, q, neutral, 1) is None  # every attempt goes, so the pairs stay complete
@@ -112,12 +86,12 @@ def test_other_filler_than_was_measured_is_refused(case, monkeypatch):
     person, q = case
     monkeypatch.setitem(FILLERS, "prose", ["Something else entirely."])
     with pytest.raises(ValueError, match="Run make again"):
-        panels.panel(person, q, panels.C[1], 1)
+        panels.panel(person, q, panels.B[1], 1)
 
 
 def test_history_and_display_cross_independently(case):
     person, q = case
-    both, history, display, neither = [panels.panel(person, q, arm, 3) for arm in panels.D]
+    both, history, display, neither = [panels.panel(person, q, arm, 3) for arm in panels.C]
     assert both == panels.panel(person, q, "10", 3)
     assert both["conversation"] == history["conversation"] == person["conversation"]
     assert (
@@ -133,7 +107,7 @@ def test_history_and_display_cross_independently(case):
 
 def test_absent_owner_and_non_followups_exclude_all_four_cells(case):
     person, q = case
-    for arm in panels.D:
+    for arm in panels.C:
         assert panels.panel(person, {**q, "kind": "return"}, arm, 1) is None
         assert panels.panel({**person, "conversation": "Some other worker"}, q, arm, 1) is None
         named = {**q, "text": f"ask {escape(q['right'][0])} again"}

@@ -10,7 +10,7 @@ from html import unescape
 from pathlib import Path
 from statistics import fmean
 
-from . import curve, jobs, padding, panels, ranking
+from . import curve, jobs, memory, padding, panels, ranking, rules
 
 
 def _fixed_handoff(data, tries):
@@ -67,25 +67,14 @@ def _check(person, q, variants):
         if [n for n in names if n in kept] != previous:
             raise ValueError("Nested lists changed order")
         previous = names
-    if panels.B[0] in variants:
-        left, right = (variants[a]["names"] for a in panels.B)
-        similar = set(q["similar"])
-        if (
-            similar.intersection(left)
-            or len(similar.intersection(right)) != 5
-            or left == right
-            or sum(a != b for a, b in zip(left, right, strict=True)) != 5
-            or any(left.index(n) != right.index(n) for n in q["right"])
-        ):
-            raise ValueError("Interference comparison changed the wrong slots")
     rows = padding.render(full).splitlines()
-    for arm in variants.keys() & set(panels.C):
+    for arm in variants.keys() & set(panels.B):
         body = variants[arm]["body"].splitlines()
         same = {n for n, (a, b) in enumerate(zip(rows, body, strict=True)) if a == b}
         if variants[arm]["names"] != short or same != {full.index(name) for name in short}:
             raise ValueError("Padding moved or changed a retained worker")
-    if panels.D[0] in variants:
-        shown, hidden, masked, both = (variants[a] for a in panels.D)
+    if panels.C[0] in variants:
+        shown, hidden, masked, both = (variants[a] for a in panels.C)
         if (
             shown["names"] != masked["names"]
             or shown["names"] != short
@@ -99,37 +88,97 @@ def _check(person, q, variants):
             raise ValueError("History and visibility do not vary independently")
 
 
+def _check_memory(person, q, attempt, variants):
+    """Between the four cells, only the task in the chat and the worker on the list may change."""
+    full = person["conversation"]
+    for size, arms in panels.MIXED.items():
+        if arms[0] not in variants:
+            continue
+        (right,) = q["right"]
+        both, chat, listed, neither = (variants[a] for a in arms)
+        place = both["names"].index(right)
+        others = [n for n in both["names"] if n != right]
+        kept = [n for n in chat["names"] if n in set(others)]
+        if (
+            both["names"] != listed["names"]
+            or chat["names"] != neither["names"]
+            or set(both["names"]) != set(variants[size]["names"])
+            or place * panels.TRIES // int(size) != attempt - 1
+            or right in chat["names"]
+            or kept != others
+            or len(chat["names"]) != (10 if size == "10" else 999)
+            or both["conversation"] != full
+            or chat["conversation"] != full
+            or listed["conversation"] != neither["conversation"]
+            or panels._masked(listed["conversation"], right) != listed["conversation"]
+            or len(memory.turns(listed["conversation"])[1]) >= len(memory.turns(full)[1])
+        ):
+            raise ValueError(f"The memory cells of {q['id']} differ in more than the task and the worker")
+
+
+def _check_same(person, seen):
+    """One message and one list per person and attempt. Only the chat, the time and the right answer may change."""
+    for (arm, attempt), group in seen.items():
+        owners = [q["right"][0] for q, _ in group]
+        if (
+            len({(given["text"], *given["names"]) for _, given in group}) != 1
+            or len(set(owners)) != len(owners)
+            or not set(owners) <= set(group[0][1]["names"])
+            or len(group[0][1]["names"]) != int(arm.split(",")[0])
+            or any(given["registry"] != person["workers"] for _, given in group)
+            or any(rules.latest_report(given) != q["right"][0] for q, given in group)
+        ):
+            raise ValueError(f"The drafts of {person['person']} differ in more than the chat, or don't have one answer")
+
+
+def _rules(person, q, given):
+    """The fake Pokes on exactly this panel. The word search also reads what each worker was asked to do before."""
+    right = tuple(q["right"])
+    logs = {n: [r for r in person["requests"][n] if r[0] < given["moment"]] for n in given["names"]}
+    found = {"random": len(set(right) & set(given["names"])) / len(given["names"])}
+    found |= {name: float(rule(given) == right[0]) for name, rule in rules.RULES.items()}
+    return found | {"word search": ranking.hit_at(ranking.scores("bm25", given["text"], logs), right, 1)}
+
+
 def offline(data, folder, tries, rehearsal):
     """Only rank the natural size sweep. Controlled visibility in the other arms is a design property."""
     source = "rehearsal" if rehearsal else "frozen"
     fixed = _fixed_handoff(data, tries)
     designs, ranked, exclusions, gaps = defaultdict(list), defaultdict(list), Counter(), defaultdict(list)
+    ruled = defaultdict(list)
     for who, person in data.items():
-        for q in person["questions"]:
+        same = defaultdict(list)
+        for q in panels.questions(person):
             kind = q["kind"]
-            for arm in panels.ARMS:
+            arms = [arm for arm in panels.ARMS if panels.fits(q, arm)]
+            for arm in arms:
                 if reason := panels.exclusion(person, q, arm):
                     exclusions[kind, arm, reason] += 1
             for n in range(1, tries + 1):
                 variants = {}
-                for arm in panels.ARMS:
+                for arm in arms:
                     given = panels.panel(person, q, arm, n)
                     if given is None:
                         continue
                     variants[arm] = given
                     names = given["names"]
-                    designs[kind, arm].append(
-                        (len(names), len(set(names) & set(q["similar"])), bool(set(names) & set(q["right"])))
-                    )
-                    if arm in panels.C:
+                    designs[kind, arm].append((len(names), bool(set(names) & set(q["right"]))))
+                    if arm in panels.B:
                         gaps[kind, arm].append(padding.gap(person["filler"][panels.FILLER[arm]], f"{q['id']}/{n}"))
                     if arm in panels.A:
                         ranked[kind, arm].append(_baselines(person, q, names))
-                _check(person, q, variants)
+                    if arm in panels.C + panels.D:
+                        ruled[arm].append(_rules(person, q, given))
+                    if arm in panels.SAME:
+                        same[arm, n].append((q, given))
+                if kind != "draft":
+                    _check(person, q, {a: v for a, v in variants.items() if a not in panels.D})
+                    _check_memory(person, q, n, variants)
+        _check_same(person, same)
         print(f"Checked {who}", flush=True)
     design, baselines = [], []
     for (kind, arm), rows in designs.items():
-        sizes, matches, visible = zip(*rows)
+        sizes, visible = zip(*rows)
         design.append(
             dict(
                 source=source,
@@ -138,8 +187,6 @@ def offline(data, folder, tries, rehearsal):
                 questions=len(rows) // tries,
                 trials=len(rows),
                 visible=sizes[0],
-                min_similar=min(matches),
-                max_similar=max(matches),
                 owner_visible=fmean(visible) if kind != "new" else None,
                 largest_length_gap=max(gaps[kind, arm], default=None),
             )
@@ -162,11 +209,19 @@ def offline(data, folder, tries, rehearsal):
     curve.write_table(folder / "design.csv", design)
     curve.write_table(folder / "exclusions.csv", excluded)
     curve.write_table(folder / "baselines.csv", baselines)
+    simple = [
+        dict(source=source, arm=arm, trials=len(ruled[arm]), **{k: fmean(r[k] for r in ruled[arm]) for k in ruled[arm][0]})
+        for arm in panels.ARMS
+        if arm in ruled
+    ]
+    curve.write_table(folder / "rules.csv", simple)
     curve.write_table(
         folder / "fixed.csv",
         [dict(source=source, workers=arm, unchanged_dispatch_accuracy=score) for arm, score in fixed.items()],
     )
     print(f"{sum(len(v) for v in designs.values())} {source} panels verified. No model decisions.")
+    for row in simple:
+        print(f"{row['arm']:<26}" + "  ".join(f"{k} {v:.0%}" for k, v in row.items() if isinstance(v, float)))
     print(f"Fixed dispatch, 1,000 minus 10  {(fixed['1000'] - fixed['10']) * 100:+.1f} points")
     print(folder)
 

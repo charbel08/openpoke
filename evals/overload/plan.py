@@ -176,7 +176,7 @@ class _Contacts:
 
 
 def _similar(a: dict, b: dict) -> int:
-    """How easily one topic could be taken for the other. 2 or more is a lookalike."""
+    """How easily one topic could be taken for the other. 2 or more counts as similar."""
 
     def first(t):
         return t["contact"].split()[0] if t["contact"] else None
@@ -192,9 +192,9 @@ def _similar(a: dict, b: dict) -> int:
     )
 
 
-def lookalikes(topic: dict, others: list[dict], most: int | None = 5) -> list[str]:
+def similar(topic: dict, others: list[dict]) -> list[str]:
     scored = sorted(((_similar(topic, o), o["id"]) for o in others if o["id"] != topic["id"]), reverse=True)
-    return [i for score, i in scored if score >= 2][:most]
+    return [i for score, i in scored if score >= 2]
 
 
 def plan(person_id: str) -> dict:
@@ -282,6 +282,5 @@ def plan(person_id: str) -> dict:
     for n, ask in enumerate(asks, 1):
         ask["id"] = f"{person_id}-{n:03}"
         topic = by_id[ask["topic"]] if ask["topic"] else {**ask["about"], "id": None}
-        ask["similar"] = lookalikes(topic, topics, most=None)
-        ask["lookalikes"] = ask["similar"][:5]  # the writer sees five. Workers are ranked after naming.
+        ask["similar"] = similar(topic, topics)
     return {"person": person_id, "topics": topics, "asks": asks}

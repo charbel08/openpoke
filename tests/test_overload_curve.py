@@ -9,11 +9,11 @@ def data(monkeypatch):
     monkeypatch.setattr(models, "count", lambda model, text: len(text) // 4)
     workers = [f"Worker number {n:04}" for n in range(1000)]
     asks = [
-        {"id": "p-01", "kind": "return", "text": "a", "right": [workers[500]], "lookalikes": workers[10:15]},
-        {"id": "p-02", "kind": "new", "text": "b", "right": [], "lookalikes": workers[:5]},
+        {"id": "p-01", "kind": "return", "text": "a", "right": [workers[500]]},
+        {"id": "p-02", "kind": "new", "text": "b", "right": []},
     ]
     for ask in asks:
-        ask["similar"] = ask["lookalikes"] + workers[20:28]
+        ask["similar"] = workers[20:28]
     person = {
         "person": "p",
         "today": "2027-09-21T13:18",
@@ -35,19 +35,11 @@ def test_longer_lists_contain_the_shorter_ones(data, which):
     assert lists[1] != curve.names(person, asked, "30", 2)
 
 
-def test_lookalikes_are_all_in_or_all_out(data):
-    person = data["p"]
-    for asked in person["questions"]:
-        without, with_them = (set(curve.names(person, asked, a, 1)) for a in ("100, no lookalikes", "100, lookalikes"))
-        assert len(without) == len(with_them) == 100
-        assert not without & set(asked["lookalikes"]) and set(asked["lookalikes"]) <= with_them
-
-
 def test_tasks_start_with_the_full_list(data):
     found = curve.tasks(data, list(curve.ARMS), 3, HAIKU)
-    assert len(found) == len({t["key"] for t in found}) == 2 * (len(curve.ARMS) - len(panels.D)) * 3
+    assert len(found) == len({t["key"] for t in found}) == 2 * len(panels.A + panels.B) * 3
     assert found[0]["input"]["same_list"] and "/1000/" in found[0]["key"]
-    assert all(("body" in t["input"]) == (t["key"].split("/")[1] in panels.C) for t in found)
+    assert all(("body" in t["input"]) == (t["key"].split("/")[1] in panels.B) for t in found)
     prints = {t["print"] for t in found}
     data["p"]["selection"] = {"note": "nothing the model sees"}
     assert prints == {t["print"] for t in curve.tasks(data, list(curve.ARMS), 3, HAIKU)}
@@ -169,14 +161,14 @@ def test_attempts_are_paired_by_id(data):
 
 
 def test_effects_are_separate_and_history_is_a_four_cell_contrast(tmp_path, data):
-    q = dict(data["p"]["questions"][0], id="p-03", kind="follow-up")
+    q = dict(data["p"]["questions"][0], id="p-03", kind="follow-up", hint="thing")
     data["p"]["questions"].append(q)
-    rows = {f"p-03/{arm}/1": {"gave_to": [] if arm == panels.D[3] else q["right"]} for arm in panels.D}
+    rows = {f"p-03/{arm}/1": {"gave_to": [] if arm == panels.C[3] else q["right"]} for arm in panels.C}
     for arm in ("10", "1000"):
         rows[f"p-01/{arm}/1"] = {"gave_to": [] if arm == "1000" else q["right"]}
         rows[f"p-02/{arm}/1"] = {"gave_to": ["Fresh"] if arm == "1000" else []}
     _, effects = curve.report(curve.table(data, rows), data, tmp_path, "test")
     (primary,) = [r for r in effects if r["primary"]]
     assert (primary["kind"], primary["change"], primary["pairs"]) == ("return", -1, 1)
-    assert [r["change"] for r in effects if r["experiment"] == "D"] == [0, 1, 1]
+    assert [r["change"] for r in effects if r["experiment"] == "C"] == [0, 1, 1]
     assert [r["change"] for r in effects if r["kind"] == "new"] == [1]

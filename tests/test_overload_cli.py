@@ -28,7 +28,6 @@ def data(monkeypatch, tmp_path):
                     hint="test",
                     earlier="private handoff",
                     similar=workers[34:48],
-                    lookalikes=workers[34:39],
                 )
             )
     person = dict(
@@ -144,7 +143,7 @@ def test_offline_design_and_baseline_diagnostics(data, tmp_path):
     assert not (tmp_path / "effects.csv").exists()
     with (tmp_path / "design.csv").open() as f:
         gaps = {row["arm"]: row["largest_length_gap"] for row in csv.DictReader(f)}
-    assert all(0 <= float(gaps[arm]) <= padding.CLOSE for arm in panels.C) and not gaps["10"]
+    assert all(0 <= float(gaps[arm]) <= padding.CLOSE for arm in panels.B) and not gaps["10"]
     first = data[who]["questions"][0]["id"]
     data[who]["filler"]["prose"]["pages"][f"{first}/1"]["tokens"] *= 0.6  # as short as equal word counts were
     audit.offline(data, tmp_path, 1, True)
@@ -183,6 +182,27 @@ def test_mid_chat_refusal_does_not_automatically_rebuy_the_prefix(tmp_path):
     with pytest.raises(SystemExit, match="partial job"):
         jobs.run(tmp_path / "trials.jsonl", [task], _two_calls, models.HAIKU, ledger, 0.1, at_once=2)
     assert models.Ledger.spent(ledger) == pytest.approx(0.01)
+
+
+def _echo(n):
+    return {"n": n}
+
+
+def test_a_resume_never_buys_what_another_run_has_just_saved(tmp_path, monkeypatch):
+    tasks = [dict(key=f"q{n}", input={"n": n}, print="test") for n in range(3)]
+    trials, lock = tmp_path / "trials.jsonl", jobs.fcntl.flock
+
+    def resume():
+        return jobs.run(trials, tasks, _echo, models.HAIKU, tmp_path / "ledger.jsonl", 1, at_once=2, rehearse=print)
+
+    def beaten_to_it(*args):  # the other run does everything just before this one gets the lock
+        monkeypatch.setattr(jobs.fcntl, "flock", lock)
+        resume()
+        return lock(*args)
+
+    monkeypatch.setattr(jobs.fcntl, "flock", beaten_to_it)
+    assert {row["n"] for row in resume().values()} == {0, 1, 2}
+    assert len(jobs.read(trials)) == 3  # each bought once, so the file still loads
 
 
 @pytest.mark.parametrize("command", ["make", "run"])

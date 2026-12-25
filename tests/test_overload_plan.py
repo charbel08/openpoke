@@ -59,7 +59,6 @@ def test_questions(plans):
             elif q["hint"] == "contact":
                 assert jobs_of[topics[q["topic"]]["contact"]] == 1  # the name alone settles it
             assert q["topic"] not in q["similar"]
-            assert q["lookalikes"] == q["similar"][:5]
             if q["kind"] == "follow-up" and topics[q["topic"]]["beat"] == "done":
                 assert q["now"] in plan.AGAIN[4:6]
 

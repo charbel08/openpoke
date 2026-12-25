@@ -1,0 +1,41 @@
+source,arm,by,group,trials,accuracy
+First handoffs by claude-haiku-5-5,"10, mixed, task+ list+",newer reports in the chat,10 or more,15,1.0
+First handoffs by claude-haiku-5-5,"10, mixed, task+ list+",newer reports in the chat,under 10,3,1.0
+First handoffs by claude-haiku-5-5,"10, mixed, task+ list+",position,end,6,1.0
+First handoffs by claude-haiku-5-5,"10, mixed, task+ list+",position,middle,6,1.0
+First handoffs by claude-haiku-5-5,"10, mixed, task+ list+",position,start,6,1.0
+First handoffs by claude-haiku-5-5,"10, mixed, task+ list-",newer reports in the chat,10 or more,15,0.8666666666666667
+First handoffs by claude-haiku-5-5,"10, mixed, task+ list-",newer reports in the chat,under 10,3,0.6666666666666666
+First handoffs by claude-haiku-5-5,"10, mixed, task+ list-",position,end,6,1.0
+First handoffs by claude-haiku-5-5,"10, mixed, task+ list-",position,middle,6,0.6666666666666666
+First handoffs by claude-haiku-5-5,"10, mixed, task+ list-",position,start,6,0.8333333333333334
+First handoffs by claude-haiku-5-5,"10, mixed, task- list+",newer reports in the chat,10 or more,15,1.0
+First handoffs by claude-haiku-5-5,"10, mixed, task- list+",newer reports in the chat,under 10,3,1.0
+First handoffs by claude-haiku-5-5,"10, mixed, task- list+",position,end,6,1.0
+First handoffs by claude-haiku-5-5,"10, mixed, task- list+",position,middle,6,1.0
+First handoffs by claude-haiku-5-5,"10, mixed, task- list+",position,start,6,1.0
+First handoffs by claude-haiku-5-5,"10, mixed, task- list-",newer reports in the chat,10 or more,15,0.0
+First handoffs by claude-haiku-5-5,"10, mixed, task- list-",newer reports in the chat,under 10,3,0.0
+First handoffs by claude-haiku-5-5,"10, mixed, task- list-",position,end,6,0.0
+First handoffs by claude-haiku-5-5,"10, mixed, task- list-",position,middle,6,0.0
+First handoffs by claude-haiku-5-5,"10, mixed, task- list-",position,start,6,0.0
+First handoffs by claude-haiku-5-5,"1000, mixed, task+ list+",newer reports in the chat,10 or more,15,1.0
+First handoffs by claude-haiku-5-5,"1000, mixed, task+ list+",newer reports in the chat,under 10,3,1.0
+First handoffs by claude-haiku-5-5,"1000, mixed, task+ list+",position,end,6,1.0
+First handoffs by claude-haiku-5-5,"1000, mixed, task+ list+",position,middle,6,1.0
+First handoffs by claude-haiku-5-5,"1000, mixed, task+ list+",position,start,6,1.0
+First handoffs by claude-haiku-5-5,"1000, mixed, task+ list-",newer reports in the chat,10 or more,15,0.8
+First handoffs by claude-haiku-5-5,"1000, mixed, task+ list-",newer reports in the chat,under 10,3,1.0
+First handoffs by claude-haiku-5-5,"1000, mixed, task+ list-",position,end,6,1.0
+First handoffs by claude-haiku-5-5,"1000, mixed, task+ list-",position,middle,6,0.8333333333333334
+First handoffs by claude-haiku-5-5,"1000, mixed, task+ list-",position,start,6,0.6666666666666666
+First handoffs by claude-haiku-5-5,"1000, mixed, task- list+",newer reports in the chat,10 or more,15,1.0
+First handoffs by claude-haiku-5-5,"1000, mixed, task- list+",newer reports in the chat,under 10,3,1.0
+First handoffs by claude-haiku-5-5,"1000, mixed, task- list+",position,end,6,1.0
+First handoffs by claude-haiku-5-5,"1000, mixed, task- list+",position,middle,6,1.0
+First handoffs by claude-haiku-5-5,"1000, mixed, task- list+",position,start,6,1.0
+First handoffs by claude-haiku-5-5,"1000, mixed, task- list-",newer reports in the chat,10 or more,15,0.0
+First handoffs by claude-haiku-5-5,"1000, mixed, task- list-",newer reports in the chat,under 10,3,0.0
+First handoffs by claude-haiku-5-5,"1000, mixed, task- list-",position,end,6,0.0
+First handoffs by claude-haiku-5-5,"1000, mixed, task- list-",position,middle,6,0.0
+First handoffs by claude-haiku-5-5,"1000, mixed, task- list-",position,start,6,0.0

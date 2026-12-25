@@ -284,7 +284,7 @@ class Builder:
                     )
                 else:
                     item["job"] = topic["job"]
-                item["not_these"] = [self.text[who][i]["text"] for i in q["lookalikes"] if i in self.text[who]]
+                item["not_these"] = [self.text[who][i]["text"] for i in q["similar"][:5] if i in self.text[who]]
                 wanted[who].append(item)
 
         def bad_later(who, item):
@@ -482,14 +482,14 @@ class Builder:
                         "text": self.text[who][q["id"]]["text"],
                         "right": names,
                         "earlier": self.text[who][topic]["text"] if topic else None,
-                        "lookalikes": similar[:5],
                         "similar": similar,
                     }
                 )
             by_kind[kind][q["result"]] += 1
             by_hint[f"{kind}/{hint}"][q["result"]] += 1
 
-        must = {n for q in kept for n in [*q["right"], *q["lookalikes"]]}
+        # Anyone with more than 1,000 workers loses some, but never those a question could be mixed up with.
+        must = {n for q in kept for n in [*q["right"], *q["similar"][:5]]}
         must.update(n for t in p["topics"] if "beat" in t for n in workers[t["id"]])
         rest = [n for n in made if n not in must]
         random.Random(f"list {who}").shuffle(rest)
