@@ -8,8 +8,11 @@ STYLES = {
     "full": ("Full roster", "#38465d"), "bm25": ("BM25 · instructions", "#007968"),
     "names": ("BM25 · names", "#315cce"), "recency": ("Recency", "#af4b0b"),
     "random": ("Random", "#8d5a91"), "embedding": ("Embedding", "#a91352"),
+    "short": ("Nested shortlist", "#106b51"), "hidden": ("Owner hidden", "#944928"),
+    "padded-prose": ("Padded · prose", "#9568b7"), "mix": ("Recency + BM25", "#d85460"),
+    "bm25-context": ("BM25 + history", "#1477a5"),
     "oracle-only": ("Owner alone", "#539025"), "oracle-random": ("Oracle · random", "#166477"),
-    "oracle-hard": ("Oracle · hard", "#ac3445"), "padded": ("Oracle · padded", "#6c5413"),
+    "oracle-hard": ("Oracle · hard", "#ac3445"), "padded": ("Padded · neutral", "#6c5413"),
 }
 
 
@@ -19,7 +22,8 @@ def svg(points: list[dict], config: dict) -> str:
     for p in points:
         panels[p["kind"], p["condition"]][p["method"]].append(p)
     sizes = sorted(config["sizes"])
-    width, height = 1100, 138 + 378 * len(panels)
+    step = max(378, 115 + 26 * max(map(len, panels.values())))
+    width, height = 1100, 138 + step * len(panels)
     title = "Owner inclusion by roster size" if offline else "Routing accuracy by roster size"
     subtitle = (f"Offline retrieval   /   top {config['top_k']}   /   expected over ties" if offline
                 else f"Model decisions   /   {config['model']}   /   top {config['top_k']}")
@@ -43,7 +47,7 @@ def svg(points: list[dict], config: dict) -> str:
     order = sorted(panels, key=lambda key: (key[0] == "new", config["conditions"].index(key[1])))
     for index, (kind, condition) in enumerate(order):
         methods = panels[kind, condition]
-        top = 154 + 378 * index
+        top = 154 + step * index
         line(34, top-66, 1066, top-66)
         incomplete = any(not series[-1]["panel_complete"] for series in methods.values())
         name = "Returning tasks" if kind == "return" else "New tasks"

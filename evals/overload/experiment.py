@@ -6,7 +6,6 @@ import hashlib
 import json
 import math
 import random
-import re
 from dataclasses import replace
 from functools import lru_cache
 from html import escape
@@ -14,14 +13,17 @@ from pathlib import Path
 from time import perf_counter
 
 from evals.overload.generator import World, build, cases
+from evals.overload.padding import count, pad, render
 from evals.overload.ranking import METHODS as RANKERS, hit_at, scores
 
-ORACLES = ("oracle-only", "oracle-random", "oracle-hard", "padded")
+PADDED = ("padded", "padded-prose")
+ORACLES = ("oracle-only", "oracle-random", "oracle-hard", "short", "hidden", *PADDED)
 METHODS = ("full", "random", *RANKERS, *ORACLES, "embedding")
 POSITIONS = (0, 25, 50, 75, 100)
 RIGHT, DUPLICATE, WRONG, NOBODY, EXTRA = "right", "duplicate", "wrong", "no worker", "right + extra"
 CONDITIONS = {
-    "reference": {}, "low": {"interference": "low"}, "high": {"interference": "high"},
+    "reference": {}, "low": {"interference": "low"}, "medium": {"interference": "medium"},
+    "high": {"interference": "high"}, "named": {"wording": "contextual"}, "masked": {"wording": "contextual"},
     **{f"pos{p}": {"position": p} for p in POSITIONS},
     **{w: {"wording": w} for w in ("explicit", "paraphrase", "contextual")},
     "generic": {"naming": "generic"}, "misleading": {"naming": "misleading"},
@@ -36,27 +38,31 @@ _HISTORY = "\n".join(
 
 
 @lru_cache
-def _cases(split):
+def _cases(split, pack=None, digest=None):
+    if split == "private":
+        from evals.overload.pack import load_pack
+        return {c.id: c for c in load_pack(pack, digest)}
     return {c.id: c for c in cases(split)}
 
 
 def plan(config: dict) -> list[dict]:
     """Interleave sizes and methods. The seed changes the world, repeats use the same prompt."""
     split = config["split"]
-    selected = [c for c in _cases(split).values() if not config["cases"] or c.id in config["cases"]]
+    pool = _cases(split, config.get("pack"), config.get("pack_sha256"))
+    selected = [c for c in pool.values() if not config["cases"] or c.id in config["cases"]]
     if set(config["cases"]) - {c.id for c in selected}:
-        raise ValueError(f"Unknown case for {split}. Choose from {', '.join(_cases(split))}")
+        raise ValueError(f"Unknown case for {split}. Choose from {', '.join(pool)}")
     tasks = []
     for repeat in range(config["repeats"]):
         for i, seed in enumerate(config["seeds"]):
             for case in selected:
                 new = case.owner is None
-                if new and config["mode"] == "offline":
+                if new and (config["mode"] == "offline" or config.get("experiment")):
                     continue
                 attempt = repeat * len(config["seeds"]) + i + 1
                 block = []
                 for condition in config["conditions"]:
-                    if new and (condition.startswith("pos") or condition in ("generic", "misleading", "recent")):
+                    if new and (condition.startswith("pos") or condition in ("generic", "misleading", "recent", "named", "masked")):
                         continue
                     for size in config["sizes"]:
                         for method in config["methods"]:
@@ -68,6 +74,7 @@ def plan(config: dict) -> list[dict]:
                                 "condition": condition, "method": method, "kind": "new" if new else "return",
                                 "top_k": config["top_k"], "tokenizer": config.get("tokenizer"),
                                 "vectors": config.get("vectors"),
+                                "pack": config.get("pack"), "pack_sha256": config.get("pack_sha256"),
                             })
                 # Avoid confounding time of dispatch with list size or method in paid runs.
                 if config["mode"] == "live":
@@ -79,12 +86,17 @@ def plan(config: dict) -> list[dict]:
 
 
 @lru_cache(maxsize=32)
-def _world(split, mid, size, seed, condition):
-    pool = _cases(split)
-    # Rotate the target across fifths of the list, keeping its percentile fixed across N.
-    position = POSITIONS[(list(pool).index(mid) + seed) % len(POSITIONS)]
-    options = {"position": position, **CONDITIONS[condition]}
-    world = build(pool[mid], size, seed, **options)
+def _world(split, mid, size, seed, condition, pack, digest):
+    pool = _cases(split, pack, digest)
+    world = build(pool[mid], size, seed, **CONDITIONS[condition])
+    if condition in ("named", "masked"):
+        # Keep the successful handoff in both transcripts. Vary just its source label.
+        # The exact name must not otherwise be recoverable verbatim from either input.
+        if world.owner.casefold() in (world.conversation + " " + world.query).casefold():
+            raise ValueError(f"{mid}: owner already named in the task history or follow-up")
+        label = escape(world.owner) if condition == "named" else "Name not recorded"
+        trace = f'<agent_message>[SUCCESS] {label}: I have the earlier request.</agent_message>'
+        world = replace(world, conversation=world.conversation + "\n" + trace)
     if condition == "long":
         world = replace(world, conversation=_HISTORY + "\n" + world.conversation)
     if condition == "shuffle":
@@ -100,7 +112,8 @@ def _world(split, mid, size, seed, condition):
 
 
 def world_for(task: dict) -> World:
-    return _world(*(task[k] for k in ("split", "message", "size", "seed", "condition")))
+    return _world(*(task[k] for k in ("split", "message", "size", "seed", "condition")),
+                  task.get("pack"), task.get("pack_sha256"))
 
 
 @lru_cache(maxsize=1)
@@ -127,7 +140,7 @@ def _rank(world, method, vectors):
         except KeyError as exc:
             raise ValueError(f"Missing embedding for {exc}") from exc
     requests = {w.name: [(w.at, w.request)] for w in world.workers}
-    return scores(method, world.query, requests)
+    return scores(method, world.query, requests, history=world.conversation)
 
 
 def _panel(world, task):
@@ -142,6 +155,18 @@ def _panel(world, task):
             raise ValueError("Oracle controls require an existing owner")
         if method == "oracle-only":
             return [world.owner], 1.0
+        if method in ("short", "hidden", *PADDED):
+            # The first k-1 pool identities are the workers in the nested smaller world.
+            # Keep their order and all planted alternatives in the standard ten-name panel.
+            selected = [w.name for w in world.workers if w.uid < k-1]
+            if method == "hidden":
+                if k == len(names):
+                    raise ValueError("A hidden panel requires more workers than top-k")
+                # Change only the owner's slot. The full dispatch registry stays intact.
+                replacement = next(w.name for w in world.workers if w.uid == k-1)
+                selected[selected.index(world.owner)] = replacement
+                return selected, 0.0
+            return selected, 1.0
         if k == len(names):
             return names, 1.0
         # Hold the owner's relative slot fixed across all shortlist controls.
@@ -169,71 +194,27 @@ def _panel(world, task):
     return ordered[:k], hit_at(ranking, (world.owner,), k)
 
 
-def render(names):
-    return "\n".join(f'<agent name="{escape(name)}" />' for name in names)
-
-
-@lru_cache(maxsize=1)
-def _tokenizer(path):
-    from tokenizers import Tokenizer
-    data = json.loads(Path(path).read_text())
-    data.update(truncation=None, padding=None)
-    tokenizer = Tokenizer.from_str(json.dumps(data))
-    return tokenizer if hasattr(tokenizer, "encode") else tokenizer.compile()
-
-
-def _count(text, tokenizer):
-    if tokenizer:
-        return len(_tokenizer(tokenizer).encode(text, add_special_tokens=False).ids)
-    return len(re.findall(r"\w+|[^\w\s]", text))
-
-
-def _padding(short, full, tokenizer, *, before=False):
-    """Fill a length difference without adding any candidates. Never silently approximate."""
-    target = _count(full, tokenizer)
-    missing = target - _count(short, tokenizer)
-    if missing <= 0:
-        if missing < 0:
-            raise ValueError("Shortlist exceeds the full roster's token count")
-        return ""
-    for word in ("neutral", "the", "a", "."):
-        n = missing
-        for _ in range(4):
-            filler = " ".join([word] * n)
-            padding = filler + "\n" if before else "\n" + filler
-            delta = target - _count(padding + short if before else short + padding, tokenizer)
-            if not delta:
-                return padding
-            n += delta
-            if n <= 0 or n > 2 * missing:
-                break
-    raise ValueError("Could not match the requested tokenizer exactly")
-
-
-def prepare(task: dict, *, timed: bool = False) -> tuple[dict, World, list[str], tuple[str, str]]:
-    """Rebuild the inputs from a small task descriptor. No grading metadata enters the prompt."""
+def prepare(task: dict, *, timed: bool = False) -> tuple[dict, World, list[str], str]:
+    """Build the exact roster body used by both the offline audit and live renderer."""
     world = world_for(task)
     started = perf_counter()
     names, probability = _panel(world, task)
+    roster = render(names)
+    if task["method"] in PADDED:
+        variant = "prose" if task["method"] == "padded-prose" else "neutral"
+        roster = pad([w.name for w in world.workers], names, task["tokenizer"], variant)
     selection_ms = (perf_counter() - started) * 1000
-    body = render(names)
-    before = after = ""
-    if task["method"] == "padded":
-        full = render(w.name for w in world.workers)
-        owner = render([world.owner])
-        before = _padding(body.partition(owner)[0], full.partition(owner)[0], task["tokenizer"], before=True)
-        after = _padding(before + body, full, task["tokenizer"])
-    roster = before + body + after
     fingerprint = hashlib.sha256("\0".join([world.conversation, world.query, roster]).encode()).hexdigest()[:16]
-    row = {key: value for key, value in task.items() if key not in ("tokenizer", "vectors")}
+    row = {key: value for key, value in task.items() if key not in ("tokenizer", "vectors", "pack")}
     if timed:
         row["selection_ms"] = round(selection_ms, 3)
-    row.update(owner=world.owner, visible=len(names), hard_visible=len(set(names).intersection(world.hard)),
+    row.update(owner=world.owner, owner_in_history=bool(world.owner and escape(world.owner) in world.conversation),
+               history_chars=len(world.conversation), visible=len(names), hard_visible=len(set(names).intersection(world.hard)),
                owner_slot=names.index(world.owner) + 1 if world.owner in names else None,
                hit=int(world.owner in names) if world.owner else None,
                expected_hit=probability if world.owner else None, prompt_id=fingerprint,
-               roster_chars=len(roster), roster_units=_count(roster, task["tokenizer"]))
-    return row, world, names, (before, after)
+               roster_chars=len(roster), roster_units=count(roster, task["tokenizer"]))
+    return row, world, names, roster
 
 
 def mark(owner: str | None, workers: list[str], gave_to: list[str]) -> str:

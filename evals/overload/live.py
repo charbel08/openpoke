@@ -39,13 +39,19 @@ def _world(names: list[str]):
 
 
 @contextmanager
-def _panel(visible: list[str], padding: tuple[str, str]):
+def _panel(visible: list[str], body: str):
     """Only render the chosen names. The dispatch tool can still resolve hidden workers."""
     render = agent._render_active_agents
 
     def render_panel():
         with patch.object(get_agent_roster(), "get_agents", return_value=visible):
-            return padding[0] + render() + padding[1]
+            rendered = render()
+            # Only the controlled padding arms add non-candidate text.
+            if body != rendered:
+                entries = [line for line in body.splitlines() if line.startswith('<agent name="')]
+                if "\n".join(entries) != rendered:
+                    raise ValueError("Roster rendering differs from the prepared panel")
+            return body
 
     with patch.object(agent, "_render_active_agents", render_panel):
         yield
@@ -61,14 +67,14 @@ def _play(task: dict, allowance: Decimal, bound: Decimal) -> dict:
     from .generator import NOW
 
     runner._Meter.reset(allowance, bound)
-    metadata, world, visible, padding = prepare(task, timed=True)
+    metadata, world, visible, body = prepare(task, timed=True)
     if _key(metadata) != _key(task):
         raise ValueError("prepared trial changed its resume key")
     names = [w.name for w in world.workers]
     if len(set(visible)) != len(visible) or not set(visible).issubset(names):
         raise ValueError("a panel must contain distinct workers from the world")
     with _world(names):
-        row = runner.route(world.query, world.conversation, NOW, _panel(visible, padding))
+        row = runner.route(world.query, world.conversation, NOW, _panel(visible, body))
 
     # The actual prompt is authoritative. Preserve any costs even if a renderer change broke a panel.
     shown = row.pop("shown", [])

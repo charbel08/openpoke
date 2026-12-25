@@ -116,7 +116,7 @@ def summarize(rows: list[dict], sizes: list[int], metric: str) -> list[dict]:
             })
         complete = all(point["complete"] for point in points)
         baseline, capacity = points[0]["score"], None
-        if complete and baseline > 0:
+        if len(sizes) > 1 and complete and baseline > 0:
             for point in points:
                 if point["score"] + 1e-12 < .9 * baseline:
                     break
@@ -134,15 +134,17 @@ def contrasts(rows: list[dict], metric: str) -> list[dict]:
     """At fixed N, compare one factor at a time on identical completed trials.
 
     For conditions the reference is 'reference'. For methods it is 'full'.
-    Include direct comparisons against the random oracle to isolate padding and interference.
+    Include direct comparisons for random vs hard distractors and short vs padded panels.
     Negative drops favor the alternative. Intervals are pointwise.
     """
     groups = _group(rows, metric)
     result = []
     for (method, condition, kind), group in sorted(groups.items()):
         comparisons = [("condition", method, "reference"), ("method", "full", condition)]
-        if method in ("oracle-hard", "padded", "oracle-only"):
+        if method in ("oracle-hard", "oracle-only"):
             comparisons.append(("oracle", "oracle-random", condition))
+        if method in ("padded", "padded-prose"):
+            comparisons.append(("padding", "short", condition))
         for comparison, ref_method, ref_condition in comparisons:
             reference = groups.get((ref_method, ref_condition, kind))
             if reference is None or reference is group:

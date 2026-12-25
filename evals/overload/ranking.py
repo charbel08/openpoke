@@ -5,16 +5,28 @@ from __future__ import annotations
 import math
 import re
 from collections import Counter
+from html import unescape
 
-METHODS = ("recency", "names", "bm25")
+METHODS = ("recency", "names", "bm25", "mix", "bm25-context")
 
 
 def _tokens(text: str) -> list[str]:
     return re.findall(r"[a-z0-9]+", text.lower())
 
 
-def scores(method: str, query: str, requests: dict[str, list[tuple[str, str]]]) -> dict[str, float | str]:
-    """Rank only the supplied history, with the current user text as the entire query."""
+def scores(method: str, query: str, requests: dict[str, list[tuple[str, str]]], *,
+           history: str = "") -> dict[str, float | str | tuple]:
+    """Mix follows PR #1. Only the explicitly context-aware baseline uses the transcript."""
+    if method == "mix":
+        latest = scores("recency", query, requests)
+        matches = scores("bm25", query, requests)
+        recent = sorted(requests, key=lambda name: (latest[name], matches[name]), reverse=True)[:3]
+        return {n: (1, latest[n]) if n in recent else (0, matches[n]) for n in requests}
+    if method == "bm25-context":
+        # Same bounded context for every source. Exclude XML tags and time attributes.
+        text = unescape(re.sub(r"<[^>]+>", " ", history))
+        query += " " + " ".join(_tokens(text)[-256:])
+        method = "bm25"
     if method == "recency":
         return {name: max((ts for ts, _ in log), default="") for name, log in requests.items()}
     if method not in ("names", "bm25"):

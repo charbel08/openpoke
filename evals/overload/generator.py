@@ -62,83 +62,91 @@ def cases(split: str = "dev") -> list[Case]:
 # Neutral histories pair a contact with a plausible task. All roster names, including
 # owners and authored near misses, follow the same three-word title convention.
 _CONTACTS = """
-Adrian Aisha Alba Ali Alma Amara Andrea Anton Arturo Asha Audrey Ava Ben Beth Bianca
-Blaine Bo Bonnie Brett Bruno Callum Carla Carmen Cass Charlie Chris Claire Claudia Cole
-Corey Curtis Cyrus Daisy Dale Damian Dana Dani Dante Daria Daryl Dean Delia Diego Dina
-Drew Dylan Eden Edith Eli Emma Eric Esther Evan Felix Fernanda Fiona Flora Frances Fred
-Gabriel Gabe Gale Gavin Gia Grace Greg Greta Gus Hanna Harriet Hazel Hector Helen Henry
-Hope Ian Ingrid Iris Ivan Jack Jade James Jane Jean Jenna Jesse Jin Joel Jonah Jules
-Julia June Kai Kara Karen Karl Kay Kira Kris Lara Laura Lee Lena Leo Leon Liam Lila
-Lillian Lisa Lois Lucia Luis Luke Mae Malik Manuel Marie Mark Maya Mel Mina Molly Morgan
-Neil Nina Noah Oli Oliver Oscar Owen Pablo Paige Pat Paul Pearl Peter Priya Quinn Ralph
-Ravi Ray Reid Remy Ren Rita Rosa Rose Roxanne Ruby Ryan Sage Sara Sean Sid Simone Sky
-Sofia Stella Talia Ted Theo Tess Tim Tina Tobias Tony Valeria Vera Victor Violet Wayne
-Wes Will Yasmin Zoe
+Adrian Aisha Alba Ali Alma Amara Andrea Anton Arturo Asha Audrey Ava Ben Beth Bianca Blaine Bo
+Bonnie Brett Bruno Callum Carla Carmen Cass Charlie Chris Claire Claudia Cole Corey Curtis Cyrus
+Daisy Dale Damian Dana Dani Dante Daria Daryl Dean Delia Diego Dina Drew Dylan Eden Edith Eli Emma
+Eric Esther Evan Felix Fernanda Fiona Flora Frances Fred Gabriel Gabe Gale Gavin Gia Grace Greg
+Greta Gus Hanna Harriet Hazel Hector Helen Henry Hope Ian Ingrid Iris Ivan Jack Jade James Jane
+Jean Jenna Jesse Jin Joel Jonah Jules Julia June Kai Kara Karen Karl Kay Kira Kris Lara Laura Lee
+Lena Leo Leon Liam Lila Lillian Lisa Lois Lucia Luis Luke Mae Malik Manuel Marie Mark Maya Mel
+Mina Molly Morgan Neil Nina Noah Oli Oliver Oscar Owen Pablo Paige Pat Paul Pearl Peter Priya
+Quinn Ralph Ravi Ray Reid Remy Ren Rita Rosa Rose Roxanne Ruby Ryan Sage Sara Sean Sid Simone Sky
+Sofia Stella Talia Ted Theo Tess Tim Tina Tobias Tony Valeria Vera Victor Violet Wayne Wes Will
+Yasmin Zoe Abby Ada Adil Ahmed Aiden Alan Alejandra Alex Alicia Allison Alyssa Amelia Amy Ana Andy
+Angela Anita Ann Annie Anya April Ariel Arthur Austin Barbara Barry Basil Bella Bernard Beverley
+Billy Bob Bradley Brenda Brian Bridget Brittany Bruce Caleb Cameron Cara Carlos Caroline Cary
+Casey Celia Charles Chloe Christian Christopher Cindy Clara Colin Conor Craig Crystal Damon Daniel
+Danielle Darcy David Dawn Deborah Dennis Derek Desiree Diana Dominic Donna Dorothy Douglas Edward
+Elaine Eleanor Elena Elizabeth Ella Emily Erin Ethan Evelyn Farah Fatima Florence Frank Gareth
+Gary George Gerald Gina Gordon Grant Gregory Hailey Harry Heather Hilary Holly Hugo Imani Isabel
+Isla Ivy Isaac Izzy Jacqueline Jake Jason Jennifer Jeremy Jess Jessica Jill Jim John Jonathan
+Joseph Joshua Joyce Juan Judith Justin Katie Kayla Keith Kevin Kim Kyle Lance Larry Lauren Leila
+Lewis Lily Lin Lindsay Logan Lola Louisa Lucy Lydia Madeline Maggie Mandy Marco Martin Mary Mason
+Matthew Max Megan Michael Michelle Mike Miranda Mitch Monica Nathan Nick Nicole Nora Norman Olivia
+Pam Patrick Paula Pete Philip Phoebe Rachel Raj Rebecca Richard Rick Rob Robert Ron Ronald Ross
+Ruth Sally Sandra Sarah Scott Selena Sharon Shawn Shelly Simon Stephen Steve Susan Taylor Thomas
+Tom Tyler Vanessa Victoria Wendy William Zack Amanda Andrew Annette Blake Brendan Brooke Charlotte
+Elsie Farid Gemma Georgia Imran Irene Jackie Jana Janine Josh Julian Kelly Louise Mara Naomi Oona
+Renee Shelley Trevor Walter Yara Zain Alder Alpine Arcadia Ashford Aurora Avery Basin Beacon Birch
+Bluebird Briar Bridge Brighton Brookfield Carlton Cedar Central Chase Chestnut Clearview Clifton
+Coastal Cooper Cornerstone Crescent Crossroads Delta Dover Eastfield Echo Elm Evergreen Fairview
+Fernwood Flint Forest Foxglove Franklin Glen Glenwood Grove Hamilton Hawthorn Heath Highland
+Hillcrest Hilltop Hudson Hunter Irving Jackson Juniper Kingsley Kingston Lakeview Landmark Langley
+Laurel Lexington Lincoln Linden Longview Madison Maple Meadow Meridian Millbrook Monroe Morris
+Mountain Newbury Newport Newton Norfolk Northgate Oakwood Oxford Pacific Parker Parkside Parkview
+Pine Pioneer Portland Prescott Primrose Prospect Quincy Raven Redwood Richmond Riverbend Rockford
+Rosewood Royal Salem Seaside Somerset Southbank Springfield Stonebridge Summit Sunset Union Valley
+Walnut Washington Waterford Wellington Westbrook Westfield Westwood Willow Windsor Woodland York
 """.split()
 
-# Two independent actions per subject. The instruction names the same contact as the title.
-_JOBS = (
-    ("Piano Tuning", "Book a piano tuning with {x}."),
-    ("Piano Collection", "Ask {x} when the piano can be collected."),
-    ("Magazine Renewal", "Check when the magazine subscription with {x} runs out."),
-    ("Magazine Artwork", "Send {x} the final artwork for the magazine cover."),
-    ("Passport Appointment", "Ask {x} for the next available passport appointment."),
-    ("Passport Photos", "Find the email from {x} with the passport photos."),
-    ("Roof Inspection", "Arrange for {x} to inspect the roof after the storm."),
-    ("Roof Invoice", "Get an itemised copy of the roofing invoice from {x}."),
-    ("Football Kit", "Ask {x} for the kit list for football practice."),
-    ("Football Fixtures", "Check whether {x} has sent the latest football fixtures."),
-    ("Dental Checkup", "Confirm my dental checkup with {x}."),
-    ("Dental Records", "Ask {x} for a copy of my dental records."),
-    ("Coffee Subscription", "Change the coffee subscription with {x} to monthly deliveries."),
-    ("Coffee Tasting", "Reserve a seat at the coffee tasting hosted by {x}."),
-    ("Carpet Cleaning", "Get a price from {x} for cleaning the hallway carpet."),
-    ("Carpet Samples", "Request wool carpet samples from {x}."),
-    ("Ski Lessons", "Ask {x} about weekend ski lessons for beginners."),
-    ("Ski Rental", "Check the ski rental rates with {x}."),
-    ("Charity Run", "Find the entry confirmation from {x} for the charity run."),
-    ("Charity Auction", "Ask {x} to donate something to the silent auction."),
-    ("Tennis Coaching", "Arrange another tennis coaching session with {x}."),
-    ("Tennis Membership", "Send {x} the application to join the tennis club."),
-    ("Payroll Correction", "Ask {x} to correct my payroll address."),
-    ("Payroll Deadline", "Check the payroll cutoff date with {x}."),
-    ("Parcel Collection", "Arrange a collection for the parcel waiting at {x}'s office."),
-    ("Parcel Tracking", "Get a tracking link from {x} for the missing parcel."),
-    ("Birthday Invitations", "Send {x} the birthday invitation draft for review."),
-    ("Birthday Cake", "Order a small birthday cake from {x}."),
-    ("Broadband Outage", "Report the broadband outage to {x}."),
-    ("Broadband Upgrade", "Ask {x} what it would cost to upgrade my broadband."),
-    ("Car Service", "Find out when {x} can service the car."),
-    ("Car Valuation", "Check the trade-in value of the car with {x}."),
-    ("Portrait Session", "Book a family portrait session with {x}."),
-    ("Portrait Framing", "Get a price from {x} for framing the portrait."),
-    ("Meeting Minutes", "Ask {x} to circulate the minutes of the last meeting."),
-    ("Meeting Agenda", "Add the budget review to the agenda for my meeting with {x}."),
-    ("Lunch Reservation", "Check that {x} has reserved a table for lunch."),
-    ("Lunch Expenses", "Send {x} the receipts from yesterday's working lunch."),
-    ("Tent Hire", "Request a tent hire quote from {x} for the weekend."),
-    ("Tent Return", "Ask {x} where to drop off the borrowed tent."),
-    ("Interview Notes", "Find the interview notes {x} sent last week."),
-    ("Interview Schedule", "Ask {x} to confirm the interview schedule."),
-    ("Yoga Class", "Sign up for the evening yoga class with {x}."),
-    ("Yoga Retreat", "Get details from {x} about the spring yoga retreat."),
-    ("Hotel Cancellation", "Check the hotel cancellation policy with {x}."),
-    ("Hotel Availability", "Ask {x} about vacancies at the hotel next month."),
-    ("Travel Reimbursement", "Follow up with {x} about last month's travel reimbursement."),
-    ("Travel Insurance", "Ask {x} if the policy covers travel outside Europe."),
-)
+_BANK = json.loads(Path(__file__).with_name("background.json").read_text(encoding="utf-8"))
+_JOBS = {
+    f"{subject} {action}": text
+    for family in _BANK["families"]
+    for subject in family["subjects"].split()
+    for action, text in family["actions"].items()
+}
 
-_BACKGROUND = json.loads(Path(__file__).with_name("background.json").read_text(encoding="utf-8"))
-_DETAILS = (
-    "Check the details in our last exchange before getting started.",
-    "I need to have this sorted before the end of next week.",
-    "Use the address in my contacts and keep a copy for me.",
-    "Send me a short summary of what still needs doing afterwards.",
-    "Please flag any costs that we haven't discussed already.",
-    "Check my work inbox as well as my personal mail.",
-    "I may have another message about this in the archived folder.",
-    "Look for a more recent update in the original thread first.",
-)
+
+def _related_jobs(rng, used):
+    """Give other contacts several projects too, independent of which topic the user asks about."""
+    groups = []
+    for family in rng.sample(_BANK["families"], 6):
+        subject = rng.choice(family["subjects"].split())
+        titles = [f"{subject} {action}" for action in family["actions"] if f"{subject} {action}" not in used]
+        contact, other = rng.sample(_CONTACTS, 2)
+        group = []
+        for i, title in enumerate(rng.sample(titles, min(len(titles), rng.randint(5, 7)))):
+            who = other if i == 3 else contact
+            group.append((f"{who} {title}", _JOBS[title].format(x=who, s=subject.lower())))
+            used.add(title)
+        groups.append(group)
+    return groups
+
+
+def _background(rng: random.Random, forbidden: tuple[str, ...]) -> list[tuple[str, str]]:
+    """Use many distinct subject/action pairs and a few naturally recurring ones."""
+    used = {name.split(" ", 1)[1] for name in forbidden}
+    standalone = [(name, body) for name, body in _BANK["standalone"] if name not in forbidden]
+    used.update(name.split(" ", 1)[1] for name, _ in standalone)
+    groups = _related_jobs(rng, used)
+    # Give unrelated workers some shared suffixes too. A collision is possible
+    # for authored near misses and must not identify them by itself.
+    count = SIZES[-1] - len(standalone) - sum(map(len, groups))
+    pairs = count // 20
+    titles = rng.sample([title for title in _JOBS if title not in used], count - pairs)
+    jobs = standalone
+    for i, title in enumerate(titles):
+        for contact in rng.sample(_CONTACTS, 2 if i < pairs else 1):
+            subject = title.split()[0].lower()
+            jobs.append((f"{contact} {title}", _JOBS[title].format(x=contact, s=subject)))
+    rng.shuffle(jobs)
+    # Pool slots 0–8 may be replaced by near misses. Keep several unrelated
+    # clusters outside those slots, and start one in the ten-worker roster.
+    related = [job for group in groups for job in group]
+    slots = [4, 5, 6, *sorted(rng.sample(range(9, 99), len(related) - 3))]
+    fixed = dict(zip(slots, related))
+    return [fixed[i] if i in fixed else jobs.pop() for i in range(SIZES[-1])]
 
 
 def _ago(minutes: int) -> str:
@@ -151,63 +159,60 @@ def _age(case_id: str, seed: int, age: str) -> int:
 
 
 @lru_cache(maxsize=64)
-def _pool(case_id: str, seed: int) -> tuple[Worker, ...]:
+def neutral_pool(case_id: str, seed: int, *, exclude: tuple[str, ...] = ()) -> tuple[Worker, ...]:
+    """Return only background workers, independently of any prompt or gold answers."""
     rng = random.Random(f"pool/{case_id}/{seed}")
-    total = SIZES[-1]
-    pairs = rng.sample(range(len(_CONTACTS) * len(_JOBS)), total)
-    # Independent last-request times. Leave room for a recent owner and skip
-    # just the minute of the old owner to avoid timestamp ties.
-    times = rng.sample(range(120, 299 * 1440), total)
+    jobs = _background(rng, exclude)
+    # Last-request times do not depend on display order. Avoid collisions
+    # with the recent owner or the exact minute assigned to the old owner.
+    times = rng.sample(range(120, 299 * 1440), len(jobs))
     reserved = _age(case_id, seed, "old")
-    # Mix in individually written titles whose subject and action occur only once.
-    singletons = dict(zip(rng.sample(range(total), len(_BACKGROUND)), _BACKGROUND))
-    workers = []
-    for i, (pair, minutes) in enumerate(zip(pairs, times)):
-        who, job = divmod(pair, len(_JOBS))
-        title, text = _JOBS[job]
-        contact = _CONTACTS[who]
-        name, body = singletons.get(i, (f"{contact} {title}", text.format(x=contact)))
-        if i not in singletons and rng.random() < 0.4:
-            body += " " + rng.choice(_DETAILS)
-        if minutes >= reserved:
-            minutes += 1
-        workers.append(Worker(name, _ago(minutes), body, i))
-    return tuple(workers)
+    return tuple(Worker(name, _ago(t + int(t >= reserved)), body, i)
+                 for i, ((name, body), t) in enumerate(zip(jobs, times)))
 
 
 @lru_cache(maxsize=64)
-def _orders(case_id: str, seed: int, returning: bool) -> dict[int, tuple[int, ...]]:
-    """Grow each quartile by inserting new distractors among the previous ones."""
+def _orders(case_id: str, seed: int, returning: bool) -> dict[int, tuple[tuple[int, ...], int]]:
+    """Nest all five fixed cuts and one uniform random cut in the same draw."""
     rng = random.Random(f"order/{case_id}/{seed}")
-    groups = [[], [], [], []]
+    fraction = random.Random(f"position/{case_id}/{seed}").random()
+    quarter = int(fraction * 4)
+    groups = [[], [], [], [], []]
     orders = {}
     cursor = 0
     for size in SIZES:
         count = size - int(returning)
         cuts = [round(count * p / 100) for p in _POSITIONS]
+        # A rounded cut near a quartile boundary can otherwise shrink a group
+        # by one slot. Keep both sides at least as large as at the previous N.
+        left = cuts[quarter] + len(groups[quarter])
+        right = cuts[quarter + 1] - len(groups[quarter + 1])
+        slot = min(right, max(left, int(fraction * size)))
+        cuts.insert(quarter + 1, slot)
         new = list(range(cursor, count))
         rng.shuffle(new)
         for group, start, end in zip(groups, cuts, cuts[1:]):
             while len(group) < end - start:
                 group.insert(rng.randrange(len(group) + 1), new.pop())
-        orders[size] = tuple(i for group in groups for i in group)
+        orders[size] = tuple(i for group in groups for i in group), slot
         cursor = count
     return orders
 
 
-def build(case: Case, size: int, seed: int, *, interference: str = "mixed", position: int = 50,
+def build(case: Case, size: int, seed: int, *, interference: str = "mixed", position: int | None = None,
           wording: str = "implicit", naming: str = "descriptive", age: str = "old") -> World:
     """Swap near misses into fixed slots. The owner is never part of the sampled pool."""
-    if size not in SIZES or position not in _POSITIONS:
+    if size not in SIZES or (position is not None and position not in _POSITIONS):
         raise ValueError("Unsupported roster size or position")
     if wording not in ("explicit", "implicit", "contextual", "paraphrase") or naming not in _NAMING:
         raise ValueError("Unsupported wording or naming")
-    if age not in ("old", "recent") or interference not in ("low", "mixed", "high"):
+    if age not in ("old", "recent") or interference not in ("low", "mixed", "medium", "high"):
         raise ValueError("Unsupported age or interference")
 
-    pool = _pool(case.id, seed)
-    order = _orders(case.id, seed, case.owner is not None)[size]
-    count = {"low": 0, "mixed": 2, "high": min(9, size - 1)}[interference]
+    exclude = case.names + tuple(name for name, _ in case.nearby)
+    pool = neutral_pool(case.id, seed, exclude=exclude)
+    order, slot = _orders(case.id, seed, case.owner is not None)[size]
+    count = min(size - 1, {"low": 0, "mixed": 2, "medium": 5, "high": 9}[interference])
     near = list(case.nearby)
     random.Random(f"near/{case.id}/{seed}").shuffle(near)
     hard = tuple(name for name, _ in near[:count])
@@ -221,6 +226,8 @@ def build(case: Case, size: int, seed: int, *, interference: str = "mixed", posi
     if case.owner:
         owner = case.names[_NAMING.index(naming)]
         minutes = _age(case.id, seed, age)
-        workers.insert(round((size - 1) * position / 100), Worker(owner, _ago(minutes), case.request))
+        if position is not None:
+            slot = round((size - 1) * position / 100)
+        workers.insert(slot, Worker(owner, _ago(minutes), case.request))
     history = f"<conversation_summary>{escape(case.context)}</conversation_summary>"
     return World(getattr(case, wording), history, owner, tuple(workers), hard)

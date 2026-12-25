@@ -9,6 +9,7 @@ import pytest
 from evals.overload import experiment, live, runner
 from evals.overload.generator import NOW
 from evals.overload.runner import read_answers
+from evals.overload.padding import render
 from server.agents.interaction_agent import tools
 from server.config import get_settings
 from server.logging_config import logger
@@ -27,7 +28,7 @@ def prepare(task, *, timed):
                             workers=tuple(SimpleNamespace(name=n) for n in NAMES))
     metadata = {**task, "size": len(NAMES), "method": "custom", "owner": owner, "selection_ms": 0.5}
     visible = NAMES if task["listed"] == "1000/full" else [NAMES[0]]
-    return metadata, world, visible, ("", "\nneutral padding")
+    return metadata, world, visible, render(visible) + "\nneutral padding"
 
 
 def handover(name):

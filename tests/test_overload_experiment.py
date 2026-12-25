@@ -8,7 +8,8 @@ import pytest
 
 from evals.overload import live
 from evals.overload.__main__ import configuration, main, parser
-from evals.overload.experiment import ORACLES, _count, grade, plan, prepare, render, world_for
+from evals.overload.experiment import ORACLES, PADDED, grade, plan, prepare, world_for
+from evals.overload.padding import count, render
 from evals.overload.runner import read_answers
 
 
@@ -21,22 +22,22 @@ def test_oracles_hold_the_owner_in_place_and_match_length_without_new_candidates
     full, world, _, _ = prepare(task(conditions=["high"]))
     rows = {}
     for method in ORACLES:
-        row, panel_world, names, padding = prepare(task(conditions=["high"], methods=[method]))
-        assert panel_world == world and row["hit"] == 1
+        row, panel_world, names, roster = prepare(task(conditions=["high"], methods=[method]))
+        assert panel_world == world and row["hit"] == int(method != "hidden")
         assert row["visible"] == len(set(names)) == (1 if method == "oracle-only" else 10)
-        assert row["owner_slot"] == names.index(world.owner) + 1
-        if method == "padded":
-            assert all(padding) and "<agent" not in "".join(padding)
+        assert row["owner_slot"] == (names.index(world.owner) + 1 if world.owner in names else None)
+        if method in PADDED:
+            assert roster.count("<agent") == 10
             assert row["roster_units"] == full["roster_units"]
             tag = render([world.owner])
             before = render(w.name for w in world.workers).partition(tag)[0]
-            assert _count(before, None) == _count(padding[0] + render(names).partition(tag)[0], None)
+            assert count(before) == count(roster.partition(tag)[0])
         else:
-            assert not any(padding)
+            assert roster == render(names)
         rows[method] = row, names
     random = rows["oracle-random"][1]
     hard = rows["oracle-hard"][1]
-    assert random == rows["padded"][1]
+    assert rows["short"][1] == rows["padded"][1] == rows["padded-prose"][1]
     assert random.index(world.owner) == hard.index(world.owner)
     assert set(hard) == {world.owner, *world.hard}
     assert prepare(task(methods=["oracle-only"]))[2] == [world.owner]
@@ -78,10 +79,10 @@ def test_repeats_keep_the_prompt_and_new_tasks_skip_inapplicable_controls():
 
 def test_saved_sweep_rebuilds_and_refuses_incompatible_settings(tmp_path):
     args = ["offline", "--out", str(tmp_path), "--cases", "bakery", "--seeds", "7",
-            "--sizes", "1000", "5", "--methods", "full", "random", *ORACLES]
+            "--sizes", "1000", "5", "--methods", "full", "random", *(m for m in ORACLES if m != "hidden")]
     main(args)
     rows = read_answers(tmp_path / "trials.jsonl")
-    assert len(rows) == 12
+    assert len(rows) == 2 * (2 + len(ORACLES) - 1)
     sample = next(r for r in rows if r["size"] == 1000 and r["method"] == "random")
     assert sample["hit"] == .01 and sample["sample_hit"] in (0, 1)
     chart = tmp_path / "curves.svg"
@@ -91,7 +92,7 @@ def test_saved_sweep_rebuilds_and_refuses_incompatible_settings(tmp_path):
     assert chart.read_bytes() == original
     comparisons = list(csv.DictReader((tmp_path / "contrasts.csv").read_text().splitlines()))
     assert {c["method"] for c in comparisons if c["comparison"] == "oracle"} == {
-        "padded", "oracle-only", "oracle-hard"}
+        "oracle-only", "oracle-hard"}
     with pytest.raises(SystemExit):
         main(args + ["--top-k", "3"])
 
