@@ -24,8 +24,8 @@ TASK = {"message": "c01", "listed": "1000/padded", "try": 1}
 def prepare(task, *, timed):
     assert timed
     owner = NAMES[-1] if task["message"] == "c01" else None
-    world = SimpleNamespace(query="Any news?", conversation="Earlier history", owner=owner,
-                            workers=tuple(SimpleNamespace(name=n) for n in NAMES))
+    world = SimpleNamespace(query="Any news?", conversation="Earlier history", at=NOW,
+                            right=(owner,) if owner else (), workers=tuple(SimpleNamespace(name=n) for n in NAMES))
     metadata = {**task, "size": len(NAMES), "method": "custom", "owner": owner, "selection_ms": 0.5}
     visible = NAMES if task["listed"] == "1000/full" else [NAMES[0]]
     return metadata, world, visible, render(visible) + "\nneutral padding"

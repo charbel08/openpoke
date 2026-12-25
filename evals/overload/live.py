@@ -63,18 +63,18 @@ def _key(task: dict) -> tuple[str, str, int]:
 
 def _play(task: dict, allowance: Decimal, bound: Decimal) -> dict:
     # Construct the world in the child instead of sending thousands of workers through the pool.
-    from .experiment import prepare
-    from .generator import NOW
+    from . import experiment, recorded
 
     runner._Meter.reset(allowance, bound)
-    metadata, world, visible, body = prepare(task, timed=True)
+    source = recorded if task.get("pr1") else experiment
+    metadata, world, visible, body = source.prepare(task, timed=True)
     if _key(metadata) != _key(task):
         raise ValueError("prepared trial changed its resume key")
     names = [w.name for w in world.workers]
     if len(set(visible)) != len(visible) or not set(visible).issubset(names):
         raise ValueError("a panel must contain distinct workers from the world")
     with _world(names):
-        row = runner.route(world.query, world.conversation, NOW, _panel(visible, body))
+        row = runner.route(world.query, world.conversation, world.at, _panel(visible, body))
 
     # The actual prompt is authoritative. Preserve any costs even if a renderer change broke a panel.
     shown = row.pop("shown", [])
@@ -82,7 +82,7 @@ def _play(task: dict, allowance: Decimal, bound: Decimal) -> dict:
         row.pop("gave_to", None)
         row["error"] = "rendered roster differs from the requested panel"
     return {**metadata, **row, "visible": len(shown),
-            "hit": int(world.owner in shown) if world.owner is not None else None}
+            "hit": int(not set(world.right).isdisjoint(shown)) if world.right else None}
 
 
 def execute(path: Path, tasks: list[dict], version: str, model: str, cap: float,

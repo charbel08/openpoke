@@ -49,6 +49,11 @@ class World:
     owner: str | None
     workers: tuple[Worker, ...]
     hard: tuple[str, ...]
+    at = NOW
+
+    @property
+    def right(self) -> tuple[str, ...]:
+        return (self.owner,) if self.owner is not None else ()
 
 
 def cases(split: str = "dev") -> list[Case]:

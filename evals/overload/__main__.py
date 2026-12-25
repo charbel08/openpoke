@@ -8,9 +8,10 @@ import json
 import math
 from pathlib import Path
 
+from evals.overload import experiment, recorded
 from evals.overload.chart import svg
 from evals.overload.curves import contrasts, summarize
-from evals.overload.experiment import CONDITIONS, METHODS, grade, plan, prepare
+from evals.overload.experiment import CONDITIONS, METHODS
 from evals.overload.generator import SIZES
 from evals.overload.protocol import DESIGNS, design, effects, preset, write_table
 from evals.overload.runner import read_answers, version_of
@@ -24,6 +25,7 @@ def parser():
     report = commands.add_parser("report", help="rebuild charts and CSV from saved trials")
     report.add_argument("out", type=Path)
     report.add_argument("--pack", help="same local case pack as the original run")
+    report.add_argument("--pr1", help="local root of the pinned PR #1 checkout, for recorded messages")
     review = commands.add_parser("review", help="export blinded ten-worker prompts and a separate answer key")
     review.add_argument("--out", required=True, type=Path)
     source_options(review)
@@ -38,12 +40,13 @@ def parser():
         cmd.add_argument("--out", type=Path, required=paid, default=RESULTS / "overload")
         cmd.add_argument("--experiment", choices=DESIGNS,
                          help="fixed protocol: A size, B interference, C length, D conversation × visibility")
-        cmd.add_argument("--sizes", type=int, nargs="+", choices=SIZES)
+        cmd.add_argument("--sizes", type=int, nargs="+", choices=(0, *SIZES),
+                         help="workers on the list. With --pr1, 0 keeps each list as recorded")
         cmd.add_argument("--methods", nargs="+", choices=METHODS)
         cmd.add_argument("--conditions", nargs="+", choices=list(CONDITIONS))
         cmd.add_argument("--seeds", type=int, nargs="+", default=[0] if paid else [0, 1, 2])
-        source_options(cmd)
-        cmd.add_argument("--cases", nargs="+", default=[], help="subset of scenario IDs within split")
+        source_options(cmd).add_argument("--pr1", help="main test: recorded messages from the pinned PR #1 checkout")
+        cmd.add_argument("--cases", nargs="+", default=[], help="subset of scenario or message IDs")
         cmd.add_argument("--top-k", type=int)
         cmd.add_argument("--tokenizer", help="optional local Hugging Face tokenizer.json for matching roster length")
         cmd.add_argument("--vectors", help="local JSON mapping exact queries and names to embeddings")
@@ -61,13 +64,27 @@ def source_options(cmd):
     source = cmd.add_mutually_exclusive_group()
     source.add_argument("--split", choices=("dev", "test"), default="dev")
     source.add_argument("--pack", help="local JSON cohort with disjoint private cases")
+    return source
 
 
 def configuration(args):
     runtime = {"out", "dry_run", "cap", "max_call_cost", "jobs"}
     cfg = {k: v for k, v in vars(args).items() if k not in runtime}
     cfg.setdefault("repeats", 1)
-    if args.experiment:
+    if args.pr1:
+        if any(cfg[k] for k in ("experiment", "conditions", "tokenizer", "vectors")):
+            raise ValueError("Recorded messages only take --sizes, --methods, --cases, --seeds and --top-k")
+        paid = args.mode == "live"
+        cfg.update(split="recorded", conditions=[], top_k=10 if args.top_k is None else args.top_k,
+                   sizes=[0, 1000] if paid else list(recorded.SIZES),
+                   methods=["full", "mix"] if paid else list(recorded.METHODS[1:]))
+        for key, allowed in (("sizes", recorded.SIZES), ("methods", recorded.METHODS)):
+            cfg[key] = getattr(args, key) or cfg[key]
+            if not set(cfg[key]) <= set(allowed):
+                raise ValueError(f"With --pr1 choose --{key} from {', '.join(map(str, allowed))}")
+    elif args.sizes and 0 in args.sizes:
+        raise ValueError("Size 0 needs --pr1")
+    elif args.experiment:
         settings = preset(args.experiment)
         if any(cfg[k] is not None for k in settings):
             raise ValueError("Experiments fix sizes, conditions, methods and top-k. Omit --experiment for custom runs.")
@@ -113,14 +130,25 @@ def key(t):
     return t["message"], t["listed"], t["try"]
 
 
-def report(folder, manifest, pack=None):
-    cfg = {**manifest["config"], "pack": pack}
+def spent(attempts):
+    return (f"All attempts including errors: ${sum(r['cost'] for r in attempts):.5f} known, "
+            f"${sum(r.get('unknown_cost', 0) for r in attempts):.5f} reserved for unknown charges")
+
+
+def source(cfg):
+    return recorded if cfg["split"] == "recorded" else experiment
+
+
+def report(folder, manifest, pack=None, pr1=None):
+    cfg = {**manifest["config"], "pack": pack, "pr1": pr1}
+    if (cfg["split"] == "recorded") != bool(pr1):
+        raise ValueError("Pass --pr1 only for runs on recorded messages")
     if (cfg["split"] == "private") != bool(pack):
         raise ValueError("Pass --pack only for private runs and supply the same file when reporting")
     if pack and hashlib.sha256(Path(pack).read_bytes()).hexdigest() != cfg["pack_sha256"]:
         raise ValueError("Case pack changed since the original run")
     paid = cfg["mode"] == "live"
-    tasks = {key(t): t for t in plan(cfg)}
+    tasks = {key(t): t for t in source(cfg).plan(cfg)}
     attempts = read_answers(folder / "trials.jsonl")
     latest = {}
     for row in attempts:
@@ -135,8 +163,13 @@ def report(folder, manifest, pack=None):
     for ident, task in tasks.items():
         row = latest.get(ident, {**task, "error": "not attempted"})
         if paid and "error" not in row:
-            row = grade(task, row)
+            row = source(cfg).grade(task, row)
         rows.append(row)
+    if pr1:
+        recorded.report(folder, rows, cfg)
+        if paid:
+            print(spent(attempts))
+        return
     if cfg["experiment"] and not paid:
         if any("error" in r for r in rows):
             raise ValueError("Incomplete offline design. Rerun the experiment.")
@@ -153,8 +186,7 @@ def report(folder, manifest, pack=None):
     done = sum("error" not in row for row in rows)
     print(f"{done}/{len(rows)} complete · {'routing accuracy' if paid else 'expected owner inclusion'}")
     if paid:
-        print(f"All attempts including errors: ${sum(r['cost'] for r in attempts):.5f} known, "
-              f"${sum(r.get('unknown_cost', 0) for r in attempts):.5f} reserved for unknown charges")
+        print(spent(attempts))
     print(f"{'Tasks':<8}{'Condition':<14}{'Method':<17}" + "".join(f"{n:>8}" for n in cfg["sizes"]) + "     C90")
     for p in points:
         if p["size"] == cfg["sizes"][0]:
@@ -185,20 +217,21 @@ def main(argv=None):
             return
         if args.mode == "report":
             manifest = json.loads(manifest_path.read_text())
-            if manifest["version"] != version(manifest["config"]):
+            # Recorded runs check every prompt instead, so later code changes don't make a paid run unreadable.
+            if not args.pr1 and manifest["version"] != version(manifest["config"]):
                 raise ValueError("Use the same benchmark checkout used to generate these trials")
-            report(folder, manifest, args.pack)
+            report(folder, manifest, args.pack, args.pr1)
             return
         cfg = configuration(args)
-        tasks = plan(cfg)
+        tasks = source(cfg).plan(cfg)
         print(f"{len(tasks)} planned {args.mode} trials · {cfg['split']} · roster sizes {cfg['sizes']}")
         if args.dry_run:
             return
-        if args.mode == "live" and (cfg["vectors"] or cfg["tokenizer"] or cfg["experiment"]):
+        if args.mode == "live" and (cfg["vectors"] or cfg["tokenizer"] or cfg["experiment"] or cfg["pr1"]):
             # Fail before spending money if any item lacks a vector or can't be padded.
             for task in tasks:
-                prepare(task)
-        saved = {**cfg, "vectors": None, "tokenizer": None, "pack": None}
+                source(cfg).prepare(task)
+        saved = {**cfg, "vectors": None, "tokenizer": None, "pack": None, "pr1": None}
         manifest = {"config": saved, "version": version(saved)}
         folder.mkdir(parents=True, exist_ok=True)
         if manifest_path.exists():
@@ -215,11 +248,11 @@ def main(argv=None):
             temporary = trials.with_suffix(".tmp")
             with temporary.open("w") as out:
                 for task in tasks:
-                    row, _, _, _ = prepare(task)
+                    row, _, _, _ = source(cfg).prepare(task)
                     row.update(version=manifest["version"], sample_hit=row["hit"], hit=row.pop("expected_hit"))
                     print(json.dumps(row), file=out)
             temporary.replace(trials)
-        report(folder, manifest, args.pack)
+        report(folder, manifest, args.pack, args.pr1)
     except (ValueError, FileNotFoundError, ImportError) as exc:
         cli.error(str(exc))
 

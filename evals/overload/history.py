@@ -8,13 +8,14 @@ import json
 import random
 import re
 import tarfile
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from html import escape, unescape
 from pathlib import Path
 
 from .generator import Worker
+from .ranking import _tokens
 
 COMMIT = "62c98c8439515a6edbe20e0474bbaab3a910d501"
 STRESS = ("stress10", "stress50", "stressall")
@@ -144,7 +145,7 @@ def load(root: Path) -> tuple[list[Turn], list[Turn]]:
         turns = ([(t, STRESS) for t in eligible] if method == "stress" else
                  [(t, ("chronological",)) for t in openers] + [(t, ("followups",)) for t in followups])
         _attach(turns, map(json.loads, _read(root, f"results/{method}.jsonl").splitlines()), method)
-    for turn in eligible:
+    for turn in eligible + followups:
         turn._reserved = reserved
 
     def required(turns):
@@ -168,6 +169,46 @@ def neutral_roster(turn: Turn, attempt: int, pool: Iterable[Worker]) -> dict[str
             raise ValueError(f"Not enough distinct neutral workers for {turn.id}")
         used.add(worker.name)
         roster[worker.name] = [(max(ts for ts, _ in log), worker.request)]
+    return roster
+
+
+def padded_roster(turn: Turn, seed: int, size: int, pool: Iterable[Worker]) -> dict[str, list[tuple[str, str]]]:
+    """Grow the recorded list to `size` workers. A smaller size is always a subset of a larger one.
+
+    The recorded workers keep their order and history. Extra workers join at random points before the
+    conversation Poke can see, which would otherwise mention them.
+    """
+    started = min(re.findall(r'timestamp="([^"]+)"', turn.conversation), default=turn.at)
+    names = list(turn.requests)
+    before = [name for name in names if turn.requests[name][0][0] < started]
+    firsts, lasts = (Counter(name.split()[i] for name in names) for i in (0, -1))
+    query = set(_tokens(turn.query))
+    best = max(len(query.intersection(_tokens(name))) for name in turn.right)
+    rng = random.Random(f"padding/{turn.id}/{seed}")
+    joined, used = defaultdict(list), set(names)
+    for worker in pool:
+        if len(used) >= size:
+            break
+        # Recorded lists keep returning to the same people and job words, so extra workers do as often.
+        contact, *job = worker.name.split()
+        person, ending = rng.choice(names).split()[0], rng.choice(names).split()[-1]
+        after = rng.choice(before)
+        person = person if firsts[person] > 1 else contact
+        if lasts[ending] > 1 and ending not in job:
+            job.append(ending)
+        name = " ".join([person, *job])
+        # Leave out any that fit the message as well as the right worker does. Choosing it could be fair.
+        overlap = len(query.intersection(_tokens(name)))
+        if name in used or hashlib.sha256(name.encode()).digest() in turn._reserved or (overlap and overlap >= best):
+            continue
+        used.add(name)
+        joined[after].append((name, re.sub(rf"\b{contact}\b", person, worker.request)))
+    if len(used) < size:
+        raise ValueError(f"Not enough extra workers for {turn.id}")
+    roster = {}
+    for name, log in turn.requests.items():
+        roster[name] = list(log)
+        roster.update((extra, [(log[0][0], request)]) for extra, request in joined[name])
     return roster
 
 

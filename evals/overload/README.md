@@ -6,14 +6,69 @@ Creating a duplicate splits the history even if the new worker could finish the 
 
 **What we know today.** [PR #1](https://github.com/charbel08/openpoke/pull/1) recorded a 9.6 percentage
 point drop in correct handoffs when an owner-guaranteed ten-name list expanded to the historical roster.
-This branch reproduces that result from the saved decisions and checks four synthetic experiments
-offline. **There are no synthetic model scores yet.** The calibration below finds substantial differences
-between the two workloads. Treat the generated cases as controlled stress tests.
+The main test here takes the same recorded messages and grows their lists to 1,000 workers. Four secondary
+experiments use made-up tasks to separate the possible causes. **Poke has not been run on either yet.**
+The calibration below finds substantial differences between the made-up tasks and the recorded chat.
+Treat the made-up ones as controlled stress tests.
+
+## The main test: recorded messages, up to 1,000 workers
+
+It uses 112 messages from PR #1's recorded chat: 94 that return to an earlier topic (the ones in its list-size
+test) and 18 immediate follow-ups. Each keeps its conversation and its recorded workers. Only the list changes.
+
+1. Start from the workers that existed when the message was sent (9 to 150).
+2. Add made-up workers until there are 1,000. Every try draws different ones.
+3. Show Poke the full list, or only the ten names a method picks, and see who gets the work.
+
+**A choice is right** when the work goes only to a worker that already has the topic. Anything else is a
+duplicate, a wrong worker, an extra worker or nobody, using PR #1's labels and rule.
+
+**What keeps the extra workers fair** ([code](history.py))
+
+- They reuse people and job words as often as that message's own list does. Without this, 0.6% shared a word
+  with the right worker's name. Now 3.1% do, against 3.9% of the recorded workers on returning messages.
+- One is left out if it fits the message as well as the right worker does, since choosing it could be fair.
+  That removes about 3 per 1,000.
+- They join at random points before the conversation Poke can see, which would otherwise mention them.
+  The right worker keeps the same average place in the list.
+
+**Free check: is a right worker among the ten names shown?** No model, three draws per message.
+
+| Messages | Method | As recorded | 250 | 500 | 1,000 |
+|---|---|---:|---:|---:|---:|
+| Returning (94) | BM25 | 100.0% | 100.0% | 97.9% | 95.4% |
+| | Mix | 100.0% | 100.0% | 97.5% | 95.7% |
+| Follow-ups (18) | BM25 | 50.1% | 48.2% | 24.1% | 22.2% |
+| | Mix | 100.0% | 100.0% | 100.0% | 100.0% |
+
+BM25 is a word search over worker names and earlier requests. The mix shows the 3 most recently used workers
+and the 7 best BM25 matches. [All methods](example/recorded.csv)
+
+Being shown is not the same as being chosen, so this says nothing yet about Poke. **Two comparisons were
+decided before any paid run:** the full list as recorded against 1,000, which asks whether a longer list hurts,
+and the full list against the mix at 1,000, which asks whether a short list helps. Every message counts equally
+and intervals redraw whole topics.
+
+```bash
+python -m evals.overload offline --pr1 ../pr1-history --out evals/results/overload/recorded
+python -m evals.overload live --pr1 ../pr1-history --out evals/results/overload/recorded-live \
+  --model "$MODEL" --seeds 0 1 2 --cap "$CAP" --max-call-cost "$BOUND" --dry-run
+```
+
+The first is free and takes about a minute. The second only prints the plan until `--dry-run` is removed.
+It skips the mix on the lists as recorded, which PR #1 already measured.
+[Get the PR #1 checkout](#calibrate-with-pr-1) first. `report DIR --pr1 ../pr1-history` marks saved answers again
+and refuses if any prompt would now be different.
+
+**Limits.** One simulated user and one chat. The follow-ups are few. Each extra worker has a single earlier
+request, where recorded ones average more than four, and Poke never hears about them in the conversation.
+Extra workers fit the message itself less often than recorded ones do (0.7% against 1.8% share a word),
+so a real list of 1,000 could be harder than this one. New topics are not covered.
 
 ## Reproduce without a model
 
 Run from the repository root with the server dependencies installed. The checkout of PR #1 is optional
-except for historical calibration. No command below makes a provider call.
+except for the main test and historical calibration. No command below makes a provider call.
 
 ```bash
 python -m pip install -r server/requirements.txt pytest
@@ -28,7 +83,7 @@ Each preset writes a manifest, trial metadata with input fingerprints, and `desi
 exposure and length checks. The correct worker's presence is controlled by construction.
 Use `python -m evals.overload report DIR` to regenerate a run's tables on the same checkout.
 
-## Four matched experiments
+## Secondary: four matched experiments on made-up tasks
 
 The reference uses the same implicit request, short conversation, prior instruction, owner, and two
 authored near misses at every size. A near miss is a plausible alternative with a distinct assignment.
