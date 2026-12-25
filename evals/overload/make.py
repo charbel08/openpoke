@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import random
 import re
+from collections import Counter, defaultdict
 from datetime import datetime, timedelta
 from functools import partial
 from pathlib import Path
@@ -77,6 +78,7 @@ that id.
 year, item or purpose makes it another job.
 
 If two earlier texts fit equally well, or you cannot tell, answer "unclear". Judge each text on its own. It is {today}.
+Return exactly one answer per supplied question ID. Leave "earlier" empty for "new" and "unclear".
 
 Every earlier text, oldest first:
 {history}
@@ -102,9 +104,17 @@ SHAPES = {
 }
 
 
+def _check_batch(asked: list[dict], answers: list[dict]) -> None:
+    if Counter(q["id"] for q in asked) != Counter(a["id"] for a in answers):
+        raise ValueError("Expected exactly one checker answer per requested ID in this batch")
+
+
 def _write(model: str, system: str, items: list[dict], shape: str) -> dict:
     lines = "\n".join(json.dumps(item, ensure_ascii=False) for item in items)
-    return {"items": ask(model, system, lines, SHAPES[shape])["items"]}
+    answers = ask(model, system, lines, SHAPES[shape])["items"]
+    if shape == "check":
+        _check_batch(items, answers)  # malformed replies become retryable failures in the job log
+    return {"items": answers}
 
 
 def _voice(prompt: str, person: dict, **more) -> str:
@@ -178,7 +188,10 @@ class Builder:
     def write(self) -> None:
         """The first text about every topic, then the texts the test will ask."""
         topics = {i: {t["id"]: t for t in p["topics"]} for i, p in self.plans.items()}
-        facts = lambda t: {"id": t["id"], "date": t["at"][:10], "job": t["job"], "contact": t["contact"]}
+
+        def facts(t):
+            return {"id": t["id"], "date": t["at"][:10], "job": t["job"], "contact": t["contact"]}
+
         early = {i: [facts(t) for t in p["topics"] if "beat" not in t] for i, p in self.plans.items()}
         late = {i: [{**facts(t), "kind": t["beat"]} for t in p["topics"] if "beat" in t] for i, p in self.plans.items()}
 
@@ -187,8 +200,12 @@ class Builder:
 
         def bad_live(who, item):
             beat = topics[who][item["id"]]["beat"]
-            answered = bool(item["reply"].strip()) and bool(item["second_report"].strip())
-            return bad_first(who, item) or not item["report"].strip() or answered != (beat in ("draft", "question"))
+            answered = beat in ("draft", "question")
+            return (
+                bad_first(who, item)
+                or not item["report"].strip()
+                or any(bool(item[key].strip()) != answered for key in ("reply", "second_report"))
+            )
 
         self._rounds("first", HAIKU, early, lambda who: _voice(FIRST, people()[who]), 40, bad_first)
         self._rounds("live", SONNET, late, lambda who: _voice(LIVE, people()[who]), 15, bad_live)
@@ -221,7 +238,9 @@ class Builder:
 
         def bad_later(who, item):
             topic, hint = about[item["id"]]
-            return hint != "short" and fault(item["text"], topic["contact"], hint, topic["thing"])
+            if hint == "short":
+                return not item["text"].strip()
+            return fault(item["text"], topic["contact"], hint, topic["thing"])
 
         self._rounds(
             "later", SONNET, wanted, lambda who: _voice(LATER, people()[who], today=self.today(who)), 12, bad_later
@@ -275,6 +294,7 @@ class Builder:
     def check(self) -> None:
         """Two checkers from different companies say where each question belongs. They never see the plan."""
         tasks: dict[str, list[dict]] = {SONNET: [], OTHER: []}
+        questions = {}
         for who, p in self.plans.items():
             history = "\n".join(
                 f"{t['id']} | {t['at'][:10]} | {self.text[who][t['id']]['text']}"
@@ -292,9 +312,15 @@ class Builder:
                 for i in last
             )
             system = CHECK.format(today=self.today(who), history=history, ending=ending)
-            items = [
-                {"id": q["id"], "text": self.text[who][q["id"]]["text"]} for q in p["asks"] if q["id"] in self.text[who]
-            ]
+            items = []
+            for q in p["asks"]:
+                if q["id"] in self.text[who]:
+                    text = self.text[who][q["id"]]["text"]
+                    opaque = fingerprint("check", who, text)  # sequential question IDs encode the planned class
+                    if opaque in questions:
+                        raise ValueError("Duplicate checker ID")
+                    questions[opaque] = q["id"]
+                    items.append({"id": opaque, "text": text})
             random.Random(f"check {who}").shuffle(items)
             for n in range(0, len(items), 10):
                 for model in tasks:
@@ -302,76 +328,155 @@ class Builder:
                     tasks[model].append(
                         {"key": f"{who}/{n // 10}", "group": who, "input": given, "print": fingerprint(given)}
                     )
-        self.checked: dict[str, list[dict]] = {}  # question -> what each checker said
+        self.checked: dict[str, dict[str, dict]] = defaultdict(dict)  # question -> model -> answer
         for file, model in (("check-sonnet", SONNET), ("check-other", OTHER)):
-            for row in self._all(file, tasks[model], _write, model).values():
-                for item in row["items"]:
-                    self.checked.setdefault(item["id"], []).append(item)
+            rows = self._all(file, tasks[model], _write, model)
+            for task in tasks[model]:
+                answers = rows[task["key"]]["items"]
+                _check_batch(task["input"]["items"], answers)  # also check resumed batches
+                for item in answers:
+                    self.checked[questions[item["id"]]][model] = item
+
+    def _history(self, who: str, topics: list[dict]) -> tuple[dict, dict, dict]:
+        """Associate workers with every earlier handoff, including subsequent turns in the chat."""
+        workers = {t["id"]: [] for t in topics}
+        dates = {t["id"]: t["at"] for t in topics}
+        requests = defaultdict(list)
+
+        def record(topic, names, row):
+            instructions = row.get("instructions") or []
+            for i, name in enumerate(names):
+                if not name.strip():
+                    raise ValueError(f"{who}/{topic}: blank worker name")
+                if name not in workers[topic]:
+                    workers[topic].append(name)
+                text = instructions[i] if i < len(instructions) else ""
+                if not text.strip():
+                    text = row.get("text") or self.text[who][topic]["text"]
+                requests[name].append([row.get("at") or dates[topic], text])
+
+        for topic in workers:
+            row = self.named.get(f"{who}/{topic}")
+            if row:
+                record(topic, row["gave_to"], row)
+        for turn in self.chats[who]["gave"]:
+            record(turn["topic"], turn["names"], turn)
+        made = defaultdict(list)
+        for topic, names in workers.items():
+            for name in names:
+                made[name].append(topic)
+        return workers, made, requests
+
+    def _select(self, who: str, p: dict) -> dict:
+        workers, made, requests = self._history(who, p["topics"])
+        kept, need = [], dict(NEED)
+        new_left = {"contact": NEED["new"] // 2, "thing": NEED["new"] // 2}
+        by_kind, by_hint = defaultdict(Counter), defaultdict(Counter)
+        for q in p["asks"]:
+            topic, kind, hint = q["topic"], q["kind"], q["hint"]
+            answers, names = self.checked.get(q["id"], {}), workers.get(topic, [])
+            planned = ("same", topic) if topic else ("new", "")
+            if topic and topic not in self.text[who]:
+                q["result"] = "missing original"
+            elif q["id"] not in self.text[who]:
+                q["result"] = "missing question"
+            elif set(answers) != {SONNET, OTHER}:
+                q["result"] = "missing checker"
+            elif any((a["answer"], a["earlier"]) != planned for a in answers.values()):
+                q["result"] = "disagreed"
+            elif topic and (len(names) != 1 or made[names[0]] != [topic]):
+                q["result"] = "no single worker"
+            elif not need[kind] or (kind == "new" and not new_left[hint]):
+                q["result"] = "spare"
+            else:
+                q["result"] = "kept"
+                need[kind] -= 1
+                if kind == "new":
+                    new_left[hint] -= 1
+                # A topic can have no worker, or several topics can share one. Rank names only
+                # after resolving every eligible topic so the next-best worker fills a gap.
+                similar = list(dict.fromkeys(n for i in q["similar"] for n in workers[i] if n not in names))
+                kept.append(
+                    {
+                        "id": q["id"],
+                        "kind": kind,
+                        "hint": hint,
+                        "text": self.text[who][q["id"]]["text"],
+                        "right": names,
+                        "earlier": self.text[who][topic]["text"] if topic else None,
+                        "lookalikes": similar[:5],
+                        "similar": similar,
+                    }
+                )
+            by_kind[kind][q["result"]] += 1
+            by_hint[f"{kind}/{hint}"][q["result"]] += 1
+
+        must = {n for q in kept for n in [*q["right"], *q["lookalikes"]]}
+        must.update(n for t in p["topics"] if "beat" in t for n in workers[t["id"]])
+        rest = [n for n in made if n not in must]
+        random.Random(f"list {who}").shuffle(rest)
+        listed = must | set(rest[: max(0, LONGEST - len(must))])
+        roster = [n for n in made if n in listed]
+        for q in kept:
+            q["similar"] = [n for n in q["similar"] if n in listed]
+        selection = {
+            "by_kind": by_kind,
+            "by_hint": by_hint,
+            "shortfalls": need,
+            "new_shortfalls": new_left,
+            "topics": len(workers),
+            "missing_texts": sum(i not in self.text[who] for i in workers),
+            "unassigned_topics": sum(not names for names in workers.values()),
+            "failed_naming_calls": sum(
+                "beat" not in t and t["id"] in self.text[who] and f"{who}/{t['id']}" not in self.named
+                for t in p["topics"]
+            ),
+            "workers": len(made),
+            "shared_workers": sum(len(ids) > 1 for ids in made.values()),
+            "required_workers": len(must),
+            "listed_workers": len(roster),
+        }
+        return {
+            "person": who,
+            "about": people()[who]["about"],
+            "today": self.today(who),
+            "workers": roster,
+            "questions": kept,
+            "conversation": self.chats[who]["conversation"],
+            "requests": {n: sorted(requests[n], key=lambda pair: pair[0]) for n in roster},
+            "selection": selection,
+        }
 
     def freeze(self) -> None:
-        """Keep the questions where both checkers agree with the plan, and save one file per person."""
-        self.ready.mkdir(parents=True, exist_ok=True)
+        """Publish only complete people. Persist the selection audit even if a quota fails."""
+        self.folder.mkdir(parents=True, exist_ok=True)
+        ready, problems = {}, []
         for who, p in self.plans.items():
-            workers, made = {}, {}  # topic -> its workers, and worker -> its topics
-            for t in p["topics"]:
-                row = self.named.get(f"{who}/{t['id']}")
-                workers[t["id"]] = list(dict.fromkeys(row["gave_to"])) if row else []
-            for turn in self.chats[who]["gave"]:
-                workers[turn["topic"]] = list(dict.fromkeys([*workers[turn["topic"]], *turn["names"]]))
-            for topic, names in workers.items():
-                for name in names:
-                    made.setdefault(name, []).append(topic)
-
-            kept, need = [], dict(NEED)
-            for q in p["asks"]:
-                said, names = self.checked.get(q["id"], []), workers.get(q["topic"], [])
-                clean = len(names) == 1 and made[names[0]] == [q["topic"]] if q["topic"] else True
-                planned = ("same", q["topic"]) if q["topic"] else ("new", "")
-                agreed = len(said) == 2 and all(
-                    (a["answer"], a["earlier"] if q["topic"] else "") == planned for a in said
-                )
-                if not agreed:
-                    q["result"] = "disagreed"
-                elif not clean:
-                    q["result"] = "no single worker"
-                elif not need[q["kind"]]:
-                    q["result"] = "spare"
-                else:
-                    q["result"] = "kept"
-                    need[q["kind"]] -= 1
-                    kept.append(
-                        {
-                            "id": q["id"],
-                            "kind": q["kind"],
-                            "hint": q["hint"],
-                            "text": self.text[who][q["id"]]["text"],
-                            "right": names,
-                            "earlier": self.text[who][q["topic"]]["text"] if q["topic"] else None,
-                            "lookalikes": [n for i in q["lookalikes"] for n in workers[i] if n not in names],
-                        }
-                    )
-            must = {n for q in kept for n in [*q["right"], *q["lookalikes"]]}
-            must |= {n for t in p["topics"] if "beat" in t for n in workers[t["id"]]}
-            rest = [n for n in made if n not in must]
-            random.Random(f"list {who}").shuffle(rest)
-            listed = must | set(rest[: max(0, LONGEST - len(must))])
-            shared = sum(len(topics) > 1 for topics in made.values())
-            print(
-                f"  {who}: {len(kept)} questions kept, {sum(need.values())} short, {len(made)} workers for "
-                f"{sum(map(bool, workers.values()))} topics, {shared} with more than one topic"
-            )
-            data = {
-                "person": who,
-                "about": people()[who]["about"],
-                "today": self.today(who),
-                "workers": [n for n in made if n in listed],
-                "questions": kept,
-                "conversation": self.chats[who]["conversation"],
+            data = ready[who] = self._select(who, p)
+            counts = data["selection"]
+            audit = {
+                **counts,
+                "questions": [
+                    {key: q[key] for key in ("id", "kind", "hint", "topic", "result")}
+                    | {"checks": self.checked.get(q["id"], {})}
+                    for q in p["asks"]
+                ],
             }
+            (self.folder / f"selection-{who}.json").write_text(json.dumps(audit, indent=1) + "\n", encoding="utf-8")
+            print(
+                f"  {who}: {len(data['questions'])} kept, {counts['workers']} workers, "
+                f"{counts['shared_workers']} with more than one topic"
+            )
+            if any(counts["shortfalls"].values()) or len(data["workers"]) != LONGEST:
+                problems.append(f"{who}: {len(data['workers'])}/{LONGEST} workers, missing {counts['shortfalls']}")
+        self.review()
+        if problems:
+            raise SystemExit("Incomplete benchmark. Check selection-*.json. " + "; ".join(problems))
+        self.ready.mkdir(parents=True, exist_ok=True)
+        for who, data in ready.items():
             (self.ready / f"{who}.json").write_text(
                 json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
             )
-        self.review()
 
     def review(self) -> None:
         """A sheet for a person to check: every disagreement, and 50 questions where everyone agreed."""
@@ -379,13 +484,27 @@ class Builder:
         asks = [(who, q) for who, p in self.plans.items() for q in p["asks"] if q["id"] in self.text[who]]
         agreed = [a for a in asks if a[1]["result"] == "kept"]
         for who, q in [a for a in asks if a[1]["result"] == "disagreed"] + rng.sample(agreed, min(50, len(agreed))):
-            say = lambda i: self.text[who][i]["text"] if i in self.text[who] else "a new topic"
-            seen = [f"{a['answer']}: {say(a['earlier'])}" for a in self.checked.get(q["id"], [])] + ["no answer"] * 2
-            cells = (q["id"], self.text[who][q["id"]]["text"], say(q["topic"]), *seen[:2], q["result"])
+
+            def say(i):
+                return self.text[who].get(i, {}).get("text", "unknown topic") if i else "a new topic"
+
+            answers = self.checked[q["id"]]
+            seen = [
+                a["answer"] + (f": {say(a['earlier'])}" if a["earlier"] else "")
+                for a in (answers[SONNET], answers[OTHER])
+            ]
+            cells = (
+                q["id"],
+                answers[SONNET]["id"],
+                self.text[who][q["id"]]["text"],
+                say(q["topic"]),
+                *seen,
+                q["result"],
+            )
             rows.append("| " + " | ".join(c.replace("\n", " ").replace("|", "/") for c in cells) + " |")
         (self.folder / "review.md").write_text(
-            "# Check these by hand\n\n| Question | Message | Planned | Sonnet said | "
-            "GPT said | Result |\n|---|---|---|---|---|---|\n" + "\n".join(rows) + "\n",
+            "# Adjudication after independent review\n\n| Question | Checker ID | Message | Planned | Sonnet said | "
+            "GPT said | Result |\n|---|---|---|---|---|---|---|\n" + "\n".join(rows) + "\n",
             encoding="utf-8",
         )
 

@@ -159,7 +159,7 @@ def test_the_second_checker_goes_to_openrouter(ledger, monkeypatch):
             },
         ),
     )
-    post(OTHER, schema={"type": "object"}, max_tokens=100)
+    post(OTHER, schema={"type": "object"}, max_tokens=24000)
     assert str(sent[0].url) == models.OPENROUTER and "x-api-key" not in sent[0].headers
     assert json.loads(sent[0].content)["messages"][1]["content"] == PAGE
     assert Ledger.spent(ledger.path) == pytest.approx(0.002) and Line.used["cached"] == 60
@@ -181,3 +181,18 @@ def test_the_cap_holds_before_sending(ledger, monkeypatch):
     with pytest.raises(models.OverBudget):
         post()
     assert not sent and not ledger.path.exists()
+
+
+@pytest.mark.parametrize("cap", [float("nan"), float("inf"), -1, 0])
+def test_invalid_budget_is_never_accepted(tmp_path, cap):
+    with pytest.raises(ValueError):
+        Ledger(tmp_path / "ledger", cap, multiprocessing.Value("d", 0.0))
+
+
+def test_charge_above_reservation_stops_new_reservations(ledger):
+    request = ledger.reserve(0.01, OTHER)
+    with pytest.raises(models.ChargeExceeded):
+        ledger.settle(request, 0.01, 0.02, OTHER, {})
+    assert Ledger.spent(ledger.path) == 0.02
+    with pytest.raises(models.OverBudget):
+        ledger.reserve(0.01, OTHER)

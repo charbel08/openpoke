@@ -18,8 +18,9 @@ from zoneinfo import ZoneInfo
 
 import httpx
 
-from evals.overload.models import Client, Line, OverBudget
-from server.agents.interaction_agent import tools
+from evals.overload.models import ChargeExceeded, Client, Line, OverBudget
+from evals.overload.padding import render
+from server.agents.interaction_agent import agent, tools
 from server.agents.interaction_agent.runtime import InteractionAgentRuntime
 from server.config import get_settings
 from server.logging_config import logger
@@ -72,6 +73,7 @@ def _world(names: list[str], summaries: bool):
             patch.object(get_conversation_log(), "_path", folder / "chat.txt"),
             patch.object(memory, "_path", folder / "memory.txt"),
             patch.object(settings, "conversation_summary_threshold", SUMMARY_EVERY if summaries else 0),
+            patch.object(tools, "_EXECUTION_BATCH_MANAGER", None),
         ):
             memory._initialize_file()
             roster.load()
@@ -118,7 +120,7 @@ class _Poke(InteractionAgentRuntime):
         for left in reversed(range(CHAT_TRIES if self.conversation is None else 1)):
             try:
                 return await super()._make_llm_call(system_prompt, messages)
-            except OverBudget:
+            except (OverBudget, ChargeExceeded):
                 raise
             except Exception:
                 if not left:
@@ -140,14 +142,46 @@ def _turn(text: str, moment: str, conversation: str | None, from_worker: bool = 
     return poke, result
 
 
+def _visible(names, body):
+    """Override only the display. Tool calls still consult the complete registry."""
+    return patch.object(
+        agent, "_render_active_agents", return_value=body if body is not None else render(names) or "None"
+    )
+
+
+def prompt(
+    text: str,
+    moment: str,
+    conversation: str = "",
+    names: tuple | list = (),
+    same_list: bool = False,
+    registry: list[str] | None = None,
+    body: str | None = None,
+) -> str:
+    """Exact first user page for blind review, without making a request or loading the private registry."""
+    with _visible(names, body):
+        return agent.prepare_message_with_history(text, conversation)[0]["content"]
+
+
 def route(
-    text: str, moment: str, conversation: str = "", names: tuple | list = (), filler: str = "", same_list: bool = False
+    text: str,
+    moment: str,
+    conversation: str = "",
+    names: tuple | list = (),
+    same_list: bool = False,
+    registry: list[str] | None = None,
+    body: str | None = None,
 ) -> dict:
     """Give Poke one message and see which workers it hands the work to."""
     names, Line.same_list = list(names), same_list
-    with _world(names, summaries=False):
-        with patch("server.agents.interaction_agent.agent._render_active_agents", _padded(filler)):
+    with _world(names if registry is None else registry, summaries=False):
+        if registry is None and body is None:
             poke, result = _turn(text, moment, conversation)
+        else:
+            if not set(names).issubset(get_agent_roster().get_agents()):
+                raise RuntimeError("The displayed list contains an unregistered worker")
+            with _visible(names, body):
+                poke, result = _turn(text, moment, conversation)
     if poke.shown != names:
         raise RuntimeError("Poke was not shown the list it should have been")
     given = poke.workers.given
@@ -156,12 +190,6 @@ def route(
         "instructions": [g["instructions"] for g in given],
         "reply": result.response,
     }
-
-
-def _padded(filler: str):
-    from server.agents.interaction_agent.agent import _render_active_agents
-
-    return lambda: "\n".join(filter(None, [_render_active_agents(), filler]))
 
 
 def play(turns: list[dict]) -> dict:
@@ -173,8 +201,19 @@ def play(turns: list[dict]) -> dict:
     with _world([], summaries=True):
         for turn in turns:
             poke, _ = _turn(turn["text"], turn["at"], None)
-            names = list(dict.fromkeys(g["name"] for g in poke.workers.given))
-            gave.append({"topic": turn["topic"], "names": names})
+            by_worker = {}
+            for handoff in poke.workers.given:
+                by_worker.setdefault(handoff["name"], []).append(handoff["instructions"])
+            names = list(by_worker)
+            gave.append(
+                {
+                    "topic": turn["topic"],
+                    "at": turn["at"],
+                    "text": turn["text"],
+                    "names": names,
+                    "instructions": ["\n".join(group) for group in by_worker.values()],
+                }
+            )
             if names and turn["report"]:
                 report = "\n".join(f"[SUCCESS] {name}: {turn['report']}" for name in names[:1])
                 _turn(report, turn["back_at"], None, from_worker=True)

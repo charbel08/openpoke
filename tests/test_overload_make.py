@@ -1,12 +1,14 @@
+import json
 import re
 import time
+from collections import Counter
 from functools import partial
 from html import unescape
 
 import pytest
 
-from evals.overload import curve, jobs, make, poke, rehearse
-from evals.overload.models import HAIKU, Ledger
+from evals.overload import curve, jobs, make, plan, poke, rehearse
+from evals.overload.models import HAIKU, OTHER, SONNET, Ledger
 
 
 @pytest.mark.parametrize(
@@ -43,12 +45,20 @@ def test_a_whole_person(made):
     assert len(person["workers"]) == len(set(person["workers"])) == make.LONGEST
     assert person["conversation"].startswith("<conversation_summary>")
     assert set(re.findall(r"\[SUCCESS\] (.*?):", unescape(person["conversation"]))) <= set(person["workers"])
-    kinds = [q["kind"] for q in person["questions"]]
-    assert all(kinds.count(kind) in (n, n - 1) for kind, n in make.NEED.items())
+    assert Counter(q["kind"] for q in person["questions"]) == make.NEED
+    assert Counter(q["hint"] for q in person["questions"] if q["kind"] == "new") == {"contact": 5, "thing": 5}
+    assert {k: sum(v.values()) for k, v in person["selection"]["by_kind"].items()} == plan.WRITE
+    assert set(person["requests"]) == set(person["workers"])
+    for log in person["requests"].values():
+        assert log and all(at < person["today"] and text for at, text in log)
+        assert log == sorted(log, key=lambda pair: pair[0])
     for q in person["questions"]:
         assert len(q["right"]) == (q["kind"] != "new")
         assert not any(name.startswith("Errands") for name in q["right"])  # a worker with two topics proves nothing
-        assert set(q["right"]) | set(q["lookalikes"]) <= set(person["workers"])
+        assert set(q["right"]) | set(q["similar"]) <= set(person["workers"])
+        assert set(q["right"]).isdisjoint(q["similar"])
+        assert q["lookalikes"] == q["similar"][:5]
+        assert len(set(q["similar"])) == len(q["similar"])
         if q["kind"] != "new" and "number" in q["text"]:  # the stand-in names each worker after its number
             assert q["right"][0].endswith(q["text"].split("number ")[1][:4])
 
@@ -62,9 +72,93 @@ def test_only_questions_that_both_checkers_agree_on(made):
                 said.setdefault(item["id"], []).append(item["answer"])
     assert any("unclear" in answers for answers in said.values())
     for q in curve.load(home / "people")["ellen"]["questions"]:
-        assert said[q["id"]] == ["new" if q["kind"] == "new" else "same"] * 2
+        opaque = jobs.fingerprint("check", "ellen", q["text"])
+        assert said[opaque] == ["new" if q["kind"] == "new" else "same"] * 2
+    audit = json.loads((home / "build" / "selection-ellen.json").read_text())
+    for candidate in audit["questions"]:
+        if candidate["result"] == "kept":
+            assert set(candidate["checks"]) == {SONNET, OTHER}
+            assert all(a["earlier"] == (candidate["topic"] or "") for a in candidate["checks"].values())
     sheet = (home / "build" / "review.md").read_text()
     assert all(f"| {i} |" in sheet for i, answers in said.items() if "unclear" in answers)
+
+
+@pytest.mark.parametrize("error", ["duplicate", "omitted", "unknown", "cross-batch"])
+def test_rejects_invalid_checker_batches_before_accepting_votes(tmp_path, error):
+    def malformed(path, tasks, work, model):
+        rows = {}
+        for task in tasks:
+            asked = task["input"]["items"]
+            assert all(re.fullmatch("[0-9a-f]{16}", q["id"]) and set(q) == {"id", "text"} for q in asked)
+            rows[task["key"]] = {"items": [dict(id=q["id"], answer="new", earlier="") for q in asked]}
+        first = rows[tasks[0]["key"]]["items"]
+        if model == SONNET:
+            if error == "duplicate":
+                first.append(first[0])
+            elif error == "omitted":
+                first.pop()
+            elif error == "unknown":
+                first[0]["id"] = "other"
+            else:
+                second = rows[tasks[1]["key"]]["items"]
+                first[0], second[0] = second[0], first[0]
+        return rows
+
+    builder = make.Builder([], malformed, tmp_path, tmp_path / "out")
+    asks = [{"id": f"ellen-{n:02}"} for n in range(11)]
+    builder.plans = {"ellen": {"topics": [{"id": "t1", "at": "2026-01-01T12:00"}], "asks": asks}}
+    builder.text = {"ellen": {q["id"]: {"text": f"Request {i}"} for i, q in enumerate(asks)}}
+    with pytest.raises(ValueError, match="exactly one checker"):
+        builder.check()
+
+
+def test_resolves_every_eligible_topic_to_distinct_workers_and_earlier_requests(tmp_path):
+    builder = make.Builder([], None, tmp_path, tmp_path / "out")
+    topics = [{"id": str(n), "at": f"2026-01-01T12:{n:02}"} for n in range(10)]
+    question = dict(id="q", topic="0", kind="return", hint="thing", similar=[t["id"] for t in topics[1:]])
+    builder.plans = {"ellen": {"topics": topics, "asks": [question]}}
+    builder.text = {"ellen": {t["id"]: {"text": f"Initial {t['id']}"} for t in topics}}
+    builder.text["ellen"]["q"] = {"text": "This future question must never appear in a worker log."}
+    builder.checked = {"q": {model: dict(answer="same", earlier="0", id="opaque") for model in (SONNET, OTHER)}}
+    builder.named = {
+        f"ellen/{n}": {"gave_to": [name]}
+        for n, name in enumerate(["Owner", "Missing", "Shared", "Shared", "A", "B", "C", "D", "E", "F"])
+    }
+    del builder.named["ellen/1"]
+    builder.named["ellen/0"]["instructions"] = ["Original instructions"]
+    builder.chats = {
+        "ellen": {
+            "gave": [
+                dict(topic="0", names=["Owner"], instructions=["Revised instructions"], at="2026-01-01T12:10"),
+            ],
+            "conversation": "",
+        }
+    }
+    data = builder._select("ellen", builder.plans["ellen"])
+    assert data["questions"][0]["similar"] == ["Shared", "A", "B", "C", "D", "E", "F"]
+    assert data["questions"][0]["lookalikes"] == ["Shared", "A", "B", "C", "D"]
+    assert data["requests"]["Owner"] == [
+        ["2026-01-01T12:00", "Original instructions"],
+        ["2026-01-01T12:10", "Revised instructions"],
+    ]
+    assert data["requests"]["Shared"] == [["2026-01-01T12:02", "Initial 2"], ["2026-01-01T12:03", "Initial 3"]]
+    assert data["selection"]["failed_naming_calls"] == 1
+
+
+@pytest.mark.parametrize("workers, missing", [(999, 0), (1000, 1)])
+def test_incomplete_build_writes_diagnostics_without_publishing(tmp_path, monkeypatch, workers, missing):
+    monkeypatch.setattr(make, "NEED", {"return": missing, "new": 0, "follow-up": 0})
+    builder = make.Builder([], None, tmp_path, tmp_path / "out")
+    topics = [{"id": str(n), "at": "2026-01-01T12:00"} for n in range(workers)]
+    builder.plans = {"ellen": {"topics": topics, "asks": []}}
+    builder.text = {"ellen": {t["id"]: {"text": "Old request"} for t in topics}}
+    builder.named = {f"ellen/{n}": {"gave_to": [f"Worker {n}"]} for n in range(workers)}
+    builder.chats = {"ellen": {"gave": [], "conversation": ""}}
+    with pytest.raises(SystemExit, match="Incomplete benchmark"):
+        builder.freeze()
+    assert not builder.ready.exists()
+    counts = json.loads((tmp_path / "selection-ellen.json").read_text())
+    assert counts["listed_workers"] == workers and counts["shortfalls"]["return"] == missing
 
 
 def test_running_again_costs_nothing(made):

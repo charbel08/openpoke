@@ -82,7 +82,7 @@ FINDABLE = {
 }
 
 # How many of each to write, and how many of those the test needs. The spares replace any that fail a check.
-WRITE = {"return": 24, "new": 16, "follow-up": 8}
+WRITE = {"return": 30, "new": 20, "follow-up": 12}
 NEED = {"return": 15, "new": 10, "follow-up": 5}
 
 AGAIN = [
@@ -174,8 +174,13 @@ class _Contacts:
 
 def _similar(a: dict, b: dict) -> int:
     """How easily one topic could be taken for the other. 2 or more is a lookalike."""
-    first = lambda t: t["contact"].split()[0] if t["contact"] else None
-    same = lambda key: a[key] is not None and a[key] == b[key]
+
+    def first(t):
+        return t["contact"].split()[0] if t["contact"] else None
+
+    def same(key):
+        return a[key] is not None and a[key] == b[key]
+
     return (
         3 * same("contact")
         + 2 * (not same("contact") and first(a) is not None and first(a) == first(b))
@@ -184,7 +189,7 @@ def _similar(a: dict, b: dict) -> int:
     )
 
 
-def lookalikes(topic: dict, others: list[dict], most: int = 5) -> list[str]:
+def lookalikes(topic: dict, others: list[dict], most: int | None = 5) -> list[str]:
     scored = sorted(((_similar(topic, o), o["id"]) for o in others if o["id"] != topic["id"]), reverse=True)
     return [i for score, i in scored if score >= 2][:most]
 
@@ -202,15 +207,19 @@ def plan(person_id: str) -> dict:
         if ways:
             pool.append((number, job, who, ways, len(things) or 1))
 
-    def draw(who_known: bool = True) -> dict:
+    def draw(eligible: set[str] | None = None) -> dict:
         """The next topic. No job is ever used twice."""
-        number, job, who, ways, _ = rng.choices(pool, [weight if ways else 0 for *_, ways, weight in pool])[0]
-        about, thing = ways.pop()
-        text = job.format(thing=thing, **about)
-        if text in seen:
-            return draw(who_known)
+        while True:
+            weights = [w if ways and (eligible is None or who in eligible) else 0 for _, _, who, ways, w in pool]
+            if not any(weights):
+                raise ValueError(f"{person_id}: no unused topics left for this kind of request")
+            number, job, who, ways, _ = rng.choices(pool, weights)[0]
+            about, thing = ways.pop()
+            text = job.format(thing=thing, **about)
+            if text not in seen:
+                break
         seen.add(text)
-        contact = None if who == "nobody" else contacts.pick(who) if who_known else who
+        contact = contacts.pick(who) if eligible is None and who != "nobody" else None
         return {"kind": number, "job": text, "thing": thing, "about": about, "who": who, "contact": contact}
 
     minutes = sorted(rng.sample(range(DAYS * AWAKE), TOPICS))
@@ -242,28 +251,32 @@ def plan(person_id: str) -> dict:
             }
         )
     rng.shuffle(asks)
+    nameable = {who for _, _, who, _, _ in pool} - USUAL - {"nobody"}
     for n in range(WRITE["new"]):
         # Half name a firm or person who never came up before. The other half name nobody.
-        named, topic = n % 2 == 0, draw(who_known=False)
-        while topic["who"] in USUAL | {"nobody"} if named else topic["who"] not in FINDABLE:
-            topic = draw(who_known=False)
+        named = n % 2 == 0
+        topic = draw(nameable if named else FINDABLE)
         topic["contact"] = contacts.fresh(topic["who"]) if named else None
         asks.append({"kind": "new", "topic": None, "about": topic, "hint": "contact" if topic["contact"] else "thing"})
-    recent = [t for t in live[-13:-1] if t["who"] != "nobody"]
+    recent = [t for t in live[:-1] if t["who"] != "nobody"][-14:]
     changes = ["agree to it", "ask for one change to it"]
     for n in range(WRITE["follow-up"]):
-        topic = live[-1] if n < len(changes) else recent.pop(rng.randrange(len(recent))) if recent else None
-        if topic:
-            asks.append(
-                {
-                    "kind": "follow-up",
-                    "topic": topic["id"],
-                    "hint": "short" if n < len(changes) else "thing",
-                    "now": changes[n] if n < len(changes) else rng.choice(AGAIN[:-1]),
-                }
-            )
+        short = n < len(changes)
+        topic = live[-1] if short else recent.pop(rng.randrange(len(recent)))
+        # A completed job cannot be cancelled or chased for a missing answer.
+        ways = AGAIN[4:6] if topic["beat"] == "done" else AGAIN[:-1]
+        asks.append(
+            {
+                "kind": "follow-up",
+                "topic": topic["id"],
+                "hint": "short" if short else "thing",
+                "now": changes[n] if short else rng.choice(ways),
+            }
+        )
     by_id = {t["id"]: t for t in topics}
     for n, ask in enumerate(asks, 1):
         ask["id"] = f"{person_id}-{n:02}"
-        ask["lookalikes"] = lookalikes(by_id[ask["topic"]] if ask["topic"] else {**ask["about"], "id": None}, topics)
+        topic = by_id[ask["topic"]] if ask["topic"] else {**ask["about"], "id": None}
+        ask["similar"] = lookalikes(topic, topics, most=None)
+        ask["lookalikes"] = ask["similar"][:5]  # the writer sees five. Workers are ranked after naming.
     return {"person": person_id, "topics": topics, "asks": asks}

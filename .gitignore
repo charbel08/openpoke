@@ -34,11 +34,6 @@ __pycache__/
 server/data/
 data/
 
-# What an overload run leaves behind, apart from the finished people and results
-evals/overload/build/
-evals/overload/rehearsal/
-evals/overload/spending.*
-
 # Python virtual environment
 server/venv/
 

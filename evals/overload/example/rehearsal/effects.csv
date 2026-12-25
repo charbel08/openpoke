@@ -1,0 +1,28 @@
+source,kind,experiment,contrast,primary,people,questions,pairs,change,low,high
+Rehearsal with planted errors,return,A,1000 minus 10,True,20,300,900,-0.2788888888888889,-0.33,-0.22777777777777777
+Rehearsal with planted errors,return,A,100 minus 10,False,20,300,900,-0.11444444444444443,-0.14,-0.08999999999999998
+Rehearsal with planted errors,return,A,1000 minus 100,False,20,300,900,-0.16444444444444445,-0.21777777777777776,-0.11222222222222221
+Rehearsal with planted errors,return,B,five minus zero,False,20,231,693,0.023088023088023088,-0.010666666666666666,0.05701754385964912
+Rehearsal with planted errors,return,C,"10, long prompt minus short",False,20,300,900,0.0033333333333333335,-0.017777777777777778,0.023333333333333334
+Rehearsal with planted errors,return,C,"full minus 10, long prompt",False,20,300,900,-0.28222222222222226,-0.3311111111111111,-0.23222222222222225
+Rehearsal with planted errors,return,C,"10, prose minus short",False,20,300,900,0.0033333333333333335,-0.015555555555555557,0.021111111111111112
+Rehearsal with planted errors,return,C,"full minus 10, prose",False,20,300,900,-0.28222222222222226,-0.33444444444444443,-0.2288888888888889
+Rehearsal with planted errors,new,A,1000 minus 10,False,20,200,600,-0.29833333333333334,-0.3466666666666666,-0.24166666666666667
+Rehearsal with planted errors,new,A,100 minus 10,False,20,200,600,-0.07333333333333333,-0.10166666666666666,-0.04166666666666667
+Rehearsal with planted errors,new,A,1000 minus 100,False,20,200,600,-0.225,-0.27166666666666667,-0.1716666666666667
+Rehearsal with planted errors,new,B,five minus zero,False,20,79,237,-0.02109704641350211,-0.09178743961352656,0.05
+Rehearsal with planted errors,new,C,"10, long prompt minus short",False,20,200,600,0.0016666666666666663,-0.015,0.016666666666666666
+Rehearsal with planted errors,new,C,"full minus 10, long prompt",False,20,200,600,-0.3,-0.35,-0.24333333333333332
+Rehearsal with planted errors,new,C,"10, prose minus short",False,20,200,600,0.008333333333333333,-0.01,0.028333333333333332
+Rehearsal with planted errors,new,C,"full minus 10, prose",False,20,200,600,-0.3066666666666667,-0.35666666666666663,-0.25
+Rehearsal with planted errors,follow-up,A,1000 minus 10,False,20,100,300,-0.24333333333333332,-0.3133333333333333,-0.17666666666666667
+Rehearsal with planted errors,follow-up,A,100 minus 10,False,20,100,300,-0.05666666666666667,-0.09,-0.026666666666666665
+Rehearsal with planted errors,follow-up,A,1000 minus 100,False,20,100,300,-0.18666666666666668,-0.26666666666666666,-0.11333333333333334
+Rehearsal with planted errors,follow-up,B,five minus zero,False,20,94,282,-0.02482269503546099,-0.0898876404494382,0.042105263157894736
+Rehearsal with planted errors,follow-up,C,"10, long prompt minus short",False,20,100,300,0.003333333333333333,-0.03,0.03666666666666667
+Rehearsal with planted errors,follow-up,C,"full minus 10, long prompt",False,20,100,300,-0.24666666666666667,-0.32,-0.18
+Rehearsal with planted errors,follow-up,C,"10, prose minus short",False,20,100,300,0.0,-0.03666666666666667,0.03333333333333333
+Rehearsal with planted errors,follow-up,C,"full minus 10, prose",False,20,100,300,-0.24333333333333332,-0.32666666666666666,-0.16666666666666669
+Rehearsal with planted errors,follow-up,D,history benefit when shown,False,20,92,276,0.32971014492753625,0.24822695035460995,0.41304347826086957
+Rehearsal with planted errors,follow-up,D,history benefit when hidden,False,20,92,276,0.3297101449275362,0.2553191489361702,0.4053030303030303
+Rehearsal with planted errors,follow-up,D,history benefit when hidden minus shown,False,20,92,276,0.0,-0.02592592592592592,0.027210884353741496

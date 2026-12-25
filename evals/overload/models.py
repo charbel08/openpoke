@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import math
 import os
 import re
 import uuid
@@ -35,8 +36,8 @@ def price(model: str, usage: dict) -> float:
 
 
 def most(model: str, body: dict) -> float:
-    """The most one request could cost: nothing reused, a token per 1.5 characters (2.2 is normal), a full answer."""
-    size = int(len(json.dumps(body, ensure_ascii=False)) / 1.5)
+    """Conservative estimate for the ledger. Actual provider framing and rates can differ."""
+    size = len(json.dumps(body, ensure_ascii=False).encode("utf-8")) + 512
     return price(model, {"input_tokens": 0, "cache_creation_input_tokens": size, "output_tokens": body["max_tokens"]})
 
 
@@ -44,6 +45,10 @@ def most(model: str, body: dict) -> float:
 
 
 class OverBudget(RuntimeError):
+    pass
+
+
+class ChargeExceeded(RuntimeError):
     pass
 
 
@@ -56,6 +61,8 @@ class Ledger:
     cost afterwards. If the computer stops in between, the higher number stands."""
 
     def __init__(self, path: Path, cap: float, total: Any):
+        if not math.isfinite(cap) or cap <= 0:
+            raise ValueError("The spending cap must be finite and positive")
         self.path, self.cap, self.total = path, cap, total  # total is shared by every process
 
     @staticmethod
@@ -71,6 +78,8 @@ class Ledger:
             file.write(json.dumps(row) + "\n")
 
     def reserve(self, bound: float, model: str) -> str:
+        if not math.isfinite(bound) or bound <= 0:
+            raise ValueError("Invalid reservation")
         with self.total.get_lock():
             if self.total.value + bound > self.cap:
                 raise OverBudget(f"${self.total.value:.2f} of ${self.cap:.2f} is spent or set aside")
@@ -80,9 +89,15 @@ class Ledger:
         return request
 
     def settle(self, request: str, bound: float, cost: float, model: str, usage: dict) -> None:
+        if not math.isfinite(cost) or cost < 0:
+            raise ChargeExceeded("Invalid provider charge, reservation retained")
         with self.total.get_lock():
             self.total.value += cost - bound
             self._write({"id": request, "model": model, "cost": cost, **usage})
+            if cost > bound:
+                # Stop subsequent reservations in this pool, while keeping actual charges on disk.
+                self.total.value = math.inf
+                raise ChargeExceeded(f"Charged ${cost} against a ${bound} reservation")
 
 
 # -- Translating --

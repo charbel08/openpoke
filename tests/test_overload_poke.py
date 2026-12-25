@@ -4,7 +4,7 @@ import httpx
 import pytest
 
 from evals.overload import poke
-from evals.overload.models import HAIKU, Ledger, Line
+from evals.overload.models import HAIKU, ChargeExceeded, Ledger, Line, OverBudget
 from server.services.execution import get_agent_roster
 
 MOMENT = "2027-09-21T13:18"
@@ -72,11 +72,36 @@ def test_an_answer_to_the_wrong_list_is_refused(model, monkeypatch):
         poke.route("chase it", MOMENT, "", ["A", "B"])
 
 
-def test_filler_follows_the_list(model):
+def test_short_view_and_review_share_one_page_but_real_registry_still_contains_hidden_workers(model):
     seen, script = model
-    script.append([hand("A")])
-    poke.route("chase it", MOMENT, "", ["A"], filler="<status />")
-    assert '<agent name="A" />\n<status />\n</active_agents>' in page(seen[0])
+    full = ["A", "Hidden", "B & C"]
+
+    def answer(body):
+        assert get_agent_roster().get_agents() == full
+        return [hand("Hidden")]
+
+    script.append(answer)
+    given = {
+        "text": "chase it",
+        "moment": MOMENT,
+        "conversation": "earlier",
+        "names": ["A", "B & C"],
+        "registry": full,
+        "body": '<agent name="A" />\nneutral neutral\n<agent name="B &amp; C" />',
+    }
+    preview = poke.prompt(**given)
+    assert not seen and "Hidden" not in preview and given["body"] in preview
+    assert poke.route(**given)["gave_to"] == ["Hidden"]
+    assert page(seen[0]) == preview
+    del given["body"]
+    assert poke.route(**given)["gave_to"] == ["Hidden"]
+    assert page(seen[1]) == poke.prompt(**given) and "Hidden" not in page(seen[1])
+
+
+def test_unregistered_visible_names_rejected_before_call(model):
+    with pytest.raises(RuntimeError, match="unregistered"):
+        poke.route("chase it", MOMENT, names=["A"], registry=["B"])
+    assert not model[0]
 
 
 def test_work_handed_over_later_still_counts(model):
@@ -98,6 +123,21 @@ def test_a_failed_request_is_an_error(model, monkeypatch):
     monkeypatch.setattr(Line, "rehearse", staticmethod(broken))
     with pytest.raises(RuntimeError, match="no credit"):
         poke.route("chase it", MOMENT, "", ["A"])
+
+
+@pytest.mark.parametrize("error", [ChargeExceeded, OverBudget])
+def test_chat_does_not_retry_billing_failures(model, monkeypatch, error):
+    calls = []
+
+    def broken(body):
+        calls.append(body)
+        raise error("stop billing")
+
+    monkeypatch.setattr(Line, "rehearse", staticmethod(broken))
+    turn = {"topic": "t1", "text": "Job", "report": "", "at": MOMENT, "back_at": MOMENT}
+    with pytest.raises(RuntimeError, match="stop billing"):
+        poke.play([turn])
+    assert len(calls) == 1
 
 
 def test_one_failure_does_not_lose_a_chat(model, monkeypatch):
@@ -143,6 +183,13 @@ def test_a_played_chat_grows_a_list_and_gets_summaries(model):
     ]
     chat = poke.play(turns)
     assert [g["names"] for g in chat["gave"]] == [[f"Job {n}"] for n in range(40)]
+    assert chat["gave"][0] == {
+        "topic": "t0",
+        "text": "Job 0",
+        "at": turns[0]["at"],
+        "names": ["Job 0"],
+        "instructions": ["do it"],
+    }
     summaries = [body for body in seen if not body.get("tools")]
     assert len(summaries) == 1  # 160 entries: one summary of the first 100
     assert chat["conversation"].startswith("<conversation_summary>Summary.</conversation_summary>")

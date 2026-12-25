@@ -44,7 +44,18 @@ def test_questions(plans):
                 assert q["about"]["contact"] is None or q["about"]["contact"] not in jobs_of
             elif q["hint"] == "contact":
                 assert jobs_of[topics[q["topic"]]["contact"]] == 1  # the name alone settles it
-            assert q["topic"] not in q["lookalikes"]
+            assert q["topic"] not in q["similar"]
+            assert q["lookalikes"] == q["similar"][:5]
+            if q["kind"] == "follow-up" and topics[q["topic"]]["beat"] == "done":
+                assert q["now"] in plan.AGAIN[4:6]
+
+
+def test_similarity_preserves_every_qualifying_topic_in_order(plans):
+    made = plans["ellen"]
+    question = next(q for q in made["asks"] if q["topic"] and len(q["similar"]) > 5)
+    topic = next(t for t in made["topics"] if t["id"] == question["topic"])
+    scores = sorted(((plan._similar(topic, t), t["id"]) for t in made["topics"] if t != topic), reverse=True)
+    assert question["similar"] == [i for score, i in scores if score >= 2]
 
 
 def test_half_of_the_new_questions_name_nobody(plans):

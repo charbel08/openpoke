@@ -1,0 +1,19 @@
+kind,arm,reason,questions
+follow-up,"10, history+ list+",owner absent from history,8
+follow-up,"10, history+ list-",owner absent from history,8
+follow-up,"10, history- list+",owner absent from history,8
+follow-up,"10, history- list-",owner absent from history,8
+follow-up,"100, lookalikes",need five distinct lookalikes,6
+follow-up,"100, no lookalikes",need five distinct lookalikes,6
+new,"10, history+ list+",not a follow-up,200
+new,"10, history+ list-",not a follow-up,200
+new,"10, history- list+",not a follow-up,200
+new,"10, history- list-",not a follow-up,200
+new,"100, lookalikes",need five distinct lookalikes,121
+new,"100, no lookalikes",need five distinct lookalikes,121
+return,"10, history+ list+",not a follow-up,300
+return,"10, history+ list-",not a follow-up,300
+return,"10, history- list+",not a follow-up,300
+return,"10, history- list-",not a follow-up,300
+return,"100, lookalikes",need five distinct lookalikes,69
+return,"100, no lookalikes",need five distinct lookalikes,69

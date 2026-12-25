@@ -5,6 +5,7 @@ from __future__ import annotations
 import fcntl
 import hashlib
 import json
+import math
 import multiprocessing
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 from itertools import groupby
@@ -27,6 +28,8 @@ def openpoke() -> str:
     for source in sorted([*SERVER.rglob("*.py"), *SERVER.rglob("*.md")]):
         if "venv" not in source.parts:
             digest.update(str(source.relative_to(SERVER)).encode() + source.read_bytes())
+    for name in ("models.py", "poke.py", "panels.py", "padding.py", "rehearse.py"):
+        digest.update(name.encode() + Path(__file__).with_name(name).read_bytes())
     return digest.hexdigest()
 
 
@@ -37,7 +40,13 @@ def fingerprint(*parts) -> str:
 def answers(path: Path, tasks: list[dict]) -> dict[str, dict]:
     """The saved answers to exactly these questions. One to an older version of a question does not count."""
     wanted = {(t["key"], t["print"]) for t in tasks}
-    return {row["key"]: row for row in read(path) if "error" not in row and (row["key"], row["print"]) in wanted}
+    selected = {}
+    for row in read(path):
+        if "error" not in row and (row["key"], row["print"]) in wanted:
+            if row["key"] in selected:
+                raise ValueError(f"Duplicate completed trial {row['key']}")
+            selected[row["key"]] = row
+    return selected
 
 
 def _start(model: str, ledger: Path, cap: float, total, rehearse: Optional[Callable]) -> None:
@@ -70,6 +79,10 @@ def run(
     """Do every task that has no answer yet. Tasks with the same group share a prompt, so the first goes alone and the
     rest can reuse what it stored. A run that has to stop raises SystemExit, so no later step uses half the
     answers."""
+    if not math.isfinite(cap) or cap <= 0 or at_once < 1:
+        raise ValueError("Use a finite, positive cap and at least one process")
+    if len({t["key"] for t in tasks}) != len(tasks):
+        raise ValueError("Duplicate job keys")
     done = answers(path, tasks)
     waiting = [t for t in tasks if t["key"] not in done]
     if not waiting:
@@ -84,7 +97,9 @@ def run(
         total = multiprocessing.Value("d", models.Ledger.spent(ledger))
         failures, stop = 0, None
         with (
-            ProcessPoolExecutor(at_once, initializer=_start, initargs=(model, ledger, cap, total, rehearse)) as pool,
+            ProcessPoolExecutor(
+                at_once, initializer=_start, initargs=(model, ledger, cap, total, rehearse)
+            ) as pool,
             path.open("a", encoding="utf-8") as file,
         ):
             for _, group in groupby(waiting, key=lambda t: t.get("group")):
@@ -98,6 +113,11 @@ def run(
                         (task, allowed), row = running.pop(job), job.result()
                         if row.get("error", "").startswith("OverBudget"):
                             # Perhaps only because of what is set aside for the others, so try again with fewer at once
+                            if row["used"]["calls"]:
+                                # A chat is a multi-call job. Replaying it automatically would
+                                # repurchase the beginning of the chat on every refusal.
+                                stop = "cap reached during a partial job. Review the ledger before resuming"
+                                continue
                             if allowed == 1:
                                 stop = "the next request could pass the cap"
                             most = max(1, most // 2)
@@ -109,6 +129,8 @@ def run(
                         failures = failures + 1 if "error" in row else 0
                         if "error" in row:
                             print(f"  {row['key']}: {row['error']}", flush=True)
+                            if row["error"].startswith("ChargeExceeded"):
+                                stop = "a charge exceeded its reservation. Review the ledger before resuming"
                         if failures >= FAILURES:
                             stop = f"{FAILURES} requests failed in a row"
                 if stop:
@@ -119,5 +141,7 @@ def run(
             flush=True,
         )
         if stop:
-            raise SystemExit(f"Stopped: {stop}. Everything so far is saved. Run the same command again to continue.")
+            raise SystemExit(
+                f"Stopped: {stop}. Everything so far is saved. Run the same command again to continue."
+            )
     return answers(path, tasks)

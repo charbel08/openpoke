@@ -1,0 +1,5 @@
+# Local build logs, prompt reviews, reports and spending records.
+/build/
+/rehearsal/
+/reports/
+/spending.*
