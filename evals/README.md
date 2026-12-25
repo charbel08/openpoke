@@ -5,20 +5,34 @@ work to the right worker as that list grows.
 
 ## Does a longer list hurt?
 
-It did in the original experiment. With about 10 workers listed, unmodified OpenPoke misplaced 5.6% of the
-messages that return to an earlier topic. With up to 151 listed, it misplaced 18.2%.
+Yes. Unmodified OpenPoke got the same 94 messages with 10, 50 and all earlier workers listed. Each one
+returns to an earlier topic and needs a handoff. Only the list changed, and it always included the right
+worker. The model was Claude Haiku 5.5, with three tries per message and size.
 
 | Workers listed | Right | Misplaced | Duplicate | Wrong worker | No worker | Right + extra |
 |---|---:|---:|---:|---:|---:|---:|
-| About 10 | 87.7% | 5.6% | 17 | 1 | 21 | 1 |
-| 50 | 77.5% | 12.0% | 34 | 5 | 33 | 1 |
-| Up to 151 | 73.5% | 18.2% | 52 | 7 | 26 | 1 |
+| 10 | 93.3% | 5.0% | 14 | 0 | 4 | 1 |
+| 50 | 85.5% | 9.6% | 25 | 2 | 14 | 0 |
+| All (51 to 150) | 83.7% | 12.8% | 33 | 3 | 10 | 0 |
 
-The last four columns count tries, out of 324 per size. Misplaced rose by 13 percentage points (95%
-interval +8 to +17). Of the 59 misplaced tries with the longest list, 52 were duplicates. Poke created a
-new worker for a task that already had one.
+The last four columns count tries, out of 282 per size. From 10 workers to all:
 
-**Treat these numbers as provisional.** The experiment had three flaws:
+- **Right fell by 9.6 points** (95% interval 5.0 to 14.5). The mark set before the run was a drop of at
+  least 10 points with an interval clear of zero, so the result narrowly missed it.
+- **Misplaced rose by 7.8 points** (3.9 to 12.1). Of the 36 misplaced tries with the full list, 33 were
+  duplicates. Poke created a new worker for a task that already had one.
+- **Most of the drop came by 50 workers.** The further change from 50 to all was 1.8 points and could be
+  chance (interval from a drop of 6.7 to a gain of 2.9).
+
+This is one simulated chat, one model and at most 150 workers, so these rates do not estimate production
+traffic. The run made 957 tries with no errors and cost $4.04. `python -m evals.score stress` reproduces
+it from the [saved answers](results/stress.jsonl). [Choose a replay](#choose-a-replay) explains the setup.
+
+### The original experiment
+
+An earlier experiment on all 108 returns showed a larger rise in misplaced work, from 5.6% with about 10
+workers to 18.2% with up to 151 (+12.7 points, 95% interval +8.4 to +17.2). It had three flaws, which the
+test above fixes:
 
 - Its lists included workers created later in the chat, with backdated logs. All seven wrong-worker picks
   with the longest list went to such workers.
@@ -27,10 +41,8 @@ new worker for a task that already had one.
   38/195.
 - It hid prior workers from five new topics because they would later handle the topic.
 
-The [controlled stress test](#choose-a-replay) fixes all three, but **it has not been run on the model
-yet**. The simulation itself misplaced 10 of these 108 messages with about 102 workers on average.
-Neither rate estimates production traffic. `python -m evals.score` reproduces the table from 1,062 saved
-decisions under their original labels.
+The simulation itself misplaced 10 of these 108 messages with about 102 workers on average.
+`python -m evals.score` reproduces the original experiment from 1,062 saved decisions.
 
 ## Run offline
 
@@ -42,6 +54,7 @@ python -m evals.baselines
 python -m evals.shown
 python -m evals.shown --method bm25 --top-k 10
 python -m evals.shown --sizes stress10 stress50 stressall
+python -m evals.score stress
 python -m evals.score
 python -m pytest tests
 ```
@@ -92,7 +105,7 @@ a number of workers.
 | `followups` | 18 returning | Same cutoff, with six approvals, six corrections and six contextual requests. |
 | `stress10 stress50 stressall` | 100 returning, 19 new per size | Only visits with at least 50 prior workers. Compare 10, 50 and every prior name for the same messages. |
 | `holdout` | 8 returning, 4 new | Separate synthetic user with 28 workers, including similar names and shared contacts. |
-| `10 50 all` | 108 returning, 30 new per size | Reproduce the original experiment above. |
+| `10 50 all` | 108 returning, 30 new per size | Reproduce the original experiment. |
 
 Every try resets the logs and roster, uses the saved transcript and freezes OpenPoke's user clock at
 the message time in America/New_York. The next turn starts from its own saved state. This avoids
@@ -120,8 +133,8 @@ Each returning message gets three tries and each new topic gets one. Use a separ
 Set `CAP` to a total budget in dollars **per results file** and `BOUND` to a conservative upper bound
 in dollars for a single call including input and output. Check your chosen provider's pricing first.
 With Claude Haiku 5.5, `0.02` leaves room. The dearest of the 1,096 calls behind the saved answers cost
-$0.0056. At their average cost, one method takes about $1.70 for `chronological` and `followups`, and the
-three stress sizes take about $4.
+$0.0056. At their average cost, one method takes about $1.70 for `chronological` and `followups`. The
+three stress sizes cost $4.04.
 
 ```bash
 python -m evals.run full --sizes chronological followups --cap "$CAP" --max-call-cost "$BOUND"
@@ -129,7 +142,7 @@ python -m evals.run recent --sizes chronological followups --method recency --to
 python -m evals.run lexical --sizes chronological followups --method bm25 --top-k 10 --cap "$CAP" --max-call-cost "$BOUND"
 python -m evals.score recent --against full
 python -m evals.score lexical --against full
-python -m evals.run stress --sizes stress10 stress50 stressall --cap "$CAP" --max-call-cost "$BOUND"
+python -m evals.run stress-rerun --sizes stress10 stress50 stressall --cap "$CAP" --max-call-cost "$BOUND"
 ```
 
 The runner reserves the bound before each request. A failed call loses only that try. If its charge is
