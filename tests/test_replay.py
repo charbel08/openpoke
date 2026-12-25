@@ -114,7 +114,7 @@ def test_routing_policy_and_errors_are_reported_separately(chat, tmp_path, monke
     output = score.report(chat, "after", "before")
     for text in ["4/354 tries  INCOMPLETE", "Required returns (1)", "1 no worker (reply ungraded)",
                  "1 allowed reuse, 1 false reuse", "1 errors", "up to $0.02000 more", "p95 100 ms",
-                 "paired returns 1", "+100 points (one topic, no interval)"]:
+                 "paired returns 1", "+100.0 points (one topic, no interval)"]:
         assert text in output
     write("other", {"v206": {"gave_to": []}}, size="stress10")
     assert "no matching return tries" in score.report(chat, "after", "other")
@@ -144,3 +144,12 @@ def test_saved_answers_outlive_label_changes_but_not_data_changes(tmp_path, chat
     assert not changed(lambda other: None) and not changed(relabel)
     assert all(changed(edit) for edit in (reword, rewrite_log, move_worker))
     assert not changed(reword, "holdout")  # each replay stands alone
+
+
+def test_the_saved_list_size_run_still_gives_the_published_result(chat):
+    output = score.report(chat, "stress")
+    for text in ["right 93.3%, misplaced 5.0% (14 duplicate, 0 wrong)", "right 85.5%, misplaced 9.6% (25 duplicate, 2 wrong)",
+                 "right 83.7%, misplaced 12.8% (33 duplicate, 3 wrong)", "957 answers, 0 errors, $4.04402 charged"]:
+        assert text in output
+    # A drop of 9.6 points must never read as 10, which was the mark set before the run.
+    assert "Right:     -9.6 points" in output.split("stressall vs stress10")[1]

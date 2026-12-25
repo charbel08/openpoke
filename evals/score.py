@@ -79,9 +79,9 @@ def compare(chat: SavedChat, before: Dict[Any, str], after: Dict[Any, str], outc
     groups, rng = list(by_topic.values()), random.Random(0)
     each = [gap for group in groups for gap in group]
     if len(groups) < 2:
-        return f"{mean(each):+.0f} points (one topic, no interval)" if each else "no matching tries"
+        return f"{mean(each):+.1f} points (one topic, no interval)" if each else "no matching tries"
     draws = sorted(mean(gap for group in rng.choices(groups, k=len(groups)) for gap in group) for _ in range(10_000))
-    return (f"{mean(each):+.0f} points (95% interval {draws[250]:+.0f} to {draws[9749]:+.0f}); "
+    return (f"{mean(each):+.1f} points (95% interval {draws[250]:+.1f} to {draws[9749]:+.1f}); "
             f"up on {sum(g > 0 for g in each)} messages, down on {sum(g < 0 for g in each)}, "
             f"same on {sum(g == 0 for g in each)}")
 
@@ -191,8 +191,9 @@ def report(chat: SavedChat, name: str = "", against: str = "") -> str:
             if against or (size in LEGACY and reference):
                 before = routing_summary(chat, reference, size)[1]
                 lines.extend(paired(before, back, chat, f"{name} vs {against or 'legacy'}"))
-    if "stress10" in matched and "stressall" in matched:
-        lines.extend(paired(matched["stress10"], matched["stressall"], chat, "stressall vs stress10"))
+    for small, large in (("stress10", "stress50"), ("stress50", "stressall"), ("stress10", "stressall")):
+        if small in matched and large in matched:
+            lines.extend(paired(matched[small], matched[large], chat, f"{large} vs {small}"))
     lines.append(f"{len(answers)} answers, {len(rows)-len(answers)} errors, ${sum(r['cost'] for r in rows):.5f} charged")
     if unknown := sum(r.get("unknown_cost", 0) for r in rows):
         lines.append(f"Calls without a reported charge may have cost up to ${unknown:.5f} more.")

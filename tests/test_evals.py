@@ -129,7 +129,7 @@ def test_a_comparison_points_the_right_way(chat):
     keys = [(m.id, "all", 1) for m in returning(chat)]
     before = dict.fromkeys(keys, score.DUPLICATE)
     after = {**before, **dict.fromkeys(keys[:54], score.RIGHT)}
-    assert score.compare(chat, before, after, score.MISPLACED).startswith("-50 points")
+    assert score.compare(chat, before, after, score.MISPLACED).startswith("-50.0 points")
     assert "up on 54 messages, down on 0, same on 54" in score.compare(chat, before, after, (score.RIGHT,))
 
 
