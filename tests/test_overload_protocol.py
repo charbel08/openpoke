@@ -74,6 +74,9 @@ def test_paired_effects_only_use_complete_cells():
             for t in trials("D")]
     hidden, visible, interaction = effects("D", rows)
     assert (hidden["effect"], visible["effect"], interaction["effect"]) == (1, 0, 1)
+    # A name that helps by one whether or not the owner is shown leaves no difference between the two.
+    same = [dict(r, correct=int(r["condition"] == "named")) for r in rows]
+    assert [r["effect"] for r in effects("D", same)] == [1, 1, 0]
     rows[0]["error"] = "interrupted"
     incomplete = effects("D", rows)[-1]
     assert incomplete["pairs"] == 0 and incomplete["expected"] == 1

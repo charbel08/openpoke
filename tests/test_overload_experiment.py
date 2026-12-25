@@ -77,6 +77,16 @@ def test_repeats_keep_the_prompt_and_new_tasks_skip_inapplicable_controls():
     assert grade(new[0], {"gave_to": ["New project"]})["correct"] == 1
 
 
+def test_a_duplicate_is_never_correct_and_paid_arms_are_mixed():
+    cfg = configuration(parser().parse_args(["live", "--out", "unused", "--model", "stub", "--experiment", "A",
+                                              "--cap", "1", "--max-call-cost", ".1"]))
+    tasks = plan({**cfg, "cases": ["bakery"]})
+    marks = {name: grade(tasks[0], {"gave_to": [name]}) for name in ("Somebody New", world_for(tasks[0]).owner)}
+    assert [(g["mark"], g["correct"]) for g in marks.values()] == [("duplicate", 0), ("right", 1)]
+    sizes = [t["size"] for t in tasks]
+    assert sorted(sizes) == cfg["sizes"] and sizes != cfg["sizes"]
+
+
 def test_saved_sweep_rebuilds_and_refuses_incompatible_settings(tmp_path):
     args = ["offline", "--out", str(tmp_path), "--cases", "bakery", "--seeds", "7",
             "--sizes", "1000", "5", "--methods", "full", "random", *(m for m in ORACLES if m != "hidden")]
