@@ -93,10 +93,6 @@ def run(
         raise ValueError("Use a finite, positive cap and at least one process")
     if len({t["key"] for t in tasks}) != len(tasks):
         raise ValueError("Duplicate job keys")
-    done = answers(path, tasks)
-    waiting = [t for t in tasks if t["key"] not in done]
-    if not waiting:
-        return done
     path.parent.mkdir(parents=True, exist_ok=True)
     ledger.parent.mkdir(parents=True, exist_ok=True)
     with ledger.with_suffix(".lock").open("w") as lock:
@@ -104,6 +100,11 @@ def run(
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             raise SystemExit("Another run is using this ledger.")
+        # Only look for missing answers under the lock. A run that looked earlier could buy what another has just saved.
+        done = answers(path, tasks)
+        waiting = [t for t in tasks if t["key"] not in done]
+        if not waiting:
+            return done
         total = multiprocessing.Value("d", models.Ledger.spent(ledger))
         failures, stop = 0, None
         with (
@@ -150,4 +151,4 @@ def run(
         )
         if stop:
             raise SystemExit(f"Stopped: {stop}. Everything so far is saved. Run the same command again to continue.")
-    return answers(path, tasks)
+        return answers(path, tasks)
