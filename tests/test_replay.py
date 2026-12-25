@@ -71,7 +71,8 @@ def test_stress_views_are_matched_nested_and_have_unmentioned_distractors(chat):
 
 
 @pytest.mark.parametrize("size,method", [("stress10", "server"), ("chronological", "recency"),
-                                         ("chronological", "names"), ("chronological", "bm25")])
+                                         ("chronological", "names"), ("chronological", "bm25"),
+                                         ("chronological", "mix")])
 def test_hidden_workers_still_exist_for_tools_and_scoring(chat, size, method):
     m = next(m for m in chat.messages if m.id == "v206")
     prior = chat.set_up(m, size, 1)
@@ -162,6 +163,28 @@ def test_the_saved_list_size_run_still_gives_the_published_result(chat):
         m.id for m in chat.messages_for("stressall") if m.right and m.id not in DIRECT}
     listed = [len(r["shown"]) for r in rows if r["listed"] == "stressall" and r["message"] in required]
     assert (len(required), min(listed), max(listed), sum(r["calls"] for r in rows)) == (94, 53, 150, 980)
+
+
+def test_the_saved_shortlist_runs_still_give_the_published_table(chat):
+    published = {"full": ("81.5%", "94.4%", "24 created, 4 allowed", "85.5%", ""),
+                 "bm25": ("90.4%", "87.0%", "23 created, 5 allowed", "90.6%", "+5.1 points (95% interval +0.9 to +9.6)"),
+                 "mix": ("90.4%", "94.4%", "23 created, 6 allowed", "92.2%", "+6.7 points (95% interval +2.9 to +10.7)")}
+    for name, (returning, followup, new, overall, gain) in published.items():
+        output = score.report(chat, name, "full" if gain else "")
+        for line in [f"Required returns (303)  right {returning}", f"Required returns (54)  right {followup}",
+                     f"New topics (30)  {new}", f"Overall (149 messages)  right choice {overall}", "408 answers, 0 errors"]:
+            assert line in output, (name, line)
+        assert not gain or f"{name} vs full  {gain}" in output.split("Overall")[1]
+    assert "mix vs bm25  +1.6 points (95% interval -1.4 to +4.5)" in score.report(chat, "mix", "bm25").split("Overall")[1]
+
+
+def test_overall_gives_each_message_equal_weight_and_skips_direct_answers():
+    direct = next(iter(DIRECT))
+    marks = {("a", "chronological", 1): score.RIGHT, ("a", "chronological", 2): score.WRONG,
+             ("a", "chronological", 3): score.NOBODY, ("b", "chronological", 1): score.ALLOWED,
+             ("c", "followups", 1): score.EXTRA, (direct, "chronological", 1): score.RIGHT,
+             ("a", "stress10", 1): score.RIGHT}
+    assert score.overall(score.replayed(marks)) == "Overall (3 messages)  right choice 44.4%"  # (1/3 + 1 + 0) / 3
 
 
 def test_a_duplicate_counts_as_informed_only_with_a_contact_from_the_right_workers_requests(chat):

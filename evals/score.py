@@ -132,6 +132,20 @@ def one_owner(messages) -> Set[str]:
     return {m.id for m in messages if len(m.right) == 1}
 
 
+def replayed(marks: Dict[Try, str]) -> Dict[Any, str]:
+    """Every graded try from the chat and its follow-ups. Messages Poke may answer itself are left out."""
+    return {(m, attempt): mark for (m, size, attempt), mark in marks.items()
+            if size in ("chronological", "followups") and m not in DIRECT}
+
+
+def overall(marks: Dict[Any, str]) -> str:
+    """How often Poke did the right thing. Each message counts once, however many tries it had."""
+    tries = defaultdict(list)
+    for (message, _), result in marks.items():
+        tries[message].append(result in (RIGHT, ALLOWED))
+    return f"Overall ({len(tries)} messages)  right choice {mean(mean(t) for t in tries.values()):.1%}"
+
+
 def informed_duplicates(chat, size, rows, back):
     """A new worker can still get the right context. Count those told of a contact the right worker was given."""
     messages = {m.id: m for m in chat.messages_for(size)}
@@ -217,6 +231,11 @@ def report(chat: SavedChat, name: str = "", against: str = "") -> str:
             if against or (size in LEGACY and reference):
                 before = routing_summary(chat, reference, size)[1]
                 lines.extend(paired(before, back, chat, f"{name} vs {against or 'legacy'}"))
+    if {"chronological", "followups"} <= matched.keys():
+        graded = replayed(changed)
+        lines.append(overall(graded))
+        if before := replayed(reference) if against else {}:
+            lines.append(f"  {name} vs {against}  {compare(chat, before, graded, (RIGHT, ALLOWED))}")
     for small, large in (("stress10", "stress50"), ("stress50", "stressall"), ("stress10", "stressall")):
         if small in matched and large in matched:
             lines.extend(paired(matched[small], matched[large], chat, f"{large} vs {small}"))

@@ -13,19 +13,26 @@ from tempfile import TemporaryDirectory
 from evals.cases import SavedChat
 from evals.labels import DIRECT
 
-LABELS = {"recency": "Latest request", "names": "BM25 names", "bm25": "BM25 names + requests"}
+LABELS = {"recency": "Latest request", "names": "BM25 names", "bm25": "BM25 names + requests",
+          "mix": "3 latest, then BM25"}
 METHODS = tuple(LABELS)
 KS = (1, 5, 10, 20)
+RECENT = 3  # places the mix keeps for the latest requests
 
 
 def _tokens(text: str) -> list[str]:
     return re.findall(r"[a-z0-9]+", text.lower())
 
 
-def scores(method: str, query: str, requests: dict[str, list[tuple[str, str]]]) -> dict[str, float | str]:
+def scores(method: str, query: str, requests: dict[str, list[tuple[str, str]]]) -> dict[str, float | str | tuple]:
     """Rank only the supplied history, with the current user text as the entire query."""
     if method == "recency":
         return {name: max((ts for ts, _ in log), default="") for name, log in requests.items()}
+    if method == "mix":
+        # Search cannot place "Send it", and the latest workers miss an old topic. This keeps some of both.
+        latest, matches = scores("recency", query, requests), scores("bm25", query, requests)
+        first = sorted(requests, key=lambda name: (latest[name], matches[name]), reverse=True)[:RECENT]
+        return {name: (1, latest[name]) if name in first else (0, matches[name]) for name in requests}
     if method not in ("names", "bm25"):
         raise ValueError(f"Unknown baseline {method!r}")
     if not requests:
