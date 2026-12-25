@@ -107,10 +107,25 @@ def test_tool_calls_survive_the_translation():
     assert [b["tool_use_id"] for b in body["messages"][2]["content"]] == ["1", "2"]
 
 
-@pytest.mark.parametrize("reason", ["max_tokens", "refusal"])
+@pytest.mark.parametrize("reason", ["max_tokens", "refusal", "schema_enforcement_failed"])
 def test_an_unfinished_answer_is_an_error(reason):
     with pytest.raises(RuntimeError, match=reason):
         models.from_anthropic({"stop_reason": reason, "content": []})
+
+
+def test_a_summary_gets_more_room_than_a_reply():
+    chat = {"model": HAIKU, "messages": [{"role": "user", "content": "hi"}]}
+    tool = {"function": {"name": "a", "description": "b", "parameters": {"type": "object"}}}
+    assert models.to_anthropic(chat | {"tools": [tool]})["max_tokens"] == 8_000
+    assert models.to_anthropic(chat)["max_tokens"] == 32_000  # only OpenPoke's summaries have no tools
+    assert models.to_anthropic(chat | {"max_tokens": 500})["max_tokens"] == 500
+
+
+def test_json_is_read_from_the_last_piece_of_text():
+    pieces = [{"type": "text", "text": '{"it'}, {"type": "text", "text": '{"items": []}'}]
+    answer = {"stop_reason": "end_turn", "content": [{"type": "thinking", "thinking": ""}, *pieces]}
+    assert models.from_anthropic(answer, as_json=True)["choices"][0]["message"]["content"] == '{"items": []}'
+    assert models.from_anthropic(answer)["choices"][0]["message"]["content"] == '{"it{"items": []}'
 
 
 def test_prices():
@@ -128,6 +143,9 @@ def test_prices():
         HAIKU, {"input_tokens": 1000, "cache_read_input_tokens": 100_000, "output_tokens": 1000}
     ) == pytest.approx(5 * (0.0001 + 0.001 + 0.0005))
     assert models.price(SONNET, {"input_tokens": 200_000, "output_tokens": 1000}) == pytest.approx(0.41)
+    assert models.price(
+        SONNET, {"input_tokens": 0, "cache_read_input_tokens": 1_000_000, "output_tokens": 0}
+    ) == pytest.approx(0.1)
 
 
 def test_a_call_is_recorded_at_its_real_cost(ledger, monkeypatch):
@@ -211,7 +229,7 @@ def test_a_new_try_needs_room_under_the_cap(ledger, monkeypatch):
     sent = reply(monkeypatch, (504, {}), (504, {}))
     ledger.total.value = 0.994  # room for one request at its highest price, not for two
     with pytest.raises(models.OverBudget):
-        post()
+        post(max_tokens=8_000)
     assert len(sent) == 1
 
 

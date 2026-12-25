@@ -18,10 +18,12 @@ from typing import Any, Callable, Optional
 
 import httpx
 
-HAIKU, SONNET, OTHER = "claude-haiku-5-5", "claude-sonnet-5", "openai/gpt-5.6-luna-pro"
+HAIKU, SONNET, OTHER = "claude-haiku-5-5", "claude-sonnet-5-6", "openai/gpt-5.6-luna-pro"
 ANTHROPIC, OPENROUTER = "https://api.anthropic.com/v1/messages", "https://openrouter.ai/api/v1/chat/completions"
 COUNT = ANTHROPIC + "/count_tokens"  # free
-MAX_TOKENS = 8_000  # room for thinking. OpenPoke sets no limit, but Anthropic's API needs one
+# Room for thinking. OpenPoke sets no limits, but Anthropic's API needs one. Poke's own answers are about 500 tokens, but
+# OpenPoke's summaries of a chat with whole emails in it take 6,000 to 8,000 or more.
+MAX_TOKENS, SUMMARY_TOKENS = 8_000, 32_000
 VERSION = {"anthropic-version": "2023-06-01"}
 
 # Turned away before any work was done, so free. Anthropic doesn't say whether other failed requests are, so each of
@@ -32,7 +34,7 @@ WAITS = (2, 5, 15, 30, 60)
 
 # Dollars per million tokens: input, cache write (5 minutes), cache read, output. Read from the price pages of Anthropic
 # and OpenRouter on 25 December 2026. Haiku costs five times as much for a prompt over 100,000 tokens.
-PRICES = {HAIKU: (0.10, 0.125, 0.01, 0.50), SONNET: (2.00, 2.50, 0.20, 10.00), OTHER: (0.20, 0.25, 0.02, 1.20)}
+PRICES = {HAIKU: (0.10, 0.125, 0.01, 0.50), SONNET: (2.00, 2.50, 0.10, 10.00), OTHER: (0.20, 0.25, 0.02, 1.20)}
 
 
 def price(model: str, usage: dict) -> float:
@@ -166,7 +168,8 @@ def to_anthropic(payload: dict) -> dict:
             messages[-1]["content"] += blocks  # the results of one reply's tools go back together
         else:
             messages.append({"role": role, "content": blocks})
-    body = {"model": payload["model"], "max_tokens": payload.get("max_tokens", MAX_TOKENS), "messages": messages}
+    room = payload.get("max_tokens") or (MAX_TOKENS if payload.get("tools") else SUMMARY_TOKENS)
+    body = {"model": payload["model"], "max_tokens": room, "messages": messages}
     if system:
         body["system"] = system
     if payload.get("tools"):
@@ -215,12 +218,13 @@ class ModelStop(RuntimeError):
         super().__init__(f"the model stopped early: {reason}")
 
 
-def from_anthropic(answer: dict) -> dict:
+def from_anthropic(answer: dict, as_json: bool = False) -> dict:
     if answer["stop_reason"] in TERMINAL_STOPS:
         raise ModelStop(answer["stop_reason"])
     if answer["stop_reason"] not in ("end_turn", "tool_use"):
         raise RuntimeError(f"the model stopped early: {answer['stop_reason']}")
-    text = "".join(b["text"] for b in answer["content"] if b["type"] == "text")
+    texts = [b["text"] for b in answer["content"] if b["type"] == "text"]
+    text = "".join(texts[-1:] if as_json else texts)  # an earlier piece can hold unfinished JSON
     calls = [
         {"id": b["id"], "type": "function", "function": {"name": b["name"], "arguments": json.dumps(b["input"])}}
         for b in answer["content"]
@@ -313,7 +317,7 @@ async def send(client: httpx.AsyncClient, payload: dict) -> dict:
         Line.ledger.settle(entry, bound, cost, model, counts)
         for key, value in {"calls": 1, "cost": cost, **counts}.items():
             Line.used[key] += value
-        return answer if direct else from_anthropic(answer)
+        return answer if direct else from_anthropic(answer, as_json="schema" in payload)
 
     try:
         return await _patiently(attempt)

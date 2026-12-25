@@ -32,6 +32,59 @@ def test_faults(text, contact, hint, thing, problem):
     assert make.fault(text, contact, hint, thing) == problem
 
 
+MAIL = "To: Dray Gardens\nSubject: Hedge\n\nHello, could you cut the hedge at home next week? Any morning is fine."
+
+
+@pytest.mark.parametrize(
+    "beat, report, reply, second, problem",
+    [
+        ("draft", MAIL, "send it", "Sent.", None),
+        ("draft", MAIL.replace("\n\n", "\nBody: "), "send it", "Sent.", None),
+        ("draft", "Ready: " + MAIL.replace("\n\n", ", Body: ").replace("\n", ", "), "send it", "Sent.", None),
+        ("waiting", "Here is the draft.\n\n" + MAIL, "", "", None),
+        ("draft", "Drafted the email to Dray Gardens asking them to cut the hedge.", "send it", "Sent.", "email"),
+        ("waiting", "I have an email to Dray Gardens ready for you.", "", "", "email"),
+        ("draft", "To: Dray Gardens\nSubject: Hedge\n\nDrafted.", "send it", "Sent.", "email"),
+        ("draft", MAIL.replace("Subject: Hedge\n", ""), "send it", "Sent.", "email"),
+        ("draft", MAIL, "", "", "reply"),
+        ("waiting", MAIL, "send it", "Sent.", "reply"),
+        ("question", "Monday or Tuesday?", "Monday", "Booked for Monday.", None),
+        ("question", "Monday or Tuesday?", "", "", "reply"),
+        ("done", "The hedge is cut.", "", "", None),
+        ("done", " ", "", "", "no report"),
+    ],
+)
+def test_a_draft_has_the_email_in_it(beat, report, reply, second, problem):
+    found = make.unfinished({"report": report, "reply": reply, "second_report": second}, beat)
+    assert found is None if problem is None else problem in found
+
+
+def test_a_draft_without_an_email_is_written_again(tmp_path):
+    asked = []
+
+    def paid(path, tasks, work, model):
+        rows = {}
+        for task in tasks:
+            items = task["input"]["items"]
+            if path.stem == "live":
+                asked.append({i["id"]: i["kind"] for i in items})
+            rows[task["key"]] = {"items": [{"id": i["id"], "text": f"{i['contact']} {i['id']} x"} for i in items]}
+            for item, facts in zip(rows[task["key"]]["items"], items):
+                two = facts.get("kind") in ("draft", "question")
+                short = facts.get("kind") in ("draft", "waiting") and task["key"].split("/")[1] == "1"
+                email = facts.get("kind") in ("draft", "waiting") and not short
+                item |= {"report": MAIL if email else "Drafted it.", "reply": "ok" * two, "second_report": "ok" * two}
+        return rows
+
+    builder = make.Builder(["ellen"], paid, tmp_path, tmp_path / "out")
+    builder.write()
+    again = {i: kind for batch in asked[4:] for i, kind in batch.items()}
+    assert again and set(again.values()) == {"draft", "waiting"}  # only those, and nothing that was already fine
+    late = [t for t in builder.plans["ellen"]["topics"] if "beat" in t]
+    assert len(late) == plan.LIVE and all(t["id"] in builder.text["ellen"] for t in late)
+    assert all(make.EMAIL.search(builder.text["ellen"][i]["report"]) for i in again)
+
+
 @pytest.fixture(scope="module")
 def made(tmp_path_factory):
     home = tmp_path_factory.mktemp("overload")
@@ -76,15 +129,19 @@ def test_a_whole_person(made):
 def test_only_questions_that_both_checkers_agree_on(made):
     home, _ = made
     said = {}
+    audit = json.loads((home / "build" / "selection-ellen.json").read_text())
     for name in ("check-sonnet-1", "check-other-1"):
         for row in jobs.read(home / "build" / f"{name}.jsonl"):
             for item in row["items"]:
                 said.setdefault(item["id"], []).append(item["answer"])
     assert any("unclear" in answers for answers in said.values())
+    label = {q["id"]: q["checks"][SONNET]["id"] for q in audit["questions"] if q["checks"]}
     for q in curve.load(home / "people")["ellen"]["questions"]:
-        opaque = jobs.fingerprint("check", "ellen", q["text"])
-        assert said[opaque] == ["new" if q["kind"] == "new" else "same"] * 2
-    audit = json.loads((home / "build" / "selection-ellen.json").read_text())
+        assert said[label[q["id"]]] == ["new" if q["kind"] == "new" else "same"] * 2
+    # Short, all different, and in an order that says nothing about the kind of question
+    assert set(label.values()) == {f"q{n}" for n in range(1, len(label) + 1)}
+    kinds = [k for _, k in sorted((int(label[q["id"]][1:]), q["kind"]) for q in audit["questions"] if q["checks"])]
+    assert sum(a != b for a, b in zip(kinds, kinds[1:])) > 10
     for candidate in audit["questions"]:
         if candidate["result"] == "kept":
             assert set(candidate["checks"]) == {SONNET, OTHER}
@@ -99,7 +156,7 @@ def test_rejects_invalid_checker_batches_before_accepting_votes(tmp_path, monkey
         rows = {}
         for task in tasks:
             asked = task["input"]["items"]
-            assert all(re.fullmatch("[0-9a-f]{16}", q["id"]) and set(q) == {"id", "text"} for q in asked)
+            assert all(re.fullmatch(r"q\d{1,2}", q["id"]) and set(q) == {"id", "text"} for q in asked)
             rows[task["key"]] = {"items": [dict(id=q["id"], answer="new", earlier="") for q in asked]}
         first = rows[tasks[0]["key"]]["items"]
         if model == SONNET:
@@ -216,7 +273,7 @@ def _picky(body):
     if "earlier" in str(body.get("output_config")):
         items = json.loads(found["content"][0]["text"])["items"]
         for item in items:
-            if int(item["id"], 16) % 3 == 0:
+            if int(item["id"][1:]) % 3 == 0:
                 item.update(answer="unclear", earlier="")
         found["content"][0]["text"] = json.dumps({"items": items})
     return found
@@ -353,7 +410,7 @@ def test_a_comment_or_a_price_does_not_throw_away_paid_answers(tmp_path):
     for name in ("poke.py", "models.py", "panels.py", "padding.py", "rehearse.py"):
         assert fingerprint(name, new="\n# a comment\n") == same
     assert fingerprint("models.py", "HAIKU: (0.10,", "HAIKU: (0.20,") == same
-    assert fingerprint("models.py", "MAX_TOKENS = 8_000", "MAX_TOKENS = 9_000") != same  # sent
+    assert fingerprint("models.py", "SUMMARY_TOKENS = 8_000,", "SUMMARY_TOKENS = 9_000,") != same  # sent
     assert fingerprint("poke.py", '"reply": result.response', '"reply": ""') != same  # recorded
     assert fingerprint("models.py", '"2023-06-01"', '"2024-01-01"') != same  # sent as well
     assert fingerprint("models.py", "api.anthropic.com", "other.invalid") != same

@@ -99,6 +99,8 @@ def _live(item: dict, body: dict) -> dict:
         "done": f"That is done for number {number}. {more}",
         "question": f"Monday or Tuesday for {number}? {more}",
     }.get(item["kind"], f"To: {item['contact']}\nSubject: number {number}\n\nHello, {4 * more}Thank you.")
+    if report.startswith("To:") and _chance("no email", item, body).random() < 0.1:  # the checks must catch this too
+        report = f"Drafted the email about number {number}."
     return {
         **_first(item, body),
         "report": report,

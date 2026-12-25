@@ -15,7 +15,7 @@ from functools import partial
 from pathlib import Path
 
 from evals.overload import curve, padding, panels, poke
-from evals.overload.models import HAIKU, OTHER, SONNET, ask, outgoing, question
+from evals.overload.models import HAIKU, OTHER, SONNET, SUMMARY_TOKENS, ask, outgoing, question
 from evals.overload.jobs import HISTORY_VERSION, fingerprint, openpoke
 from evals.overload.plan import HINTS, NEED, SETS, people, plan
 
@@ -45,13 +45,19 @@ LIVE = (
     FIRST
     + """
 
-Also write what follows. Poke passes the text to someone who reports back, and "report" is that report: one or two \
-plain sentences.
-- "done": it is done, with the result. Leave "reply" and "second_report" empty.
-- "question": the report offers a choice, "reply" is the person's short answer, and "second_report" confirms it.
-- "draft": the report is an email for approval, with To, Subject and Body lines and a body of 2 to 4 sentences. \
-"reply" is the person's short approval, and "second_report" says it was sent.
-- "waiting": the same draft, but the person has not answered yet. Leave "reply" and "second_report" empty."""
+Also write what follows. Poke passes the text to someone who reports back, and "report" is exactly what they send.
+- "done": one or two plain sentences saying it is done, with the result. Leave "reply" and "second_report" empty.
+- "question": one or two plain sentences that offer a choice. "reply" is the person's short answer, and \
+"second_report" confirms it.
+- "draft": an email that needs the person's approval before it is sent. "report" is the whole email, word for word, so \
+that they can read it. Never just say that an email was drafted. Always use this layout:
+To: who it is for
+Subject: what it is about
+
+The email itself, in 2 to 4 sentences.
+"reply" is the person's short approval, and "second_report" says in one sentence that it was sent.
+- "waiting": a whole email in the same layout, but the person has not answered yet. Leave "reply" and \
+"second_report" empty."""
 )
 
 LATER = (
@@ -163,6 +169,23 @@ def fault(text: str, contact: str | None, hint: str | None = None, thing: str | 
     return None
 
 
+EMAIL = re.compile(r"\bTo:\s*\S.*?\bSubject:\s*\S.*?(?:\bBody:|\n)(.+)", re.IGNORECASE | re.DOTALL)
+
+
+def unfinished(item: dict, beat: str) -> str | None:
+    """What a recent task still lacks. OpenPoke's workers send the whole draft and Poke has to show it, so a report that
+    only says an email was drafted would leave the person approving something they never saw."""
+    if not item["report"].strip():
+        return "has no report"
+    if any(bool(item[key].strip()) != (beat in ("draft", "question")) for key in ("reply", "second_report")):
+        return "has a reply where there should be none, or the other way round"
+    if beat in ("draft", "waiting"):
+        email = EMAIL.search(item["report"])
+        if not email or len(email[1].split()) < 8:
+            return "has no email to approve"
+    return None
+
+
 # -- The steps --
 
 
@@ -215,13 +238,7 @@ class Builder:
             return fault(item["text"], topics[who][item["id"]]["contact"])
 
         def bad_live(who, item):
-            beat = topics[who][item["id"]]["beat"]
-            answered = beat in ("draft", "question")
-            return (
-                bad_first(who, item)
-                or not item["report"].strip()
-                or any(bool(item[key].strip()) != answered for key in ("reply", "second_report"))
-            )
+            return bad_first(who, item) or unfinished(item, topics[who][item["id"]]["beat"])
 
         self._rounds("first", HAIKU, early, lambda who: _voice(FIRST, people()[who]), 40, bad_first)
         self._rounds("live", SONNET, late, lambda who: _voice(LIVE, people()[who]), 15, bad_live)
@@ -317,7 +334,7 @@ class Builder:
                                     "back_at": when[1],
                                 }
                             )
-            chats.append({"key": who, "input": {"turns": turns}, "print": fingerprint(turns, code, HAIKU)})
+            chats.append({"key": who, "input": {"turns": turns}, "print": fingerprint(turns, code, HAIKU, SUMMARY_TOKENS)})
         self.named = self.paid(self.folder / "names.jsonl", tasks, poke.route, HAIKU)
         self.chats = self._all("chats", chats, poke.play, HAIKU)
 
@@ -358,13 +375,12 @@ class Builder:
             items = []
             for q in asks:
                 if q["id"] in self.text[who]:
-                    text = self.text[who][q["id"]]["text"]
-                    opaque = fingerprint("check", who, text)  # sequential question IDs encode the planned class
-                    if opaque in questions:
-                        raise ValueError("Duplicate checker ID")
-                    questions[opaque] = q["id"]
-                    items.append({"id": opaque, "text": text})
+                    items.append({"id": q["id"], "text": self.text[who][q["id"]]["text"]})
             random.Random(f"check {who}").shuffle(items)
+            # Numbered again after shuffling, because the plan's own numbers give the answer away. Short, because a
+            # model that miscopies one character of a long code spoils the whole batch.
+            for n, item in enumerate(items, 1):
+                questions[who, f"q{n}"], item["id"] = item["id"], f"q{n}"
             for n in range(0, len(items), 10):
                 for model in tasks:
                     given = {"model": model, "system": system, "items": items[n : n + 10], "shape": "check"}
@@ -375,7 +391,7 @@ class Builder:
                 answers = rows[task["key"]]["items"]
                 _check_batch(task["input"]["items"], answers)  # also check resumed batches
                 for item in answers:
-                    self.checked[questions[item["id"]]][model] = item
+                    self.checked[questions[task["key"].split("/")[0], item["id"]]][model] = item
 
     def measure(self) -> None:
         """How much filler makes each page as long as the person's full list."""
