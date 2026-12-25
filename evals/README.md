@@ -1,7 +1,11 @@
 # Execution agent overload
 
 OpenPoke puts every worker's name in the interaction prompt. This eval measures whether Poke still gives
-work to the right worker as that list grows.
+work to the right worker as that list grows, and whether showing fewer names helps.
+
+- **The problem:** Poke picks the right worker less often as the list grows, even when the right name is on it.
+- **The fix that works best so far:** show 10 names, the 3 most recent workers and the 7 best word matches.
+  Poke then makes the right choice on 92.2% of messages, up from 85.5%.
 
 ## Does the full list hurt routing?
 
@@ -42,11 +46,68 @@ traffic. The run made 957 tries (980 provider calls) with no errors and cost $4.
 `python -m evals.score stress` reproduces it from the [saved answers](results/stress.jsonl).
 [Choose a replay](#choose-a-replay) explains the setup.
 
-### The original experiment
+## Does a shorter list fix it?
+
+Yes. Poke got the same 149 messages with three different lists. Both short lists beat the full one.
+
+| Names Poke sees | **Overall** | Returning topic | Quick follow-up | New topic |
+|---|---:|---:|---:|---:|
+| Every worker (OpenPoke today) | 85.5% | 81.5% | **94.4%** | 93.3% |
+| BM25: the 10 best word matches | 90.6% | **90.4%** | 87.0% | 93.3% |
+| **Mix: 3 most recent + 7 best word matches** | **92.2%** | **90.4%** | **94.4%** | **96.7%** |
+| *Messages* | *149* | *101* | *18* | *30* |
+
+Each score is how often Poke made the right choice. For a returning topic or a follow-up, that means giving
+the work to the worker that already has it. For a new topic, it means creating a worker or reusing one that
+fits. **Overall** counts every message equally. Bold marks the best score in each column.
+
+BM25 is a standard word search. Here it compares the message with each worker's name and earlier requests.
+
+**What this shows**
+
+- **A shorter list helps.** Against the full list, BM25 gains 5.1 points overall (95% interval 0.9 to 9.6)
+  and the mix gains 6.7 (2.9 to 10.7).
+- **The mix is ahead of BM25, but not by a clear margin.** The gap is 1.6 points and could be chance
+  (interval from a loss of 1.4 to a gain of 4.5).
+- **The difference is in the follow-ups.** “Send it” gives BM25 nothing to search for, so the right worker
+  was missing from its list in half of the follow-up tries. The gap in scores comes from 3 of 18 messages.
+- **With the chat's own proportions, the mix stays first but BM25 drops to last.** In the whole chat, 19%
+  of messages return to a topic, 60% follow up on one and 21% start one. Weighted that way, the full list
+  gets 91.8%, BM25 89.0% and the mix 94.2%.
+
+**What Poke did with returning topics** (303 tries per list)
+
+| Names Poke sees | Right worker | Duplicate | Wrong worker | No worker | Right + extra |
+|---|---:|---:|---:|---:|---:|
+| Every worker | 247 | 40 | 5 | 11 | 0 |
+| BM25 | 274 | 15 | 6 | 6 | 2 |
+| Mix | 274 | 16 | 3 | 7 | 3 |
+
+**How it was run.** Only the list changed. The model was Claude Haiku 5.5. Returning topics and follow-ups
+got three tries each, and new topics got one. Seven returning messages are left out because Poke may answer
+them without a worker. The run made 1,224 tries with no errors and cost $4.89.
+
+**Limits**
+
+- The mix was chosen after seeing these messages, so its scores may be a little high.
+- There are too few follow-ups and new topics to separate the lists on those columns alone.
+- Scores move between runs. On the same 94 messages, the full list got 83.7% in the first test and 80.1%
+  here. Counting both runs, each short list still gains about 8 points on them.
+
+To reproduce it from the saved answers for [every worker](results/full.jsonl), [BM25](results/bm25.jsonl)
+and the [mix](results/mix.jsonl):
+
+```bash
+python -m evals.score bm25 --against full
+python -m evals.score mix --against full
+python -m evals.score mix --against bm25
+```
+
+## The original experiment
 
 An earlier experiment on all 108 returns showed a larger rise in misplaced work, from 5.6% with about 10
 workers to 18.2% with up to 151 (+12.7 points, 95% interval +8.4 to +17.2). It had three flaws, which the
-test above fixes:
+[controlled test](#does-the-full-list-hurt-routing) fixes:
 
 - Its lists included workers created later in the chat, with backdated logs. All seven wrong-worker picks
   with the longest list went to such workers.
@@ -66,9 +127,10 @@ From the repo root, install the server requirements and pytest. These commands n
 python -m pip install -r server/requirements.txt pytest
 python -m evals.baselines
 python -m evals.shown
-python -m evals.shown --method bm25 --top-k 10
+python -m evals.shown --method mix --top-k 10
 python -m evals.shown --sizes stress10 stress50 stressall
 python -m evals.score stress
+python -m evals.score mix --against full
 python -m evals.score
 python -m pytest tests
 ```
@@ -76,32 +138,47 @@ python -m pytest tests
 ## Can a shorter list keep the right worker?
 
 A hit means **at least one** labeled owner is in the first k names. Each message contributes once.
-These results measure retrieval. Choosing a worker requires a separate model run.
+These results only show whether the right name is on the list.
+[Does a shorter list fix it?](#does-a-shorter-list-fix-it) shows what Poke then chooses.
 
 | Returning messages | Ranking | @1 | @5 | @10 | @20 |
 |---|---|---:|---:|---:|---:|
 | 108 visit openers | Most recent request | 0.0% | 1.9% | 3.7% | 14.8% |
 | | BM25 on names | 65.8% | 77.6% | 81.2% | 83.2% |
 | | BM25 on names and earlier requests | 87.0% | 99.1% | 100.0% | 100.0% |
+| | Mix: 3 most recent, then BM25 | 0.0% | 94.4% | 99.1% | 100.0% |
 | 18 immediate follow-ups | Most recent request | 96.3% | 100.0% | 100.0% | 100.0% |
 | | BM25 on names | 1.7% | 9.9% | 22.4% | 35.1% |
 | | BM25 on names and earlier requests | 11.1% | 44.4% | 50.1% | 67.2% |
+| | Mix: 3 most recent, then BM25 | 96.3% | 100.0% | 100.0% | 100.0% |
 | 8 returns, second user (`holdout`) | Most recent request | 12.5% | 12.5% | 25.0% | 62.5% |
 | | BM25 on names | 21.0% | 48.7% | 59.8% | 82.1% |
 | | BM25 on names and earlier requests | 37.5% | 87.5% | 87.5% | 100.0% |
+| | Mix: 3 most recent, then BM25 | 12.5% | 87.5% | 100.0% | 100.0% |
 
-No single ranking works everywhere. BM25 on names and earlier requests keeps an owner in the top 10 for
-every visit opener, but for only half of the follow-ups and 7 of the 8 returns from the second user.
+Neither signal works alone. BM25 on names and earlier requests keeps an owner in the top 10 for every
+visit opener, but for only half of the follow-ups and 7 of the 8 returns from the second user. Recency
+does the opposite.
+
+**The mix covers all three groups.** A list of 10 holds the 3 most recently asked workers and the 7 best
+matches among the rest. It keeps an owner for 107 of 108 openers and every message in the other groups.
+The miss, “Is Leo's dentist thing still next Wednesday?”, can be answered without a worker. Compare the
+mix at 10 or more, because its first three places always go to the most recent workers.
+
+The mix was chosen after seeing these messages, including the second user's, so its scores are
+optimistic. The exact split matters little. Keeping anywhere from 1 to 5 recent workers finds 107 or 108
+openers, 17 or 18 follow-ups and all 8 returns from the second user.
 
 The shortest gap since a labeled owner's last request was over 29 hours for the 108 openers.
 The follow-ups come seconds after an earlier handoff and include messages like “Send it”.
-The two groups exercise different kinds of memory. Keep their scores separate.
+The two groups exercise different kinds of memory, so an average alone can hide a weakness in one.
 With 8 questions, one answer moves the second user's score by 12.5 points.
 
 - `recency` sorts by the latest **agent request**. Background actions and tool results do not reset it.
 - `names` uses one worker name per document. `bm25` adds all of that worker's earlier handoff
   instructions. The query is only the latest user text. Both use lowercase alphanumeric terms,
   distinct query terms, BM25 with k1 = 1.2 and b = 0.75, and corpus statistics from that turn.
+- `mix` puts the 3 workers with the latest agent requests first, then ranks the rest as `bm25` does.
 - `evals.baselines` averages over uniform tie breaks, including zero scores. It also reports the
   101 required handoffs separately. `evals.shown` checks real prompt rendering for all returns.
   It samples three seeded tie breaks for ranked lists, so the two outputs can differ slightly.
@@ -133,7 +210,7 @@ Use the default `server` method to isolate list size. Ranking a preselected stre
 changes ordering and can remove an owner. Use chronological replay to evaluate retrieval.
 
 **Separate snapshot.** Run `python -m evals.baselines --holdout` or use `--sizes holdout` for rendering
-or routing. The three rankings above have now been scored on it, so a method tuned from here needs new
+or routing. The four rankings above have now been scored on it, so a method tuned from here needs new
 questions for its final check. The 12 questions are alternative turns from one authored snapshot, each
 starting from the same state. This small public fixture is a check for overfitting. A second long chat
 would give stronger evidence of generalization.
@@ -147,15 +224,17 @@ Each returning message gets three tries and each new topic gets one. Use a separ
 Set `CAP` to a total budget in dollars **per results file** and `BOUND` to a conservative upper bound
 in dollars for a single call including input and output. Check your chosen provider's pricing first.
 With Claude Haiku 5.5, `0.02` leaves room. The dearest of the 1,096 calls in the original experiment
-cost $0.0056. At their average cost, one method takes about $1.70 for `chronological` and `followups`. The
-three stress sizes cost $4.04.
+cost $0.0056. One method costs about $1.65 for `chronological` and `followups`. The three stress sizes
+cost $4.04.
 
 ```bash
-python -m evals.run full --sizes chronological followups --cap "$CAP" --max-call-cost "$BOUND"
-python -m evals.run recent --sizes chronological followups --method recency --top-k 10 --cap "$CAP" --max-call-cost "$BOUND"
-python -m evals.run lexical --sizes chronological followups --method bm25 --top-k 10 --cap "$CAP" --max-call-cost "$BOUND"
-python -m evals.score recent --against full
-python -m evals.score lexical --against full
+python -m evals.run full-rerun --sizes chronological followups --cap "$CAP" --max-call-cost "$BOUND"
+python -m evals.run recent-rerun --sizes chronological followups --method recency --top-k 10 --cap "$CAP" --max-call-cost "$BOUND"
+python -m evals.run bm25-rerun --sizes chronological followups --method bm25 --top-k 10 --cap "$CAP" --max-call-cost "$BOUND"
+python -m evals.run mix-rerun --sizes chronological followups --method mix --top-k 10 --cap "$CAP" --max-call-cost "$BOUND"
+python -m evals.score recent-rerun --against full-rerun
+python -m evals.score bm25-rerun --against full-rerun
+python -m evals.score mix-rerun --against full-rerun
 python -m evals.run stress-rerun --sizes stress10 stress50 stressall --cap "$CAP" --max-call-cost "$BOUND"
 ```
 
@@ -185,6 +264,8 @@ stay readable until something Poke was given changes. New labels simply mark the
 - **Paired changes.** Compare only matching replay, message and attempt with the same model.
   The report averages paired differences within message and resamples whole topics 10,000 times
   for a 95% interval. Treat incomplete comparisons as provisional. Failed calls are excluded.
+- **Overall.** The share of right choices across returning topics, follow-ups and new topics. Every
+  message has equal weight. An allowed reuse counts as right. Direct answers are left out.
 - **Overhead.** Each run records the displayed names, roster characters and lexical tokens
   (words and individual punctuation marks). These are offline size proxies. Provider prompt tokens
   cover the entire prompt across calls when available. The report includes known cost and p95
