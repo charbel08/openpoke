@@ -46,6 +46,7 @@ def made(tmp_path_factory):
 def test_a_whole_person(made):
     home, _ = made
     person = curve.load(home / "people")["ellen"]
+    assert person["history_version"] == jobs.HISTORY_VERSION
     assert len(person["workers"]) == len(set(person["workers"])) == make.LONGEST
     assert person["conversation"].startswith("<conversation_summary>")
     assert set(re.findall(r"\[SUCCESS\] (.*?):", unescape(person["conversation"]))) <= set(person["workers"])
@@ -355,6 +356,9 @@ def test_a_comment_or_a_price_does_not_throw_away_paid_answers(tmp_path):
     assert fingerprint("models.py", "MAX_TOKENS = 8_000", "MAX_TOKENS = 9_000") != same  # sent
     assert fingerprint("poke.py", '"reply": result.response', '"reply": ""') != same  # recorded
     assert fingerprint("models.py", '"2023-06-01"', '"2024-01-01"') != same  # sent as well
+    assert fingerprint("models.py", "api.anthropic.com", "other.invalid") != same
+    # Stopping after the notification drops the next dispatch, even though the first request is identical.
+    assert fingerprint("poke.py", "if self.workers.given:", "if self.workers.given or len(messages) > 1:") != same
 
 
 def test_our_own_requests_count_only_while_they_stay_the_same(monkeypatch):

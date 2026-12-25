@@ -18,7 +18,17 @@ from zoneinfo import ZoneInfo
 
 import httpx
 
-from evals.overload.models import HAIKU, VERSION, ChargeExceeded, Client, Line, OverBudget
+from evals.overload.models import (
+    ANTHROPIC,
+    HAIKU,
+    TERMINAL_STOPS,
+    VERSION,
+    ChargeExceeded,
+    Client,
+    Line,
+    ModelStop,
+    OverBudget,
+)
 from evals.overload.padding import render
 from server.agents.interaction_agent import agent, tools
 from server.agents.interaction_agent.runtime import InteractionAgentRuntime
@@ -115,11 +125,12 @@ class _Workers:
 
 
 class _Poke(InteractionAgentRuntime):
-    """Stops once the work is handed over or, after a worker's report, once the user has been told."""
+    """Stop at the first dispatch. A user notification can precede it in a separate tool round."""
 
-    def __init__(self, conversation: str | None = None) -> None:
+    def __init__(self, conversation: str | None = None, *, scored: bool = False) -> None:
         super().__init__()
         self.conversation, self.shown = conversation, None
+        self.scored, self.stop_reason = scored, None
         self.workers = tools._EXECUTION_BATCH_MANAGER = _Workers()
 
     def _load_conversation_transcript(self) -> str:
@@ -128,10 +139,7 @@ class _Poke(InteractionAgentRuntime):
     async def _make_llm_call(self, system_prompt: str, messages: list[dict[str, Any]]) -> dict[str, Any]:
         await _settled()
         page = messages[0]["content"]
-        told = any(
-            call["function"]["name"] == "send_message_to_user" for m in messages for call in m.get("tool_calls", [])
-        )
-        if self.workers.given or (told and "<new_agent_message>" in page.rpartition("</active_agents>")[2]):
+        if self.workers.given:
             return {"choices": [{"message": {"content": ""}}]}
         if self.shown is None:
             listed = page.rpartition("</conversation_history>")[2].partition("</active_agents>")[0]
@@ -141,14 +149,20 @@ class _Poke(InteractionAgentRuntime):
                 return await super()._make_llm_call(system_prompt, messages)
             except (OverBudget, ChargeExceeded):
                 raise
-            except Exception:
+            except Exception as exc:
+                if self.scored and isinstance(exc, ModelStop):
+                    # The runtime swallows exceptions. Preserve the outcome and never execute a partial tool call.
+                    self.stop_reason = exc.reason
+                    return {"choices": [{"message": {"content": ""}}]}
                 if not left:
                     raise
 
 
-def _turn(text: str, moment: str, conversation: str | None, from_worker: bool = False) -> tuple[_Poke, Any]:
+def _turn(
+    text: str, moment: str, conversation: str | None, *, from_worker: bool = False, scored: bool = False
+) -> tuple[_Poke, Any]:
     async def go():
-        poke = _Poke(conversation)
+        poke = _Poke(conversation, scored=scored)
         result = await (poke.handle_agent_message if from_worker else poke.execute)(text)
         await _settled()
         return poke, result
@@ -190,17 +204,19 @@ def route(
     same_list: bool = False,
     registry: list[str] | None = None,
     body: str | None = None,
+    *,
+    scored: bool = True,
 ) -> dict:
     """Give Poke one message and see which workers it hands the work to."""
     names, Line.same_list = list(names), same_list
     with _world(names if registry is None else registry, summaries=False):
         if registry is None and body is None:
-            poke, result = _turn(text, moment, conversation)
+            poke, result = _turn(text, moment, conversation, scored=scored)
         else:
             if not set(names).issubset(get_agent_roster().get_agents()):
                 raise RuntimeError("The displayed list contains an unregistered worker")
             with _visible(names, body):
-                poke, result = _turn(text, moment, conversation)
+                poke, result = _turn(text, moment, conversation, scored=scored)
     if poke.shown != names:
         raise RuntimeError("Poke was not shown the list it should have been")
     given = poke.workers.given
@@ -208,6 +224,7 @@ def route(
         "gave_to": [g["name"] for g in given],
         "instructions": [g["instructions"] for g in given],
         "reply": result.response,
+        **({"stop_reason": poke.stop_reason} if poke.stop_reason else {}),
     }
 
 
@@ -244,14 +261,17 @@ def play(turns: list[dict]) -> dict:
 
 
 def dry_run() -> list:
-    """Two tiny made-up tasks with fixed answers: everything the model would be sent, and everything that is saved."""
+    """Fingerprint requests and saved outcomes, including a delayed handoff and stopped trials."""
     sent = []
 
     def answer(body: dict) -> dict:
         sent.append(json.loads(json.dumps(body)))
         calls = [("send_message_to_user", {"message": "On it."})]
-        names = ("Later",) if "<new_agent_message>" in json.dumps(body["messages"][0]) else ("B", "New")
-        calls += [("send_message_to_agent", {"agent_name": name, "instructions": "Do it"}) for name in names]
+        if "<new_agent_message>" in json.dumps(body["messages"][0]):
+            if len(body["messages"]) > 1:
+                calls = [("send_message_to_agent", {"agent_name": "Later", "instructions": "Do it"})]
+        else:
+            calls += [("send_message_to_agent", {"agent_name": name, "instructions": "Do it"}) for name in ("B", "New")]
         blocks = [{"type": "tool_use", "id": f"call-{n}", "name": a, "input": b} for n, (a, b) in enumerate(calls)]
         return {
             "stop_reason": "tool_use",
@@ -271,4 +291,12 @@ def dry_run() -> list:
     turn = {"topic": "t", "text": "hello", "report": "Done.", "at": moment, "back_at": "2027-09-21T13:20"}
     later = {"text": "thanks", "report": "", "at": "2027-09-21T13:22", "back_at": "2027-09-21T13:24"}
     saved.append(play([turn, {**turn, **later}]))
-    return [VERSION, sent, saved]
+    for reason in TERMINAL_STOPS:
+        Line.reset()
+        Line.rehearse = lambda body, stop=reason: {
+            "stop_reason": stop,
+            "content": [],
+            "usage": {"input_tokens": 1, "output_tokens": 1},
+        }
+        saved.append(route("ok", moment, chat, ["A"], registry=["A"]))
+    return [ANTHROPIC, VERSION, sent, saved]

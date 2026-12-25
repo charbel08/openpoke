@@ -70,6 +70,7 @@ def cohort(home, ids):
         questions = person["questions"]
         if (
             person["person"] != who
+            or person.get("history_version") != jobs.HISTORY_VERSION
             or Counter(q["kind"] for q in questions) != plan.NEED
             or len({q["id"] for q in questions}) != len(questions)
             or set(person.get("requests", {})) != set(person["workers"])

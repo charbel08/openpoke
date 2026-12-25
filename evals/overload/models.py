@@ -204,7 +204,20 @@ def _openrouter_usage(usage: dict) -> dict:
     }
 
 
+TERMINAL_STOPS = ("refusal", "max_tokens")
+
+
+class ModelStop(RuntimeError):
+    """A completed model response which cannot supply a valid handoff."""
+
+    def __init__(self, reason: str):
+        self.reason = reason
+        super().__init__(f"the model stopped early: {reason}")
+
+
 def from_anthropic(answer: dict) -> dict:
+    if answer["stop_reason"] in TERMINAL_STOPS:
+        raise ModelStop(answer["stop_reason"])
     if answer["stop_reason"] not in ("end_turn", "tool_use"):
         raise RuntimeError(f"the model stopped early: {answer['stop_reason']}")
     text = "".join(b["text"] for b in answer["content"] if b["type"] == "text")

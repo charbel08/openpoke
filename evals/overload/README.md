@@ -27,6 +27,8 @@ message and conversation stay the same, so any drop comes from the longer list.
 - **The main result** is how often old tasks go to the right worker with 1,000 workers listed, compared with 10. The other
   two kinds are reported separately.
 - **Mistakes** are counted as a duplicate (a new worker for an old task), a wrong worker, an extra worker, or nobody.
+- **Model refusals and output limits count as incorrect.** The `refusal` and `max_tokens` columns in `results.csv` count
+  these separately. Each stays in its original pair, including when a run resumes. Partial tool calls are discarded.
 - **All 1,000 workers exist in every version.** Only the list Poke sees changes. Giving a new task to an existing worker is
   a mistake even when that worker isn't listed.
 - **Only the first handoff is judged.** Workers don't carry anything out, so no email is sent.
@@ -55,8 +57,8 @@ There are 20 people in the test. Five more are kept apart for trying out fixes, 
 1. **Plan.** Each person gets 1,250 tasks over 21 months. Every date and right answer is fixed before anything is written.
 2. **Write.** Haiku and Sonnet 5 write the messages from the plan. They never see a worker's name.
 3. **Name.** OpenPoke's own Poke names a worker for each task. The last 60 tasks are played as one chat, which gives the
-   conversation used in the test. If Poke gives a task to a second worker, even after the first one reports back, nothing is
-   asked about that task.
+   conversation used in the test. After a worker reports back, Poke can notify the user and then delegate in another
+   tool round. Both workers are recorded against the same task, which makes it ineligible as a single-owner question.
 4. **Check.** Sonnet 5 and GPT-5.6 Luna Pro each say where a message belongs, without seeing the plan. A question only counts
    if both agree with the plan.
 5. **Top up.** Anyone who is short of questions gets up to two more sets, only of the kind that is missing. Finished people
@@ -72,10 +74,10 @@ Sonnet is only a writer and checker here, so that Haiku doesn't choose the quest
   list the last name is often right for follow-ups, so look at [those scores](example/rehearsal/baselines.csv) first. In a rehearsal,
   word matching looks far too good, because the stand-in puts a number in every message.
 - **Each question is compared with itself** at every size. Ranges are 95% and redraw whole people, so one person gives no range.
-- **An unfinished run gives no result.** A chat whose summary fails isn't saved either, and `make` removes a person's old file
-  before it starts, so a failed build can't leave an outdated one behind.
-- **A saved answer counts only if nothing that matters has changed:** the full request, the model, OpenPoke's code, and what the
-  benchmark records. Comments, prices and the stand-in don't matter, so editing them costs nothing.
+- **An unfinished run gives no result.** Transport failures leave a trial open for retry. A failed summary invalidates the chat.
+  Before rebuilding, `make` removes each selected person's old file so a failed build can't leave outdated data behind.
+- **Saved answers are matched to their inputs.** The cache checks the model, OpenPoke's code and sample requests and outcomes,
+  including a handoff after a separate notification. Rebuild older frozen histories with `make` before using them.
 
 ## Limits
 
@@ -108,7 +110,7 @@ python -m evals.overload run --paid --people ellen dwayne --cap 10
 | Estimated cost | Make the test | Ask Haiku | Total |
 |---|---:|---:|---:|
 | Pilot, 2 people | $3.50 | $1.80 | $5.30 |
-| Full test, 20 people | $34 | $18 | $52 |
+| Full test, 20 people | $35 | $18 | $53 |
 
 The least certain part is how long the models think while writing and checking. The pilot will show it.
 
@@ -116,8 +118,8 @@ The least certain part is how long the models think while writing and checking. 
   often each question is asked (3 by default, which is also the most).
 - `--cap` counts everything ever spent here, not only this run. Each request is written to `spending.jsonl` at its highest likely
   price before it is sent, and at its real price afterwards. The provider's own bill is what counts.
-- A failed request only counts as free if it was clearly refused, such as by a rate limit. After a server error or a timeout it
-  may have been charged, so it stays at its highest price. On a bad day the cap can therefore stop a run early.
+- The ledger releases a reservation when the provider rejects a request before processing it, for instance at a rate limit.
+  A model refusal still records usage. After a server error or timeout the reservation stays in place.
 - Run the same command again to continue after a stop. If the cap stops a chat halfway, look at `spending.jsonl` first, because
   that chat starts again.
 - `score` rebuilds the tables from saved answers.

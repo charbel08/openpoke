@@ -13,10 +13,11 @@ from statistics import fmean
 from evals.overload import panels
 from evals.overload.chart import curves
 from evals.overload.jobs import fingerprint, openpoke
+from evals.overload.models import TERMINAL_STOPS
 from evals.overload.panels import ARMS as ARMS, SIZES as SIZES, names as names
 
 KINDS = ("return", "new", "follow-up")
-OUTCOMES = ("right", "duplicate", "wrong worker", "right plus extra", "no worker")
+OUTCOMES = ("right", "duplicate", "wrong worker", "right plus extra", "no worker", *TERMINAL_STOPS)
 
 
 def load(folder: Path) -> dict[str, dict]:
@@ -86,7 +87,10 @@ def table(data: dict[str, dict], rows: dict[str, dict]) -> dict:
     for key, row in rows.items():
         question, arm, n = key.split("/")
         who, q = asked[question]
-        found[arm][who][question, int(n)] = mark(q["right"], data[who]["workers"], row["gave_to"])
+        stop = row.get("stop_reason")
+        if stop is not None and (stop not in TERMINAL_STOPS or row["gave_to"]):
+            raise ValueError(f"Invalid stopped trial: {key}")
+        found[arm][who][question, int(n)] = stop or mark(q["right"], data[who]["workers"], row["gave_to"])
     return found
 
 

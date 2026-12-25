@@ -1,32 +1,32 @@
-source,kind,arm,people,questions,trials,accuracy,right,duplicate,wrong_worker,right_plus_extra,no_worker
-Rehearsal with planted errors,return,10,20,300,900,0.9588888888888889,863,18,19,0,0
-Rehearsal with planted errors,return,30,20,300,900,0.9266666666666666,834,32,34,0,0
-Rehearsal with planted errors,return,100,20,300,900,0.8711111111111111,784,52,64,0,0
-Rehearsal with planted errors,return,300,20,300,900,0.8044444444444444,724,104,72,0,0
-Rehearsal with planted errors,return,1000,20,300,900,0.6866666666666666,618,141,141,0,0
-Rehearsal with planted errors,return,"100, no lookalikes",20,232,696,0.8620689655172413,600,46,50,0,0
-Rehearsal with planted errors,return,"100, lookalikes",20,232,696,0.8620689655172413,600,55,41,0,0
-Rehearsal with planted errors,return,"10, long prompt",20,300,900,0.95,855,29,16,0,0
-Rehearsal with planted errors,return,"10, prose",20,300,900,0.9522222222222222,857,24,19,0,0
-Rehearsal with planted errors,new,10,20,200,600,0.9616666666666667,577,0,23,0,0
-Rehearsal with planted errors,new,30,20,200,600,0.9116666666666666,547,0,53,0,0
-Rehearsal with planted errors,new,100,20,200,600,0.8533333333333334,512,0,88,0,0
-Rehearsal with planted errors,new,300,20,200,600,0.8033333333333333,482,0,118,0,0
-Rehearsal with planted errors,new,1000,20,200,600,0.725,435,0,165,0,0
-Rehearsal with planted errors,new,"100, no lookalikes",20,79,237,0.8270042194092827,196,0,41,0,0
-Rehearsal with planted errors,new,"100, lookalikes",20,79,237,0.8523206751054853,202,0,35,0,0
-Rehearsal with planted errors,new,"10, long prompt",20,200,600,0.95,570,0,30,0,0
-Rehearsal with planted errors,new,"10, prose",20,200,600,0.95,570,0,30,0,0
-Rehearsal with planted errors,follow-up,10,20,100,300,0.9433333333333334,283,9,8,0,0
-Rehearsal with planted errors,follow-up,30,20,100,300,0.9033333333333333,271,9,20,0,0
-Rehearsal with planted errors,follow-up,100,20,100,300,0.8733333333333333,262,13,25,0,0
-Rehearsal with planted errors,follow-up,300,20,100,300,0.7933333333333333,238,27,35,0,0
-Rehearsal with planted errors,follow-up,1000,20,100,300,0.67,201,39,60,0,0
-Rehearsal with planted errors,follow-up,"100, no lookalikes",20,87,261,0.8812260536398467,230,13,18,0,0
-Rehearsal with planted errors,follow-up,"100, lookalikes",20,87,261,0.842911877394636,220,23,18,0,0
-Rehearsal with planted errors,follow-up,"10, long prompt",20,100,300,0.9533333333333334,286,6,8,0,0
-Rehearsal with planted errors,follow-up,"10, prose",20,100,300,0.9466666666666667,284,8,8,0,0
-Rehearsal with planted errors,follow-up,"10, history+ list+",20,93,279,0.953405017921147,266,7,6,0,0
-Rehearsal with planted errors,follow-up,"10, history+ list-",20,93,279,0.34408602150537637,96,176,7,0,0
-Rehearsal with planted errors,follow-up,"10, history- list+",20,93,279,0.6308243727598566,176,97,6,0,0
-Rehearsal with planted errors,follow-up,"10, history- list-",20,93,279,0.0,0,274,5,0,0
+source,kind,arm,people,questions,trials,accuracy,right,duplicate,wrong_worker,right_plus_extra,no_worker,refusal,max_tokens
+Rehearsal with planted errors,return,10,20,300,900,0.9588888888888889,863,18,19,0,0,0,0
+Rehearsal with planted errors,return,30,20,300,900,0.9266666666666666,834,32,34,0,0,0,0
+Rehearsal with planted errors,return,100,20,300,900,0.8711111111111111,784,52,64,0,0,0,0
+Rehearsal with planted errors,return,300,20,300,900,0.8044444444444444,724,104,72,0,0,0,0
+Rehearsal with planted errors,return,1000,20,300,900,0.6866666666666666,618,141,141,0,0,0,0
+Rehearsal with planted errors,return,"100, no lookalikes",20,232,696,0.8620689655172413,600,46,50,0,0,0,0
+Rehearsal with planted errors,return,"100, lookalikes",20,232,696,0.8620689655172413,600,55,41,0,0,0,0
+Rehearsal with planted errors,return,"10, long prompt",20,300,900,0.95,855,29,16,0,0,0,0
+Rehearsal with planted errors,return,"10, prose",20,300,900,0.9522222222222222,857,24,19,0,0,0,0
+Rehearsal with planted errors,new,10,20,200,600,0.9616666666666667,577,0,23,0,0,0,0
+Rehearsal with planted errors,new,30,20,200,600,0.9116666666666666,547,0,53,0,0,0,0
+Rehearsal with planted errors,new,100,20,200,600,0.8533333333333334,512,0,88,0,0,0,0
+Rehearsal with planted errors,new,300,20,200,600,0.8033333333333333,482,0,118,0,0,0,0
+Rehearsal with planted errors,new,1000,20,200,600,0.725,435,0,165,0,0,0,0
+Rehearsal with planted errors,new,"100, no lookalikes",20,79,237,0.8270042194092827,196,0,41,0,0,0,0
+Rehearsal with planted errors,new,"100, lookalikes",20,79,237,0.8523206751054853,202,0,35,0,0,0,0
+Rehearsal with planted errors,new,"10, long prompt",20,200,600,0.95,570,0,30,0,0,0,0
+Rehearsal with planted errors,new,"10, prose",20,200,600,0.95,570,0,30,0,0,0,0
+Rehearsal with planted errors,follow-up,10,20,100,300,0.9433333333333334,283,9,8,0,0,0,0
+Rehearsal with planted errors,follow-up,30,20,100,300,0.9033333333333333,271,9,20,0,0,0,0
+Rehearsal with planted errors,follow-up,100,20,100,300,0.8733333333333333,262,13,25,0,0,0,0
+Rehearsal with planted errors,follow-up,300,20,100,300,0.7933333333333333,238,27,35,0,0,0,0
+Rehearsal with planted errors,follow-up,1000,20,100,300,0.67,201,39,60,0,0,0,0
+Rehearsal with planted errors,follow-up,"100, no lookalikes",20,87,261,0.8812260536398467,230,13,18,0,0,0,0
+Rehearsal with planted errors,follow-up,"100, lookalikes",20,87,261,0.842911877394636,220,23,18,0,0,0,0
+Rehearsal with planted errors,follow-up,"10, long prompt",20,100,300,0.9533333333333334,286,6,8,0,0,0,0
+Rehearsal with planted errors,follow-up,"10, prose",20,100,300,0.9466666666666667,284,8,8,0,0,0,0
+Rehearsal with planted errors,follow-up,"10, history+ list+",20,93,279,0.953405017921147,266,7,6,0,0,0,0
+Rehearsal with planted errors,follow-up,"10, history+ list-",20,93,279,0.34408602150537637,96,176,7,0,0,0,0
+Rehearsal with planted errors,follow-up,"10, history- list+",20,93,279,0.6308243727598566,176,97,6,0,0,0,0
+Rehearsal with planted errors,follow-up,"10, history- list-",20,93,279,0.0,0,274,5,0,0,0,0

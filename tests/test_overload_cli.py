@@ -33,6 +33,7 @@ def data(monkeypatch, tmp_path):
             )
     person = dict(
         person=who,
+        history_version=jobs.HISTORY_VERSION,
         today="2027-01-01T10:00",
         questions=questions,
         workers=workers,
@@ -149,6 +150,14 @@ def test_offline_design_and_baseline_diagnostics(data, tmp_path):
     audit.offline(data, tmp_path, 1, True)
     with (tmp_path / "exclusions.csv").open() as f:
         assert [r["arm"] for r in csv.DictReader(f) if "not as long" in r["reason"]] == ["10, prose"]
+
+
+def test_frozen_history_from_before_delayed_dispatches_is_refused(data, tmp_path):
+    who = next(iter(data))
+    del data[who]["history_version"]
+    (tmp_path / "rehearsal/people" / f"{who}.json").write_text(json.dumps(data[who]))
+    with pytest.raises(ValueError, match="outdated"):
+        cli.cohort(tmp_path / "rehearsal", [who])
 
 
 def test_a_person_from_before_every_page_was_measured_is_refused(data, tmp_path):

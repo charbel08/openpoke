@@ -1,6 +1,6 @@
 import pytest
 
-from evals.overload import curve, models, padding, panels
+from evals.overload import curve, jobs, models, padding, panels, poke
 from evals.overload.models import HAIKU
 
 
@@ -90,6 +90,49 @@ def test_scores_come_from_the_saved_answers(data):
     assert curve.share(found["10"]) == 1 and curve.share(found["1000"]) == 0.5
     assert curve.share(found["1000"], "wrong worker") == 0.5
     assert curve.change(found["10"], found["1000"]) == (-0.5, None, None)
+
+
+def _scripted_response(body):
+    """A good short-list dispatch, a refusal, or an interrupted dispatch after a notification."""
+    text = "".join(block["text"] for block in body["messages"][0]["content"])
+    usage = dict(input_tokens=100, output_tokens=5)
+    if text.count("<agent name=") == 10:
+        name = "Worker number 0500" if "<new_user_message>\na\n" in text else "Fresh"
+        call = dict(
+            type="tool_use", id="1", name="send_message_to_agent", input=dict(agent_name=name, instructions="go")
+        )
+        return dict(stop_reason="tool_use", content=[call], usage=usage)
+    if "<new_user_message>\na\n" in text:
+        return dict(stop_reason="refusal", content=[], usage=usage)
+    if len(body["messages"]) == 1:
+        call = dict(type="tool_use", id="1", name="send_message_to_user", input=dict(message="On it."))
+        return dict(stop_reason="tool_use", content=[call], usage=usage)
+    partial = dict(type="tool_use", id="2", name="send_message_to_agent", input=dict(agent_name="Fresh"))
+    return dict(stop_reason="max_tokens", content=[partial], usage=usage)
+
+
+def _unexpected_retry(body):
+    raise AssertionError("A completed model response was retried")
+
+
+def test_model_stops_survive_resume_and_count_in_paired_scores(data, tmp_path):
+    tasks = curve.tasks(data, ["10", "1000"], 1, HAIKU)
+    log, ledger = tmp_path / "trials.jsonl", tmp_path / "ledger.jsonl"
+    args = (log, tasks, poke.route, HAIKU, ledger, 1, 1)
+    rows = jobs.run(*args, rehearse=_scripted_response)
+    for question, reason, calls in [("p-01", "refusal", 1), ("p-02", "max_tokens", 2)]:
+        row = rows[f"{question}/1000/1"]
+        assert row["stop_reason"] == reason and row["gave_to"] == []
+        assert row["used"]["calls"] == calls and row["used"]["cost"] > 0
+    before = ledger.read_bytes()
+    assert jobs.run(*args, rehearse=_unexpected_retry) == rows
+    assert len(jobs.read(log)) == 4 and ledger.read_bytes() == before
+
+    results, effects = curve.report(curve.table(data, jobs.answers(log, tasks)), data, tmp_path, "test")
+    long = {r["kind"]: r for r in results if r["arm"] == "1000"}
+    assert long["return"]["refusal"] == long["new"]["max_tokens"] == 1
+    assert all(r["accuracy"] == r["no_worker"] == 0 and r["trials"] == 1 for r in long.values())
+    assert len(effects) == 2 and all(e["change"] == -1 and e["pairs"] == 1 for e in effects)
 
 
 def test_the_range_comes_from_whole_people():

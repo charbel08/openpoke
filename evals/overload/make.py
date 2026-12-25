@@ -16,7 +16,7 @@ from pathlib import Path
 
 from evals.overload import curve, padding, panels, poke
 from evals.overload.models import HAIKU, OTHER, SONNET, ask, outgoing, question
-from evals.overload.jobs import fingerprint, openpoke
+from evals.overload.jobs import HISTORY_VERSION, fingerprint, openpoke
 from evals.overload.plan import HINTS, NEED, SETS, people, plan
 
 LONGEST = 1000  # workers on the longest list
@@ -299,7 +299,7 @@ class Builder:
                 written = self.text[who].get(t["id"])
                 if written and "beat" not in t:
                     # Without a list, so Poke always makes up a name
-                    given = {"text": written["text"], "moment": t["at"], "same_list": True}
+                    given = {"text": written["text"], "moment": t["at"], "same_list": True, "scored": False}
                     tasks.append({"key": f"{who}/{t['id']}", "input": given, "print": fingerprint(given, code, HAIKU)})
                 elif written:
                     at = datetime.fromisoformat(t["at"])
@@ -499,6 +499,7 @@ class Builder:
         }
         return {
             "person": who,
+            "history_version": HISTORY_VERSION,
             "about": people()[who]["about"],
             "today": self.today(who),
             "workers": roster,

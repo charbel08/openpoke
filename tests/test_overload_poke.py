@@ -24,8 +24,8 @@ def model(tmp_path, monkeypatch):
             for n, (name, values) in enumerate(calls)
         ]
         return {
-            "stop_reason": "tool_use",
-            "content": blocks or [{"type": "text", "text": "Summary."}],
+            "stop_reason": "tool_use" if blocks else "end_turn",
+            "content": blocks if body.get("tools") else [{"type": "text", "text": "Summary."}],
             "usage": {"input_tokens": 1, "output_tokens": 1},
         }
 
@@ -112,7 +112,7 @@ def test_work_handed_over_later_still_counts(model):
 
 
 def test_never_handing_over_is_an_answer(model):
-    model[1].append([say("Which one?")])
+    model[1].extend([[say("Which one?")], []])
     assert poke.route("chase it", MOMENT, "", ["A"])["gave_to"] == []
 
 
@@ -123,6 +123,16 @@ def test_a_failed_request_is_an_error(model, monkeypatch):
     monkeypatch.setattr(Line, "rehearse", staticmethod(broken))
     with pytest.raises(RuntimeError, match="no credit"):
         poke.route("chase it", MOMENT, "", ["A"])
+
+
+@pytest.mark.parametrize("reason", ["max_tokens", "refusal"])
+def test_stopped_naming_calls_are_still_build_errors(model, monkeypatch, reason):
+    def stopped(body):
+        return {"stop_reason": reason, "content": [], "usage": {"input_tokens": 1, "output_tokens": 1}}
+
+    monkeypatch.setattr(Line, "rehearse", stopped)
+    with pytest.raises(RuntimeError, match=reason):
+        poke.route("Name this task", MOMENT, scored=False)
 
 
 @pytest.mark.parametrize("error", [ChargeExceeded, OverBudget])
@@ -147,6 +157,8 @@ def test_one_failure_does_not_lose_a_chat(model, monkeypatch):
         calls.append(body)
         if len(calls) in (2, 3):
             raise RuntimeError("busy")
+        if len(body["messages"]) > 1:
+            return {"stop_reason": "end_turn", "content": [], "usage": {"input_tokens": 1, "output_tokens": 1}}
         return {
             "stop_reason": "tool_use",
             "usage": {"input_tokens": 1, "output_tokens": 1},
@@ -156,7 +168,7 @@ def test_one_failure_does_not_lose_a_chat(model, monkeypatch):
     monkeypatch.setattr(Line, "rehearse", staticmethod(shaky))
     turn = {"topic": "t1", "text": "Job", "report": "", "at": MOMENT, "back_at": MOMENT}
     chat = poke.play([turn])
-    assert chat["conversation"].count("<user_message") == 1 and len(calls) > 3
+    assert chat["conversation"].count("<user_message") == 1 and len(calls) == 4
 
 
 def test_a_played_chat_grows_a_list_and_gets_summaries(model):
@@ -167,7 +179,7 @@ def test_a_played_chat_grows_a_list_and_gets_summaries(model):
             return []  # OpenPoke asking for a summary
         turn = page(body).rpartition("</active_agents>")[2]
         if "<new_agent_message>" in turn:
-            return [say("Here it is.")]
+            return [say("Here it is.")] if len(body["messages"]) == 1 else []
         return [say("On it."), hand(turn.split("\n")[3])]
 
     script.append(answer)
@@ -194,7 +206,8 @@ def test_a_played_chat_grows_a_list_and_gets_summaries(model):
     assert len(summaries) == 1  # 160 entries: one summary of the first 100
     assert chat["conversation"].startswith("<conversation_summary>Summary.</conversation_summary>")
     assert "[SUCCESS] Job 39: Done 39." in chat["conversation"] and "Done 1." not in chat["conversation"]
-    assert '<agent name="Job 38" />\n</active_agents>' in page(seen[-2])
+    last_user = next(page(body) for body in reversed(seen) if body.get("tools") and "<new_user_message>" in page(body))
+    assert '<agent name="Job 38" />\n</active_agents>' in last_user
 
 
 def _turns(n):
@@ -205,25 +218,42 @@ def _turns(n):
     ]
 
 
-def test_a_task_passed_on_after_a_report_has_two_owners(model):
+@pytest.mark.parametrize(
+    "report",
+    [
+        [[hand("Second", "book it"), say("Booked.")]],
+        [[say("I'll get it booked.")], [hand("Second", "book it")]],
+    ],
+    ids=["same-response", "notify-then-dispatch"],
+)
+def test_a_task_passed_on_after_a_report_has_two_owners(model, report):
     """Poke can answer a worker's report by giving the next step to somebody else."""
     seen, script = model
-    script.extend([[hand("First")], [hand("Second", "book it"), say("Booked.")]])
+    script.extend([[hand("First")], *report])
     gave = poke.play(_turns(1))["gave"]
     assert [(g["topic"], g["at"][-5:], g["names"], g["instructions"]) for g in gave] == [
         ("t0", "08:00", ["First"], ["do it"]),
         ("t0", "08:02", ["Second"], ["book it"]),
     ]
-    assert len(seen) == 2
+    assert len(seen) == 1 + len(report)
+
+
+def test_a_report_can_end_after_notifying_the_user(model):
+    seen, script = model
+    script.extend([[hand("First")], [say("All done.")], []])
+    chat = poke.play(_turns(1))
+    assert len(seen) == 3 and seen[-1]["messages"][-1]["content"][0]["type"] == "tool_result"
+    assert [g["names"] for g in chat["gave"]] == [["First"]]
+    assert chat["conversation"].count("All done.") == 1
 
 
 def test_a_blank_name_never_reports_back(model):
     seen, script = model
-    script.extend([[hand(" ")], [hand(""), hand("Real")], [say("Done.")]])
+    script.extend([[hand(" ")], [hand(""), hand("Real")], [say("Done.")], []])
     chat = poke.play(_turns(2))
     assert [g["names"] for g in chat["gave"]] == [[" "], ["", "Real"]]
     assert (
-        len(seen) == 3 and chat["conversation"].count("[SUCCESS]") == chat["conversation"].count("[SUCCESS] Real:") == 1
+        len(seen) == 4 and chat["conversation"].count("[SUCCESS]") == chat["conversation"].count("[SUCCESS] Real:") == 1
     )
 
 
@@ -246,11 +276,14 @@ def test_a_chat_without_its_summary_is_not_saved(model, monkeypatch, error, brok
             if len(tried) <= broken:
                 raise error("no summary")
             content = [{"type": "text", "text": "Summary."}]
+        elif len(body["messages"]) > 1:
+            content = []
         else:
             late = "<new_agent_message>" in page(body).rpartition("</active_agents>")[2]
             calls = [say("Done.")] if late else [say("On it."), hand("Worker")]
             content = [{"type": "tool_use", "id": name, "name": name, "input": values} for name, values in calls]
-        return {"stop_reason": "end_turn", "content": content, "usage": {"input_tokens": 1, "output_tokens": 1}}
+        stop = "tool_use" if content and content[0]["type"] == "tool_use" else "end_turn"
+        return {"stop_reason": stop, "content": content, "usage": {"input_tokens": 1, "output_tokens": 1}}
 
     monkeypatch.setattr(Line, "rehearse", staticmethod(answer))
     row = jobs._work(poke.play, {"key": "ellen", "print": "x", "input": {"turns": _turns(29)}})

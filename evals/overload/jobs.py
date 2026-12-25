@@ -16,6 +16,7 @@ from typing import Callable, Optional
 from evals.overload import models
 
 SERVER = Path(__file__).parents[2] / "server"
+HISTORY_VERSION = 2  # follow report turns past notifications, even when the dispatch comes later
 FAILURES = 10  # give up after this many in a row
 
 
@@ -39,7 +40,7 @@ def openpoke() -> str:
 def _dry_run() -> str:
     from evals.overload import poke
 
-    return fingerprint(poke.dry_run())
+    return fingerprint(HISTORY_VERSION, poke.dry_run())
 
 
 def fingerprint(*parts) -> str:
