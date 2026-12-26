@@ -36,7 +36,7 @@ the longer list. Only the first handoff is judged. Workers are stand-ins, so no 
 | **A. Size** | 10, 30, 100, 300 or 1,000 workers listed | Does a longer list hurt? | Yes, for old tasks |
 | **B. Length** | 10 workers, plus filler as long as the full list | Is it just a long prompt? | About half of the drop |
 | **C. Memory** | The right worker on the list or not, and its task in the chat or not | Does Poke use the list or the chat? | Both, but the list alone gets worse at 1,000 |
-| **D. Chronological memory** | Earlier tasks outside the recent chat | Does the summary help Poke find the worker? | Removing evidence hurt more in the short chat |
+| **D. Chronological memory** | Earlier tasks outside the recent chat | Does the summary help Poke find the worker? | Yes in the short chat, barely in the long one |
 
 ### A and B: a longer list
 

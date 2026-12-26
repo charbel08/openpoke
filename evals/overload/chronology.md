@@ -78,6 +78,10 @@ Only 6 of 28 candidate tasks with scripted draft approvals qualified for scoring
 The backlog and the exclusion of incomplete exchanges limit what this replay can tell us about ordinary use.
 The difference between the short and long chats cannot be attributed to the number of summary rewrites alone.
 
+The drop with a longer list is not limited to questions about drafts. With the normal chat, the 24 about tasks without a draft
+fall from 86% with 10 workers to 60% with 1,000, and the 21 about a draft from 83% to 68%. In the 10 short chats, 275 of 277
+draft approvals reached a worker.
+
 ## Which tasks are asked about
 
 - Tasks are drawn before any answer exists, and **never by what the summary kept**.

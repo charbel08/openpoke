@@ -1,7 +1,7 @@
 """Turn a person's plan into a frozen test: written messages, workers named by Poke, a conversation and checked answers.
 
-Each step is saved, so a stopped run continues and nothing is paid for twice. The writers never see a worker's name, so
-no wording can lean on one.
+Each finished job is saved, so a stopped run continues from there. A job that was cut off may be paid for again. The writers
+never see a worker's name, so no wording can lean on one.
 """
 
 from __future__ import annotations
