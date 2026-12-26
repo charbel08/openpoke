@@ -1,3 +1,4 @@
+import asyncio
 import multiprocessing
 
 import httpx
@@ -5,7 +6,8 @@ import pytest
 
 from evals.overload import jobs, poke
 from evals.overload.models import HAIKU, ChargeExceeded, Ledger, Line, OverBudget
-from server.services.execution import get_agent_roster
+from server.config import get_settings
+from server.services.execution import get_agent_roster, get_execution_agent_logs, matter_cards
 
 MOMENT = "2027-09-21T13:18"
 
@@ -292,3 +294,20 @@ def test_a_chat_without_its_summary_is_not_saved(model, monkeypatch, error, brok
     else:
         assert row["error"] == f"{error.__name__}: no summary" and "conversation" not in row
     assert len(tried) == asked
+
+
+def test_a_finished_card_is_accepted_through_the_benchmarks_connection(model, monkeypatch):
+    """OpenPoke only saves a card if the model says it finished, so the translated answer has to say so."""
+    card = "Matter: Delivery of a bookcase\nPeople: Vista Home\nStatus: Asked for a date\nAlso: shelves, parcel"
+    answer = {
+        "stop_reason": "end_turn",
+        "content": [{"type": "text", "text": card}],
+        "usage": {"input_tokens": 1, "output_tokens": 1},
+    }
+    monkeypatch.setattr(Line, "rehearse", staticmethod(lambda body: answer))
+    monkeypatch.setattr(get_settings(), "matter_cards", 1)
+    with poke._world(["Vista"], summaries=False):
+        logs = get_execution_agent_logs()
+        logs.record_request("Vista", "Ask when the bookcase arrives")
+        asyncio.run(matter_cards.update_matter_card("Vista"))
+        assert [text for tag, _, text in logs.iter_entries("Vista") if tag == "matter_card"] == [f"1\n{card}"]

@@ -189,7 +189,9 @@ handling changes above. At 1,000 workers, here is how often Poke routed an old t
 
 The model answered separately in each run. In D's long chat the 124 attempts where suggestions never appeared went
 from 112 to 123 correct. The other 11 went from 3 to 1. That explains the nine extra correct answers overall without
-showing that suggestions caused the gain. The last column describes a subset selected by Poke's own initial choice.
+showing that suggestions caused the gain. In D's short chat, nearly all of the gain did come after a suggestion. The 21
+attempts with suggestions went from 0 to 10 correct, and the other 429 from 415 to 416. The last column describes a subset
+selected by Poke's own initial choice.
 
 - **In A, the check showed the right worker in 32 of 48 attempts.** Poke chose that worker alone in 9 of those 32.
   Across all 48, Poke created a new worker 38 times. The score counts 36 as duplicates and two as “right plus extra”
