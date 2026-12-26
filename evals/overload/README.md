@@ -7,6 +7,11 @@ Haiku 5.5, and OpenPoke's own code is unchanged.
 **Yes.** With 10 made-up people, messages about old tasks reached the right worker 78% of the time with 10 workers listed, and
 44% with 1,000. That is 35 points worse (95% interval 28 to 42), and all 10 people got worse.
 
+**Scope of that result.** In A and B the original old tasks were handled in isolated calls. The shared chat contains
+only the last 60 tasks. None of the 150 old tasks ever reached that chat's summarizer. This measures routing with
+the original exchange missing. [Experiment D](chronology.md) tests returns after continuous replay and repeated
+summarization. There are no paid D results yet.
+
 ## Results
 
 How often the first handoff was right. Each person has 30 questions, and each was asked three times at every size.
@@ -25,7 +30,7 @@ How often the first handoff was right. Each person has 30 questions, and each wa
 - **Poke mostly makes duplicates.** Of the 450 tries at 1,000 workers, 197 were right, 163 made a new worker for an old task, 63
   went to a wrong worker and 5 went to the right worker plus another. In the other 22, Poke asked which task was meant, which
   also counts as wrong.
-- **It breaks when the message doesn't share words with the worker's name.** For 47 of the 150 old tasks, matching words against
+- **A weak name match predicts a larger drop.** For 47 of the 150 old tasks, matching words against
   all 1,000 names finds the right worker. There, Poke goes from 99% to 84%. For the other 103, it goes from 69% to 26%.
 - **About half of the drop is the length of the prompt.** Ten workers plus filler as long as the full list get 59% to 61%.
 - **Follow-ups hold up only because the recent chat still shows them.** Take the task out of the chat, and they fall from 96% to
@@ -56,13 +61,14 @@ The right worker is always on the list, and the message and conversation stay th
 - **Only the first handoff is judged.** Workers don't carry anything out, so no email is sent.
 - **Refusals and cut-off answers count as wrong.** There were none.
 
-## The three experiments
+## The four experiments
 
 | | What changes | What it answers | Result |
 |---|---|---|---|
 | **A. Size** | 10, 30, 100, 300 or 1,000 workers listed | Does a longer list hurt? | Yes, 78% to 44% |
 | **B. Length** | 10 workers, plus filler as long as the full list | Is it just a long prompt? | About half, 78% to 60% |
 | **C. Memory** | The right worker on the list or not, and its task in the chat or not, at 10 and 1,000 workers | Does Poke use the list or the chat? | Both, but the list alone gets worse at 1,000 |
+| **[D. Chronological memory](chronology.md)** | Five list sizes after replay of all 1,250 tasks, with native history and four controls | Does overload persist after natural summarization? | Rehearsal only |
 
 - **A:** longer lists contain the shorter ones, oldest worker first, as OpenPoke shows them.
 - **B:** filler is one repeated word (61%), or short sentences (59%). Every page is within 1% of the full list's length.
@@ -90,7 +96,7 @@ The right worker is always on the list, and the message and conversation stay th
 - **Poke guesses instead of asking.** With neither source it handed the work over in 250 of 252 tries. A new worker is fair there,
   but a wrong one isn't: that happened in 6 of 126 tries with 10 workers listed, and in 42 of 126 with 1,000.
 
-## How the test is made
+## How A–C are made
 
 1. **Plan.** Each person gets 1,250 tasks over 21 months. Every date and right answer is fixed before anything is written.
 2. **Write.** Haiku and Sonnet 5.6 write the messages from the plan, without seeing any worker's name.
@@ -141,10 +147,12 @@ the test. The last 10 stay unused until a fix is finished, to try it on people n
 - The pilot's two people were made slightly differently. Some of their workers booked things before the person had approved a draft,
   so Poke apologized in 5 of 48 recent reports. In the test, only tasks that contact nobody are done straight away, and every draft
   has an email address. None of the 235 recent reports led to an apology.
-- The conversation covers the last 60 tasks, not all 21 months.
+- A–C use the last 60 tasks as conversation history. D uses its own continuous 21-month replay.
 - No person has reviewed the questions yet, only the two checkers. `review` exports them for that.
 
-## Run it
+## Run A–C
+
+These commands keep their original scope. [Run D separately](chronology.md#run-a-free-rehearsal) with `--experiment D`.
 
 Free. The second line rebuilds the results from the saved answers, and the last three try every step with a stand-in:
 

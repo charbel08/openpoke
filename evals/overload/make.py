@@ -202,15 +202,76 @@ def addressed(report: str) -> str:
 
 
 class Builder:
-    def __init__(self, ids: list[str], paid: partial, folder: Path, ready: Path):
+    def __init__(self, ids: list[str], paid: partial, folder: Path, ready: Path, *, pin_writes: bool = False):
         self.plans = {i: plan(i) for i in ids}
         self.paid, self.folder, self.ready = paid, folder, ready  # paid is jobs.run with the ledger and the cap
+        self.pin_writes = pin_writes
         self.text: dict[str, dict[str, dict]] = {i: {} for i in ids}  # topic or question id -> what was written
         self.checked: dict[str, dict[str, dict]] = defaultdict(dict)  # question -> model -> answer
         self.asked: dict[str, list[dict]] = {i: [] for i in ids}  # the questions that were needed so far
         self.filler: dict[str, dict[str, dict]] = defaultdict(dict)  # how much filler each page needs
 
-    def _rounds(self, step: str, model: str, wanted: dict[str, list[dict]], system, size: int, bad) -> None:
+    def _rounds(self, step: str, model: str, wanted: dict[str, list[dict]], system, size: int, bad, retry=None) -> None:
+        """D freezes the accepted texts before replay or checking, including those from fallback calls.
+
+        The individual job log can only cache successes. On its own it would retry an earlier failed call,
+        potentially replacing a valid fallback and invalidating an entire paid conversation.
+        """
+        passes = [(system, size)] + ([retry] if retry else [])
+        pending, pins, retries = dict(wanted), {}, {}
+        if self.pin_writes:
+            shape = step if step in SHAPES else "later"
+            for who, items in wanted.items():
+                if not items:
+                    continue
+                requests = [(n, outgoing(_request(model, prompt(who), items, shape))) for prompt, n in passes]
+                stamp = fingerprint(step, who, ROUNDS, requests, self.text[who])
+                path = self.folder / "pins" / f"{step}-{stamp}.json"
+                if not path.exists():
+                    pins[who] = path, stamp
+                    path = path.with_suffix(".partial")
+                    if not path.exists():
+                        continue
+                saved = json.loads(path.read_text(encoding="utf-8"))
+                accepted = saved["items"]
+                if who in pins:
+                    retries[who] = saved["retry"]
+                    stamp = fingerprint(stamp, retries[who])
+                if saved["print"] != fingerprint(stamp, accepted) or set(accepted) != {item["id"] for item in items}:
+                    raise ValueError(f"Invalid frozen writer batch: {path}")
+                used = {t["text"].casefold() for t in self.text[who].values()}
+                for key, item in accepted.items():
+                    if item is None and (shape == "later" or who in retries):
+                        continue
+                    if not item or item["id"] != key or item["text"].casefold() in used or bad(who, item):
+                        raise ValueError(f"Invalid frozen writer item {key}: {path}")
+                    used.add(item["text"].casefold())
+                self.text[who].update({k: v for k, v in accepted.items() if v is not None})
+                if who not in retries:
+                    del pending[who]
+
+        for prompt, n in passes:
+
+            def instruction(who, prompt=prompt):
+                # A rejected, but well-formed answer remains cached. Give only the gaps a fresh request on resume.
+                suffix = f"\nRetry {retries[who]}: rewrite the missing exchanges in full." if who in retries else ""
+                return prompt(who) + suffix
+
+            self._generate(step, model, pending, instruction, n, bad)
+        for who, (path, stamp) in pins.items():
+            accepted = {item["id"]: self.text[who].get(item["id"]) for item in wanted[who]}
+            record = dict(items=accepted)
+            if step in ("first", "live") and None in accepted.values():
+                path = path.with_suffix(".partial")
+                record["retry"] = retries.get(who, 0) + 1
+                stamp = fingerprint(stamp, record["retry"])
+            record["print"] = fingerprint(stamp, accepted)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            staged = path.with_suffix(".tmp")
+            staged.write_text(json.dumps(record), encoding="utf-8")
+            staged.replace(path)
+
+    def _generate(self, step: str, model: str, wanted: dict[str, list[dict]], system, size: int, bad) -> None:
         """Ask for every item, check it, and ask again for the ones that fail."""
         for turn in range(1, ROUNDS + 1):
             tasks = []
@@ -236,7 +297,7 @@ class Builder:
         lost = sum(item["id"] not in self.text[who] for who, items in wanted.items() for item in items)
         print(f"  {step}: {lost} still fail a check after {ROUNDS} rounds and are left out")
 
-    def write(self) -> None:
+    def write(self, *, complete: bool = False) -> None:
         """The first text about every topic."""
         topics = {i: {t["id"]: t for t in p["topics"]} for i, p in self.plans.items()}
 
@@ -253,7 +314,12 @@ class Builder:
             return bad_first(who, item) or unfinished(item, topics[who][item["id"]]["beat"])
 
         self._rounds("first", HAIKU, early, lambda who: _voice(FIRST, people()[who]), 40, bad_first)
-        self._rounds("live", SONNET, late, lambda who: _voice(LIVE, people()[who]), 15, bad_live)
+        extra = None
+        if complete:
+            # A continuous replay cannot skip a missing episode. Retry only the gaps, in smaller batches.
+            retry = LIVE + "\nCheck each name and include the complete email for every draft, even when waiting."
+            extra = (lambda who: _voice(retry, people()[who]), 4)
+        self._rounds("live", SONNET, late, lambda who: _voice(LIVE, people()[who]), 15, bad_live, retry=extra)
 
     def ask(self) -> None:
         """Write and check the questions. Whoever is still short gets the next set, for only the kinds that are missing."""
@@ -346,7 +412,9 @@ class Builder:
                                     "back_at": when[1],
                                 }
                             )
-            chats.append({"key": who, "input": {"turns": turns}, "print": fingerprint(turns, code, HAIKU, SUMMARY_TOKENS)})
+            chats.append(
+                {"key": who, "input": {"turns": turns}, "print": fingerprint(turns, code, HAIKU, SUMMARY_TOKENS)}
+            )
         self.named = self.paid(self.folder / "names.jsonl", tasks, poke.route, HAIKU)
         self.chats = self._all("chats", chats, poke.play, HAIKU)
 
@@ -362,7 +430,7 @@ class Builder:
             )
         return rows
 
-    def check(self, number: int, new: dict[str, list[dict]]) -> None:
+    def check(self, number: int, new: dict[str, list[dict]], *, extra_instructions: str = "") -> None:
         """Two checkers from different companies say where each question belongs. They never see the plan."""
         tasks: dict[str, list[dict]] = {SONNET: [], OTHER: []}
         questions = {}
@@ -383,7 +451,7 @@ class Builder:
                 )
                 for i in last
             )
-            system = CHECK.format(today=self.today(who), history=history, ending=ending)
+            system = CHECK.format(today=self.today(who), history=history, ending=ending) + extra_instructions
             items = []
             for q in asks:
                 if q["id"] in self.text[who]:

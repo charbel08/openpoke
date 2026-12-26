@@ -51,10 +51,18 @@ def parser() -> argparse.ArgumentParser:
         if name in ("run", "score"):
             design = one.add_mutually_exclusive_group()
             design.add_argument("--arms", nargs="+", choices=curve.ARMS)
-            design.add_argument("--experiment", nargs="+", choices=EXPERIMENTS, help="one or more, all by default")
+            design.add_argument(
+                "--experiment",
+                nargs="+",
+                choices=(*EXPERIMENTS, "D"),
+                help="A–C by default. Run D separately on its own chronological cohort",
+            )
+        if name in ("make", "offline", "review"):
+            one.add_argument("--experiment", nargs=1, choices=("D",), help="use D's separate chronological cohort")
         if name in ("run", "score", "offline"):
             one.add_argument("--tries", type=int, default=panels.TRIES)
         if name == "review":
+            one.add_argument("--size", type=int, choices=panels.SIZES, default=10, help="D native roster size")
             one.add_argument("--answers", nargs="+", type=Path, help="one JSONL file per independent reviewer")
     return cli
 
@@ -122,6 +130,11 @@ def execute(args):
         raise ValueError(f"Choose 1 to {panels.TRIES} tries")
     ids = sorted({i for name in args.people for i in plan.group(name)})
     home = HERE / "rehearsal" if args.rehearse else HERE
+    chronological = "D" in (getattr(args, "experiment", None) or [])
+    if not chronological and getattr(args, "size", 10) != 10:
+        raise ValueError("Only D supports review at other list sizes")
+    if chronological and (args.experiment != ["D"] or getattr(args, "tries", 3) != 3):
+        raise ValueError("Run experiment D separately with all three position-balanced tries")
     paid = None
     if args.command in ("make", "run"):
         from evals.overload import make, rehearse
@@ -147,8 +160,12 @@ def execute(args):
             at_once=args.at_once,
             rehearse=rehearse.answer if args.rehearse else None,
         )
-        if args.command == "make":
+        if args.command == "make" and not chronological:
             return make.build(ids, paid, home / "build", home / "people")
+    if chronological:
+        from evals.overload import chronicle
+
+        return chronicle.execute(args, ids, home / "chronology", paid)
     data = cohort(home, ids)
     if args.command in ("offline", "review"):
         from evals.overload import audit

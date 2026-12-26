@@ -197,7 +197,12 @@ def offline(data, folder, tries, rehearsal):
     curve.write_table(folder / "exclusions.csv", excluded)
     curve.write_table(folder / "baselines.csv", baselines)
     simple = [
-        dict(source=source, arm=arm, trials=len(ruled[arm]), **{k: fmean(r[k] for r in ruled[arm]) for k in ruled[arm][0]})
+        dict(
+            source=source,
+            arm=arm,
+            trials=len(ruled[arm]),
+            **{k: fmean(r[k] for r in ruled[arm]) for k in ruled[arm][0]},
+        )
         for arm in panels.ARMS
         if arm in ruled
     ]
@@ -213,14 +218,14 @@ def offline(data, folder, tries, rehearsal):
     print(folder)
 
 
-def review(data, folder: Path, answers=None):
+def review(data, folder: Path, answers=None, *, view=None):
     """Always regenerate prompts from the frozen fixtures. Do not use reviewer decisions to select cases."""
     from .poke import prompt
 
     blinded, keys = [], {}
     for person in data.values():
         for q in person["questions"]:
-            given = panels.panel(person, q, "10", 1)
+            given = view(q) if view else panels.panel(person, q, "10", 1)
             page = prompt(**given)
             ident = jobs.fingerprint(page)
             if ident in keys:

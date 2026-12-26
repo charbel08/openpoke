@@ -1,5 +1,6 @@
 # Local build logs, prompt reviews, reports and spending records.
 /build/
+/chronology/
 /rehearsal/
 /reports/
 /spending.*
