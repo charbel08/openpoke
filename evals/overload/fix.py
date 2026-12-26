@@ -10,6 +10,7 @@ import json
 from collections import defaultdict
 from itertools import groupby
 from pathlib import Path
+from statistics import fmean
 
 from evals.overload import chronology, curve, memory, panels, plan, poke, short
 
@@ -89,9 +90,13 @@ def shorten(workers: list[str], log: list[tuple], pages: list[tuple[dict, str]])
                 given.update(names=poke.listed(body), body=body, same_list=False)
 
 
+def _order(key: tuple[str, str]) -> tuple[int, int]:
+    return curve.KINDS.index(key[0]), list(panels.LISTS).index(key[1])
+
+
 def on_the_list(owners: dict[str, tuple[str, str]], tasks: list[dict], folder: Path) -> None:
     """How often a short list has the right worker. This needs no answers, and Poke can hardly do better than this."""
-    counts = defaultdict(lambda: [0, 0])
+    counts, shares = defaultdict(lambda: [0, 0]), defaultdict(lambda: defaultdict(list))
     for task in tasks:
         question, arm, _ = task["key"].split("/")
         name, _, size = arm.partition("-")  # D says "LRU-300", and A–C say "300, LRU"
@@ -102,11 +107,11 @@ def on_the_list(owners: dict[str, tuple[str, str]], tasks: list[dict], folder: P
             pool_size = task.get("pool_size", int(size))
             counts[kind, name, pool_size][0] += owner in task["input"]["names"]
             counts[kind, name, pool_size][1] += 1
+            shares[kind, name][int(size)].append(owner in task["input"]["names"])
     rows = [dict(kind=k, list=name, workers=size, listed=n, trials=of) for (k, name, size), (n, of) in counts.items()]
-    rows.sort(key=lambda row: (curve.KINDS.index(row["kind"]), list(panels.LISTS).index(row["list"]), row["workers"]))
+    rows.sort(key=lambda row: (_order((row["kind"], row["list"])), row["workers"]))
     curve.write_table(folder / "lists.csv", rows)
-    shares = defaultdict(dict)
-    for row in rows:
-        shares[row["kind"], row["list"]][row["workers"]] = row["listed"] / row["trials"]
     print("How often the right worker is on the short list, by number of workers")
-    curve.print_shares(shares)
+    shown = {key: {size: fmean(hits) for size, hits in shares[key].items()} for key in sorted(shares, key=_order)}
+    curve.print_shares({key: row for key, row in shown.items() if key[0] != "draft"})
+    curve.print_shares({key: row for key, row in shown.items() if key[0] == "draft"}, all_drafts=True)

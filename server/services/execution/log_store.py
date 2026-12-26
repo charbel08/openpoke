@@ -100,6 +100,29 @@ class ExecutionAgentLogStore:
         except (OSError, ValueError):
             return {}
 
+    def _claim(self, agent_name: str) -> Path:
+        """Get an agent's log file. Copy its old log in first, if the full roster has only one possible owner for it."""
+        path, old = self._log_path(agent_name), self._base_dir / f"{_slugify(agent_name)}.log"
+        try:
+            if old.is_file() and self._log_owners().get(_file_key(old.stem)) == agent_name:
+                before = old.read_text(encoding="utf-8")
+                if before and not before.endswith("\n"):
+                    before += "\n"
+                own = path.read_text(encoding="utf-8") if path.is_file() else ""
+                if not own.startswith(before):
+                    draft = path.with_suffix(".tmp")
+                    draft.write_text(before + own, encoding="utf-8")
+                    draft.replace(path)
+        except Exception as exc:
+            logger.error(f"Failed to copy an old log: {exc}")
+        return path
+
+    def claim_old_logs(self) -> None:
+        """Give each old log to its agent, before a new agent with a similar name can make the owner unclear."""
+        for agent_name in set(self._log_owners().values()) - {None}:
+            with self._lock_for(agent_name):
+                self._claim(agent_name)
+
     def _append(self, agent_name: str, tag: str, payload: str) -> None:
         """Append an entry with the given tag."""
         encoded = _encode_payload(str(payload))
@@ -108,7 +131,7 @@ class ExecutionAgentLogStore:
 
         with self._lock_for(agent_name):
             try:
-                with self._log_path(agent_name).open("a", encoding="utf-8") as handle:
+                with self._claim(agent_name).open("a", encoding="utf-8") as handle:
                     handle.write(entry)
             except Exception as exc:
                 logger.error(f"Failed to append to log: {exc}")
@@ -161,21 +184,14 @@ class ExecutionAgentLogStore:
 
     def iter_entries(self, agent_name: str) -> Iterator[Tuple[str, str, str]]:
         """Iterate over all log entries for an agent."""
-        legacy = self._base_dir / f"{_slugify(agent_name)}.log"
-        lines = []
         with self._lock_for(agent_name):
-            for path in (legacy, self._log_path(agent_name)):
-                try:
-                    # Never append to or guess the owner of a legacy file.
-                    if path == legacy and (
-                        not path.is_file() or self._log_owners().get(_file_key(path.stem)) != agent_name
-                    ):
-                        continue
-                    lines.extend(path.read_text(encoding="utf-8").splitlines())
-                except FileNotFoundError:
-                    continue
-                except Exception as exc:
-                    logger.error(f"Failed to read log: {exc}")
+            try:
+                lines = self._claim(agent_name).read_text(encoding="utf-8").splitlines()
+            except FileNotFoundError:
+                lines = []
+            except Exception as exc:
+                logger.error(f"Failed to read log: {exc}")
+                lines = []
 
         for line in lines:
             parsed = self._parse_line(line)

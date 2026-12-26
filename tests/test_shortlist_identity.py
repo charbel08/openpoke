@@ -1,5 +1,9 @@
 """A worker's exact roster name identifies its history, even when another name has the same slug."""
 
+import asyncio
+import importlib
+from unittest.mock import AsyncMock
+
 import pytest
 
 from evals.overload import poke
@@ -34,7 +38,7 @@ def test_exact_names_have_separate_cards_search_and_transcripts(names):
         assert logs.list_agents() == []
 
 
-def test_legacy_history_precedes_new_entries_only_while_its_owner_is_unambiguous():
+def test_legacy_history_precedes_new_entries_and_stays_with_its_owner():
     first, second = REFUNDS
     with poke.workers([first], [("2027-01-02T09:00", first, "result", "Printed label")]):
         logs = get_execution_agent_logs()
@@ -48,12 +52,35 @@ def test_legacy_history_precedes_new_entries_only_while_its_owner_is_unambiguous
 
         get_agent_roster().add_agent(second)
         logs.record_request(second, "Repair the umbrella")
-        assert [text for _, _, text in logs.load_recent(first)] == ["Printed label"]
+        assert [text for _, _, text in logs.load_recent(first)] == ["Return the coat", "Printed label"]
         assert [text for _, _, text in logs.load_recent(second)] == ["Repair the umbrella"]
         assert logs.list_agents() == sorted(REFUNDS)
         assert legacy.read_text() == original
         logs.clear_all()
         assert not list(logs._base_dir.glob("*.log"))
+
+
+def test_the_server_settles_old_logs_when_it_starts(monkeypatch):
+    """Otherwise a new worker with a similar name would cost an old one its memory. Starting twice changes nothing."""
+    first, second = REFUNDS
+    app, started = importlib.import_module("server.app"), AsyncMock()
+    monkeypatch.setattr(app, "get_trigger_scheduler", lambda: started)
+    monkeypatch.setattr(app, "get_important_email_watcher", lambda: started)
+    with poke.workers([first, "Lamp"], []):
+        logs = get_execution_agent_logs()
+        old = {name: logs._base_dir / f"{name}.log" for name in ("fenwick-barlow-refund", "lamp", "nobody")}
+        for name, path in old.items():
+            path.write_text(f'<agent_request timestamp="2027-01-01 09:00:00">Old {name}</agent_request>')  # cut short
+        asyncio.run(app._start_trigger_scheduler())
+        asyncio.run(app._start_trigger_scheduler())
+        get_agent_roster().add_agent(second)
+        logs.record_request(second, "Repair the umbrella")
+        logs.record_request(first, "Chase it")
+        assert [text for _, _, text in logs.load_recent(first)] == ["Old fenwick-barlow-refund", "Chase it"]
+        assert [text for _, _, text in logs.load_recent(second)] == ["Repair the umbrella"]
+        assert [text for _, _, text in logs.load_recent("Lamp")] == ["Old lamp"]
+        assert all(path.read_text().startswith("<agent_request") for path in old.values())
+        assert not list(logs._base_dir.glob("*.tmp")) and started.start.await_count == 4
 
 
 @pytest.mark.parametrize(

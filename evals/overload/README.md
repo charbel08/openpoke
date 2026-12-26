@@ -118,8 +118,8 @@ reports, 1,168 can be attributed. Two replies went to multiple workers and the f
 results are omitted. Seven scripted replies had no handoff and never produced a report.
 
 To switch the fix on in OpenPoke itself, set `OPENPOKE_RECENT_AGENTS_LIMIT=10` and `OPENPOKE_MATCHING_AGENTS_LIMIT=10` in
-`.env`. New log filenames distinguish exact worker names, including case and punctuation. Old files stay in place.
-OpenPoke reads an old file only while the full roster identifies one owner for it.
+`.env`. New log filenames distinguish exact worker names, including case and punctuation. When it starts, OpenPoke copies
+each old file into its worker's new one, if only one worker can own it. Old files stay in place.
 
 ## How A–C are made
 
