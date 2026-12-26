@@ -188,6 +188,19 @@ class ExecutionAgentLogStore:
             self._pending = {}
         self._initialized_dir = self._base_dir
 
+    def _pending_owners(self) -> dict[str, int]:
+        """Another server may have completed migration or cleared a log we still have pending."""
+        if not self._pending:
+            return {}
+        state = self._base_dir / _PENDING
+        try:
+            saved = json.loads(state.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return self._pending  # A read-only startup couldn't write a snapshot.
+        if not isinstance(saved, dict):
+            return {}
+        return {name: size for name, size in self._pending.items() if saved.get(name) == size}
+
     def _migrate(self) -> dict[str, int]:
         state = self._base_dir / _PENDING
         if state.exists():
@@ -234,7 +247,7 @@ class ExecutionAgentLogStore:
         except Exception as exc:
             logger.error(f"Failed to append to log: {exc}")
 
-    def _parse_line(self, line: str) -> Optional[Tuple[str, str, str]]:
+    def _parse_line(self, line: str) -> Tuple[str, str, str] | None:
         """Parse a single log line."""
         stripped = line.strip()
         if not (stripped.startswith("<") and "</" in stripped):
@@ -287,9 +300,14 @@ class ExecutionAgentLogStore:
             try:
                 if self._initialized_dir != self._base_dir:
                     self.claim_old_logs()  # Standalone stores don't get the server startup hook.
-                text = _read_if_present(self._log_path(agent_name))
                 if agent_name in self._pending:
-                    text = self._with_legacy(agent_name, self._pending[agent_name], text)
+                    with _directory_lock(self._base_dir, fcntl.LOCK_SH):
+                        text = _read_if_present(self._log_path(agent_name))
+                        size = self._pending_owners().get(agent_name)
+                        if size is not None:
+                            text = self._with_legacy(agent_name, size, text)
+                else:
+                    text = _read_if_present(self._log_path(agent_name))
             except Exception as exc:
                 logger.error(f"Failed to read log: {exc}")
 
@@ -325,7 +343,7 @@ class ExecutionAgentLogStore:
                 for path in self._base_dir.glob("*.log")
                 if "." in path.stem
             }
-            names.update(name for name in self._pending if _legacy_path(self._base_dir, name).is_file())
+            names.update(name for name in self._pending_owners() if _legacy_path(self._base_dir, name).is_file())
             return sorted(names - {None})
         except Exception as exc:
             logger.error(f"Failed to list agents: {exc}")
@@ -335,18 +353,27 @@ class ExecutionAgentLogStore:
         """Clear all execution agent logs. If one can't be deleted, clear the others before raising its error."""
         self._ensure_directory()
         failed = None
+        legacy_remains = False
         with _directory_lock(self._base_dir, fcntl.LOCK_EX):
             drafts = [
                 draft
                 for draft in self._base_dir.glob("*.tmp")
                 if re.search(r"\.[0-9a-f]{64}$", draft.stem) or draft.stem == Path(_PENDING).stem
             ]
-            for path in [*self._base_dir.glob("*.log"), *drafts, self._base_dir / _PENDING]:
+            for path in [*self._base_dir.glob("*.log"), *drafts]:
                 try:
                     path.unlink(missing_ok=True)
                 except OSError as exc:
                     failed = exc
+                    if path.suffix == ".log" and "." not in path.stem:
+                        legacy_remains = True
             self._pending.clear()
+            state = self._base_dir / _PENDING
+            if legacy_remains:
+                # Mark migration complete before another process can read the still-current roster.
+                _atomic_write(state, "{}")
+            else:
+                state.unlink(missing_ok=True)
         if failed:
             raise failed
         logger.info("Cleared all execution agent logs")

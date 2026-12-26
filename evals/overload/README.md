@@ -17,7 +17,7 @@ time, down from 78%. With the fix, it gets **85%** right at 1,000 workers.
 
 | The list | What Poke sees |
 |---|---|
-| **Every name** | The name of every worker. This is OpenPoke today. |
+| **Every name** | The name of every worker in the pool. This is the default display. |
 | **LRU** | Up to 10 workers, most recently used first. This is a simple baseline. |
 | **LRU+BM25** | Those workers plus up to 10 matches by name and past requests, counting each worker once. **This is the fix.** |
 
@@ -26,8 +26,8 @@ first request and latest result when available.
 
 ## Results
 
-The tables show how often Poke gave the message to the right worker and nobody else. Higher is better. "Workers" is how many
-there are to choose from, before a short list leaves any out.
+The tables show how often Poke gave the message to the right worker and nobody else. Higher is better. “Workers” counts
+the pool before shortlisting. The full registry stays fixed, and Poke can still reach a hidden worker by exact name.
 
 ### A. Does Poke get worse as workers pile up?
 
@@ -47,7 +47,7 @@ is 71% today, 49% with LRU and **90%** with the fix.
 
 ### B. Is it only because the prompt gets longer?
 
-**No. Filler of the same length causes about half the drop.** Here Poke sees 10 names plus filler, so its
+**Filler reproduces about half the drop.** Here Poke sees 10 names plus filler, so its
 prompt is as long as with 1,000 names (within 1%). These scores cover old tasks for 10 people.
 
 | What Poke sees | Right worker |
@@ -158,20 +158,41 @@ short lists in [example/fix](example/fix).
 ## Switch the fix on
 
 It is off by default. Set `OPENPOKE_RECENT_AGENTS_LIMIT=10` and `OPENPOKE_MATCHING_AGENTS_LIMIT=10` in `.env`. With only the
-first, you get LRU.
+first, you get LRU. With only the second, BM25 shows up to 10 matches and can show fewer, even zero.
 
 - A worker that is both recent and a good match is shown once. If two match equally well, the newer one wins.
 - Poke is told how many workers are hidden, and can still reach any of them by exact name.
 
 ### Check before creating a worker (experimental)
 
-Set `OPENPOKE_SIMILAR_AGENTS_LIMIT=5` as well. When Poke wants a new worker, OpenPoke first shows it up to 5 existing ones that
-best match the user's message and the new name. Poke then picks one, or repeats its call to create the new one. It is asked at
-most once per turn.
+Set `OPENPOKE_SIMILAR_AGENTS_LIMIT=5` as well. When Poke proposes a new worker, OpenPoke can show up to five existing
+workers that match the message and proposed name. Poke can choose an existing worker or confirm a new one. This check
+doesn't fire when Poke picks the wrong existing worker.
 
-**This hasn't been run on the 10 test people.** On the pilot's two people, with 1,000 workers, old tasks went from 73 to 77 right
-out of 90. Three of those four come from the check itself. New tasks stayed at 60 of 60, and each message cost about 39% more.
-It can't help when Poke picks the wrong existing worker.
+Parallel proposals use the same roster and history from before any handoff in that batch. Poke gets one round of
+suggestions per turn. If a choice is left unresolved, the chat shows a clarification or a failure notice. When scoring,
+a refusal or token limit after a handoff leaves that handoff in the score. With no handoff, the stop counts as a miss.
+
+**The original pilot doesn't establish a gain from the check.** Ellen and Dwayne each had 1,000 workers. The pilot
+asked 30 old-task questions three times each. These are the [saved attempts](results/haiku.jsonl) paired by question
+and try, grouped by whether the check fired when enabled.
+
+| Old-task attempts | LRU+BM25 | With check |
+|---|---:|---:|
+| Check fired | 3/9 | 3/9 |
+| Check didn't fire | 70/81 | 74/81 |
+| All | 73/90 | 77/90 |
+
+Three proposed new workers ended in correct handoffs after the check. Compared with the other run, two attempts
+improved, two got worse and five stayed right or wrong. Both improvements were repeats of the same question,
+`ellen-015`. The other 81 attempts account for the four extra correct answers. The groups depend on Poke's first
+choice, so these counts describe what happened and can't isolate the effect of the check.
+
+New tasks stayed at 60/60 and follow-ups at 30/30. The check fired on all 60 new tasks. Across all 180 attempts per
+list, average model cost rose 39% (totals of $0.136 and $0.189). On old tasks alone it rose about 10%.
+
+The pilot predates the change to parallel handoffs. Its records omit the exact cards shown during the check, so the
+benchmark keeps those answers separate. The updated check has no paid results yet.
 
 ### Upgrading existing worker logs
 
@@ -181,7 +202,8 @@ matches it. Logs with no match or multiple matches stay unassigned, even if the 
 
 If a copy fails, the original worker can still read the old file alongside new entries. OpenPoke retries at the next
 startup. Stop older servers before upgrading. The old files stay on disk, but later appends to them are outside the
-migration. Clearing history removes both versions and any temporary copies.
+migration. Clearing history removes both versions and temporary copies. If an old file can't be deleted, OpenPoke
+reports the error and keeps it out of future migrations. Retry clearing history once the file can be deleted.
 
 ## How A–C are made
 
@@ -240,6 +262,7 @@ python -m evals.overload score --experiment D --chat long --people ellen
 python -m evals.overload score --people test --experiment A C --list LRU LRU+BM25
 python -m evals.overload score --experiment D --chat short --list LRU LRU+BM25
 python -m evals.overload score --experiment D --chat long --people ellen --list LRU LRU+BM25
+python -m evals.overload score --historical-check --people ellen dwayne --arms 1000 --list LRU+BM25 LRU+BM25+check
 python -m pytest -q tests
 ```
 
@@ -273,15 +296,16 @@ python -m evals.overload run --paid --people test --cap 35
 - `--list LRU LRU+BM25` compares the short lists with every name, for `--experiment A C` or for D. In C it covers only the "send
   it" check, and starts every list from the workers that existed when the draft was made. Without it, that check uses one fixed
   list, which gives the same 97% and 96%.
-- `--list` also takes `BM25` (only the 10 matches) and `LRU+BM25+check` (the fix, plus the check before creating a worker). Neither
-  has been run on the test people yet.
+- `--list` also takes `BM25` (up to 10 matches) and `LRU+BM25+check` (the fix, plus the check before creating a worker).
+  Neither has paid results on the test people yet.
 - `--cap` counts everything ever spent here, not only this run. Each request is written to `spending.jsonl` at its highest likely
   price before it is sent, and at its real price afterwards.
 - Only one run can use the spending record at a time. Before resuming, check `spending.jsonl` and the remaining budget.
   Rerunning the same command reuses saved answers for unchanged jobs. **An interrupted job can repeat paid calls.**
   A–C saves each person's 60-task chat as one job, so an interrupted chat can restart from the beginning.
-- The pilot's two people, Ellen and Dwayne, are for trying things out. `score --people ellen dwayne` rebuilds their results: old
-  tasks fell from 73% to 38%. For the check before creating, add `--arms 1000 --list LRU+BM25 LRU+BM25+check`.
+- The pilot's two people, Ellen and Dwayne, are for trying things out. With every name, their old-task scores fell from
+  73% to 38%. Use `score --people ellen dwayne` for that comparison. The separate `--historical-check` command above
+  only scores the original pilot. New runs use the updated check.
 
 To have people check the questions, give them only `prompts.jsonl` from the first command. They answer with lines such as
 `{"id": "...", "answer": "<worker name>"}`, or `NEW` or `AMBIGUOUS`, and the second command grades them:

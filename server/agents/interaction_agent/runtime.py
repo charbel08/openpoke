@@ -5,11 +5,14 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Set
 
 from .agent import build_system_prompt, prepare_message_with_history
-from .tools import ToolResult, find_similar_agents, get_tool_schemas, handle_tool_call
+from .tools import AgentCheckBatch, ToolResult, find_similar_agents, get_tool_schemas, handle_tool_call
 from ...config import get_settings
 from ...services.conversation import get_conversation_log, get_working_memory_log
 from ...openrouter_client import request_chat_completion
 from ...logging_config import logger
+
+
+UNRESOLVED_HANDOFF = "No dispatch decision after checking similar agents"
 
 
 @dataclass
@@ -32,6 +35,16 @@ class _ToolCall:
 
 
 @dataclass
+class _Deferred:
+    name: str
+    instructions: str
+    suggestions: Set[str]
+
+    def accepts(self, name: str, instructions: str) -> bool:
+        return name == self.name or name in self.suggestions or instructions == self.instructions
+
+
+@dataclass
 class _LoopSummary:
     """Aggregate information produced by the interaction loop."""
 
@@ -39,6 +52,31 @@ class _LoopSummary:
     user_messages: List[str] = field(default_factory=list)
     tool_names: List[str] = field(default_factory=list)
     execution_agents: Set[str] = field(default_factory=set)
+    deferred: List[_Deferred] = field(default_factory=list)
+    choices: Set[tuple[str, str]] = field(default_factory=set)
+    replies_at_check: int = 0
+
+    @property
+    def pending_handoffs(self) -> bool:
+        """True if any deferred proposal lacks a distinct subsequent submission."""
+        if not self.deferred:
+            return False
+        if len(self.choices) < len(self.deferred):
+            return True
+        assigned: Dict[tuple[str, str], _Deferred] = {}
+
+        def match(proposal: _Deferred, seen: Set[tuple[str, str]]) -> bool:
+            for choice in self.choices:
+                if choice in seen or not proposal.accepts(*choice):
+                    continue
+                seen.add(choice)
+                # A shared suggestion may be the only option for another proposal. Let a retry free it.
+                if choice not in assigned or match(assigned[choice], seen):
+                    assigned[choice] = proposal
+                    return True
+            return False
+
+        return not all(match(proposal, set()) for proposal in self.deferred)
 
 
 class InteractionAgentRuntime:
@@ -77,16 +115,7 @@ class InteractionAgentRuntime:
             logger.info("Processing user message through interaction agent")
             summary = await self._run_interaction_loop(system_prompt, messages, user_message)
 
-            final_response = self._finalize_response(summary)
-
-            if final_response and not summary.user_messages:
-                self.conversation_log.record_reply(final_response)
-
-            return InteractionResult(
-                success=True,
-                response=final_response,
-                execution_agents_used=len(summary.execution_agents),
-            )
+            return self._finish_turn(summary)
 
         except Exception as exc:
             logger.error("Interaction agent failed", extra={"error": str(exc)})
@@ -112,16 +141,7 @@ class InteractionAgentRuntime:
             logger.info("Processing execution agent results")
             summary = await self._run_interaction_loop(system_prompt, messages, agent_message)
 
-            final_response = self._finalize_response(summary)
-
-            if final_response and not summary.user_messages:
-                self.conversation_log.record_reply(final_response)
-
-            return InteractionResult(
-                success=True,
-                response=final_response,
-                execution_agents_used=len(summary.execution_agents),
-            )
+            return self._finish_turn(summary)
 
         except Exception as exc:
             logger.error("Interaction agent (agent message) failed", extra={"error": str(exc)})
@@ -141,42 +161,33 @@ class InteractionAgentRuntime:
         """Iteratively query the LLM until it issues a final response."""
 
         summary = _LoopSummary()
-        checked = False  # Poke only has to choose once per turn, so it can always create an agent afterwards
 
-        for iteration in range(self.MAX_TOOL_ITERATIONS):
-            response = await self._make_llm_call(system_prompt, messages)
-            assistant_message = self._extract_assistant_message(response)
-
-            assistant_content = (assistant_message.get("content") or "").strip()
-            if assistant_content:
-                summary.last_assistant_text = assistant_content
-
-            raw_tool_calls = assistant_message.get("tool_calls") or []
-            parsed_tool_calls = self._parse_tool_calls(raw_tool_calls)
-
-            assistant_entry: Dict[str, Any] = {
-                "role": "assistant",
-                "content": assistant_message.get("content", "") or "",
-            }
-            if raw_tool_calls:
-                assistant_entry["tool_calls"] = raw_tool_calls
-            messages.append(assistant_entry)
+        for _ in range(self.MAX_TOOL_ITERATIONS):
+            try:
+                parsed_tool_calls = await self._next_tool_calls(system_prompt, messages, summary)
+            except Exception:
+                if summary.pending_handoffs:
+                    self._report_pending(summary)
+                raise
 
             if not parsed_tool_calls:
+                if summary.pending_handoffs:
+                    self._report_pending(summary, summary.last_assistant_text)
                 break
 
-            check_new_agents = not checked
-            for tool_call in parsed_tool_calls:
+            # Decide the whole batch before any dispatch changes the roster or a worker's history.
+            checks = self._check_batch(parsed_tool_calls, latest_text) if not summary.deferred else {}
+            for index, tool_call in enumerate(parsed_tool_calls):
                 summary.tool_names.append(tool_call.name)
 
-                similar = self._find_similar_agents(tool_call, latest_text) if check_new_agents else None
-                if tool_call.name == "send_message_to_agent" and similar is None:
+                similar = checks.get(index)
+                result = similar or self._execute_tool(tool_call)
+                if tool_call.name == "send_message_to_agent" and similar is None and result.success:
                     agent_name = tool_call.arguments.get("agent_name")
                     if isinstance(agent_name, str) and agent_name:
                         summary.execution_agents.add(agent_name)
-
-                checked = checked or similar is not None
-                result = similar or self._execute_tool(tool_call)
+                        if summary.deferred:
+                            summary.choices.add((agent_name, tool_call.arguments["instructions"]))
 
                 if result.user_message:
                     summary.user_messages.append(result.user_message)
@@ -187,13 +198,39 @@ class InteractionAgentRuntime:
                     "content": self._format_tool_result(tool_call, result),
                 }
                 messages.append(tool_message)
+
+            if checks:
+                # Only a later round can answer a check. Sibling dispatches and acks don't count.
+                for index, result in checks.items():
+                    args = parsed_tool_calls[index].arguments
+                    suggestions = {card["name"] for card in result.payload["similar_agents"]}
+                    summary.deferred.append(_Deferred(args["agent_name"], args["instructions"], suggestions))
+                summary.replies_at_check = len(summary.user_messages)
         else:
+            if summary.pending_handoffs:
+                self._report_pending(summary)
             raise RuntimeError("Reached tool iteration limit without final response")
 
         if not summary.user_messages and not summary.last_assistant_text:
             logger.warning("Interaction loop exited without assistant content")
 
         return summary
+
+    async def _next_tool_calls(
+        self, system_prompt: str, messages: List[Dict[str, Any]], summary: _LoopSummary
+    ) -> List[_ToolCall]:
+        response = await self._make_llm_call(system_prompt, messages)
+        message = self._extract_assistant_message(response)
+        content = message.get("content") or ""
+        calls = message.get("tool_calls") or []
+        if content.strip() or summary.pending_handoffs:
+            # An empty follow-up must not carry forward an acknowledgement from before the check.
+            summary.last_assistant_text = content.strip()
+        entry = {"role": "assistant", "content": content}
+        if calls:
+            entry["tool_calls"] = calls
+        messages.append(entry)
+        return self._parse_tool_calls(calls)
 
     # Load conversation history, preferring summarized version if available
     def _load_conversation_transcript(self) -> str:
@@ -246,6 +283,10 @@ class InteractionAgentRuntime:
                 continue
 
             arguments, error = self._parse_tool_arguments(function_block.get("arguments"))
+            if not error and name == "send_message_to_agent" and self.settings.similar_agents_limit > 0:
+                values = (arguments.get("agent_name"), arguments.get("instructions"))
+                if not all(isinstance(value, str) and value.strip() for value in values):
+                    error = "Expected a non-empty agent_name and instructions"
             if error:
                 logger.warning("Tool call arguments invalid", extra={"tool": name, "error": error})
                 parsed.append(
@@ -288,14 +329,26 @@ class InteractionAgentRuntime:
 
         return {}, f"unsupported argument type: {type(raw_arguments).__name__}"
 
-    # Look for existing agents before a valid call creates a new one
-    def _find_similar_agents(self, tool_call: _ToolCall, latest_text: str) -> Optional[ToolResult]:
+    def _check_batch(self, calls: List[_ToolCall], latest_text: str) -> Dict[int, ToolResult]:
+        if self.settings.similar_agents_limit <= 0:
+            return {}
+        batch = AgentCheckBatch()
+        checks = {}
+        for index, call in enumerate(calls):
+            result = self._find_similar_agents(call, latest_text, batch=batch)
+            if result is not None:
+                checks[index] = result
+        return checks
+
+    def _find_similar_agents(
+        self, tool_call: _ToolCall, latest_text: str, *, batch: AgentCheckBatch
+    ) -> Optional[ToolResult]:
         """Return the agents Poke should consider first, or None to run the call."""
 
         agent_name = tool_call.arguments.get("agent_name")
         if tool_call.name != "send_message_to_agent" or set(tool_call.arguments) != {"agent_name", "instructions"}:
             return None
-        return find_similar_agents(agent_name, latest_text) if isinstance(agent_name, str) else None
+        return find_similar_agents(agent_name, latest_text, batch=batch) if isinstance(agent_name, str) else None
 
     # Execute tool calls with error handling and logging, returning standardized results
     def _execute_tool(self, tool_call: _ToolCall) -> ToolResult:
@@ -408,11 +461,28 @@ class InteractionAgentRuntime:
         else:
             logger.debug(f"Tool '{tool_call.name}' {stage}")
 
-    # Determine final user-facing response from interaction loop summary
-    def _finalize_response(self, summary: _LoopSummary) -> str:
-        """Decide what text should be exposed to the user as the final reply."""
+    def _report_pending(self, summary: _LoopSummary, text: str = "") -> None:
+        """Surface the clarification or failure in chat, where an earlier acknowledgement is already visible."""
+        followups = summary.user_messages[summary.replies_at_check:]
+        question_marks = ("?", "？", "؟")
+        if text in summary.user_messages or not text.endswith(question_marks):
+            if followups and followups[-1].rstrip().endswith(question_marks):
+                return  # The question was already delivered by send_message_to_user.
+            text = (
+                "I couldn't start every part of your request. Could you clarify what's still needed?"
+                if summary.execution_agents else "I couldn't start that task. Could you clarify what you need?"
+            )
+        self.conversation_log.record_reply(text)
+        summary.user_messages.append(text)
 
-        if summary.user_messages:
-            return summary.user_messages[-1]
-
-        return summary.last_assistant_text
+    def _finish_turn(self, summary: _LoopSummary) -> InteractionResult:
+        response = summary.user_messages[-1] if summary.user_messages else summary.last_assistant_text
+        if response and not summary.user_messages:
+            self.conversation_log.record_reply(response)
+        pending = summary.pending_handoffs
+        return InteractionResult(
+            success=not pending,
+            response=response,
+            error=UNRESOLVED_HANDOFF if pending else None,
+            execution_agents_used=len(summary.execution_agents),
+        )

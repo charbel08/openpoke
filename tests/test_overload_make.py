@@ -548,7 +548,7 @@ def test_a_comment_or_a_price_does_not_throw_away_paid_answers(tmp_path):
     assert fingerprint("models.py", '"2023-06-01"', '"2024-01-01"') != same  # sent as well
     assert fingerprint("models.py", "api.anthropic.com", "other.invalid") != same
     # Stopping after the notification drops the next dispatch, even though the first request is identical.
-    stop = "if self.workers.given and not self.choosing:"
+    stop = "if self.workers.given and not summary.pending_handoffs:"
     assert fingerprint("poke.py", stop, "if self.workers.given or len(messages) > 1:") != same
 
 

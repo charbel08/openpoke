@@ -11,7 +11,7 @@ from evals.overload import jobs, ranking
 from server.agents.interaction_agent import runtime, tools
 from server.agents.interaction_agent.agent import prepare_message_with_history
 from server.config import get_settings
-from server.services.execution import get_agent_roster, get_execution_agent_logs, log_store
+from server.services.execution import get_agent_roster, get_execution_agent_logs, log_store, shortlist
 from server.services.execution.shortlist import _bm25, shortlist_agents
 
 
@@ -139,6 +139,7 @@ def test_a_hidden_agent_is_reached_by_its_exact_name(work, monkeypatch):
 def turn(monkeypatch):
     """Play one turn of Poke's real loop with these replies. Returns the runtime's result, and what Poke read last."""
     monkeypatch.setattr(get_settings(), "openrouter_api_key", "not used")
+    monkeypatch.setattr(runtime, "get_conversation_log", Mock())
     given, seen = [], []
 
     async def work_for(name, instructions):
@@ -208,6 +209,139 @@ def test_nothing_similar_or_the_check_off_creates_at_once(work, turn):
     work("Boiler", "2026-01-01 09:00:00", request="Book a service")
     assert turn(5, ["Lamp Chase"])[1] == ["Lamp Chase"]
     assert turn(0, ["Floor Lamp"])[1] == ["Floor Lamp"]
+
+
+@pytest.mark.parametrize("names", [["Lamp", "Dentist"], ["Dentist", "Lamp"]])
+def test_parallel_creations_cannot_suggest_each_other(work, turn, names):
+    _, given, seen = turn(5, names)
+    assert given == names
+    assert [r["result"]["status"] for r in seen] == ["submitted", "submitted"]
+
+
+def test_checks_share_the_pre_dispatch_cards_only_for_this_batch(work, turn, monkeypatch):
+    work("Lamp", "2026-01-01 09:00:00", request="Buy a lamp")
+    work("Delivery", "2026-01-02 09:00:00")
+    read = Mock(wraps=shortlist._read)
+    monkeypatch.setattr(shortlist, "_read", read)
+    _, given, seen = turn(5, ["Delivery", "Order", "Order status"])
+    assert given == ["Delivery"]
+    for result in seen[1:]:
+        assert [c["name"] for c in result["result"]["similar_agents"]] == ["Lamp"]
+    assert read.call_count == 2
+    # The next turn sees the order instructions just sent to Delivery.
+    _, _, seen = turn(5, ["Order"])
+    assert "Delivery" in [c["name"] for c in seen[0]["result"]["similar_agents"]]
+
+
+def _call(tool, **arguments):
+    return {"id": tool, "function": {"name": tool, "arguments": arguments}}
+
+
+def _send(name):
+    return _call("send_message_to_agent", agent_name=name, instructions=f"Please handle {name}")
+
+
+@pytest.fixture
+def deferred(work, monkeypatch):
+    """Run the public entry points with real tools and capture what reaches the user."""
+    work("Lamp", "2026-01-01 09:00:00", request="Buy a lamp")
+    settings = get_settings()
+    monkeypatch.setattr(settings, "openrouter_api_key", "not used")
+    monkeypatch.setattr(settings, "similar_agents_limit", 5)
+    log, submit = Mock(), AsyncMock()
+    monkeypatch.setattr(runtime, "get_conversation_log", lambda: log)
+    monkeypatch.setattr(tools, "get_conversation_log", lambda: log)
+    monkeypatch.setattr(tools, "_EXECUTION_BATCH_MANAGER", Mock(execute_agent=submit))
+
+    def play(*responses, proposals=("Lamp chase",), from_worker=False):
+        agent = runtime.InteractionAgentRuntime()
+        agent._load_conversation_transcript = lambda: ""
+        ack = _call("send_message_to_user", message="On it.")
+        rounds = [[ack, *map(_send, proposals)], *responses]
+
+        async def reply(*_):
+            turn = rounds.pop(0)
+            if isinstance(turn, Exception):
+                raise turn
+            message = {"content": turn} if isinstance(turn, str) else {"tool_calls": turn}
+            return {"choices": [{"message": message}]}
+
+        agent._make_llm_call = reply
+        act = agent.handle_agent_message if from_worker else agent.execute
+        result = asyncio.run(act("Check on the lamp"))
+        return result, [args.args[0] for args in log.record_reply.call_args_list], submit.call_count
+
+    return play
+
+
+@pytest.mark.parametrize("from_worker", [False, True])
+def test_plain_clarification_after_check_reaches_the_user(deferred, from_worker):
+    result, replies, submitted = deferred("Which lamp did you mean?", from_worker=from_worker)
+    assert replies == ["On it.", "Which lamp did you mean?"]
+    assert result.response == replies[-1] and submitted == 0
+
+
+@pytest.mark.parametrize("last", ["", "On it.", "I'll check now.", RuntimeError("model unavailable"), [None]])
+def test_unresolved_check_cannot_silently_keep_an_ack(deferred, last):
+    result, replies, submitted = deferred(last)
+    assert not result.success and submitted == 0
+    assert len(replies) == 2 and "couldn't start" in replies[-1]
+
+
+def test_clarification_tool_is_not_duplicated(deferred):
+    result, replies, submitted = deferred([_call("send_message_to_user", message="Which lamp?")], "")
+    assert replies == ["On it.", "Which lamp?"] and submitted == 0
+    assert result.response == replies[-1]
+
+
+def test_another_ack_does_not_hide_a_later_clarification(deferred):
+    result, replies, submitted = deferred([_call("send_message_to_user", message="Checking.")], "Which lamp?")
+    assert replies == ["On it.", "Checking.", "Which lamp?"] and submitted == 0
+    assert result.response == replies[-1]
+
+
+def test_an_unrelated_dispatch_does_not_answer_a_check(deferred):
+    call = _call("send_message_to_agent", agent_name="Dentist", instructions="Book an appointment")
+    result, replies, submitted = deferred([call], "")
+    assert submitted == 1 and not result.success and "couldn't start" in replies[-1]
+
+
+def test_invalid_retry_cannot_resolve_a_check(deferred):
+    call = _call("send_message_to_agent", agent_name="Lamp", instructions=None)
+    result, replies, submitted = deferred([call], "")
+    assert not submitted and not result.success and "couldn't start" in replies[-1]
+
+
+def test_turn_limit_leaves_a_visible_failure(deferred):
+    wait = [_call("wait", reason="Waiting")]
+    result, replies, submitted = deferred(*[wait] * (runtime.InteractionAgentRuntime.MAX_TOOL_ITERATIONS - 1))
+    assert not result.success and not submitted and "couldn't start" in replies[-1]
+
+
+def test_repeating_one_dispatch_does_not_resolve_two_checks(deferred):
+    result, replies, _ = deferred([_send("Lamp"), _send("Lamp")], "", proposals=("Lamp chase", "Lamp return"))
+    assert not result.success and "couldn't start" in replies[-1]
+
+
+@pytest.mark.parametrize("retry_first", [True, False])
+def test_shared_suggestion_leaves_the_exact_retry_available(deferred, retry_first):
+    retry = _send("Lamp chase")
+    reuse = _call("send_message_to_agent", agent_name="Lamp", instructions="Arrange the return")
+    batch = [retry, reuse] if retry_first else [reuse, retry]
+    result, replies, submitted = deferred(batch, "", proposals=("Lamp chase", "Lamp return"))
+    assert result.success and submitted == 2 and replies == ["On it."]
+
+
+def test_a_partial_dispatch_does_not_resolve_every_check(deferred):
+    result, replies, submitted = deferred([_send("Lamp")], "", proposals=("Lamp chase", "Lamp return"))
+    assert not result.success and result.execution_agents_used == submitted == 1
+    assert len(replies) == 2 and "couldn't start" in replies[-1]
+
+
+def test_confirmed_creation_after_check_needs_no_extra_reply(deferred):
+    result, replies, submitted = deferred([_send("Lamp chase")], "")
+    assert result.success and result.execution_agents_used == submitted == 1
+    assert replies == ["On it."]
 
 
 def test_off_lists_every_name_as_before(work, monkeypatch):

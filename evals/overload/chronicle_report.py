@@ -5,7 +5,6 @@ from itertools import combinations
 from pathlib import Path
 
 from evals.overload import chart, curve, panels, recall
-from evals.overload.models import TERMINAL_STOPS
 
 
 def design(data):
@@ -36,11 +35,7 @@ def _table(data, rows):
                     row = rows.get(key)
                     if not row or "error" in row or row.get("key", key) != key:
                         raise ValueError(f"Missing or mismatched trial {key}")
-                    stop = row.get("stop_reason")
-                    if stop is not None and (stop not in TERMINAL_STOPS or row["gave_to"]):
-                        raise ValueError(f"Invalid stopped trial {key}")
-                    outcome = stop or curve.mark(q["right"], registry, row["gave_to"])
-                    table[arm, size][who][q["id"], n] = outcome
+                    table[arm, size][who][q["id"], n] = curve.outcome(key, row, q["right"], registry, arm)
     if len(rows) != len(questions) * len(arms) * len(sizes) * panels.TRIES:
         raise ValueError("Unexpected trials outside the planned crossing")
     return questions, table

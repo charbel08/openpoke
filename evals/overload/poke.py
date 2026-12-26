@@ -32,7 +32,7 @@ from evals.overload.models import (
 )
 from evals.overload.padding import render
 from server.agents.interaction_agent import agent, tools
-from server.agents.interaction_agent.runtime import InteractionAgentRuntime
+from server.agents.interaction_agent.runtime import UNRESOLVED_HANDOFF, InteractionAgentRuntime
 from server.config import get_settings
 from server.logging_config import logger
 from server.services.conversation import get_conversation_log, get_working_memory_log
@@ -137,26 +137,27 @@ class _Poke(InteractionAgentRuntime):
         super().__init__()
         self.conversation, self.shown = conversation, None
         self.scored, self.stop_reason = scored, None
-        self.checked, self.choosing = [], False
+        self.checked = []
         self.workers = tools._EXECUTION_BATCH_MANAGER = _Workers()
 
     def _load_conversation_transcript(self) -> str:
         return super()._load_conversation_transcript() if self.conversation is None else self.conversation
 
-    def _find_similar_agents(self, tool_call: Any, latest_text: str) -> Any:
-        found = super()._find_similar_agents(tool_call, latest_text)
+    def _find_similar_agents(self, tool_call: Any, latest_text: str, **kwargs: Any) -> Any:
+        found = super()._find_similar_agents(tool_call, latest_text, **kwargs)
         if found:
             shown = [card["name"] for card in found.payload["similar_agents"]]
             self.checked.append({"name": tool_call.arguments["agent_name"], "shown": shown})
-            self.choosing = True
         return found
 
-    async def _make_llm_call(self, system_prompt: str, messages: list[dict[str, Any]]) -> dict[str, Any]:
+    async def _next_tool_calls(self, system_prompt, messages, summary):
         await _settled()
+        if self.workers.given and not summary.pending_handoffs:
+            return []
+        return await super()._next_tool_calls(system_prompt, messages, summary)
+
+    async def _make_llm_call(self, system_prompt: str, messages: list[dict[str, Any]]) -> dict[str, Any]:
         page = messages[0]["content"]
-        if self.workers.given and not self.choosing:
-            return {"choices": [{"message": {"content": ""}}]}
-        self.choosing = False
         if self.shown is None:
             self.shown = listed(page.rpartition("</conversation_history>")[2].partition("</active_agents>")[0])
         for left in reversed(range(CHAT_TRIES if self.conversation is None else 1)):
@@ -185,7 +186,7 @@ def _turn(
     with _clock(moment):
         poke, result = asyncio.run(go())
     ran_out = result.error == "Reached tool iteration limit without final response"
-    if not result.success and not ran_out:
+    if not result.success and not ran_out and not (scored and result.error == UNRESOLVED_HANDOFF):
         raise RuntimeError(Line.failed or result.error)
     return poke, result
 
@@ -223,7 +224,10 @@ def check(names: list[str], text: str, limit: int, entries: list[tuple]) -> dict
         example = tools.find_similar_agents("New worker", text)
     known = set(names)
     log = [entry for entry in entries if entry[1] in known]
-    return dict(names=names, limit=limit, entries=log, example=example.payload if example else None)
+    # The pilot checked proposals one at a time. A sibling dispatch could change the next card.
+    return dict(
+        names=names, limit=limit, entries=log, example=example.payload if example else None, protocol="batch-v2"
+    )
 
 
 @contextmanager
@@ -289,12 +293,14 @@ def route(
     if poke.shown != names:
         raise RuntimeError("Poke was not shown the list it should have been")
     given = poke.workers.given
+    # A follow-up about a deferred worker can stop after another handoff already ran.
+    stop_field = "post_handoff_stop_reason" if given else "stop_reason"
     return {
         "gave_to": [g["name"] for g in given],
         "instructions": [g["instructions"] for g in given],
         "reply": result.response,
         **({"checked": poke.checked} if poke.checked else {}),
-        **({"stop_reason": poke.stop_reason} if poke.stop_reason else {}),
+        **({stop_field: poke.stop_reason} if poke.stop_reason else {}),
     }
 
 

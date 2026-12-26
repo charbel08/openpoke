@@ -2,13 +2,14 @@
 
 import asyncio
 import json
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
+from functools import cached_property
 from typing import Any, Optional
 
 from ...config import get_settings
 from ...logging_config import logger
 from ...services.conversation import get_conversation_log
-from ...services.execution import get_agent_roster, get_execution_agent_logs, shortlist_agents
+from ...services.execution import AgentCard, get_agent_roster, get_execution_agent_logs, shortlist_agents
 from ..execution_agent.batch_manager import ExecutionBatchManager
 
 
@@ -109,8 +110,22 @@ TOOL_SCHEMAS = [
 _EXECUTION_BATCH_MANAGER = ExecutionBatchManager()
 
 
-# Before a new agent is created, look for existing ones that may already have the matter
-def find_similar_agents(agent_name: str, message: str) -> Optional[ToolResult]:
+@dataclass
+class AgentCheckBatch:
+    """Roster and histories shared only by proposals in one assistant message."""
+
+    histories: dict[str, tuple[AgentCard, str]] = field(default_factory=dict)
+
+    @cached_property
+    def names(self) -> list[str]:
+        roster = get_agent_roster()
+        roster.load()
+        return roster.get_agents()
+
+
+def find_similar_agents(
+    agent_name: str, message: str, *, batch: Optional[AgentCheckBatch] = None
+) -> Optional[ToolResult]:
     """Return the closest existing agents for Poke to choose from, or None if it can go ahead.
 
     The search uses the message and the new name. Poke's instructions are long and general, and hide those few words.
@@ -118,12 +133,10 @@ def find_similar_agents(agent_name: str, message: str) -> Optional[ToolResult]:
     limit = get_settings().similar_agents_limit
     if limit <= 0:
         return None
-    roster = get_agent_roster()
-    roster.load()
-    existing_agents = roster.get_agents()
-    if agent_name in existing_agents:
+    batch = batch or AgentCheckBatch()
+    if agent_name in batch.names:
         return None
-    similar = shortlist_agents(existing_agents, f"{agent_name} {message}", recent=0, matching=limit)
+    similar = shortlist_agents(batch.names, f"{agent_name} {message}", recent=0, matching=limit, snapshot=batch.histories)
     if not similar:
         return None
 

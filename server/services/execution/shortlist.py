@@ -22,15 +22,22 @@ class AgentCard:
     latest_result: str = ""
 
 
-def shortlist_agents(names: list[str], message: str, recent: int, matching: int) -> list[AgentCard]:
+def shortlist_agents(
+    names: list[str], message: str, recent: int, matching: int, *,
+    snapshot: dict[str, tuple[AgentCard, str]] | None = None,
+) -> list[AgentCard]:
     """The most recently used agents, latest first, and then the ones that best match the message and aren't there yet.
 
     Any logged activity counts as use, because a reminder can start an agent without a request from Poke. On a tie, the
-    agent that was created later comes first.
+    agent that was created later comes first. Parallel checks can share one batch's reads.
     """
     cards, told = {}, {}
+    if snapshot is None:
+        snapshot = {}
     for name in reversed(names):
-        cards[name], told[name] = _read(name)
+        if name not in snapshot:
+            snapshot[name] = _read(name)
+        cards[name], told[name] = snapshot[name]
     latest = sorted(cards, key=lambda name: cards[name].last_used, reverse=True)[: max(0, recent)]
     scores = _bm25(message, told) if matching > 0 else {}
     # Keep the newest-first order for ties, regardless of which query word matched first.

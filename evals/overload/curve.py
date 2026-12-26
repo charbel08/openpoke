@@ -31,7 +31,9 @@ def write_table(path: Path, rows: list[dict]):
             writer.writerows(rows)
 
 
-def tasks(data: dict[str, dict], arms: list[str], tries: int, model: str) -> list[dict]:
+def tasks(
+    data: dict[str, dict], arms: list[str], tries: int, model: str, *, historical_check: bool = False
+) -> list[dict]:
     """Keep paired attempts together by ID, while randomizing presentation order within person."""
     if tries < 1 or len(set(arms)) != len(arms) or not arms or set(arms) - {*ARMS, *SHORT}:
         raise ValueError("Choose distinct known arms and at least one try")
@@ -59,6 +61,9 @@ def tasks(data: dict[str, dict], arms: list[str], tries: int, model: str) -> lis
 
             fix.shorten(person["workers"], fix.saved(person), shorten)
         for task in block:
+            if historical_check and "check" in task["input"]:
+                # Rebuild the original pilot fingerprint, still checking the full saved input.
+                del task["input"]["check"]["protocol"]
             task["print"] = fingerprint(task["input"], code, model)  # everything the answer depends on
         random.Random(f"order {who}").shuffle(block)
         # Warm the shared prefix once. Randomize which of the long trials goes first.
@@ -85,6 +90,35 @@ def mark(right: list[str], registry: list[str], gave_to: list[str]) -> str:
     return "wrong worker" if given.intersection(registry) else "duplicate"
 
 
+def _recorded_check(listing: str | None, checks, registry: list[str]) -> bool:
+    if listing not in LISTS or not LISTS[listing][2] or not isinstance(checks, list) or not checks:
+        return False
+    return all(
+        isinstance(check, dict)
+        and isinstance(check.get("name"), str)
+        and isinstance(check.get("shown"), list)
+        and check["shown"]
+        and all(name in registry for name in check["shown"])
+        for check in checks
+    )
+
+
+def outcome(key: str, row: dict, right: list[str], registry: list[str], listing: str | None) -> str:
+    """Score completed handoffs even if the model stopped while considering another worker."""
+    stop, later = row.get("stop_reason"), row.get("post_handoff_stop_reason")
+    if stop is not None:
+        if stop not in TERMINAL_STOPS or later is not None:
+            raise ValueError(f"Invalid stopped trial: {key}")
+        if not row["gave_to"]:
+            return stop
+        later = stop  # Older answers used stop_reason for both kinds of stop.
+    if later is not None and (
+        later not in TERMINAL_STOPS or not row["gave_to"] or not _recorded_check(listing, row.get("checked"), registry)
+    ):
+        raise ValueError(f"Invalid stopped trial: {key}")
+    return mark(right, registry, row["gave_to"])
+
+
 def table(data: dict[str, dict], rows: dict[str, dict]) -> dict:
     """arm -> person -> (question, attempt) -> outcome. Never renumber surviving attempts."""
     asked = {q["id"]: (who, q) for who, person in data.items() for q in panels.questions(person)}
@@ -92,10 +126,8 @@ def table(data: dict[str, dict], rows: dict[str, dict]) -> dict:
     for key, row in rows.items():
         question, arm, n = key.split("/")
         who, q = asked[question]
-        stop = row.get("stop_reason")
-        if stop is not None and (stop not in TERMINAL_STOPS or row["gave_to"]):
-            raise ValueError(f"Invalid stopped trial: {key}")
-        found[arm][who][question, int(n)] = stop or mark(q["right"], data[who]["workers"], row["gave_to"])
+        listing = SHORT.get(arm, (arm, None))[1]
+        found[arm][who][question, int(n)] = outcome(key, row, q["right"], data[who]["workers"], listing)
     return found
 
 
@@ -225,6 +257,8 @@ def _lists(rows: list[dict], source: str) -> str | None:
         if ("return", n) in shares
     ]
     note = "The short lists show 10 to 20 of these workers."
+    if ("return", "BM25") in shares:
+        note = "BM25 shows up to 10 matches."
     if ("return", "LRU+BM25+check") in shares:
         note += " The check shows up to 5 before Poke creates a new one."
     return chart.curves(source, "Old tasks: correct first handoffs by number of workers", series, note)

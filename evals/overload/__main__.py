@@ -49,6 +49,11 @@ def parser() -> argparse.ArgumentParser:
         if name != "make":
             one.add_argument("--out", type=Path, help="directory for derived tables or review prompts")
         if name in ("run", "score"):
+            if name == "score":
+                one.add_argument(
+                    "--historical-check", action="store_true",
+                    help="score the original two-person creation-check pilot before parallel dispatch was fixed",
+                )
             design = one.add_mutually_exclusive_group()
             design.add_argument("--arms", nargs="+", choices=panels.ARMS)
             design.add_argument(
@@ -118,8 +123,11 @@ def run(args, home, data, paid):
     if args.list and not short:
         raise ValueError("Short lists only work in A, in C after a draft, and in D")
     arms += short
-    tasks = curve.tasks(data, arms, args.tries, MODEL)
+    historical = getattr(args, "historical_check", False)
+    tasks = curve.tasks(data, arms, args.tries, MODEL, historical_check=historical)
     source = "Rehearsal with planted errors" if args.rehearse else f"First handoffs by {MODEL}"
+    if historical:
+        source += " (historical check pilot)"
     manifest = dict(
         source=source,
         model=MODEL,
@@ -160,6 +168,13 @@ def execute(args):
     if not 1 <= getattr(args, "tries", 1) <= panels.TRIES:
         raise ValueError(f"Choose 1 to {panels.TRIES} tries")
     ids = sorted({i for name in args.people for i in plan.group(name)})
+    if getattr(args, "historical_check", False) and (
+        args.command != "score" or args.rehearse or args.arms != ["1000"] or ids != ["dwayne", "ellen"]
+        or set(args.list) != {"LRU+BM25", "LRU+BM25+check"} or args.tries != panels.TRIES
+    ):
+        raise ValueError(
+            "The historical check pilot requires --people ellen dwayne --arms 1000 --list LRU+BM25 LRU+BM25+check"
+        )
     home = HERE / "rehearsal" if args.rehearse else HERE
     chronological = "D" in (getattr(args, "experiment", None) or [])
     if not chronological and getattr(args, "size", 10) != 10:

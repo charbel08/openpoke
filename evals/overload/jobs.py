@@ -21,7 +21,7 @@ HISTORY_VERSION = 2  # follow report turns past notifications, even when the dis
 
 # Only this exact server tree and dry run have been checked against the published benchmark with shortlisting off.
 # Shortlist trials also fingerprint the rendered cards, and an example of the check. Never exempt entire files from the compatibility check.
-VERIFIED_SERVER = "469c5a1cb663cbbac9448bfc35b2d41faedb1d384366ea861ec4b569f4fb0807"
+VERIFIED_SERVER = "1b942ab79b2c2202830e5b598c7f6dfc882480556473feba4c0ab6b737bc0082"
 ORIGINAL = "15f0e0d95a398e80a78aeca5093c852f7605f7472a5295c6c55e6a05e7dc327a"
 
 FAILURES = 10  # give up after this many in a row

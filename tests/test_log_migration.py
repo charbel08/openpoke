@@ -130,6 +130,44 @@ def test_clear_history_finishes_and_reports_a_log_it_cannot_delete(tmp_path, ros
     assert list(tmp_path.iterdir()) == []
 
 
+@pytest.mark.parametrize("pending", [False, True], ids=["orphan", "pending-owner"])
+def test_partial_clear_cannot_reimport_a_surviving_legacy_log(tmp_path, roster, pending):
+    legacy = tmp_path / "bike-repair.log"
+    state = tmp_path / log_store._PENDING
+    if not pending:
+        roster.write_text("[]")
+    workers = AgentRoster(roster)
+    with patch.object(ExecutionAgentLogStore, "_with_legacy", side_effect=PermissionError):
+        store = _start(tmp_path)
+        reader = _start(tmp_path)
+    assert json.loads(state.read_text()) == ({OWNER: len(OLD.encode())} if pending else {})
+    workers.add_agent(OWNER)
+    store.record_request(OWNER, "Check brakes")
+
+    unlink = Path.unlink
+
+    def fail_legacy(path, missing_ok=False):
+        if path == legacy:
+            raise PermissionError("Cannot delete legacy log")
+        unlink(path, missing_ok=missing_ok)
+
+    with patch.object(Path, "unlink", fail_legacy):
+        with pytest.raises(PermissionError, match="Cannot delete legacy log"):
+            store.clear_all()
+    assert list(tmp_path.glob("*.log")) == [legacy]
+    assert json.loads(state.read_text()) == {}
+    assert _requests(store, OWNER) == []
+    assert _requests(reader, OWNER) == []
+    assert reader.list_agents() == []
+
+    # A second process can start before clear_history's finally block removes the roster.
+    restarted = _start(tmp_path)
+    assert _requests(restarted, OWNER) == []
+    workers.clear()
+    restarted.clear_all()
+    assert list(tmp_path.iterdir()) == []
+
+
 def test_clear_all_works_after_the_folder_was_deleted(tmp_path):
     store = ExecutionAgentLogStore(tmp_path / "logs")
     (tmp_path / "logs").rmdir()

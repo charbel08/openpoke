@@ -3,6 +3,7 @@
 import csv
 import json
 from datetime import datetime, timedelta
+from functools import partial
 
 import pytest
 
@@ -189,6 +190,114 @@ def test_the_choice_after_the_check_counts(data, tmp_path, answer, outcome):
     assert (before["used"]["calls"], after["used"]["calls"]) == (1, 2)
 
 
+def _stop_after_check(body, sent, reason):
+    usage = dict(input_tokens=1, output_tokens=1)
+    if len(body["messages"]) == 1:
+        tool = dict(type="tool_use", name="send_message_to_agent")
+        calls = [
+            dict(tool, id=str(i), input=dict(agent_name=name, instructions="Go"))
+            for i, name in enumerate([*sent, "Lamp chaser"])
+        ]
+        return dict(stop_reason="tool_use", content=calls, usage=usage)
+    results = [json.loads(block["content"])["result"] for block in body["messages"][-1]["content"]]
+    assert [r["status"] for r in results] == ["submitted"] * len(sent) + ["not_sent"]
+    return dict(stop_reason=reason, content=[], usage=usage)
+
+
+def _ack_then_choose(body):
+    count = len(body["messages"])
+    if count == 1:
+        return _stop_after_check(body, ["Task 0999"], "end_turn")
+    if count == 3:
+        name, args = "send_message_to_user", {"message": "Checking."}
+    else:
+        assert count == 5
+        name, args = "send_message_to_agent", {"agent_name": "Task 0007", "instructions": "Go"}
+    call = dict(type="tool_use", name=name, id=str(count), input=args)
+    return dict(stop_reason="tool_use", content=[call], usage=dict(input_tokens=1, output_tokens=1))
+
+
+def test_sibling_dispatch_and_ack_do_not_end_a_pending_choice(data, tmp_path):
+    arm = f"1000, {CHECK}"
+    key = f"p-1/{arm}/1"
+    tasks = [_tasks(data, [arm])[key]]
+    rows = jobs.run(
+        tmp_path / "answers", tasks, poke.route, models.HAIKU, tmp_path / "ledger", 1, 1, rehearse=_ack_then_choose
+    )
+    assert rows[key]["gave_to"] == ["Task 0999", "Task 0007"]
+    assert rows[key]["used"]["calls"] == 3
+    assert curve.table(data, rows)[arm]["p"]["p-1", 1] == "right plus extra"
+
+
+def test_historical_pilot_answers_are_only_reusable_for_the_original_check(data, tmp_path):
+    arms = [f"10, {BOTH}", f"10, {CHECK}"]
+    history = curve.tasks(data, arms, 1, models.HAIKU, historical_check=True)
+    current = curve.tasks(data, arms, 1, models.HAIKU)
+    path = tmp_path / "answers.jsonl"
+    path.write_text("".join(json.dumps({"key": t["key"], "print": t["print"]}) + "\n" for t in history))
+    assert len(jobs.answers(path, history)) == len(history)
+    assert set(jobs.answers(path, current)) == {t["key"] for t in history if CHECK not in t["key"]}
+    with pytest.raises(SystemExit):
+        cli.parser().parse_args(["run", "--rehearse", "--cap", "1", "--historical-check"])
+    with pytest.raises(ValueError, match="historical check pilot"):
+        cli.execute(cli.parser().parse_args(["score", "--historical-check", "--people", "test"]))
+
+
+@pytest.mark.parametrize(
+    "sent, reason, outcome",
+    [
+        (["Task 0007"], "max_tokens", "right"),
+        (["Task 0999"], "refusal", "wrong worker"),
+        ([], "refusal", "refusal"),
+        ([], "end_turn", "no worker"),
+    ],
+)
+def test_a_stop_after_the_check_keeps_any_completed_handoffs(data, tmp_path, sent, reason, outcome):
+    arm = f"1000, {CHECK}"
+    key = f"p-1/{arm}/1"
+    tasks = [_tasks(data, [arm])[key]]
+    args = (tmp_path / "answers.jsonl", tasks, poke.route, models.HAIKU, tmp_path / "ledger.jsonl", 1, 1)
+    answer = partial(_stop_after_check, sent=sent, reason=reason)
+    rows = jobs.run(*args, rehearse=answer)
+    row = rows[key]
+    assert row["used"]["calls"] == 2 and row["gave_to"] == sent
+    assert row["checked"][0]["name"] == "Lamp chaser"
+    resumed = jobs.run(*args, rehearse=answer)
+    assert resumed == rows and len(jobs.read(args[0])) == 1
+    assert curve.table(data, resumed)[arm] == {"p": {("p-1", 1): outcome}}
+    assert row.get("stop_reason") == (reason if reason in models.TERMINAL_STOPS and not sent else None)
+    assert row.get("post_handoff_stop_reason") == (reason if sent else None)
+
+
+def test_cached_mixed_stops_need_a_recorded_check_in_a_check_arm(data):
+    arm = f"1000, {CHECK}"
+    row = dict(gave_to=["Task 0007"], checked=[dict(name="Lamp chaser", shown=["Task 0007"])], stop_reason="refusal")
+    assert curve.table(data, {f"p-1/{arm}/1": row})[arm]["p"]["p-1", 1] == "right"
+    for trial, change in (
+        ("1000", {}),
+        (arm, {"checked": []}),
+        (arm, {"checked": [dict(name="Lamp chaser", shown=["Missing"])]}),
+        (arm, {"stop_reason": "unknown"}),
+        (arm, {"post_handoff_stop_reason": "max_tokens"}),
+    ):
+        with pytest.raises(ValueError, match="Invalid stopped trial"):
+            curve.table(data, {f"p-1/{trial}/1": {**row, **change}})
+
+
+def test_d_scores_new_and_cached_mixed_stops(data):
+    person = data["p"]
+    question = dict(person["questions"][0], retention="linked")
+    person.update(questions=[question], arms=(CHECK,), sizes=(1000,))
+    row = dict(gave_to=["Task 0007"], checked=[dict(name="Lamp chaser", shown=["Task 0007"])])
+    rows = {
+        f"p-1/{CHECK}-1000/1": dict(row, stop_reason="max_tokens"),
+        f"p-1/{CHECK}-1000/2": dict(row, post_handoff_stop_reason="refusal"),
+        f"p-1/{CHECK}-1000/3": dict(row, gave_to=[], stop_reason="refusal"),
+    }
+    _, table = chronicle_report._table(data, rows)
+    assert table[CHECK, 1000]["p"] == {("p-1", 1): "right", ("p-1", 2): "right", ("p-1", 3): "refusal"}
+
+
 def test_the_check_only_knows_the_workers_in_the_matched_pool(data):
     """At 10 workers, the other 990 are registered but the list and the check leave them out."""
     tasks = _tasks(data, [f"10, {CHECK}", "10"])
@@ -232,6 +341,7 @@ def test_the_report_compares_the_lists(data, tmp_path, capsys):
     assert ["average", "Every", "name", "100%", "100%", "100%", "100%", "50%"] in shown  # old and new tasks
     assert ["average", BOTH, *["100%"] * 5] in shown
     assert all(name in (tmp_path / "lists.svg").read_text() for name in ("Every name", *panels.LISTS))
+    assert "BM25 shows up to 10 matches" in (tmp_path / "lists.svg").read_text()
 
 
 def test_drafts_alone_or_with_b_do_not_plot_an_unrequested_a_shortlist():
