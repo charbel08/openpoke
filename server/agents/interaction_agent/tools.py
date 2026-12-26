@@ -123,6 +123,13 @@ class AgentCheckBatch:
         return roster.get_agents()
 
 
+def _describe(agent: AgentCard) -> dict[str, str]:
+    card = asdict(agent)
+    if not card["matter"]:
+        del card["matter"]
+    return card
+
+
 def find_similar_agents(
     agent_name: str, message: str, *, batch: Optional[AgentCheckBatch] = None
 ) -> Optional[ToolResult]:
@@ -150,7 +157,7 @@ def find_similar_agents(
                 "matter, send it the instructions, using its exact name. If none did, repeat your call to create the "
                 "new agent."
             ),
-            "similar_agents": [asdict(agent) for agent in similar],
+            "similar_agents": [_describe(agent) for agent in similar],
         },
     )
 

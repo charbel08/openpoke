@@ -10,6 +10,7 @@ from typing import Dict, List, Optional
 
 from .runtime import ExecutionAgentRuntime, ExecutionResult
 from ...logging_config import logger
+from ...services.execution import refresh_matter_card
 
 
 @dataclass
@@ -86,6 +87,7 @@ class ExecutionBatchManager:
             self._pending.pop(request_id, None)
 
         await self._complete_execution(batch_id, result, agent_name)
+        refresh_matter_card(agent_name)
         return result
 
     # Add execution request to current batch or create new batch if none exists

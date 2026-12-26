@@ -70,6 +70,8 @@ def _render_agent_cards(cards: List[AgentCard], total: int) -> str:
     for card in cards:
         name = escape(card.name or "agent", quote=True)
         rendered.append(f'<agent name="{name}" last_used="{card.last_used or "never"}">')
+        if card.matter:
+            rendered.append(escape(card.matter, quote=False))
         if card.first_request:
             rendered.append(f"First request: {escape(card.first_request, quote=False)}")
         if card.latest_result:

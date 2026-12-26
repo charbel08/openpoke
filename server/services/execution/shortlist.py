@@ -7,6 +7,7 @@ import re
 from collections import Counter
 from dataclasses import dataclass
 
+from ...config import get_settings
 from .log_store import get_execution_agent_logs
 
 _PREVIEW = 200  # characters of a request or a result
@@ -20,6 +21,7 @@ class AgentCard:
     last_used: str = ""
     first_request: str = ""
     latest_result: str = ""
+    matter: str = ""  # replaces the request and the result once the agent has a matter card
 
 
 def shortlist_agents(
@@ -31,12 +33,12 @@ def shortlist_agents(
     Any logged activity counts as use, because a reminder can start an agent without a request from Poke. On a tie, the
     agent that was created later comes first. Parallel checks can share one batch's reads.
     """
-    cards, told = {}, {}
+    cards, told, matters = {}, {}, get_settings().matter_cards > 0
     if snapshot is None:
         snapshot = {}
     for name in reversed(names):
         if name not in snapshot:
-            snapshot[name] = _read(name)
+            snapshot[name] = _read(name, matters)
         cards[name], told[name] = snapshot[name]
     latest = sorted(cards, key=lambda name: cards[name].last_used, reverse=True)[: max(0, recent)]
     scores = _bm25(message, told) if matching > 0 else {}
@@ -46,16 +48,21 @@ def shortlist_agents(
     return [cards[name] for name in dict.fromkeys(latest + best)]
 
 
-def _read(name: str) -> tuple[AgentCard, str]:
-    """An agent's card, and the text to search: its name and everything it was asked to do."""
-    last_used = latest_result = ""
+def _read(name: str, matters: bool = False) -> tuple[AgentCard, str]:
+    """An agent's card, and the text to search: its name and its matter card, or everything it was asked to do."""
+    last_used = latest_result = matter = ""
     requests: list[str] = []
     for tag, timestamp, text in get_execution_agent_logs().iter_entries(name):
+        if tag == "matter_card":
+            matter = text.partition("\n")[2]
+            continue  # not a use of the agent
         last_used = timestamp or last_used
         if tag == "agent_request":
             requests.append(text)
         elif tag == "agent_response":
             latest_result = text
+    if matters and matter:
+        return AgentCard(name, last_used, matter=matter), f"{name} {matter}"
     card = AgentCard(name, last_used, _preview(requests[0] if requests else ""), _preview(latest_result))
     return card, " ".join([name, *requests])
 

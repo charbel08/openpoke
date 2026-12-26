@@ -77,6 +77,9 @@ class Settings(BaseModel):
     matching_agents_limit: int = Field(default=_env_int("OPENPOKE_MATCHING_AGENTS_LIMIT", 0))
     # Before Poke creates an agent, show it this many existing ones that may already have the matter. 0 turns this off.
     similar_agents_limit: int = Field(default=_env_int("OPENPOKE_SIMILAR_AGENTS_LIMIT", 0))
+    # 1 keeps a short card of each agent's matter, updated by the summarizer model after every job. The lists above then
+    # show and search this card instead of the agent's requests and results. 0 turns this off.
+    matter_cards: int = Field(default=_env_int("OPENPOKE_MATTER_CARDS", 0))
 
     @property
     def cors_allow_origins(self) -> List[str]:

@@ -293,6 +293,10 @@ class ExecutionAgentLogStore:
         """Record the agent's final response."""
         self._append(agent_name, "agent_response", response)
 
+    def record_matter_card(self, agent_name: str, card: str, covered: int) -> None:
+        """Record the agent's new card, and how many requests and responses it covers."""
+        self._append(agent_name, "matter_card", f"{covered}\n{card}")
+
     def iter_entries(self, agent_name: str) -> Iterator[Tuple[str, str, str]]:
         """Iterate over all log entries for an agent."""
         with self._lock_for(agent_name):
@@ -320,6 +324,8 @@ class ExecutionAgentLogStore:
         """Load the full transcript for inclusion in system prompt."""
         parts: List[str] = []
         for tag, timestamp, payload in self.iter_entries(agent_name):
+            if tag == "matter_card":
+                continue  # written for Poke, and the agent has the full history
             escaped = escape(payload, quote=False)
             if timestamp:
                 parts.append(f"<{tag} timestamp=\"{timestamp}\">{escaped}</{tag}>")
