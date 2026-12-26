@@ -21,7 +21,6 @@ EXPERIMENTS = {
     "A": panels.A,
     "B": ("10", *panels.B, "1000"),
     "C": panels.C,
-    "E": ("1000", panels.SAME[-1], *panels.E),
 }
 
 
@@ -51,12 +50,19 @@ def parser() -> argparse.ArgumentParser:
             one.add_argument("--out", type=Path, help="directory for derived tables or review prompts")
         if name in ("run", "score"):
             design = one.add_mutually_exclusive_group()
-            design.add_argument("--arms", nargs="+", choices=panels.ARMS + panels.E)
+            design.add_argument("--arms", nargs="+", choices=panels.ARMS)
             design.add_argument(
                 "--experiment",
                 nargs="+",
-                choices=sorted((*EXPERIMENTS, "D")),
-                help="A–C by default. E compares every name with the short lists. Run D separately on its own cohort",
+                choices=(*EXPERIMENTS, "D"),
+                help="A–C by default. Run D separately on its own chronological cohort",
+            )
+            one.add_argument(
+                "--list",
+                nargs="+",
+                choices=panels.LISTS,
+                default=[],
+                help="also show Poke these short lists instead of every name, in A, in D, and in C after a draft",
             )
         if name in ("make", "offline", "review"):
             one.add_argument("--experiment", nargs=1, choices=("D",), help="use D's separate chronological cohort")
@@ -104,6 +110,10 @@ def cohort(home, ids):
 def run(args, home, data, paid):
     chosen = [arm for one in args.experiment or () for arm in EXPERIMENTS[one]]
     arms = list(dict.fromkeys(chosen or args.arms or panels.ARMS))
+    short = [label for label, (arm, name) in panels.SHORT.items() if arm in arms and name in args.list]
+    if args.list and (not short or args.experiment == ["B"]):
+        raise ValueError("Short lists only work in A, in C after a draft, and in D")
+    arms += short
     tasks = curve.tasks(data, arms, args.tries, MODEL)
     source = "Rehearsal with planted errors" if args.rehearse else f"First handoffs by {MODEL}"
     manifest = dict(
@@ -123,13 +133,11 @@ def run(args, home, data, paid):
     if path.exists() and json.loads(path.read_text()) != manifest:
         raise ValueError("This output directory describes another study. Choose a new --out.")
     path.write_text(json.dumps(manifest, indent=2) + "\n")
-    if set(arms) & set(panels.E):
+    if short:
         from evals.overload import fix
 
-        shown = fix.on_the_list(data, tasks)
-        curve.write_table(folder / "lists.csv", shown)
-        for row in shown:
-            print(f"Right worker on the list: {row['kind']:<10} {row['arm']:<11} {row['listed']} of {row['questions']}")
+        owners = {q["id"]: (q["kind"], *q["right"]) for p in data.values() for q in panels.questions(p) if q["right"]}
+        fix.on_the_list(owners, tasks, folder)
     if args.command == "run":
         from evals.overload import poke
 

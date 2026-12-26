@@ -1,61 +1,80 @@
-"""Experiment E: the short lists that OpenPoke can show instead of every name, on the people of A–C.
+"""Rerun A and D with a short list. OpenPoke's own code picks the workers and writes the list.
 
-OpenPoke's own code writes each list from what its workers were asked and reported before the question. Everything else is
-the same as in A with 1,000 workers, or as in C for the message that approves a draft.
+Only the list changes. It is chosen from the same 10 to 1,000 workers whose names Poke sees otherwise, with the same
+message, chat and time.
 """
 
 from __future__ import annotations
 
+import json
 from collections import defaultdict
 from itertools import groupby
+from pathlib import Path
 
-from evals.overload import memory, panels, poke
-
-LIMITS = dict(zip(panels.E, ((10, 0), (10, 10)), strict=True))  # the most recently used workers, and the best matches
-
-
-def _logged(person: dict, moment: str, conversation: str) -> list[tuple]:
-    """What the workers had logged by then. A result is only known for a task that is still in the chat."""
-    asked = [(at, name, "request", text) for name, log in person["requests"].items() for at, text in log]
-    told = [(at, name, "result", text) for at, name, text in memory.reports(conversation) if name in person["requests"]]
-    return sorted((entry for entry in asked + told if entry[0] < moment), key=lambda entry: entry[0])
+from evals.overload import curve, memory, panels, poke
 
 
-def pages(person: dict, arms: list[str]) -> dict[tuple[str, str], dict]:
-    """The arguments of poke.route for each question and list."""
-    arms, found = [arm for arm in arms if arm in LIMITS], {}
+def _log(asked, reports) -> list[tuple]:
+    """What OpenPoke would have saved for its workers, oldest first."""
+    entries = [(at, name, "request", text) for at, name, text in asked]
+    return sorted(entries + [(at, name, "result", text) for at, name, text in reports], key=lambda entry: entry[0])
 
-    def situation(q):
-        return q.get("moment", person["today"]), q.get("conversation", person["conversation"])
 
-    asked = [q for q in panels.questions(person) if arms and not panels.exclusion(person, q, arms[0])]
-    for (moment, conversation), group in groupby(sorted(asked, key=situation), key=situation):
-        entries = _logged(person, moment, conversation)
+def saved(person: dict) -> list[tuple]:
+    """For A–C. A result is only known for a task that is still in the chat."""
+    asked = [(at, name, text) for name, requests in person["requests"].items() for at, text in requests]
+    return _log(asked, memory.reports(person["conversation"]))
+
+
+def replayed(person: dict) -> list[tuple]:
+    """For D. The long chat has every request and result. The short one has the results of the last 60 tasks."""
+    if "replay" in person:
+        episodes = person["replay"]["episodes"].values()
+        gave = [handoff for episode in episodes for handoff in episode["gave"]]
+        asked = [(g["at"], name, text) for g in gave for name, text in zip(g["names"], g["instructions"], strict=True)]
+    else:
+        from evals.overload import short
+
+        source = json.loads((Path(__file__).parent / "people" / f"{person['person']}.json").read_text(encoding="utf-8"))
+        asked = [(at, name, text) for name, requests in source["requests"].items() for at, text in requests]
+        episodes = short.chat(short.source(person["person"]))["episodes"].values()
+    return _log(asked, [report for episode in episodes for report in memory.reports(episode["raw"])])
+
+
+def shorten(workers: list[str], log: list[tuple], pages: list[tuple[dict, str]]) -> None:
+    """Replace the names on each page by a short list, which knows only what had happened by then."""
+
+    def moment(page):
+        return page[0]["moment"]
+
+    known = set(workers)
+    for now, group in groupby(sorted(pages, key=moment), key=moment):
+        entries = [entry for entry in log if entry[0] < now and entry[1] in known]
         started = {name for _, name, _, _ in entries}
-        with poke.workers([name for name in person["workers"] if name in started], entries):
-            for q in group:
-                for arm in arms:
-                    body = poke.short_list(q["text"], *LIMITS[arm])
-                    found[q["id"], arm] = {
-                        "text": q["text"],
-                        "moment": moment,
-                        "conversation": conversation,
-                        "names": poke.listed(body),
-                        "registry": person["workers"],
-                        "same_list": False,
-                        "body": body,
-                    }
-    return found
+        with poke.workers(workers, entries):
+            for given, kind in group:
+                there = started.intersection(given["names"])
+                body = poke.short_list([n for n in workers if n in there], given["text"], *panels.LISTS[kind])
+                given.update(names=poke.listed(body), body=body, same_list=False)
 
 
-def on_the_list(data: dict[str, dict], tasks: list[dict]) -> list[dict]:
-    """How often the list has the right worker. This needs no answers, and Poke can hardly do better than this."""
-    questions = {q["id"]: q for person in data.values() for q in panels.questions(person)}
+def on_the_list(owners: dict[str, tuple[str, str]], tasks: list[dict], folder: Path) -> None:
+    """How often a short list has the right worker. This needs no answers, and Poke can hardly do better than this."""
     counts = defaultdict(lambda: [0, 0])
     for task in tasks:
-        question, arm, attempt = task["key"].split("/")
-        q = questions[question]
-        if arm in LIMITS and attempt == "1" and q["right"]:
-            counts[q["kind"], arm][0] += set(q["right"]) <= set(task["input"]["names"])
-            counts[q["kind"], arm][1] += 1
-    return [dict(kind=kind, arm=arm, listed=n, questions=of) for (kind, arm), (n, of) in sorted(counts.items())]
+        question, arm, _ = task["key"].split("/")
+        name, _, size = arm.partition("-")  # D says "LRU-300", and A–C say "300, LRU"
+        if arm in panels.SHORT:
+            size, name = arm.split(",")[0], panels.SHORT[arm][1]
+        if question in owners and name in panels.LISTS:
+            kind, owner = owners[question]
+            counts[kind, name, int(size)][0] += owner in task["input"]["names"]
+            counts[kind, name, int(size)][1] += 1
+    rows = [dict(kind=k, list=name, workers=size, listed=n, trials=of) for (k, name, size), (n, of) in counts.items()]
+    rows.sort(key=lambda row: (curve.KINDS.index(row["kind"]), list(panels.LISTS).index(row["list"]), row["workers"]))
+    curve.write_table(folder / "lists.csv", rows)
+    shares = defaultdict(dict)
+    for row in rows:
+        shares[row["kind"], row["list"]][row["workers"]] = row["listed"] / row["trials"]
+    print("How often the right worker is on the short list, by number of workers")
+    curve.print_shares(shares)

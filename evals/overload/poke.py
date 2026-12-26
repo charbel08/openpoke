@@ -8,6 +8,7 @@ import logging
 import re
 from contextlib import contextmanager
 from datetime import datetime
+from functools import cache
 from html import unescape
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -36,7 +37,7 @@ from server.config import get_settings
 from server.logging_config import logger
 from server.services.conversation import get_conversation_log, get_working_memory_log
 from server.services.conversation.summarization import scheduler
-from server.services.execution import get_agent_roster, get_execution_agent_logs
+from server.services.execution import get_agent_roster, get_execution_agent_logs, shortlist
 from server.utils import timezones
 
 ZONE = ZoneInfo("Europe/London")
@@ -184,13 +185,15 @@ def workers(names: list[str], entries: list[tuple]):
         for moment, name, kind, text in entries:
             with _clock(moment):
                 record[kind](name, text)
-        yield
+        with patch.object(shortlist, "_read", cache(shortlist._read)):  # the logs won't change now
+            yield
 
 
-def short_list(text: str, recent: int, matching: int) -> str:
-    """The list that OpenPoke itself writes for this message. Use it inside workers()."""
+def short_list(names: list[str], text: str, recent: int, matching: int) -> str:
+    """The list that OpenPoke itself writes for this message if it has these workers. Use it inside workers()."""
     settings = get_settings()
     with (
+        patch.object(get_agent_roster(), "get_agents", return_value=names),
         patch.object(settings, "recent_agents_limit", recent),
         patch.object(settings, "matching_agents_limit", matching),
     ):

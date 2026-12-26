@@ -12,7 +12,7 @@ from statistics import fmean
 from evals.overload import chart, memory, panels
 from evals.overload.jobs import fingerprint, openpoke
 from evals.overload.models import TERMINAL_STOPS
-from evals.overload.panels import ARMS, E
+from evals.overload.panels import ARMS, LISTS, SHORT
 
 KINDS = ("return", "new", "follow-up", "draft")
 OUTCOMES = ("right", "duplicate", "wrong worker", "right plus extra", "no worker", *TERMINAL_STOPS)
@@ -32,31 +32,28 @@ def write_table(path: Path, rows: list[dict]):
 
 def tasks(data: dict[str, dict], arms: list[str], tries: int, model: str) -> list[dict]:
     """Keep paired attempts together by ID, while randomizing presentation order within person."""
-    if tries < 1 or len(set(arms)) != len(arms) or not arms or set(arms) - set(ARMS + E):
+    if tries < 1 or len(set(arms)) != len(arms) or not arms or set(arms) - {*ARMS, *SHORT}:
         raise ValueError("Choose distinct known arms and at least one try")
     code, found = openpoke(), []
     for who, person in data.items():
-        block, short = [], {}
-        if set(arms) & set(E):
-            from evals.overload import fix
-
-            short = fix.pages(person, arms)
+        block, shorten = [], []
         for q in panels.questions(person):
             for arm in arms:
                 if not panels.fits(q, arm) or panels.exclusion(person, q, arm):
                     continue
                 for n in range(1, tries + 1):
-                    given = short.get((q["id"], arm)) if arm in E else panels.panel(person, q, arm, n)
+                    given = panels.panel(person, q, SHORT.get(arm, (arm,))[0], n)
                     if given is None:
                         raise ValueError(f"Unexpected missing panel for {q['id']} {arm}")
-                    block.append(
-                        {
-                            "key": f"{q['id']}/{arm}/{n}",
-                            "group": who,
-                            "input": given,
-                            "print": fingerprint(given, code, model),  # everything the answer depends on
-                        }
-                    )
+                    if arm in SHORT:
+                        shorten.append((given, SHORT[arm][1]))
+                    block.append({"key": f"{q['id']}/{arm}/{n}", "group": who, "input": given})
+        if shorten:
+            from evals.overload import fix
+
+            fix.shorten(person["workers"], fix.saved(person), shorten)
+        for task in block:
+            task["print"] = fingerprint(task["input"], code, model)  # everything the answer depends on
         random.Random(f"order {who}").shuffle(block)
         # Warm the shared prefix once. Randomize which of the long trials goes first.
         first = next((t for t in block if t["input"]["same_list"]), None)
@@ -152,9 +149,13 @@ def comparisons(kind):
             yield "C", f"{many} minus 10", (few, many), (-1, 1)
     if kind == "draft":
         yield "C", "same message, 1000 minus 10", panels.SAME, (-1, 1)
-    every = panels.SAME[-1] if kind == "draft" else "1000"
-    for left, right in ((every, E[0]), (every, E[1]), E):
-        yield "E", f"{right} minus {left}", (left, right), (-1, 1)
+    arms, (lru, both) = panels.SAME if kind == "draft" else panels.A, LISTS
+    for name in LISTS:
+        ends = f"{arms[0]}, {name}", f"{arms[-1]}, {name}"
+        yield "C" if kind == "draft" else "A", f"{name}: 1000 minus 10", ends, (-1, 1)
+    for arm in arms:
+        for left, right in ((arm, f"{arm}, {lru}"), (arm, f"{arm}, {both}"), (f"{arm}, {lru}", f"{arm}, {both}")):
+            yield "C" if kind == "draft" else "A", f"{right} minus {left}", (left, right), (-1, 1)
 
 
 def _splits(found: dict, data: dict, source: str) -> list[dict]:
@@ -192,13 +193,43 @@ def _curves(rows: list[dict], source: str) -> str | None:
     return chart.curves(source, subtitle, series, "See effects.csv for the paired changes.") if series else None
 
 
+def _lists(rows: list[dict], source: str) -> str:
+    """Compare the ways to list the workers. Prints a table, and draws the old tasks."""
+    counts, names = defaultdict(lambda: defaultdict(lambda: [0, 0])), ("Every name", *LISTS)
+    for r in rows:
+        arm, name = SHORT.get(r["arm"], (r["arm"], names[0]))
+        if arm in panels.A + panels.SAME:
+            for kind in (r["kind"], *(("average",) if arm in panels.A else ())):  # over all questions but the drafts
+                count = counts[kind, name][int(arm.split(",")[0])]
+                count[0] += r["right"]
+                count[1] += r["trials"]
+    shares = {
+        (kind, name): {size: right / of for size, (right, of) in counts[kind, name].items()}
+        for kind in (*KINDS, "average")
+        for name in names
+        if (kind, name) in counts
+    }
+    print_shares(shares)
+    series = [(n, chart.GREEN if n in LISTS else chart.BLUE, shares.get(("return", n), {})) for n in names]
+    note = "The short lists show 10 to 20 of these workers."
+    return chart.curves(source, "Old tasks: correct first handoffs by number of workers", series, note)
+
+
+def print_shares(shares: dict[tuple[str, str], dict[int, float]]) -> None:
+    """(task, list) -> number of workers -> share."""
+    sizes = sorted({size for row in shares.values() for size in row})
+    print(f"{'Task':<10} {'List':<11}" + "".join(f"{size:>8,}" for size in sizes))
+    for (kind, name), row in shares.items():
+        print(f"{kind:<10} {name:<11}" + "".join(f"{row[s]:>8.0%}" if s in row else " " * 8 for s in sizes))
+
+
 def report(found: dict, data: dict, folder: Path, source: str):
     """Only report a verified, complete plan. Never combine new tasks and existing owners."""
     kinds = {q["id"]: q["kind"] for p in data.values() for q in panels.questions(p)}
     rows, effects = [], []
     for kind in KINDS:
         groups = {}
-        for arm in ARMS + E:
+        for arm in (*ARMS, *SHORT):
             if arm not in found:
                 continue
             group = {}
@@ -252,9 +283,12 @@ def report(found: dict, data: dict, folder: Path, source: str):
     if plot := _curves(rows, source):
         (folder / "curves.svg").write_text(plot, encoding="utf-8")
     print(source)
-    print(f"{'Task':<12} {'Workers':<22} {'Correct':>8} {'Trials':>6}")
-    for row in rows:
-        print(f"{row['kind']:<12} {row['arm']:<22} {row['accuracy']:>8.1%} {row['trials']:>6}")
+    if SHORT.keys() & found.keys():
+        (folder / "lists.svg").write_text(_lists(rows, source), encoding="utf-8")
+    else:
+        print(f"{'Task':<12} {'Workers':<22} {'Correct':>8} {'Trials':>6}")
+        for row in rows:
+            print(f"{row['kind']:<12} {row['arm']:<22} {row['accuracy']:>8.1%} {row['trials']:>6}")
     for effect in effects:
         if effect["primary"]:
             ci = (

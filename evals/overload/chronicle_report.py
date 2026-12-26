@@ -57,8 +57,10 @@ def _contrasts(arms, sizes):
         ("original", "matched"),
         ("oracle", "removed"),
         ("original", "removed"),
+        *((name, "native") for name in panels.LISTS),
+        tuple(reversed(panels.LISTS)),
     ):
-        if arm not in arms:
+        if not {arm, reference} <= set(arms):
             continue
         for size in sizes:
             yield f"{arm} minus {reference} at {size}", False, [(reference, size), (arm, size)], [-1, 1]
@@ -137,14 +139,17 @@ def _slices(source, questions, table):
 
 def _curves(source, results, arms, sizes):
     found = {(r["condition"], r["size"]): r["accuracy"] for r in results}
+    note = "Native uses the untouched history. Matched adds padding for comparisons with the memory controls."
+    if set(arms) & set(panels.LISTS):
+        note = "All use the untouched history. Native shows every name, and the others a short list."
     return chart.curves(
         source,
         "D · Correct first handoffs on historical tasks by visible worker count",
         [
-            (arm.capitalize(), chart.GREEN if arm == "native" else chart.BLUE, {n: found[arm, n] for n in sizes})
+            (arm[0].upper() + arm[1:], chart.GREEN if arm == "native" else chart.BLUE, {n: found[arm, n] for n in sizes})
             for arm in arms
         ],
-        "Native uses the untouched history. Matched adds padding for comparisons with the memory controls.",
+        note,
     )
 
 
