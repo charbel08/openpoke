@@ -1,0 +1,32 @@
+source,kind,arm,people,questions,trials,accuracy,right,duplicate,wrong_worker,right_plus_extra,no_worker,refusal,max_tokens
+First handoffs by claude-haiku-5-5,return,10,10,150,450,0.7844444444444445,353,72,4,5,16,0,0
+First handoffs by claude-haiku-5-5,return,30,10,150,450,0.6888888888888889,310,107,7,7,19,0,0
+First handoffs by claude-haiku-5-5,return,100,10,150,450,0.6088888888888889,274,120,23,5,28,0,0
+First handoffs by claude-haiku-5-5,return,300,10,150,450,0.5111111111111111,230,152,32,9,27,0,0
+First handoffs by claude-haiku-5-5,return,1000,10,150,450,0.43777777777777777,197,163,63,5,22,0,0
+First handoffs by claude-haiku-5-5,return,"10, long prompt",10,150,450,0.6133333333333333,276,135,6,6,27,0,0
+First handoffs by claude-haiku-5-5,return,"10, prose",10,150,450,0.5911111111111111,266,156,6,0,22,0,0
+First handoffs by claude-haiku-5-5,new,10,10,100,300,0.9933333333333333,298,0,2,0,0,0,0
+First handoffs by claude-haiku-5-5,new,30,10,100,300,0.9933333333333333,298,0,2,0,0,0,0
+First handoffs by claude-haiku-5-5,new,100,10,100,300,0.9933333333333333,298,0,2,0,0,0,0
+First handoffs by claude-haiku-5-5,new,300,10,100,300,0.9666666666666667,290,0,10,0,0,0,0
+First handoffs by claude-haiku-5-5,new,1000,10,100,300,0.9733333333333334,292,0,8,0,0,0,0
+First handoffs by claude-haiku-5-5,new,"10, long prompt",10,100,300,0.9966666666666667,299,0,1,0,0,0,0
+First handoffs by claude-haiku-5-5,new,"10, prose",10,100,300,0.9966666666666667,299,0,1,0,0,0,0
+First handoffs by claude-haiku-5-5,follow-up,10,10,50,150,0.96,144,0,0,0,6,0,0
+First handoffs by claude-haiku-5-5,follow-up,30,10,50,150,0.98,147,0,0,0,3,0,0
+First handoffs by claude-haiku-5-5,follow-up,100,10,50,150,0.96,144,0,0,0,6,0,0
+First handoffs by claude-haiku-5-5,follow-up,300,10,50,150,0.96,144,0,0,0,6,0,0
+First handoffs by claude-haiku-5-5,follow-up,1000,10,50,150,0.9733333333333334,146,0,0,0,4,0,0
+First handoffs by claude-haiku-5-5,follow-up,"10, long prompt",10,50,150,0.94,141,0,0,0,9,0,0
+First handoffs by claude-haiku-5-5,follow-up,"10, prose",10,50,150,0.94,141,0,0,0,9,0,0
+First handoffs by claude-haiku-5-5,follow-up,"10, mixed, task+ list+",10,42,126,0.9603174603174603,121,0,0,1,4,0,0
+First handoffs by claude-haiku-5-5,follow-up,"10, mixed, task+ list-",10,42,126,0.7619047619047619,96,21,1,0,8,0,0
+First handoffs by claude-haiku-5-5,follow-up,"10, mixed, task- list+",10,42,126,0.9603174603174603,121,3,1,1,0,0,0
+First handoffs by claude-haiku-5-5,follow-up,"10, mixed, task- list-",10,42,126,0.0,0,118,6,0,2,0,0
+First handoffs by claude-haiku-5-5,follow-up,"1000, mixed, task+ list+",10,42,126,0.9603174603174603,121,0,0,0,5,0,0
+First handoffs by claude-haiku-5-5,follow-up,"1000, mixed, task+ list-",10,42,126,0.8333333333333334,105,5,8,0,8,0,0
+First handoffs by claude-haiku-5-5,follow-up,"1000, mixed, task- list+",10,42,126,0.7142857142857143,90,26,10,0,0,0,0
+First handoffs by claude-haiku-5-5,follow-up,"1000, mixed, task- list-",10,42,126,0.0,0,84,42,0,0,0,0
+First handoffs by claude-haiku-5-5,draft,"10, same message",10,56,168,0.9702380952380952,163,0,0,0,5,0,0
+First handoffs by claude-haiku-5-5,draft,"1000, same message",10,56,168,0.9583333333333334,161,0,2,0,5,0,0

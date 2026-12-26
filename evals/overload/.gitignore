@@ -1,0 +1,11 @@
+# Local build logs, prompt reviews, reports and spending records.
+/build/
+/chronology/build/
+/chronology/reports/
+/chronology/review/
+/chronology/short/build/
+/chronology/short/reports/
+/chronology/short/review/
+/rehearsal/
+/reports/
+/spending.*

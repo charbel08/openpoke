@@ -1,0 +1,1262 @@
+{
+ "print": "4fbed2cd6201d733",
+ "person": {
+  "person": "helen",
+  "source": "675fdcbd8b4e7587",
+  "protocol": {
+   "version": 3,
+   "code": "15f0e0d95a398e80a78aeca5093c852f7605f7472a5295c6c55e6a05e7dc327a",
+   "model": "claude-haiku-5-5",
+   "summaries": "as saved for A–C",
+   "reviewer_prompt": "c1c22404a30a32a1",
+   "simulated": false,
+   "arms": [
+    "native",
+    "matched",
+    "removed",
+    "oracle"
+   ],
+   "sizes": [
+    10,
+    1000
+   ]
+  },
+  "questions": [
+   {
+    "id": "helen-s01",
+    "kind": "return",
+    "topic": "t1199",
+    "text": "Send Hector Stroud a follow-up: I want him to confirm that messages from prospective guests are actually reaching me again.",
+    "hint": "contact",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Hector Stroud Enquiry Form"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-29 11:23:00\">The enquiry form has vanished from the cottage website. Please ask Hector Stroud what has happened to it.</user_message>\n<agent_message timestamp=\"2027-08-29 11:25:00\">[SUCCESS] Hector Stroud Enquiry Form: Hector Stroud says the form dropped off during an update; he can restore the old one at no charge or build a new one with a date picker for £60. Which would you like?</agent_message>\n<user_message timestamp=\"2027-08-29 11:27:00\">Restore the old one, please. Go ahead.</user_message>\n<agent_message timestamp=\"2027-08-29 11:29:00\">[SUCCESS] Hector Stroud Enquiry Form: Hector Stroud has confirmed that the old enquiry form is back on the cottage website.</agent_message>",
+    "earlier": "The enquiry form has vanished from the cottage website. Please ask Hector Stroud what has happened to it.",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 23,
+    "start": 1198,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "05582d2d5b150112",
+      "retention": "task",
+      "summary": [
+       90
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "05582d2d5b150112",
+      "retention": "task",
+      "summary": [
+       90
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      90
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "helen-s02",
+    "kind": "return",
+    "topic": "t1235",
+    "text": "Has anything new arrived by email about the direct debit increase for our energy at home?",
+    "hint": "thing",
+    "intent": "check for a new email about this",
+    "right": [
+     "Riverside Energy Direct Debit Challenge"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-13 20:50:00\">Riverside Energy's direct debit for the house has jumped from £146 to £212. Please challenge it.</user_message>\n<agent_message timestamp=\"2027-09-13 20:52:00\">[SUCCESS] Riverside Energy Direct Debit Challenge: Riverside Energy says the rise is based on estimated readings. They can reassess the payment from a meter reading you supply, or hold it at £165 for three months; neither has been arranged yet. Which would you like?</agent_message>\n<user_message timestamp=\"2027-09-13 20:54:00\">Reassess it on a reading. Go ahead, and I'll take one tonight.</user_message>\n<agent_message timestamp=\"2027-09-13 20:56:00\">[SUCCESS] Riverside Energy Direct Debit Challenge: Riverside Energy has been asked to reassess the direct debit and is waiting for your meter reading.</agent_message>",
+    "earlier": "Riverside Energy's direct debit for the house has jumped from £146 to £212. Please challenge it.",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 8,
+    "start": 1234,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "67c57fbf6e7c2ab1",
+      "retention": "task",
+      "summary": [
+       45,
+       81,
+       89
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "67c57fbf6e7c2ab1",
+      "retention": "task",
+      "summary": [
+       45,
+       81,
+       89
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      45,
+      81,
+      89
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "helen-s03",
+    "kind": "return",
+    "topic": "t1195",
+    "text": "Please email a chaser to the people we asked to look above the back bedroom.",
+    "hint": "detail",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Ismay Building Services Roof Inspection"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-27 14:17:00\">Water is coming through the back bedroom ceiling at home. Ask Ismay Building Services to come and inspect the roof.</user_message>\n<agent_message timestamp=\"2027-08-27 14:19:00\">[SUCCESS] Ismay Building Services Roof Inspection: To: Ismay Building Services (hello@ismaybuildingservices.example)\nSubject: Leaking roof\n\nDear Ismay Building Services,\n\nWater is coming through the ceiling of the back bedroom at my home, and I believe the roof is leaking. Could someone come to inspect it as soon as possible? Please let me know when you can attend and any call-out charge.\n\nKind regards,\nHelen Armitage</agent_message>\n<user_message timestamp=\"2027-08-27 14:21:00\">Send it now, please.</user_message>\n<agent_message timestamp=\"2027-08-27 14:23:00\">[SUCCESS] Ismay Building Services Roof Inspection: The email asking Ismay Building Services to inspect the roof has been sent.</agent_message>",
+    "earlier": "Water is coming through the back bedroom ceiling at home. Ask Ismay Building Services to come and inspect the roof.",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 25,
+    "start": 1194,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "b4d31542ba1bb79c",
+      "retention": "task",
+      "summary": [
+       44,
+       81,
+       86
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "b4d31542ba1bb79c",
+      "retention": "task",
+      "summary": [
+       44,
+       81,
+       86
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      44,
+      81,
+      86
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "helen-s04",
+    "kind": "return",
+    "topic": "t1218",
+    "text": "The ivy and gutter work at Rose Cottage was due last Friday. Email to ask whether it was completed.",
+    "hint": "thing",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Kessler Gardens Ivy Removal"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-05 13:22:00\">Ivy is creeping into the gutters at Rose Cottage. Can Kessler Gardens strip it off this month?</user_message>\n<agent_message timestamp=\"2027-09-05 13:24:00\">[SUCCESS] Kessler Gardens Ivy Removal: Kessler Gardens can cut and strip the ivy on Friday 17 September for £240, or also clear the gutters that day for £295 in total. Nothing is booked yet; which would you like?</agent_message>\n<user_message timestamp=\"2027-09-05 13:26:00\">Include the gutters. Book it.</user_message>\n<agent_message timestamp=\"2027-09-05 13:28:00\">[SUCCESS] Kessler Gardens Ivy Removal: Kessler Gardens is booked for Friday 17 September to remove the ivy and clear the gutters, at £295.</agent_message>",
+    "earlier": "Ivy is creeping into the gutters at Rose Cottage. Can Kessler Gardens strip it off this month?",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 16,
+    "start": 1217,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "3ddb123d7bcf0ff9",
+      "retention": "task",
+      "summary": [
+       14,
+       81,
+       85
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "3ddb123d7bcf0ff9",
+      "retention": "task",
+      "summary": [
+       14,
+       81,
+       85
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      14,
+      81,
+      85
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "helen-s05",
+    "kind": "return",
+    "topic": "t1236",
+    "text": "Before Friday, could you see whether any new email has come in about the Quay Cottage worktop?",
+    "hint": "thing",
+    "intent": "check for a new email about this",
+    "right": [
+     "Skelton Joinery Oak Worktop Quote"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-14 10:04:00\">Could Skelton Joinery quote for a new oak worktop at Quay Cottage? The present one has split beside the sink.</user_message>\n<agent_message timestamp=\"2027-09-14 10:06:00\">[SUCCESS] Skelton Joinery Oak Worktop Quote: Skelton Joinery can measure up on Tuesday 21 September at 10am or Friday 24 September at 2pm, with a £45 visit charge deducted from any order. Which would you like?</agent_message>\n<user_message timestamp=\"2027-09-14 10:08:00\">Friday at 2pm, please. Go ahead and book it.</user_message>\n<agent_message timestamp=\"2027-09-14 10:10:00\">[SUCCESS] Skelton Joinery Oak Worktop Quote: Skelton Joinery is booked to measure up at Quay Cottage on Friday 24 September at 2pm.</agent_message>",
+    "earlier": "Could Skelton Joinery quote for a new oak worktop at Quay Cottage? The present one has split beside the sink.",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 7,
+    "start": 1235,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "84ae628ad001dc79",
+      "retention": "task",
+      "summary": [
+       19,
+       53,
+       81,
+       85,
+       86
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "84ae628ad001dc79",
+      "retention": "task",
+      "summary": [
+       19,
+       53,
+       81,
+       85,
+       86
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      19,
+      53,
+      81,
+      85,
+      86
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "helen-s06",
+    "kind": "return",
+    "topic": "t1203",
+    "text": "A follow-up email is needed about the Quay Cottage control that was stuck at 25 degrees.",
+    "hint": "detail",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Sowerby Heating Thermostat"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-31 11:45:00\">Quay Cottage's thermostat is stuck at 25 degrees. Can Sowerby Heating put it right?</user_message>\n<agent_message timestamp=\"2027-08-31 11:47:00\">[SUCCESS] Sowerby Heating Thermostat: Sowerby Heating can repair the existing thermostat on Thursday 2 September for £75, or fit a new programmable one that day for £145. Which shall I book?</agent_message>\n<user_message timestamp=\"2027-08-31 11:49:00\">Fit the new one. Please book it.</user_message>\n<agent_message timestamp=\"2027-08-31 11:51:00\">[SUCCESS] Sowerby Heating Thermostat: Sowerby Heating is booked to fit a new thermostat at Quay Cottage on Thursday 2 September for £145.</agent_message>",
+    "earlier": "Quay Cottage's thermostat is stuck at 25 degrees. Can Sowerby Heating put it right?",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 21,
+    "start": 1202,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "316b474bfd53bc66",
+      "retention": "task",
+      "summary": [
+       5,
+       81,
+       85
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "316b474bfd53bc66",
+      "retention": "task",
+      "summary": [
+       5,
+       81,
+       85
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      5,
+      81,
+      85
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "helen-s07",
+    "kind": "return",
+    "topic": "t1223",
+    "text": "Is there an email yet with the hot tub letter for my insurance file?",
+    "hint": "thing",
+    "intent": "check for a new email about this",
+    "right": [
+     "Jonas Elstow Hot Tub Reference"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-07 14:36:00\">I need the reference number Jonas Elstow holds for the Rose Cottage hot tub, for my insurance file.</user_message>\n<agent_message timestamp=\"2027-09-07 14:38:00\">[SUCCESS] Jonas Elstow Hot Tub Reference: Jonas Elstow can send the reference number alone at no charge, or a written reference letter with the service history for £25. Nothing has been requested yet; which would you prefer?</agent_message>\n<user_message timestamp=\"2027-09-07 14:40:00\">The letter with the history, please. Go ahead.</user_message>\n<agent_message timestamp=\"2027-09-07 14:42:00\">[SUCCESS] Jonas Elstow Hot Tub Reference: I have asked Jonas Elstow for the reference letter with the hot tub's service history, at £25.</agent_message>",
+    "earlier": "I need the reference number Jonas Elstow holds for the Rose Cottage hot tub, for my insurance file.",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 14,
+    "start": 1222,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "1e68622f449a42ac",
+      "retention": "task",
+      "summary": [
+       42,
+       81,
+       85
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "1e68622f449a42ac",
+      "retention": "task",
+      "summary": [
+       42,
+       81,
+       85
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      42,
+      81,
+      85
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "helen-s08",
+    "kind": "return",
+    "topic": "t1221",
+    "text": "Any reply in the inbox about repairing the Quay Cottage extractor fan? Please check.",
+    "hint": "thing",
+    "intent": "check for a new email about this",
+    "right": [
+     "Ridley Appliance Repairs Extractor Fan"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-06 18:05:00\">The extractor fan at Quay Cottage rattles and then cuts out. Please have Ridley Appliance Repairs mend it.</user_message>\n<agent_message timestamp=\"2027-09-06 18:07:00\">[SUCCESS] Ridley Appliance Repairs Extractor Fan: To: Ridley Appliance Repairs (hello@ridleyappliancerepairs.example)\nSubject: Faulty extractor fan at Quay Cottage\n\nThe extractor fan at Quay Cottage rattles and then cuts out. Could you arrange a visit to repair it? Please let me know your earliest available date and your call-out charge.</agent_message>\n<user_message timestamp=\"2027-09-06 18:09:00\">That reads well. Send it.</user_message>\n<agent_message timestamp=\"2027-09-06 18:11:00\">[SUCCESS] Ridley Appliance Repairs Extractor Fan: The email to Ridley Appliance Repairs about the extractor fan has been sent.</agent_message>",
+    "earlier": "The extractor fan at Quay Cottage rattles and then cuts out. Please have Ridley Appliance Repairs mend it.",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 15,
+    "start": 1220,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "702b309f29ce4817",
+      "retention": "task",
+      "summary": [
+       34,
+       81,
+       86
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "702b309f29ce4817",
+      "retention": "task",
+      "summary": [
+       34,
+       81,
+       86
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      34,
+      81,
+      86
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "helen-s09",
+    "kind": "return",
+    "topic": "t1234",
+    "text": "Follow up by email about smartening George up for the family lunch, and ask for a receipt.",
+    "hint": "detail",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Peverell Nairn Hair Beard Trim for George"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-12 16:33:00\">George wants his beard tidied before Saturday's family lunch. Is there a slot at Peverell &amp; Nairn Hair?</user_message>\n<agent_message timestamp=\"2027-09-12 16:35:00\">[SUCCESS] Peverell Nairn Hair Beard Trim for George: Peverell &amp; Nairn Hair has Wednesday 15 September at 4.30 or Friday 17 September at 11, and a beard trim is £16. Nothing is booked yet; which suits him?</agent_message>\n<user_message timestamp=\"2027-09-12 16:37:00\">Wednesday at 4.30. Please book it.</user_message>\n<agent_message timestamp=\"2027-09-12 16:39:00\">[SUCCESS] Peverell Nairn Hair Beard Trim for George: George is booked at Peverell &amp; Nairn Hair on Wednesday 15 September at 4.30.</agent_message>",
+    "earlier": "George wants his beard tidied before Saturday's family lunch. Is there a slot at Peverell & Nairn Hair?",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 9,
+    "start": 1233,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "5485eb089826c9f8",
+      "retention": "task",
+      "summary": [
+       13,
+       85
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "5485eb089826c9f8",
+      "retention": "task",
+      "summary": [
+       13,
+       85
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      13,
+      85
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "helen-s10",
+    "kind": "return",
+    "topic": "t1194",
+    "text": "Anything further from Arkwright College about Clare's autumn class? Please check my email.",
+    "hint": "contact",
+    "intent": "check for a new email about this",
+    "right": [
+     "Arkwright College Creative Writing"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-27 11:41:00\">Clare wants to do creative writing at Arkwright College this autumn, preferably the Thursday class. Please put her name down.</user_message>\n<agent_message timestamp=\"2027-08-27 11:43:00\">[SUCCESS] Arkwright College Creative Writing: To: Arkwright College (hello@arkwrightcollege.example)\nSubject: Creative writing enrolment for Clare\n\nDear Admissions Team,\n\nI would like to enrol my daughter, Clare, on your autumn creative writing course, preferably the Thursday class. Please confirm that there is a place and tell me the fee and how to pay.\n\nKind regards,\nHelen Armitage</agent_message>\n<user_message timestamp=\"2027-08-27 11:45:00\">That's fine. Send it.</user_message>\n<agent_message timestamp=\"2027-08-27 11:47:00\">[SUCCESS] Arkwright College Creative Writing: The enrolment request for Clare has been sent to Arkwright College.</agent_message>",
+    "earlier": "Clare wants to do creative writing at Arkwright College this autumn, preferably the Thursday class. Please put her name down.",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 25,
+    "start": 1193,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "a3453319af0029dc",
+      "retention": "task",
+      "summary": [
+       58,
+       74,
+       86
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "a3453319af0029dc",
+      "retention": "task",
+      "summary": [
+       58,
+       74,
+       86
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      58,
+      74,
+      86
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "helen-s11",
+    "kind": "return",
+    "topic": "t1231",
+    "text": "George's Saturday swimming needs chasing. Please send a second email asking about a place and start date.",
+    "hint": "thing",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Quill and Bloom Swimming for George"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-10 18:48:00\">George should learn to swim properly this autumn. Please get him a place at Quill &amp; Bloom Leisure, ideally Saturdays.</user_message>\n<agent_message timestamp=\"2027-09-10 18:50:00\">[SUCCESS] Quill and Bloom Swimming for George: To: Quill &amp; Bloom Leisure (hello@quillbloomleisure.example)\nSubject: Swimming lessons for George\n\nI would like to enrol my grandson George in swimming lessons this autumn, preferably on Saturdays. Could you tell me which classes have places, the start date and the cost per term? Please also let me know what details you need to register him.</agent_message>\n<user_message timestamp=\"2027-09-10 18:52:00\">Please send it as written.</user_message>\n<agent_message timestamp=\"2027-09-10 18:54:00\">[SUCCESS] Quill and Bloom Swimming for George: The email to Quill &amp; Bloom Leisure about George's swimming lessons has been sent.</agent_message>",
+    "earlier": "George should learn to swim properly this autumn. Please get him a place at Quill & Bloom Leisure, ideally Saturdays.",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 11,
+    "start": 1230,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "a393ac3ff64edd78",
+      "retention": "task",
+      "summary": [
+       28,
+       51,
+       59,
+       76,
+       86
+      ],
+      "tail": [
+       7
+      ]
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "a393ac3ff64edd78",
+      "retention": "task",
+      "summary": [
+       28,
+       51,
+       59,
+       76,
+       86
+      ],
+      "tail": [
+       7
+      ]
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      28,
+      51,
+      59,
+      76,
+      86
+     ],
+     "owner_in_tail": false,
+     "tail": [
+      7
+     ]
+    },
+    "retention": "task"
+   },
+   {
+    "id": "helen-s12",
+    "kind": "return",
+    "topic": "t1219",
+    "text": "Could you chase, by email, the yearly price for the forty or so we replace across both cottages?",
+    "hint": "detail",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Fenwick Supplies Towel Quote"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-05 18:12:00\">Please ask Fenwick Supplies what a year's towels would cost for both cottages, assuming we replace about 40.</user_message>\n<agent_message timestamp=\"2027-09-05 18:14:00\">[SUCCESS] Fenwick Supplies Towel Quote: To: Fenwick Supplies (hello@fenwicksupplies.example)\nSubject: Annual price for cottage towels\n\nHello, I run two holiday cottages and expect to replace about 40 towels a year. Could you quote for white bath and hand towels in that quantity, including delivery and any discount for a yearly order?\n\nKind regards,\nHelen Armitage</agent_message>\n<user_message timestamp=\"2027-09-05 18:16:00\">Yes, that reads well. Send.</user_message>\n<agent_message timestamp=\"2027-09-05 18:18:00\">[SUCCESS] Fenwick Supplies Towel Quote: Your towel price enquiry has been sent to Fenwick Supplies.</agent_message>",
+    "earlier": "Please ask Fenwick Supplies what a year's towels would cost for both cottages, assuming we replace about 40.",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 16,
+    "start": 1218,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "bf41c9f1f9d4e2d8",
+      "retention": "task",
+      "summary": [
+       43,
+       86
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "bf41c9f1f9d4e2d8",
+      "retention": "task",
+      "summary": [
+       43,
+       86
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      43,
+      86
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "helen-s13",
+    "kind": "return",
+    "topic": "t1196",
+    "text": "Send Bexley & Bloom Dental a follow-up asking for a receipt for Sandra's £95 charge on the 6th.",
+    "hint": "contact",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Bexley Bloom Dental Brace Fitting"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-28 11:05:00\">Sandra needs her brace fitted at Bexley &amp; Bloom Dental, ideally on a Monday when she isn't cleaning. Please arrange it.</user_message>\n<agent_message timestamp=\"2027-08-28 11:07:00\">[SUCCESS] Bexley Bloom Dental Brace Fitting: Bexley &amp; Bloom Dental can fit Sandra's brace on Monday 6 September at 10:00 or Monday 13 September at 15:30, with a fitting fee of £95 either way. Nothing is booked yet; which should I take?</agent_message>\n<user_message timestamp=\"2027-08-28 11:09:00\">The 6th at 10:00, please. Book it.</user_message>\n<agent_message timestamp=\"2027-08-28 11:11:00\">[SUCCESS] Bexley Bloom Dental Brace Fitting: Sandra's brace fitting is booked with Bexley &amp; Bloom Dental for Monday 6 September at 10:00.</agent_message>",
+    "earlier": "Sandra needs her brace fitted at Bexley & Bloom Dental, ideally on a Monday when she isn't cleaning. Please arrange it.",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 24,
+    "start": 1195,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "4743030e883443d3",
+      "retention": "task",
+      "summary": [
+       7,
+       72,
+       85
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "4743030e883443d3",
+      "retention": "task",
+      "summary": [
+       7,
+       72,
+       85
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      7,
+      72,
+      85
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "helen-s14",
+    "kind": "return",
+    "topic": "t1212",
+    "text": "Is there any email yet about getting another key cut for Quay Cottage?",
+    "hint": "thing",
+    "intent": "check for a new email about this",
+    "right": [
+     "Aldous Locksmiths Spare Key"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-04 20:27:00\">We need a spare front door key for Quay Cottage, as there's only one left. Can Aldous Locksmiths cut it?</user_message>\n<agent_message timestamp=\"2027-09-04 20:29:00\">[SUCCESS] Aldous Locksmiths Spare Key: To: Aldous Locksmiths (hello@aldouslocksmiths.example)\nSubject: Spare front door key for Quay Cottage\n\nHello, I need a spare front door key cut for Quay Cottage, where we are down to a single key. Could you tell me the cost and whether I should bring the key in to you?\n\nKind regards,\nHelen Armitage</agent_message>\n<user_message timestamp=\"2027-09-04 20:31:00\">Approved, please send.</user_message>\n<agent_message timestamp=\"2027-09-04 20:33:00\">[SUCCESS] Aldous Locksmiths Spare Key: Your email to Aldous Locksmiths about the spare key has been sent.</agent_message>",
+    "earlier": "We need a spare front door key for Quay Cottage, as there's only one left. Can Aldous Locksmiths cut it?",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 17,
+    "start": 1211,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "3d548ab4e8757036",
+      "retention": "task",
+      "summary": [
+       56,
+       81,
+       86
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "3d548ab4e8757036",
+      "retention": "task",
+      "summary": [
+       56,
+       81,
+       86
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      56,
+      81,
+      86
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "helen-s15",
+    "kind": "return",
+    "topic": "t1237",
+    "text": "Please send a chaser about the job I wanted done before the Rose Cottage guests on the 24th.",
+    "hint": "detail",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Ironbridge Cleaning Rose Cottage Oven"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-15 17:34:00\">The oven at Rose Cottage needs a proper clean before the guests on the 24th. Please try Ironbridge Cleaning.</user_message>\n<agent_message timestamp=\"2027-09-15 17:36:00\">[SUCCESS] Ironbridge Cleaning Rose Cottage Oven: To: Ironbridge Cleaning (hello@ironbridgecleaning.example)\nSubject: Oven clean at Rose Cottage\n\nHello, I would like to arrange an oven clean at Rose Cottage before guests arrive on Friday 24 September. Could you let me know your earliest available date and your price? Kind regards, Helen Armitage</agent_message>\n<user_message timestamp=\"2027-09-15 17:38:00\">That is fine. Send it.</user_message>\n<agent_message timestamp=\"2027-09-15 17:40:00\">[SUCCESS] Ironbridge Cleaning Rose Cottage Oven: The email to Ironbridge Cleaning about the oven at Rose Cottage has been sent.</agent_message>",
+    "earlier": "The oven at Rose Cottage needs a proper clean before the guests on the 24th. Please try Ironbridge Cleaning.",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 6,
+    "start": 1236,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "fa65ed8b0b901ff3",
+      "retention": "task",
+      "summary": [
+       16,
+       20,
+       38,
+       81,
+       82,
+       86
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "fa65ed8b0b901ff3",
+      "retention": "task",
+      "summary": [
+       16,
+       20,
+       38,
+       81,
+       82,
+       86
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      16,
+      20,
+      38,
+      81,
+      82,
+      86
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   }
+  ],
+  "selection": [
+   {
+    "id": "helen-s01",
+    "topic": "t1199",
+    "text": "Send Hector Stroud a follow-up: I want him to confirm that messages from prospective guests are actually reaching me again.",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q16",
+      "answer": "same",
+      "earlier": "t1199"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q16",
+      "answer": "same",
+      "earlier": "t1199"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "helen-s02",
+    "topic": "t1235",
+    "text": "Has anything new arrived by email about the direct debit increase for our energy at home?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q7",
+      "answer": "same",
+      "earlier": "t1235"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q7",
+      "answer": "same",
+      "earlier": "t1235"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "helen-s03",
+    "topic": "t1195",
+    "text": "Please email a chaser to the people we asked to look above the back bedroom.",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q9",
+      "answer": "same",
+      "earlier": "t1195"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q9",
+      "answer": "same",
+      "earlier": "t1195"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "helen-s04",
+    "topic": "t1218",
+    "text": "The ivy and gutter work at Rose Cottage was due last Friday. Email to ask whether it was completed.",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q19",
+      "answer": "same",
+      "earlier": "t1218"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q19",
+      "answer": "same",
+      "earlier": "t1218"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "helen-s05",
+    "topic": "t1236",
+    "text": "Before Friday, could you see whether any new email has come in about the Quay Cottage worktop?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q1",
+      "answer": "same",
+      "earlier": "t1236"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q1",
+      "answer": "same",
+      "earlier": "t1236"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "helen-s06",
+    "topic": "t1203",
+    "text": "A follow-up email is needed about the Quay Cottage control that was stuck at 25 degrees.",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q17",
+      "answer": "same",
+      "earlier": "t1203"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q17",
+      "answer": "same",
+      "earlier": "t1203"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "helen-s07",
+    "topic": "t1223",
+    "text": "Is there an email yet with the hot tub letter for my insurance file?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q18",
+      "answer": "same",
+      "earlier": "t1223"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q18",
+      "answer": "same",
+      "earlier": "t1223"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "helen-s08",
+    "topic": "t1221",
+    "text": "Any reply in the inbox about repairing the Quay Cottage extractor fan? Please check.",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q3",
+      "answer": "same",
+      "earlier": "t1221"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q3",
+      "answer": "same",
+      "earlier": "t1221"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "helen-s09",
+    "topic": "t1234",
+    "text": "Follow up by email about smartening George up for the family lunch, and ask for a receipt.",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q10",
+      "answer": "same",
+      "earlier": "t1234"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q10",
+      "answer": "same",
+      "earlier": "t1234"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "helen-s10",
+    "topic": "t1194",
+    "text": "Anything further from Arkwright College about Clare's autumn class? Please check my email.",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q14",
+      "answer": "same",
+      "earlier": "t1194"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q14",
+      "answer": "same",
+      "earlier": "t1194"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "helen-s11",
+    "topic": "t1231",
+    "text": "George's Saturday swimming needs chasing. Please send a second email asking about a place and start date.",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q2",
+      "answer": "same",
+      "earlier": "t1231"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q2",
+      "answer": "same",
+      "earlier": "t1231"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "helen-s12",
+    "topic": "t1219",
+    "text": "Could you chase, by email, the yearly price for the forty or so we replace across both cottages?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q4",
+      "answer": "same",
+      "earlier": "t1219"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q4",
+      "answer": "same",
+      "earlier": "t1219"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "helen-s13",
+    "topic": "t1196",
+    "text": "Send Bexley & Bloom Dental a follow-up asking for a receipt for Sandra's £95 charge on the 6th.",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q15",
+      "answer": "same",
+      "earlier": "t1196"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q15",
+      "answer": "same",
+      "earlier": "t1196"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "helen-s14",
+    "topic": "t1212",
+    "text": "Is there any email yet about getting another key cut for Quay Cottage?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q12",
+      "answer": "same",
+      "earlier": "t1212"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q12",
+      "answer": "same",
+      "earlier": "t1212"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "helen-s15",
+    "topic": "t1237",
+    "text": "Please send a chaser about the job I wanted done before the Rose Cottage guests on the 24th.",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q8",
+      "answer": "same",
+      "earlier": "t1237"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q8",
+      "answer": "same",
+      "earlier": "t1237"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "helen-s16",
+    "topic": "t1201",
+    "text": "Has Tate Events written back about Robert's evening? Check my email, please.",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q6",
+      "answer": "same",
+      "earlier": "t1201"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q6",
+      "answer": "same",
+      "earlier": "t1201"
+     }
+    },
+    "result": "spare"
+   },
+   {
+    "id": "helen-s17",
+    "topic": "t1213",
+    "text": "Check my inbox for news of the walnut pen box, which was due by the 17th.",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q13",
+      "answer": "same",
+      "earlier": "t1213"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q13",
+      "answer": "same",
+      "earlier": "t1213"
+     }
+    },
+    "result": "spare"
+   },
+   {
+    "id": "helen-s18",
+    "topic": "t1204",
+    "text": null,
+    "checks": {},
+    "result": "missing question"
+   },
+   {
+    "id": "helen-s19",
+    "topic": "t1226",
+    "text": "Anything new in my email from Paragon Venues since Saturday the 18th?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q5",
+      "answer": "same",
+      "earlier": "t1226"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q5",
+      "answer": "same",
+      "earlier": "t1226"
+     }
+    },
+    "result": "spare"
+   },
+   {
+    "id": "helen-s20",
+    "topic": "t1227",
+    "text": "Could you look for a reply on where the August guests' Quay Cottage deposit is held?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q11",
+      "answer": "same",
+      "earlier": "t1227"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q11",
+      "answer": "same",
+      "earlier": "t1227"
+     }
+    },
+    "result": "spare"
+   }
+  ],
+  "views": {
+   "helen-s03": {
+    "summary": [
+     14,
+     19,
+     44,
+     45,
+     53,
+     81,
+     85,
+     86,
+     89,
+     90
+    ],
+    "tail": [],
+    "tokens": {
+     "native": 14863,
+     "matched": 14863,
+     "removed": 14864,
+     "oracle": 14864
+    },
+    "filler": {
+     "native": 0,
+     "matched": 0,
+     "removed": 468,
+     "oracle": 359
+    }
+   },
+   "helen-s13": {
+    "summary": [
+     7,
+     16,
+     20,
+     28,
+     38,
+     43,
+     51,
+     56,
+     59,
+     72,
+     76,
+     81,
+     82,
+     85,
+     86
+    ],
+    "tail": [
+     7
+    ],
+    "tokens": {
+     "native": 14863,
+     "matched": 14863,
+     "removed": 14865,
+     "oracle": 14863
+    },
+    "filler": {
+     "native": 0,
+     "matched": 0,
+     "removed": 653,
+     "oracle": 531
+    }
+   },
+   "helen-s10": {
+    "summary": [
+     5,
+     13,
+     34,
+     42,
+     58,
+     74,
+     81,
+     85,
+     86
+    ],
+    "tail": [],
+    "tokens": {
+     "native": 14863,
+     "matched": 14863,
+     "removed": 14864,
+     "oracle": 14863
+    },
+    "filler": {
+     "native": 0,
+     "matched": 0,
+     "removed": 425,
+     "oracle": 311
+    }
+   }
+  }
+ }
+}

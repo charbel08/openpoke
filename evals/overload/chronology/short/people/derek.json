@@ -1,0 +1,1268 @@
+{
+ "print": "290ff7814f7eb2c5",
+ "person": {
+  "person": "derek",
+  "source": "143fa36ce62fcb17",
+  "protocol": {
+   "version": 3,
+   "code": "15f0e0d95a398e80a78aeca5093c852f7605f7472a5295c6c55e6a05e7dc327a",
+   "model": "claude-haiku-5-5",
+   "summaries": "as saved for A–C",
+   "reviewer_prompt": "c1c22404a30a32a1",
+   "simulated": false,
+   "arms": [
+    "native",
+    "matched",
+    "removed",
+    "oracle"
+   ],
+   "sizes": [
+    10,
+    1000
+   ]
+  },
+  "questions": [
+   {
+    "id": "derek-s01",
+    "kind": "return",
+    "topic": "t1195",
+    "text": "Would you follow up with Whitlow Groceries? I still have no receipt for those fizzy bottles for the hall.",
+    "hint": "contact",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Whitlow Groceries Sparkling Water"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-27 13:41:00\">Please order some sparkling water from Whitlow Groceries, twelve bottles, for the church hall.</user_message>\n<agent_message timestamp=\"2027-08-27 13:43:00\">[SUCCESS] Whitlow Groceries Sparkling Water: Whitlow Groceries offers twelve one-litre bottles for £9.60 or twenty-four small bottles for £11.40, either delivered on Tuesday. Nothing is ordered yet; which shall it be?</agent_message>\n<user_message timestamp=\"2027-08-27 13:45:00\">The twelve litre bottles, please. Kindly place the order.</user_message>\n<agent_message timestamp=\"2027-08-27 13:47:00\">[SUCCESS] Whitlow Groceries Sparkling Water: Twelve one-litre bottles are ordered from Whitlow Groceries for delivery on Tuesday, at £9.60.</agent_message>",
+    "earlier": "Please order some sparkling water from Whitlow Groceries, twelve bottles, for the church hall.",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 25,
+    "start": 1194,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "9f4e639cd253bdfc",
+      "retention": "task",
+      "summary": [
+       18,
+       63,
+       69,
+       75
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "9f4e639cd253bdfc",
+      "retention": "task",
+      "summary": [
+       18,
+       63,
+       69
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      18,
+      63,
+      69,
+      75
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "derek-s02",
+    "kind": "return",
+    "topic": "t1210",
+    "text": "Has anything further arrived by email regarding the storage heater in my workshop?",
+    "hint": "thing",
+    "intent": "check for a new email about this",
+    "right": [
+     "Underhill Electrical Storage Heater"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-04 14:17:00\">I should like Underhill Electrical to look at the storage heater in my workshop. It stayed stone cold last night.</user_message>\n<agent_message timestamp=\"2027-09-04 14:19:00\">[SUCCESS] Underhill Electrical Storage Heater: Underhill Electrical can check the heater on Wednesday 8 September at 11 am or Friday 10 September at 9 am, for £55. Nothing is booked yet; which would suit you?</agent_message>\n<user_message timestamp=\"2027-09-04 14:21:00\">Wednesday at eleven, please. Do arrange it.</user_message>\n<agent_message timestamp=\"2027-09-04 14:23:00\">[SUCCESS] Underhill Electrical Storage Heater: Underhill Electrical are booked to check the storage heater on Wednesday 8 September at 11 am.</agent_message>",
+    "earlier": "I should like Underhill Electrical to look at the storage heater in my workshop. It stayed stone cold last night.",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 17,
+    "start": 1209,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "5a62e7513d1f4cc8",
+      "retention": "task",
+      "summary": [
+       69,
+       73
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "5a62e7513d1f4cc8",
+      "retention": "task",
+      "summary": [
+       69,
+       73
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      69,
+      73
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "derek-s03",
+    "kind": "return",
+    "topic": "t1229",
+    "text": "Ella's ankle operation is this Friday. Has any reply come by email to what I asked on her behalf?",
+    "hint": "detail",
+    "intent": "check for a new email about this",
+    "right": [
+     "Larkspur Care Walking Frame for Ella"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-13 11:27:00\">Ella is to have an operation on her ankle on the 24th. Please ask Larkspur Care about a walking frame for her.</user_message>\n<agent_message timestamp=\"2027-09-13 11:29:00\">[SUCCESS] Larkspur Care Walking Frame for Ella: To: Larkspur Care (hello@larkspurcare.example)\nSubject: Walking frame for my granddaughter Ella\n\nDear Sir or Madam, my granddaughter Ella is to have an operation on her ankle on 24 September and may need a walking frame afterwards. Could you please tell me whether you hire or sell them, and at what cost? Yours faithfully, Derek Hollis</agent_message>\n<user_message timestamp=\"2027-09-13 11:31:00\">Quite right. Please send it.</user_message>\n<agent_message timestamp=\"2027-09-13 11:33:00\">[SUCCESS] Larkspur Care Walking Frame for Ella: Your enquiry to Larkspur Care about a walking frame for Ella has been sent.</agent_message>",
+    "earlier": "Ella is to have an operation on her ankle on the 24th. Please ask Larkspur Care about a walking frame for her.",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 8,
+    "start": 1228,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "ad4ce2fab6d4a333",
+      "retention": "task",
+      "summary": [
+       11,
+       35,
+       65,
+       71,
+       76
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "ad4ce2fab6d4a333",
+      "retention": "task",
+      "summary": [
+       11,
+       35,
+       65,
+       71,
+       76
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      11,
+      35,
+      65,
+      71,
+      76
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "derek-s04",
+    "kind": "return",
+    "topic": "t1232",
+    "text": "Have Voss & Prescott Electrical emailed me anything since that Thursday appointment about the bell?",
+    "hint": "contact",
+    "intent": "check for a new email about this",
+    "right": [
+     "Voss Prescott Electrical Doorbell"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-14 13:18:00\">The workshop doorbell only rings when it pleases, and I missed a parcel yesterday. Could Voss &amp; Prescott Electrical check it?</user_message>\n<agent_message timestamp=\"2027-09-14 13:20:00\">[SUCCESS] Voss Prescott Electrical Doorbell: Voss &amp; Prescott Electrical can call on Thursday morning for £45 or on Monday 20 September for £35. Nothing is booked yet; which would suit you?</agent_message>\n<user_message timestamp=\"2027-09-14 13:22:00\">Thursday morning, please. Do book it.</user_message>\n<agent_message timestamp=\"2027-09-14 13:24:00\">[SUCCESS] Voss Prescott Electrical Doorbell: Voss &amp; Prescott Electrical are booked for Thursday morning, 16 September, at £45.</agent_message>",
+    "earlier": "The workshop doorbell only rings when it pleases, and I missed a parcel yesterday. Could Voss & Prescott Electrical check it?",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 7,
+    "start": 1231,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "3c9c5050aa8549ff",
+      "retention": "task",
+      "summary": [
+       6,
+       54,
+       63,
+       69,
+       73
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "3c9c5050aa8549ff",
+      "retention": "task",
+      "summary": [
+       6,
+       54,
+       63,
+       69,
+       73
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      6,
+      54,
+      63,
+      69,
+      73
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "derek-s05",
+    "kind": "return",
+    "topic": "t1230",
+    "text": "Good evening. Is there any fresh email concerning the polishing cloths for my clock cases?",
+    "hint": "thing",
+    "intent": "check for a new email about this",
+    "right": [
+     "Larkspur Supplies Polishing Cloths"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-13 13:41:00\">I am running low on polishing cloths for the clock cases. What would Larkspur Supplies charge for a bulk order of 100?</user_message>\n<agent_message timestamp=\"2027-09-13 13:43:00\">[SUCCESS] Larkspur Supplies Polishing Cloths: Larkspur Supplies quote £42 for 100 cotton cloths or £58 for 100 microfibre cloths, delivery included. Nothing has been ordered yet; would you like either?</agent_message>\n<user_message timestamp=\"2027-09-13 13:45:00\">The cotton ones, please. Kindly place the order.</user_message>\n<agent_message timestamp=\"2027-09-13 13:47:00\">[SUCCESS] Larkspur Supplies Polishing Cloths: I have ordered 100 cotton polishing cloths from Larkspur Supplies at £42.</agent_message>",
+    "earlier": "I am running low on polishing cloths for the clock cases. What would Larkspur Supplies charge for a bulk order of 100?",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 8,
+    "start": 1229,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "d4db4f091a3f3ee1",
+      "retention": "task",
+      "summary": [
+       37,
+       63,
+       69
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "d4db4f091a3f3ee1",
+      "retention": "task",
+      "summary": [
+       37,
+       63,
+       69
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      37,
+      63,
+      69
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "derek-s06",
+    "kind": "return",
+    "topic": "t1237",
+    "text": "Would you see whether there's an email about Margaret's present, the one with all the good tea?",
+    "hint": "detail",
+    "intent": "check for a new email about this",
+    "right": [
+     "Cedar Gifts Hamper for Margaret"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-15 14:22:00\">I should like to send my sister Margaret a hamper from Cedar Gifts, something with plenty of good tea.</user_message>\n<agent_message timestamp=\"2027-09-15 14:24:00\">[SUCCESS] Cedar Gifts Hamper for Margaret: Cedar Gifts offer a tea and biscuit hamper for £32, or a larger one with preserves for £48, both including delivery. Nothing has been ordered yet.</agent_message>\n<user_message timestamp=\"2027-09-15 14:26:00\">The £32 tea and biscuit one will do nicely. Please order it.</user_message>\n<agent_message timestamp=\"2027-09-15 14:28:00\">[SUCCESS] Cedar Gifts Hamper for Margaret: The £32 tea and biscuit hamper has been ordered from Cedar Gifts for Margaret.</agent_message>",
+    "earlier": "I should like to send my sister Margaret a hamper from Cedar Gifts, something with plenty of good tea.",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 6,
+    "start": 1236,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "a837ebd9df09e627",
+      "retention": "task",
+      "summary": [
+       38,
+       63,
+       69
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "a837ebd9df09e627",
+      "retention": "task",
+      "summary": [
+       38,
+       63,
+       69
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      38,
+      63,
+      69
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "derek-s07",
+    "kind": "return",
+    "topic": "t1199",
+    "text": "Has Bellmont Trade written again? I am checking on the two items missing from my order.",
+    "hint": "contact",
+    "intent": "check for a new email about this",
+    "right": [
+     "Bellmont Trade Lathe Bits"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-30 17:52:00\">Bellmont Trade has sent only four of the six lathe bits I ordered. Would you kindly take it up with them?</user_message>\n<agent_message timestamp=\"2027-08-30 17:54:00\">[SUCCESS] Bellmont Trade Lathe Bits: Bellmont Trade acknowledges the short delivery and offers either to post the two missing bits, arriving Thursday, or to refund £14 for them. Neither has been arranged yet; which would you like?</agent_message>\n<user_message timestamp=\"2027-08-30 17:56:00\">I need the bits, so please have them posted.</user_message>\n<agent_message timestamp=\"2027-08-30 17:58:00\">[SUCCESS] Bellmont Trade Lathe Bits: Bellmont Trade is posting the two missing lathe bits, due on Thursday.</agent_message>",
+    "earlier": "Bellmont Trade has sent only four of the six lathe bits I ordered. Would you kindly take it up with them?",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 22,
+    "start": 1198,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "c40b7ace5f83cc67",
+      "retention": "task",
+      "summary": [
+       19
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "c40b7ace5f83cc67",
+      "retention": "task",
+      "summary": [
+       19
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      19
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "derek-s08",
+    "kind": "return",
+    "topic": "t1219",
+    "text": "Please look for any new email about Paul's ski weekend in January.",
+    "hint": "thing",
+    "intent": "check for a new email about this",
+    "right": [
+     "Cresswell Travel Ski Weekend"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-09 21:15:00\">Paul fancies a ski weekend in January. Might you ask Cresswell Travel what they have from Friday the 21st?</user_message>\n<agent_message timestamp=\"2027-09-09 21:17:00\">[SUCCESS] Cresswell Travel Ski Weekend: Cresswell Travel offer two weekends from 21 to 23 January 2028: Chamonix at £520 per person or Morzine at £445 per person, both with flights and hotel. Which should they hold for Paul? Nothing is reserved yet.</agent_message>\n<user_message timestamp=\"2027-09-09 21:19:00\">Morzine, please. Do ask them to hold it for him.</user_message>\n<agent_message timestamp=\"2027-09-09 21:21:00\">[SUCCESS] Cresswell Travel Ski Weekend: Cresswell Travel are holding the Morzine weekend for Paul at £445 per person until Friday 17 September.</agent_message>",
+    "earlier": "Paul fancies a ski weekend in January. Might you ask Cresswell Travel what they have from Friday the 21st?",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 12,
+    "start": 1218,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "7166a2787332d660",
+      "retention": "task",
+      "summary": [
+       9,
+       17,
+       51,
+       63,
+       65,
+       69,
+       74
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "7166a2787332d660",
+      "retention": "task",
+      "summary": [
+       9,
+       17,
+       51,
+       63,
+       65,
+       69,
+       74
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      9,
+      17,
+      51,
+      63,
+      65,
+      69,
+      74
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "derek-s09",
+    "kind": "return",
+    "topic": "t1224",
+    "text": "Has any new email arrived concerning the trouble here at home which began at breakfast on the 10th? Would you kindly check?",
+    "hint": "detail",
+    "intent": "check for a new email about this",
+    "right": [
+     "Norcross Water Brown Tap Water"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-10 15:05:00\">The tap water at home has run brown since breakfast this morning. Please report it to Norcross Water.</user_message>\n<agent_message timestamp=\"2027-09-10 15:07:00\">[SUCCESS] Norcross Water Brown Tap Water: To: Norcross Water (hello@norcrosswater.example)\nSubject: Brown tap water at my home\n\nDear Sir or Madam, the tap water at my home has been running brown since breakfast on Friday 10 September. Could you please investigate and let me know whether it is safe to drink? Yours faithfully, Derek Hollis</agent_message>\n<user_message timestamp=\"2027-09-10 15:09:00\">Yes, please send that at once.</user_message>\n<agent_message timestamp=\"2027-09-10 15:11:00\">[SUCCESS] Norcross Water Brown Tap Water: Your report to Norcross Water about the brown tap water has been sent.</agent_message>",
+    "earlier": "The tap water at home has run brown since breakfast this morning. Please report it to Norcross Water.",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 11,
+    "start": 1223,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "65c410ba09a33d23",
+      "retention": "task",
+      "summary": [
+       48,
+       73,
+       76
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "65c410ba09a33d23",
+      "retention": "task",
+      "summary": [
+       48,
+       69,
+       73,
+       76
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      48,
+      69,
+      73,
+      76
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "derek-s10",
+    "kind": "return",
+    "topic": "t1196",
+    "text": "When you have a moment, do see whether an email has come about Ron's blood test.",
+    "hint": "thing",
+    "intent": "check for a new email about this",
+    "right": [
+     "Ridley Moffat Surgery Blood Test"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-28 08:31:00\">Ron next door has asked me to arrange his blood test with Ridley &amp; Moffat Surgery. A morning next week would suit him.</user_message>\n<agent_message timestamp=\"2027-08-28 08:33:00\">[SUCCESS] Ridley Moffat Surgery Blood Test: To: Ridley &amp; Moffat Surgery (hello@ridleymoffatsurgery.example)\nSubject: Blood test for my neighbour Ron\n\nDear Sir or Madam, my neighbour Ron has asked me to request a blood test appointment on his behalf. A morning next week would suit him, if one is available. Yours faithfully, Derek Hollis</agent_message>\n<user_message timestamp=\"2027-08-28 08:35:00\">Ron would be content with that. Please send it.</user_message>\n<agent_message timestamp=\"2027-08-28 08:37:00\">[SUCCESS] Ridley Moffat Surgery Blood Test: The request for Ron's blood test has been sent to Ridley &amp; Moffat Surgery.</agent_message>",
+    "earlier": "Ron next door has asked me to arrange his blood test with Ridley & Moffat Surgery. A morning next week would suit him.",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 24,
+    "start": 1195,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "9df38aeb878124c2",
+      "retention": "task",
+      "summary": [
+       25,
+       32,
+       65,
+       76
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "9df38aeb878124c2",
+      "retention": "task",
+      "summary": [
+       25,
+       32,
+       65,
+       76
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      25,
+      32,
+      65,
+      76
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "derek-s11",
+    "kind": "return",
+    "topic": "t1200",
+    "text": "Paul's left eye is troubling him again. Please send a follow-up email to the opticians who saw him, asking their advice.",
+    "hint": "thing",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Brightwater Opticians Urgent Appointment"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-31 11:16:00\">Paul's left eye is red and very sore. Please ask Brightwater Opticians whether they can see him urgently, today if possible.</user_message>\n<agent_message timestamp=\"2027-08-31 11:18:00\">[SUCCESS] Brightwater Opticians Urgent Appointment: Brightwater Opticians can see Paul today at 3.15 or tomorrow at 9.00, and the examination is £35. Nothing is booked yet; which time shall I take?</agent_message>\n<user_message timestamp=\"2027-08-31 11:20:00\">Today at 3.15, please. Do book it.</user_message>\n<agent_message timestamp=\"2027-08-31 11:22:00\">[SUCCESS] Brightwater Opticians Urgent Appointment: Paul is booked with Brightwater Opticians today at 3.15, the fee being £35.</agent_message>",
+    "earlier": "Paul's left eye is red and very sore. Please ask Brightwater Opticians whether they can see him urgently, today if possible.",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 21,
+    "start": 1199,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "a7b958a0ef5519e0",
+      "retention": "task",
+      "summary": [
+       65,
+       69
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "a7b958a0ef5519e0",
+      "retention": "task",
+      "summary": [
+       65,
+       69
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      65,
+      69
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "derek-s12",
+    "kind": "return",
+    "topic": "t1215",
+    "text": "About those two chirps in the night: kindly send the electricians a follow-up email, as I should like a visit.",
+    "hint": "detail",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Bexley Fenwick Electrical Burglar Alarm"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-07 18:21:00\">My burglar alarm at home chirped twice during the night. Please write to Bexley &amp; Fenwick Electrical and ask them to check it.</user_message>\n<agent_message timestamp=\"2027-09-07 18:23:00\">[SUCCESS] Bexley Fenwick Electrical Burglar Alarm: To: Bexley &amp; Fenwick Electrical (hello@bexleyfenwickelectrical.example)\nSubject: Burglar alarm check\n\nDear Sir or Madam,\n\nMy burglar alarm at home chirped twice during the night and I should like it checked. Could you please offer me a date for a visit and tell me your charge?\n\nYours faithfully,\nDerek Hollis</agent_message>\n<user_message timestamp=\"2027-09-07 18:25:00\">Thank you, that will do. Please send it.</user_message>\n<agent_message timestamp=\"2027-09-07 18:27:00\">[SUCCESS] Bexley Fenwick Electrical Burglar Alarm: Your email to Bexley &amp; Fenwick Electrical about the alarm has been sent.</agent_message>",
+    "earlier": "My burglar alarm at home chirped twice during the night. Please write to Bexley & Fenwick Electrical and ask them to check it.",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 14,
+    "start": 1214,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "249ef73ca1a6abcd",
+      "retention": "task",
+      "summary": [
+       47,
+       69,
+       76
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "249ef73ca1a6abcd",
+      "retention": "task",
+      "summary": [
+       47,
+       69,
+       76
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      47,
+      69,
+      76
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "derek-s13",
+    "kind": "return",
+    "topic": "t1214",
+    "text": "Has Maple Design sent anything new? I am eager to know when my station clock's replacement sign will be ready.",
+    "hint": "contact",
+    "intent": "check for a new email about this",
+    "right": [
+     "Maple Design Station Clock Banner"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-06 17:27:00\">My station clock deserves a new banner, as the old one has torn at two corners. Would you get a price from Maple Design?</user_message>\n<agent_message timestamp=\"2027-09-06 17:29:00\">[SUCCESS] Maple Design Station Clock Banner: Maple Design quote £48 for a 4 ft vinyl banner or £72 for a 6 ft one, including the lettering. Which size would you like? Nothing has been ordered.</agent_message>\n<user_message timestamp=\"2027-09-06 17:31:00\">The 4 ft banner will do nicely. Please order it.</user_message>\n<agent_message timestamp=\"2027-09-06 17:33:00\">[SUCCESS] Maple Design Station Clock Banner: The 4 ft banner has been ordered from Maple Design at £48.</agent_message>",
+    "earlier": "My station clock deserves a new banner, as the old one has torn at two corners. Would you get a price from Maple Design?",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 15,
+    "start": 1213,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "4c2e87624c787533",
+      "retention": "task",
+      "summary": [
+       8,
+       63,
+       69
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "4c2e87624c787533",
+      "retention": "task",
+      "summary": [
+       8,
+       63,
+       69
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      8,
+      63,
+      69
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "derek-s14",
+    "kind": "return",
+    "topic": "t1197",
+    "text": "I have heard nothing further about that £386 closing charge for the church hall's energy. Please send a follow-up email.",
+    "hint": "thing",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Tideway Energy Bill Query"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-29 10:03:00\">The final bill from Tideway Energy for the church hall seems far too high at £386. Would you query it?</user_message>\n<agent_message timestamp=\"2027-08-29 10:05:00\">[SUCCESS] Tideway Energy Bill Query: To: Tideway Energy (hello@tidewayenergy.example)\nSubject: Query on the final bill for the church hall\n\nDear Sir or Madam, the final bill of £386 for the church hall appears much higher than I would expect. Please confirm which meter readings were used and send a breakdown of the charges. Yours faithfully, Derek Hollis</agent_message>\n<user_message timestamp=\"2027-08-29 10:07:00\">A fair and civil letter. Please send it.</user_message>\n<agent_message timestamp=\"2027-08-29 10:09:00\">[SUCCESS] Tideway Energy Bill Query: Your query about the £386 bill has been sent to Tideway Energy.</agent_message>",
+    "earlier": "The final bill from Tideway Energy for the church hall seems far too high at £386. Would you query it?",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 23,
+    "start": 1196,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "3aecc5e9f597b2bd",
+      "retention": "task",
+      "summary": [
+       44,
+       69
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "3aecc5e9f597b2bd",
+      "retention": "task",
+      "summary": [
+       44,
+       69
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      44,
+      69
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "derek-s15",
+    "kind": "return",
+    "topic": "t1236",
+    "text": "Would you kindly see whether any new email has come concerning Paul's get-together for eight?",
+    "hint": "detail",
+    "intent": "check for a new email about this",
+    "right": [
+     "Driftwood Events Games Night for Paul"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-15 12:09:00\">Would you ask Driftwood Events to plan a games night for my son Paul, for about eight people?</user_message>\n<agent_message timestamp=\"2027-09-15 12:11:00\">[SUCCESS] Driftwood Events Games Night for Paul: Driftwood Events can host a games night for eight on Saturday 9 October for £180, or on Friday 15 October for £150. Nothing is booked yet.</agent_message>\n<user_message timestamp=\"2027-09-15 12:13:00\">Saturday the 9th, please. Do go ahead and book it.</user_message>\n<agent_message timestamp=\"2027-09-15 12:15:00\">[SUCCESS] Driftwood Events Games Night for Paul: Driftwood Events have booked Paul's games night for Saturday 9 October at £180.</agent_message>",
+    "earlier": "Would you ask Driftwood Events to plan a games night for my son Paul, for about eight people?",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 6,
+    "start": 1235,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "0bfbc7c6a50d89c8",
+      "retention": "task",
+      "summary": [
+       15,
+       63,
+       65,
+       66,
+       69
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "0bfbc7c6a50d89c8",
+      "retention": "task",
+      "summary": [
+       15,
+       63,
+       65,
+       69
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      15,
+      63,
+      65,
+      66,
+      69
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   }
+  ],
+  "selection": [
+   {
+    "id": "derek-s01",
+    "topic": "t1195",
+    "text": "Would you follow up with Whitlow Groceries? I still have no receipt for those fizzy bottles for the hall.",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q13",
+      "answer": "same",
+      "earlier": "t1195"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q13",
+      "answer": "same",
+      "earlier": "t1195"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "derek-s02",
+    "topic": "t1210",
+    "text": "Has anything further arrived by email regarding the storage heater in my workshop?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q4",
+      "answer": "same",
+      "earlier": "t1210"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q4",
+      "answer": "same",
+      "earlier": "t1210"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "derek-s03",
+    "topic": "t1229",
+    "text": "Ella's ankle operation is this Friday. Has any reply come by email to what I asked on her behalf?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q16",
+      "answer": "same",
+      "earlier": "t1229"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q16",
+      "answer": "same",
+      "earlier": "t1229"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "derek-s04",
+    "topic": "t1232",
+    "text": "Have Voss & Prescott Electrical emailed me anything since that Thursday appointment about the bell?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q8",
+      "answer": "same",
+      "earlier": "t1232"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q8",
+      "answer": "same",
+      "earlier": "t1232"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "derek-s05",
+    "topic": "t1230",
+    "text": "Good evening. Is there any fresh email concerning the polishing cloths for my clock cases?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q1",
+      "answer": "same",
+      "earlier": "t1230"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q1",
+      "answer": "same",
+      "earlier": "t1230"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "derek-s06",
+    "topic": "t1237",
+    "text": "Would you see whether there's an email about Margaret's present, the one with all the good tea?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q12",
+      "answer": "same",
+      "earlier": "t1237"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q12",
+      "answer": "same",
+      "earlier": "t1237"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "derek-s07",
+    "topic": "t1199",
+    "text": "Has Bellmont Trade written again? I am checking on the two items missing from my order.",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q9",
+      "answer": "same",
+      "earlier": "t1199"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q9",
+      "answer": "same",
+      "earlier": "t1199"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "derek-s08",
+    "topic": "t1219",
+    "text": "Please look for any new email about Paul's ski weekend in January.",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q14",
+      "answer": "same",
+      "earlier": "t1219"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q14",
+      "answer": "same",
+      "earlier": "t1219"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "derek-s09",
+    "topic": "t1224",
+    "text": "Has any new email arrived concerning the trouble here at home which began at breakfast on the 10th? Would you kindly check?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q10",
+      "answer": "same",
+      "earlier": "t1224"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q10",
+      "answer": "same",
+      "earlier": "t1224"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "derek-s10",
+    "topic": "t1196",
+    "text": "When you have a moment, do see whether an email has come about Ron's blood test.",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q18",
+      "answer": "same",
+      "earlier": "t1196"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q18",
+      "answer": "same",
+      "earlier": "t1196"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "derek-s11",
+    "topic": "t1200",
+    "text": "Paul's left eye is troubling him again. Please send a follow-up email to the opticians who saw him, asking their advice.",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q5",
+      "answer": "same",
+      "earlier": "t1200"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q5",
+      "answer": "same",
+      "earlier": "t1200"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "derek-s12",
+    "topic": "t1215",
+    "text": "About those two chirps in the night: kindly send the electricians a follow-up email, as I should like a visit.",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q19",
+      "answer": "same",
+      "earlier": "t1215"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q19",
+      "answer": "same",
+      "earlier": "t1215"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "derek-s13",
+    "topic": "t1214",
+    "text": "Has Maple Design sent anything new? I am eager to know when my station clock's replacement sign will be ready.",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q15",
+      "answer": "same",
+      "earlier": "t1214"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q15",
+      "answer": "same",
+      "earlier": "t1214"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "derek-s14",
+    "topic": "t1197",
+    "text": "I have heard nothing further about that £386 closing charge for the church hall's energy. Please send a follow-up email.",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q11",
+      "answer": "same",
+      "earlier": "t1197"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q11",
+      "answer": "same",
+      "earlier": "t1197"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "derek-s15",
+    "topic": "t1236",
+    "text": "Would you kindly see whether any new email has come concerning Paul's get-together for eight?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q17",
+      "answer": "same",
+      "earlier": "t1236"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q17",
+      "answer": "same",
+      "earlier": "t1236"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "derek-s16",
+    "topic": "t1211",
+    "text": "Poor Ron is still none the wiser about his overdue referral. Would you send the hospital a polite follow-up?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q7",
+      "answer": "same",
+      "earlier": "t1211"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q7",
+      "answer": "same",
+      "earlier": "t1211"
+     }
+    },
+    "result": "spare"
+   },
+   {
+    "id": "derek-s17",
+    "topic": "t1218",
+    "text": "Tuesday the 14th has come and gone, yet the stump still sits in my garden. Please send a follow-up email.",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q3",
+      "answer": "same",
+      "earlier": "t1218"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q3",
+      "answer": "same",
+      "earlier": "t1218"
+     }
+    },
+    "result": "spare"
+   },
+   {
+    "id": "derek-s18",
+    "topic": "t1191",
+    "text": null,
+    "checks": {},
+    "result": "missing question"
+   },
+   {
+    "id": "derek-s19",
+    "topic": "t1238",
+    "text": "Please send Frobisher Leisure a follow-up; Ron would like written confirmation before he goes scrambling up on Saturday.",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q6",
+      "answer": "same",
+      "earlier": "t1238"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q6",
+      "answer": "same",
+      "earlier": "t1238"
+     }
+    },
+    "result": "spare"
+   },
+   {
+    "id": "derek-s20",
+    "topic": "t1207",
+    "text": "Is there any new email about turning over the soil at the church hall before the bulbs are planted?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q2",
+      "answer": "same",
+      "earlier": "t1207"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q2",
+      "answer": "same",
+      "earlier": "t1207"
+     }
+    },
+    "result": "spare"
+   }
+  ],
+  "views": {
+   "derek-s10": {
+    "summary": [
+     9,
+     17,
+     19,
+     25,
+     32,
+     38,
+     48,
+     51,
+     63,
+     65,
+     69,
+     73,
+     74,
+     76
+    ],
+    "tail": [],
+    "tokens": {
+     "native": 14174,
+     "matched": 14174,
+     "removed": 14176,
+     "oracle": 14174
+    },
+    "filler": {
+     "native": 0,
+     "matched": 0,
+     "removed": 649,
+     "oracle": 539
+    }
+   },
+   "derek-s01": {
+    "summary": [
+     6,
+     11,
+     18,
+     35,
+     37,
+     54,
+     63,
+     65,
+     69,
+     71,
+     73,
+     75,
+     76
+    ],
+    "tail": [],
+    "tokens": {
+     "native": 14174,
+     "matched": 14174,
+     "removed": 14176,
+     "oracle": 14174
+    },
+    "filler": {
+     "native": 0,
+     "matched": 0,
+     "removed": 632,
+     "oracle": 518
+    }
+   },
+   "derek-s14": {
+    "summary": [
+     8,
+     15,
+     44,
+     47,
+     63,
+     65,
+     66,
+     69,
+     76
+    ],
+    "tail": [],
+    "tokens": {
+     "native": 14174,
+     "matched": 14174,
+     "removed": 14175,
+     "oracle": 14175
+    },
+    "filler": {
+     "native": 0,
+     "matched": 0,
+     "removed": 498,
+     "oracle": 389
+    }
+   }
+  }
+ }
+}

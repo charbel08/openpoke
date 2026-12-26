@@ -1,0 +1,1268 @@
+{
+ "print": "fffef2516e52b5fd",
+ "person": {
+  "person": "kwame",
+  "source": "d81213a2d465bd83",
+  "protocol": {
+   "version": 3,
+   "code": "15f0e0d95a398e80a78aeca5093c852f7605f7472a5295c6c55e6a05e7dc327a",
+   "model": "claude-haiku-5-5",
+   "summaries": "as saved for A–C",
+   "reviewer_prompt": "c1c22404a30a32a1",
+   "simulated": false,
+   "arms": [
+    "native",
+    "matched",
+    "removed",
+    "oracle"
+   ],
+   "sizes": [
+    10,
+    1000
+   ]
+  },
+  "questions": [
+   {
+    "id": "kwame-s01",
+    "kind": "return",
+    "topic": "t1227",
+    "text": "Has Evergreen Leisure emailed back about getting my little man grooving? Have a look for me!",
+    "hint": "contact",
+    "intent": "check for a new email about this",
+    "right": [
+     "Evergreen Leisure Baby Dance Signup"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-09 08:38:00\">Baby dance classes for Kofi!! Can you sign him up at Evergreen Leisure? Saturday mornings would be perfect.</user_message>\n<agent_message timestamp=\"2027-09-09 08:40:00\">[SUCCESS] Evergreen Leisure Baby Dance Signup: To: Evergreen Leisure (hello@evergreenleisure.example)\nSubject: Baby dance class sign-up for Kofi Asante\n\nHello, I would like to sign up my baby son, Kofi Asante, for your baby dance classes, ideally on Saturday mornings. Please let me know the start date, the price and anything you need from us to confirm his place.\n\nThanks,\nKwame Asante</agent_message>\n<user_message timestamp=\"2027-09-09 08:42:00\">Love it, send it!</user_message>\n<agent_message timestamp=\"2027-09-09 08:44:00\">[SUCCESS] Evergreen Leisure Baby Dance Signup: The email signing Kofi up has been sent to Evergreen Leisure.</agent_message>",
+    "earlier": "Baby dance classes for Kofi!! Can you sign him up at Evergreen Leisure? Saturday mornings would be perfect.",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 12,
+    "start": 1226,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "d266a08190b5756c",
+      "retention": "task",
+      "summary": [
+       39,
+       66,
+       77
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "d266a08190b5756c",
+      "retention": "task",
+      "summary": [
+       39,
+       66,
+       77
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      39,
+      66,
+      77
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "kwame-s02",
+    "kind": "return",
+    "topic": "t1198",
+    "text": "Any new email about that chilly draught hitting table 6? Check for me please!",
+    "hint": "thing",
+    "intent": "check for a new email about this",
+    "right": [
+     "Jarvis Building Services Window Check"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-21 17:49:00\">Freezing draught by table 6! Get Jarvis Building Services to come look at that window before we open please!</user_message>\n<agent_message timestamp=\"2027-08-21 17:51:00\">[SUCCESS] Jarvis Building Services Window Check: To: Jarvis Building Services (hello@jarvisbuildingservices.example)\nSubject: Draughty window at my restaurant\n\nHello, there is a strong draught from the window by table 6 at my restaurant. Could someone come and look at it before we open? Please let me know which days you have free.\n\nThanks,\nKwame Asante</agent_message>\n<user_message timestamp=\"2027-08-21 17:53:00\">Yes! Send it.</user_message>\n<agent_message timestamp=\"2027-08-21 17:55:00\">[SUCCESS] Jarvis Building Services Window Check: Your email to Jarvis Building Services about the window has been sent.</agent_message>",
+    "earlier": "Freezing draught by table 6! Get Jarvis Building Services to come look at that window before we open please!",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 30,
+    "start": 1197,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "63e3643ea9ac9764",
+      "retention": "task",
+      "summary": [
+       29,
+       71
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "63e3643ea9ac9764",
+      "retention": "task",
+      "summary": [
+       29,
+       71
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      29,
+      71
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "kwame-s03",
+    "kind": "return",
+    "topic": "t1210",
+    "text": "Quick one! Anything new in my inbox about the noise underfoot by the pass?",
+    "hint": "detail",
+    "intent": "check for a new email about this",
+    "right": [
+     "Jessop Marsh Floorboard Check"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-28 21:29:00\">Those floorboards by the pass squeak every single step! Driving me mad! Get Jessop &amp; Marsh Building Services to have a look!</user_message>\n<agent_message timestamp=\"2027-08-28 21:31:00\">[SUCCESS] Jessop Marsh Floorboard Check: Jessop &amp; Marsh Building Services can visit Wednesday 1 September for a £60 inspection, or Friday 3 September for a £220 half-day visit that includes repairs. Nothing is booked yet, which do you prefer?</agent_message>\n<user_message timestamp=\"2027-08-28 21:33:00\">Friday, fix them in one go! Book it!</user_message>\n<agent_message timestamp=\"2027-08-28 21:35:00\">[SUCCESS] Jessop Marsh Floorboard Check: Jessop &amp; Marsh Building Services is booked for the half-day repair visit on Friday 3 September.</agent_message>",
+    "earlier": "Those floorboards by the pass squeak every single step! Driving me mad! Get Jessop & Marsh Building Services to have a look!",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 23,
+    "start": 1209,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "7ea0e1c9e7bc51a8",
+      "retention": "task",
+      "summary": [
+       6,
+       71,
+       73
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "7ea0e1c9e7bc51a8",
+      "retention": "task",
+      "summary": [
+       6,
+       71,
+       73
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      6,
+      71,
+      73
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "kwame-s04",
+    "kind": "return",
+    "topic": "t1205",
+    "text": "Anything fresh from Denholm Joinery about me getting up high at the storage unit? Check my email!",
+    "hint": "contact",
+    "intent": "check for a new email about this",
+    "right": [
+     "Denholm Joinery Loft Ladder"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-25 08:10:00\">I keep wobbling on a chair to reach the top space at the storage unit! Ask Denholm Joinery about a loft ladder.</user_message>\n<agent_message timestamp=\"2027-08-25 08:12:00\">[SUCCESS] Denholm Joinery Loft Ladder: Denholm Joinery can fit a folding aluminium loft ladder for £240 or a folding timber one for £310, fitting included. Nothing is booked yet; which would you like?</agent_message>\n<user_message timestamp=\"2027-08-25 08:14:00\">Aluminium one, book it!</user_message>\n<agent_message timestamp=\"2027-08-25 08:16:00\">[SUCCESS] Denholm Joinery Loft Ladder: I've told Denholm Joinery to go ahead with the aluminium loft ladder at £240, fitting included.</agent_message>",
+    "earlier": "I keep wobbling on a chair to reach the top space at the storage unit! Ask Denholm Joinery about a loft ladder.",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 27,
+    "start": 1204,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "7a8f4dc5e20de6d6",
+      "retention": "task",
+      "summary": [
+       46,
+       72
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "7a8f4dc5e20de6d6",
+      "retention": "task",
+      "summary": [
+       46,
+       72
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      46,
+      72
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "kwame-s05",
+    "kind": "return",
+    "topic": "t1212",
+    "text": "Can you see if there's a new email about our home internet going up eight quid?",
+    "hint": "thing",
+    "intent": "check for a new email about this",
+    "right": [
+     "Raventree Broadband Bill Increase"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-01 20:16:00\">Raventree Broadband just bumped our home bill by £8 a month!! Not happy. Have a word with them!</user_message>\n<agent_message timestamp=\"2027-09-01 20:18:00\">[SUCCESS] Raventree Broadband Bill Increase: Raventree Broadband can keep your old price if you sign for another 18 months, or give £4 a month off with no new contract. Nothing has been agreed yet, which would you like?</agent_message>\n<user_message timestamp=\"2027-09-01 20:20:00\">Old price, 18 months is fine. Go!</user_message>\n<agent_message timestamp=\"2027-09-01 20:22:00\">[SUCCESS] Raventree Broadband Bill Increase: Raventree Broadband has confirmed your old price on a new 18-month contract.</agent_message>",
+    "earlier": "Raventree Broadband just bumped our home bill by £8 a month!! Not happy. Have a word with them!",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 19,
+    "start": 1211,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "522f9e6ca6098826",
+      "retention": "task",
+      "summary": [
+       76
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "522f9e6ca6098826",
+      "retention": "task",
+      "summary": [
+       76
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      76
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "kwame-s06",
+    "kind": "return",
+    "topic": "t1220",
+    "text": "Chase them with another email about my cousin's busted back gnasher, please!",
+    "hint": "detail",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Foxley Dental Yaw Crown"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-07 08:23:00\">Cousin Yaw cracked a back tooth and needs a crown! Can you get him in at Foxley Dental?</user_message>\n<agent_message timestamp=\"2027-09-07 08:25:00\">[SUCCESS] Foxley Dental Yaw Crown: Foxley Dental can see Yaw on Thursday 9 September for a porcelain crown at £620, or on Tuesday 14 September for a metal crown at £480. Nothing is booked yet, which should it be?</agent_message>\n<user_message timestamp=\"2027-09-07 08:27:00\">Thursday, porcelain! Book him in!</user_message>\n<agent_message timestamp=\"2027-09-07 08:29:00\">[SUCCESS] Foxley Dental Yaw Crown: Yaw is booked at Foxley Dental on Thursday 9 September for a porcelain crown at £620.</agent_message>",
+    "earlier": "Cousin Yaw cracked a back tooth and needs a crown! Can you get him in at Foxley Dental?",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 14,
+    "start": 1219,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "0ebc42ae35bb2263",
+      "retention": "task",
+      "summary": [
+       10,
+       62,
+       67
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "0ebc42ae35bb2263",
+      "retention": "task",
+      "summary": [
+       10,
+       62,
+       67
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      10,
+      62,
+      67
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "kwame-s07",
+    "kind": "return",
+    "topic": "t1222",
+    "text": "Inbox check! Has Harbour Appliance Repairs sent anything about that noisy thing over our hob at home?",
+    "hint": "contact",
+    "intent": "check for a new email about this",
+    "right": [
+     "Harbour Appliance Repairs Extractor Fan"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-07 17:50:00\">Our extractor fan at home is rattling then dying! Get Harbour Appliance Repairs to fix it please, I test recipes under that thing!</user_message>\n<agent_message timestamp=\"2027-09-07 17:52:00\">[SUCCESS] Harbour Appliance Repairs Extractor Fan: Harbour Appliance Repairs can visit Wednesday 8 September between 8 and 12 for £75, or Friday 10 September between 1 and 5 for £60, parts extra. Nothing is booked yet, so which do you want?</agent_message>\n<user_message timestamp=\"2027-09-07 17:54:00\">Wednesday morning, worth the extra! Go!</user_message>\n<agent_message timestamp=\"2027-09-07 17:56:00\">[SUCCESS] Harbour Appliance Repairs Extractor Fan: Harbour Appliance Repairs is booked for Wednesday 8 September between 8 and 12, with a £75 call-out plus any parts.</agent_message>",
+    "earlier": "Our extractor fan at home is rattling then dying! Get Harbour Appliance Repairs to fix it please, I test recipes under that thing!",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 13,
+    "start": 1221,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "78750135885f1b1e",
+      "retention": "task",
+      "summary": [
+       9,
+       62,
+       63,
+       73
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "78750135885f1b1e",
+      "retention": "task",
+      "summary": [
+       9,
+       62,
+       63,
+       73
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      9,
+      62,
+      63,
+      73
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "kwame-s08",
+    "kind": "return",
+    "topic": "t1214",
+    "text": "Did an email come in about the brown water from the storage unit's outside tap? Check please!",
+    "hint": "thing",
+    "intent": "check for a new email about this",
+    "right": [
+     "Alcott Water Brown Tap"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-03 18:00:00\">Water from the tap outside the storage unit is coming out BROWN! Since this morning! Tell Alcott Water, please!</user_message>\n<agent_message timestamp=\"2027-09-03 18:02:00\">[SUCCESS] Alcott Water Brown Tap: Alcott Water can take a phone report with advice to flush the tap, or send a technician on Saturday 4 September to sample the water, both free. Nothing has been sent yet, which would you like?</agent_message>\n<user_message timestamp=\"2027-09-03 18:04:00\">Send the technician! Yes please!</user_message>\n<agent_message timestamp=\"2027-09-03 18:06:00\">[SUCCESS] Alcott Water Brown Tap: Alcott Water has the report and a technician is booked for Saturday 4 September.</agent_message>",
+    "earlier": "Water from the tap outside the storage unit is coming out BROWN! Since this morning! Tell Alcott Water, please!",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 17,
+    "start": 1213,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "d7c35a285b2375b0",
+      "retention": "task",
+      "summary": [
+       7,
+       72
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "d7c35a285b2375b0",
+      "retention": "task",
+      "summary": [
+       7,
+       72
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      7,
+      72
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "kwame-s10",
+    "kind": "return",
+    "topic": "t1209",
+    "text": "Ooh, has Alder College emailed anything new about Abena's Monday night sketching? Take a peek!",
+    "hint": "contact",
+    "intent": "check for a new email about this",
+    "right": [
+     "Alder College Life Drawing Signup"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-28 19:42:00\">Abena's been dying to try life drawing! Can you get her signed up at Alder College for the autumn term?</user_message>\n<agent_message timestamp=\"2027-08-28 19:44:00\">[SUCCESS] Alder College Life Drawing Signup: Alder College has life drawing on Monday evenings for £145 or Saturday mornings for £165, ten weeks each. Abena is not signed up yet, so which one?</agent_message>\n<user_message timestamp=\"2027-08-28 19:46:00\">Monday evenings! Sign her up!</user_message>\n<agent_message timestamp=\"2027-08-28 19:48:00\">[SUCCESS] Alder College Life Drawing Signup: Abena is signed up for the Monday evening life drawing class at Alder College, £145.</agent_message>",
+    "earlier": "Abena's been dying to try life drawing! Can you get her signed up at Alder College for the autumn term?",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 23,
+    "start": 1208,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "b77b9bef764b8499",
+      "retention": "task",
+      "summary": [
+       55,
+       65
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "b77b9bef764b8499",
+      "retention": "task",
+      "summary": [
+       55,
+       65
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      55,
+      65
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "kwame-s11",
+    "kind": "return",
+    "topic": "t1238",
+    "text": "Please send a follow-up email about the freezing cold shower at the restaurant! Still want it sorted!",
+    "hint": "thing",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Rosewood Heating Restaurant Shower"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-15 17:20:00\">Shower at the restaurant is only running cold! Get Rosewood Heating to fix it, mornings are best!</user_message>\n<agent_message timestamp=\"2027-09-15 17:22:00\">[SUCCESS] Rosewood Heating Restaurant Shower: To: Rosewood Heating (hello@rosewoodheating.example)\nSubject: Shower repair at the restaurant\n\nHello,\n\nThe shower at my restaurant is only running cold and needs repairing. Could you send someone out, ideally on a morning, and let me know the earliest date and the call-out charge?\n\nThank you,\nKwame Asante</agent_message>\n<user_message timestamp=\"2027-09-15 17:24:00\">Yes! Send!</user_message>\n<agent_message timestamp=\"2027-09-15 17:26:00\">[SUCCESS] Rosewood Heating Restaurant Shower: Your repair request has been sent to Rosewood Heating.</agent_message>",
+    "earlier": "Shower at the restaurant is only running cold! Get Rosewood Heating to fix it, mornings are best!",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 5,
+    "start": 1237,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "2408217e4283bc54",
+      "retention": "task",
+      "summary": [
+       35,
+       63,
+       71
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "2408217e4283bc54",
+      "retention": "task",
+      "summary": [
+       35,
+       63,
+       71
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      35,
+      63,
+      71
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "kwame-s12",
+    "kind": "return",
+    "topic": "t1217",
+    "text": "Heard anything about those five grubby things at home? Check my email!",
+    "hint": "detail",
+    "intent": "check for a new email about this",
+    "right": [
+     "Compass Cleaning Blinds Quote"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-05 08:36:00\">Our blinds at home are filthy! All five of them! Can Compass Cleaning give them a proper clean?</user_message>\n<agent_message timestamp=\"2027-09-05 08:38:00\">[SUCCESS] Compass Cleaning Blinds Quote: To: Compass Cleaning (hello@compasscleaning.example)\nSubject: Blind cleaning at home\n\nHello, I have five blinds at home that need a proper clean. Could you send me a price and your earliest available dates, and say whether you clean them on site or take them away?\n\nThanks,\nKwame Asante</agent_message>\n<user_message timestamp=\"2027-09-05 08:40:00\">Great, fire it off!</user_message>\n<agent_message timestamp=\"2027-09-05 08:42:00\">[SUCCESS] Compass Cleaning Blinds Quote: The blind cleaning enquiry has been sent to Compass Cleaning.</agent_message>",
+    "earlier": "Our blinds at home are filthy! All five of them! Can Compass Cleaning give them a proper clean?",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 16,
+    "start": 1216,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "f17a8589f7aa27f4",
+      "retention": "task",
+      "summary": [
+       47,
+       73
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "f17a8589f7aa27f4",
+      "retention": "task",
+      "summary": [
+       47,
+       73
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      47,
+      73
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "kwame-s13",
+    "kind": "return",
+    "topic": "t1216",
+    "text": "Still nothing on Abena's colour appointment?! Send them a follow-up email, a Friday morning is still ideal!",
+    "hint": "thing",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Rothwell Hair Colour Booking"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-04 12:34:00\">Treat for Abena! Book her a colour at Rothwell Hair, a Friday morning if they can, I'll have Kofi!</user_message>\n<agent_message timestamp=\"2027-09-04 12:36:00\">[SUCCESS] Rothwell Hair Colour Booking: To: Rothwell Hair (hello@rothwellhair.example)\nSubject: Colour appointment for Abena\n\nHello, I would like to book a colour appointment for my wife Abena on a Friday morning, ideally 10 September. Please let me know the available times, the price and whether she needs a patch test first.\n\nThank you,\nKwame Asante</agent_message>\n<user_message timestamp=\"2027-09-04 12:38:00\">Perfect, send it!</user_message>\n<agent_message timestamp=\"2027-09-04 12:40:00\">[SUCCESS] Rothwell Hair Colour Booking: The booking request has been sent to Rothwell Hair.</agent_message>",
+    "earlier": "Treat for Abena! Book her a colour at Rothwell Hair, a Friday morning if they can, I'll have Kofi!",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 17,
+    "start": 1215,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "048fb6cadfed3cea",
+      "retention": "task",
+      "summary": [
+       13,
+       27,
+       63,
+       65,
+       66,
+       77
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "048fb6cadfed3cea",
+      "retention": "task",
+      "summary": [
+       13,
+       27,
+       63,
+       65,
+       77
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      13,
+      27,
+      63,
+      65,
+      66,
+      77
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "kwame-s14",
+    "kind": "return",
+    "topic": "t1231",
+    "text": "Any joy with the skip licence? Email them again, that nursery junk is still waiting to go!",
+    "hint": "thing",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Sedgwick Quarmby Skip Licence"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-10 20:57:00\">We need a skip outside the house for all the nursery clear-out junk! Ask Sedgwick &amp; Quarmby Council about a licence?</user_message>\n<agent_message timestamp=\"2027-09-10 20:59:00\">[SUCCESS] Sedgwick Quarmby Skip Licence: Sedgwick &amp; Quarmby Council offers a 7 day skip licence for £48 or a 28 day licence for £110, and needs 3 working days' notice. Nothing has been applied for yet, so which do you want?</agent_message>\n<user_message timestamp=\"2027-09-10 21:01:00\">7 days is plenty, apply for that one!</user_message>\n<agent_message timestamp=\"2027-09-10 21:03:00\">[SUCCESS] Sedgwick Quarmby Skip Licence: The 7 day skip licence application has been submitted to Sedgwick &amp; Quarmby Council with the £48 fee.</agent_message>",
+    "earlier": "We need a skip outside the house for all the nursery clear-out junk! Ask Sedgwick & Quarmby Council about a licence?",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 10,
+    "start": 1230,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "b5c2e520715a8fad",
+      "retention": "task",
+      "summary": [
+       23,
+       61,
+       62,
+       74
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "b5c2e520715a8fad",
+      "retention": "task",
+      "summary": [
+       23,
+       62,
+       74
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      23,
+      61,
+      62,
+      74
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "kwame-s15",
+    "kind": "return",
+    "topic": "t1203",
+    "text": "Abena keeps fretting about that inward turn on Kofi's left side! Email them again for an afternoon slot?",
+    "hint": "detail",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Voss Physio Kofi Ankle"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-23 20:46:00\">Kofi's left ankle turns in a bit and Abena's worried. Can Voss Physio check it? Any afternoon this week or next!</user_message>\n<agent_message timestamp=\"2027-08-23 20:48:00\">[SUCCESS] Voss Physio Kofi Ankle: To: Voss Physio (hello@vossphysio.example)\nSubject: Ankle check for our baby, Kofi\n\nHello, we'd like to book a check for our baby Kofi, whose left ankle turns in a little. Do you have an afternoon appointment this week or next? Please also tell me the fee.\n\nThanks,\nKwame Asante</agent_message>\n<user_message timestamp=\"2027-08-23 20:50:00\">Yes please, send!</user_message>\n<agent_message timestamp=\"2027-08-23 20:52:00\">[SUCCESS] Voss Physio Kofi Ankle: The appointment request for Kofi has been sent to Voss Physio.</agent_message>",
+    "earlier": "Kofi's left ankle turns in a bit and Abena's worried. Can Voss Physio check it? Any afternoon this week or next!",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 28,
+    "start": 1202,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "176ab2c974216451",
+      "retention": "task",
+      "summary": [
+       66,
+       77,
+       79
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "176ab2c974216451",
+      "retention": "task",
+      "summary": [
+       66,
+       77,
+       79
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      66,
+      77,
+      79
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "kwame-s16",
+    "kind": "return",
+    "topic": "t1229",
+    "text": "Email Maddox & Keswick Heating again! Still washing the little man with kettles over here!",
+    "hint": "contact",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Maddox Keswick Boiler Repair"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-10 13:51:00\">No hot water at home and we've got a baby to bath! Get Maddox &amp; Keswick Heating to repair the boiler, please!</user_message>\n<agent_message timestamp=\"2027-09-10 13:53:00\">[SUCCESS] Maddox Keswick Boiler Repair: To: Maddox &amp; Keswick Heating (hello@maddoxkeswickheating.example)\nSubject: Urgent boiler repair, no hot water\n\nHello, our boiler at home has stopped giving us hot water and we have a young baby. Could you send an engineer as soon as possible, ideally today? Please confirm the time and the call-out charge.\n\nThanks,\nKwame Asante</agent_message>\n<user_message timestamp=\"2027-09-10 13:55:00\">Perfect, send it now!</user_message>\n<agent_message timestamp=\"2027-09-10 13:57:00\">[SUCCESS] Maddox Keswick Boiler Repair: The urgent boiler repair request has been sent to Maddox &amp; Keswick Heating.</agent_message>",
+    "earlier": "No hot water at home and we've got a baby to bath! Get Maddox & Keswick Heating to repair the boiler, please!",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 11,
+    "start": 1228,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "82ad6aedee4c3194",
+      "retention": "task",
+      "summary": [
+       20,
+       33,
+       34,
+       57,
+       66,
+       73,
+       75,
+       79
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "82ad6aedee4c3194",
+      "retention": "task",
+      "summary": [
+       20,
+       33,
+       34,
+       57,
+       73,
+       75,
+       79
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      20,
+      33,
+      34,
+      57,
+      66,
+      73,
+      75,
+      79
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   }
+  ],
+  "selection": [
+   {
+    "id": "kwame-s01",
+    "topic": "t1227",
+    "text": "Has Evergreen Leisure emailed back about getting my little man grooving? Have a look for me!",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q6",
+      "answer": "same",
+      "earlier": "t1227"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q6",
+      "answer": "same",
+      "earlier": "t1227"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "kwame-s02",
+    "topic": "t1198",
+    "text": "Any new email about that chilly draught hitting table 6? Check for me please!",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q8",
+      "answer": "same",
+      "earlier": "t1198"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q8",
+      "answer": "same",
+      "earlier": "t1198"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "kwame-s03",
+    "topic": "t1210",
+    "text": "Quick one! Anything new in my inbox about the noise underfoot by the pass?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q2",
+      "answer": "same",
+      "earlier": "t1210"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q2",
+      "answer": "same",
+      "earlier": "t1210"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "kwame-s04",
+    "topic": "t1205",
+    "text": "Anything fresh from Denholm Joinery about me getting up high at the storage unit? Check my email!",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q17",
+      "answer": "same",
+      "earlier": "t1205"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q17",
+      "answer": "same",
+      "earlier": "t1205"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "kwame-s05",
+    "topic": "t1212",
+    "text": "Can you see if there's a new email about our home internet going up eight quid?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q15",
+      "answer": "same",
+      "earlier": "t1212"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q15",
+      "answer": "same",
+      "earlier": "t1212"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "kwame-s06",
+    "topic": "t1220",
+    "text": "Chase them with another email about my cousin's busted back gnasher, please!",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q18",
+      "answer": "same",
+      "earlier": "t1220"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q18",
+      "answer": "same",
+      "earlier": "t1220"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "kwame-s07",
+    "topic": "t1222",
+    "text": "Inbox check! Has Harbour Appliance Repairs sent anything about that noisy thing over our hob at home?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q12",
+      "answer": "same",
+      "earlier": "t1222"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q12",
+      "answer": "same",
+      "earlier": "t1222"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "kwame-s08",
+    "topic": "t1214",
+    "text": "Did an email come in about the brown water from the storage unit's outside tap? Check please!",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q3",
+      "answer": "same",
+      "earlier": "t1214"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q3",
+      "answer": "same",
+      "earlier": "t1214"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "kwame-s09",
+    "topic": "t1219",
+    "text": "That nudge to plan Abena's birthday, can you move it to 14 September next year?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q10",
+      "answer": "same",
+      "earlier": "t1219"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q10",
+      "answer": "new",
+      "earlier": ""
+     }
+    },
+    "result": "ambiguous or disagreement"
+   },
+   {
+    "id": "kwame-s10",
+    "topic": "t1209",
+    "text": "Ooh, has Alder College emailed anything new about Abena's Monday night sketching? Take a peek!",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q1",
+      "answer": "same",
+      "earlier": "t1209"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q1",
+      "answer": "same",
+      "earlier": "t1209"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "kwame-s11",
+    "topic": "t1238",
+    "text": "Please send a follow-up email about the freezing cold shower at the restaurant! Still want it sorted!",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q7",
+      "answer": "same",
+      "earlier": "t1238"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q7",
+      "answer": "same",
+      "earlier": "t1238"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "kwame-s12",
+    "topic": "t1217",
+    "text": "Heard anything about those five grubby things at home? Check my email!",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q4",
+      "answer": "same",
+      "earlier": "t1217"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q4",
+      "answer": "same",
+      "earlier": "t1217"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "kwame-s13",
+    "topic": "t1216",
+    "text": "Still nothing on Abena's colour appointment?! Send them a follow-up email, a Friday morning is still ideal!",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q19",
+      "answer": "same",
+      "earlier": "t1216"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q19",
+      "answer": "same",
+      "earlier": "t1216"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "kwame-s14",
+    "topic": "t1231",
+    "text": "Any joy with the skip licence? Email them again, that nursery junk is still waiting to go!",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q14",
+      "answer": "same",
+      "earlier": "t1231"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q14",
+      "answer": "same",
+      "earlier": "t1231"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "kwame-s15",
+    "topic": "t1203",
+    "text": "Abena keeps fretting about that inward turn on Kofi's left side! Email them again for an afternoon slot?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q9",
+      "answer": "same",
+      "earlier": "t1203"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q9",
+      "answer": "same",
+      "earlier": "t1203"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "kwame-s16",
+    "topic": "t1229",
+    "text": "Email Maddox & Keswick Heating again! Still washing the little man with kettles over here!",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q20",
+      "answer": "same",
+      "earlier": "t1229"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q20",
+      "answer": "same",
+      "earlier": "t1229"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "kwame-s17",
+    "topic": "t1235",
+    "text": "Has anything landed in my inbox about that mad £212 charge for the storage unit?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q11",
+      "answer": "same",
+      "earlier": "t1235"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q11",
+      "answer": "same",
+      "earlier": "t1235"
+     }
+    },
+    "result": "spare"
+   },
+   {
+    "id": "kwame-s18",
+    "topic": "t1223",
+    "text": "That thing that nearly bounced Kofi awake in his pram is still there! Follow up by email, please!",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q16",
+      "answer": "same",
+      "earlier": "t1223"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q16",
+      "answer": "same",
+      "earlier": "t1223"
+     }
+    },
+    "result": "spare"
+   },
+   {
+    "id": "kwame-s19",
+    "topic": "t1228",
+    "text": "Chase Ellery Pest Control with another email! Those feathery squatters are still ruling my lock-up!",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q13",
+      "answer": "same",
+      "earlier": "t1228"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q13",
+      "answer": "same",
+      "earlier": "t1228"
+     }
+    },
+    "result": "spare"
+   },
+   {
+    "id": "kwame-s20",
+    "topic": "t1193",
+    "text": "Did a price for tiling the storage unit loo ever show up in my email? Have a look!",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q5",
+      "answer": "same",
+      "earlier": "t1193"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q5",
+      "answer": "same",
+      "earlier": "t1193"
+     }
+    },
+    "result": "spare"
+   }
+  ],
+  "views": {
+   "kwame-s02": {
+    "summary": [
+     6,
+     29,
+     39,
+     46,
+     66,
+     71,
+     72,
+     73,
+     76,
+     77
+    ],
+    "tail": [],
+    "tokens": {
+     "native": 15082,
+     "matched": 15082,
+     "removed": 15083,
+     "oracle": 15083
+    },
+    "filler": {
+     "native": 0,
+     "matched": 0,
+     "removed": 532,
+     "oracle": 419
+    }
+   },
+   "kwame-s10": {
+    "summary": [
+     7,
+     9,
+     10,
+     35,
+     55,
+     62,
+     63,
+     65,
+     67,
+     71,
+     72,
+     73
+    ],
+    "tail": [],
+    "tokens": {
+     "native": 15082,
+     "matched": 15082,
+     "removed": 15084,
+     "oracle": 15083
+    },
+    "filler": {
+     "native": 0,
+     "matched": 0,
+     "removed": 497,
+     "oracle": 387
+    }
+   },
+   "kwame-s15": {
+    "summary": [
+     13,
+     20,
+     23,
+     27,
+     33,
+     34,
+     47,
+     57,
+     61,
+     62,
+     63,
+     65,
+     66,
+     73,
+     74,
+     75,
+     77,
+     79
+    ],
+    "tail": [],
+    "tokens": {
+     "native": 15082,
+     "matched": 15082,
+     "removed": 15082,
+     "oracle": 15083
+    },
+    "filler": {
+     "native": 0,
+     "matched": 0,
+     "removed": 720,
+     "oracle": 604
+    }
+   }
+  }
+ }
+}

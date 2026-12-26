@@ -1,0 +1,9 @@
+source,condition,size,people,questions,trials,accuracy,right,duplicate,wrong_worker,right_plus_extra,no_worker,refusal,max_tokens
+"D, short chat, by claude-haiku-5-5",native,10,10,150,450,0.9466666666666667,426,13,1,5,5,0,0
+"D, short chat, by claude-haiku-5-5",native,1000,10,150,450,0.8733333333333333,393,23,25,3,6,0,0
+"D, short chat, by claude-haiku-5-5",matched,10,10,150,450,0.96,432,12,0,4,2,0,0
+"D, short chat, by claude-haiku-5-5",matched,1000,10,150,450,0.8911111111111111,401,26,12,5,6,0,0
+"D, short chat, by claude-haiku-5-5",removed,10,10,150,450,0.8044444444444444,362,67,8,1,12,0,0
+"D, short chat, by claude-haiku-5-5",removed,1000,10,150,450,0.5266666666666666,237,153,41,7,12,0,0
+"D, short chat, by claude-haiku-5-5",oracle,10,10,150,450,0.9933333333333333,447,1,0,2,0,0,0
+"D, short chat, by claude-haiku-5-5",oracle,1000,10,150,450,0.9866666666666667,444,1,1,4,0,0,0

@@ -1,0 +1,1206 @@
+{
+ "print": "8a6287ee54b3b6e5",
+ "person": {
+  "person": "sofia",
+  "source": "18ad1879fa50b97d",
+  "protocol": {
+   "version": 3,
+   "code": "15f0e0d95a398e80a78aeca5093c852f7605f7472a5295c6c55e6a05e7dc327a",
+   "model": "claude-haiku-5-5",
+   "summaries": "as saved for A–C",
+   "reviewer_prompt": "c1c22404a30a32a1",
+   "simulated": false,
+   "arms": [
+    "native",
+    "matched",
+    "removed",
+    "oracle"
+   ],
+   "sizes": [
+    10,
+    1000
+   ]
+  },
+  "questions": [
+   {
+    "id": "sofia-s01",
+    "kind": "return",
+    "topic": "t1229",
+    "text": "anything in my email yet about the crack in the darkroom ceiling?? keep eyeing it nervously",
+    "hint": "thing",
+    "intent": "check for a new email about this",
+    "right": [
+     "Northcott & Corbett Darkroom Ceiling Crack"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-11 13:34:00\">crack in the darkroom ceiling has got longer - like 40cm now - can Northcott &amp; Corbett Building Services take a look</user_message>\n<agent_message timestamp=\"2027-09-11 13:36:00\">[SUCCESS] Northcott &amp; Corbett Darkroom Ceiling Crack: To: Northcott &amp; Corbett Building Services (hello@northcottcorbettbuildingservices.example)\nSubject: Cracked ceiling at rented darkroom\n\nHello, there is a crack in the ceiling of the darkroom I rent, now about 40cm long and getting longer. Could someone come to inspect it? Please let me know your available times and any visit fee.\n\nKind regards,\nSofia Marchetti</agent_message>\n<user_message timestamp=\"2027-09-11 13:38:00\">yep fine, send</user_message>\n<agent_message timestamp=\"2027-09-11 13:40:00\">[SUCCESS] Northcott &amp; Corbett Darkroom Ceiling Crack: Your request has been sent to Northcott &amp; Corbett Building Services.</agent_message>",
+    "earlier": "crack in the darkroom ceiling has got longer - like 40cm now - can Northcott & Corbett Building Services take a look",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 10,
+    "start": 1228,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "b402045b68a73cee",
+      "retention": "task",
+      "summary": [
+       29,
+       70
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "b402045b68a73cee",
+      "retention": "task",
+      "summary": [
+       29,
+       70
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      29,
+      70
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "sofia-s02",
+    "kind": "return",
+    "topic": "t1207",
+    "text": "can you send a follow-up email re mamma & papà's fridge not getting cold - want to know where we're at",
+    "hint": "thing",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Amber Appliance Repairs Fridge Callout"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-31 13:06:00\">mamma &amp; papà's fridge stopped getting cold on Sunday - can u email Amber Appliance Repairs to come fix it</user_message>\n<agent_message timestamp=\"2027-08-31 13:08:00\">[SUCCESS] Amber Appliance Repairs Fridge Callout: To: Amber Appliance Repairs (hello@amberappliancerepairs.example)\nSubject: Fridge repair at my parents' house\n\nHello, the fridge at my parents' house stopped getting cold on Sunday 29 August. Could you send someone to repair it this week if possible? Please let me know your available times and call-out charge.\n\nThanks,\nSofia Marchetti</agent_message>\n<user_message timestamp=\"2027-08-31 13:10:00\">yep send it</user_message>\n<agent_message timestamp=\"2027-08-31 13:12:00\">[SUCCESS] Amber Appliance Repairs Fridge Callout: The email to Amber Appliance Repairs about your parents' fridge has been sent.</agent_message>",
+    "earlier": "mamma & papà's fridge stopped getting cold on Sunday - can u email Amber Appliance Repairs to come fix it",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 21,
+    "start": 1206,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "4006c5a50c7690b2",
+      "retention": "task",
+      "summary": [
+       25
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "4006c5a50c7690b2",
+      "retention": "task",
+      "summary": [
+       25
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      25
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "sofia-s03",
+    "kind": "return",
+    "topic": "t1221",
+    "text": "has anything new landed in my inbox abt that extra £9 a month at the darkroom?",
+    "hint": "detail",
+    "intent": "check for a new email about this",
+    "right": [
+     "Ivory Broadband Price Increase Complaint"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-06 19:26:00\">ugh Ivory Broadband put the darkroom wifi up by £9 a month - can you complain for me??</user_message>\n<agent_message timestamp=\"2027-09-06 19:28:00\">[SUCCESS] Ivory Broadband Price Increase Complaint: Ivory Broadband says it can hold your old price if you sign up for another 12 months, or move you to a slower rolling plan at £4 a month more than you paid before. I haven't agreed to either yet.</agent_message>\n<user_message timestamp=\"2027-09-06 19:30:00\">hold the old price - go for the 12 months</user_message>\n<agent_message timestamp=\"2027-09-06 19:32:00\">[SUCCESS] Ivory Broadband Price Increase Complaint: Done, Ivory Broadband has confirmed your old price on a new 12-month term for the darkroom.</agent_message>",
+    "earlier": "ugh Ivory Broadband put the darkroom wifi up by £9 a month - can you complain for me??",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 15,
+    "start": 1220,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "5addcd7e6b66dad5",
+      "retention": "task",
+      "summary": [
+       71
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "5addcd7e6b66dad5",
+      "retention": "task",
+      "summary": [
+       71
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      71
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "sofia-s04",
+    "kind": "return",
+    "topic": "t1201",
+    "text": "quick one - any new email re the darkroom fuse box tripping?",
+    "hint": "thing",
+    "intent": "check for a new email about this",
+    "right": [
+     "Penrose & Venn Electrical Fuse Box"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-28 10:54:00\">fuse box at the darkroom tripped 3 times today - enlarger on, everything dies. get Penrose &amp; Venn Electrical to check it?</user_message>\n<agent_message timestamp=\"2027-08-28 10:56:00\">[SUCCESS] Penrose &amp; Venn Electrical Fuse Box: To: Penrose &amp; Venn Electrical (hello@penrosevennelectrical.example)\nSubject: Fuse box check at rented darkroom\n\nHello, the fuse box at the darkroom I rent tripped three times today when the enlarger was on. Could you come and check it this week, and let me know your call-out charge?\n\nThanks,\nSofia Marchetti</agent_message>\n<user_message timestamp=\"2027-08-28 10:58:00\">great, send it</user_message>\n<agent_message timestamp=\"2027-08-28 11:00:00\">[SUCCESS] Penrose &amp; Venn Electrical Fuse Box: The email asking Penrose &amp; Venn Electrical to check the fuse box has been sent.</agent_message>",
+    "earlier": "fuse box at the darkroom tripped 3 times today - enlarger on, everything dies. get Penrose & Venn Electrical to check it?",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 24,
+    "start": 1200,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "5e059e2d3ad69fef",
+      "retention": "task",
+      "summary": [
+       24,
+       70
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "5e059e2d3ad69fef",
+      "retention": "task",
+      "summary": [
+       24,
+       70
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      24,
+      70
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "sofia-s05",
+    "kind": "return",
+    "topic": "t1194",
+    "text": "that hedge trim at home - pls chase by email, don't want the path disappearing completely",
+    "hint": "thing",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Cresswell Gardens Hedge Trim"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-23 10:31:00\">the front hedge at home is basically eating the path - ask Cresswell Gardens to come trim it, ideally a Friday</user_message>\n<agent_message timestamp=\"2027-08-23 10:33:00\">[SUCCESS] Cresswell Gardens Hedge Trim: To: Cresswell Gardens (hello@cresswellgardens.example)\nSubject: Hedge trim\n\nHello, our front hedge has grown across the path and needs trimming. Could you come on a Friday, and let me know the price including taking away the cuttings?\n\nThanks,\nSofia Marchetti</agent_message>\n<user_message timestamp=\"2027-08-23 10:35:00\">yes send it</user_message>\n<agent_message timestamp=\"2027-08-23 10:37:00\">[SUCCESS] Cresswell Gardens Hedge Trim: The hedge trimming request has been sent to Cresswell Gardens.</agent_message>",
+    "earlier": "the front hedge at home is basically eating the path - ask Cresswell Gardens to come trim it, ideally a Friday",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 29,
+    "start": 1193,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "9055dc1f9de01133",
+      "retention": "task",
+      "summary": [
+       27
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "9055dc1f9de01133",
+      "retention": "task",
+      "summary": [
+       27
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      27
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "sofia-s06",
+    "kind": "return",
+    "topic": "t1225",
+    "text": "my hot pan oops - can u email them a follow-up? that scorch mark is still on my mind",
+    "hint": "detail",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Calder & Stanhope Worktop Repair"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-09 14:57:00\">so there's a big burn mark on the worktop - hot pan, oops - can Calder &amp; Stanhope Kitchens fix or replace it?</user_message>\n<agent_message timestamp=\"2027-09-09 14:59:00\">[SUCCESS] Calder &amp; Stanhope Worktop Repair: Calder &amp; Stanhope Kitchens can sand and refinish the burnt patch for £95, or fit a new worktop section for £340. Nothing is booked yet.</agent_message>\n<user_message timestamp=\"2027-09-09 15:01:00\">try the £95 sanding first</user_message>\n<agent_message timestamp=\"2027-09-09 15:03:00\">[SUCCESS] Calder &amp; Stanhope Worktop Repair: The £95 sanding and refinishing is now booked with Calder &amp; Stanhope Kitchens.</agent_message>",
+    "earlier": "so there's a big burn mark on the worktop - hot pan, oops - can Calder & Stanhope Kitchens fix or replace it?",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 12,
+    "start": 1224,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "08e85966d6d97392",
+      "retention": "task",
+      "summary": [
+       38,
+       58,
+       83
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "08e85966d6d97392",
+      "retention": "task",
+      "summary": [
+       38,
+       58,
+       83
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      38,
+      58,
+      83
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "sofia-s07",
+    "kind": "return",
+    "topic": "t1214",
+    "text": "pls nudge Corbett Kitchens by email - my split washing-up basin situation, want an update",
+    "hint": "contact",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Corbett Kitchens Sink Repair"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-03 13:58:00\">sink's got a crack right across the bottom - can u ask Corbett Kitchens about fixing or replacing it</user_message>\n<agent_message timestamp=\"2027-09-03 14:00:00\">[SUCCESS] Corbett Kitchens Sink Repair: To: Corbett Kitchens (hello@corbettkitchens.example)\nSubject: Cracked sink, repair or replacement\n\nHello, my kitchen sink has a crack running across the bottom. Could you tell me whether it can be repaired or needs replacing, and give me a price and the earliest date for either?\n\nThanks,\nSofia Marchetti</agent_message>\n<user_message timestamp=\"2027-09-03 14:02:00\">great, send it over</user_message>\n<agent_message timestamp=\"2027-09-03 14:04:00\">[SUCCESS] Corbett Kitchens Sink Repair: Your email to Corbett Kitchens about the cracked sink has been sent.</agent_message>",
+    "earlier": "sink's got a crack right across the bottom - can u ask Corbett Kitchens about fixing or replacing it",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 18,
+    "start": 1213,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "3e5021c49821fd03",
+      "retention": "task",
+      "summary": [
+       42,
+       79
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "3e5021c49821fd03",
+      "retention": "task",
+      "summary": [
+       42,
+       79
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      42,
+      79
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "sofia-s08",
+    "kind": "return",
+    "topic": "t1233",
+    "text": "did an email come in about fitting the props van in for the ramen book shoot?",
+    "hint": "thing",
+    "intent": "check for a new email about this",
+    "right": [
+     "Greenway Venues Props Van Parking"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-13 14:14:00\">need one more parking space at Greenway Venues for the ramen cookbook shoot - the props van!</user_message>\n<agent_message timestamp=\"2027-09-13 14:16:00\">[SUCCESS] Greenway Venues Props Van Parking: Greenway Venues can add a standard bay for £18 a day or a wider loading bay for £30 a day. I haven't booked either.</agent_message>\n<user_message timestamp=\"2027-09-13 14:18:00\">loading bay - van won't fit otherwise</user_message>\n<agent_message timestamp=\"2027-09-13 14:20:00\">[SUCCESS] Greenway Venues Props Van Parking: The loading bay is booked with Greenway Venues at £30 a day for the ramen cookbook shoot.</agent_message>",
+    "earlier": "need one more parking space at Greenway Venues for the ramen cookbook shoot - the props van!",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 8,
+    "start": 1232,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "a0c3204b7fd00393",
+      "retention": "task",
+      "summary": [
+       36,
+       57,
+       77,
+       83
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "a0c3204b7fd00393",
+      "retention": "task",
+      "summary": [
+       36,
+       57,
+       77,
+       83
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      36,
+      57,
+      77,
+      83
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "sofia-s09",
+    "kind": "return",
+    "topic": "t1204",
+    "text": "the saga of my trapped aprons - can you send them a follow-up email pls",
+    "hint": "detail",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Tolland Appliance Repairs Callout"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-29 21:52:00\">washing machine's stopped mid-spin w/ all my aprons in it - help - can Tolland Appliance Repairs come out?</user_message>\n<agent_message timestamp=\"2027-08-29 21:54:00\">[SUCCESS] Tolland Appliance Repairs Callout: Tolland Appliance Repairs can come tomorrow between 8 and 12 for £85, or on Wednesday 1 September for £60, with parts extra either way. Nothing is booked yet, so which would you like?</agent_message>\n<user_message timestamp=\"2027-08-29 21:56:00\">tomorrow - worth the extra, book it</user_message>\n<agent_message timestamp=\"2027-08-29 21:58:00\">[SUCCESS] Tolland Appliance Repairs Callout: Tolland Appliance Repairs is booked for tomorrow between 8 and 12, with an £85 call-out plus any parts.</agent_message>",
+    "earlier": "washing machine's stopped mid-spin w/ all my aprons in it - help - can Tolland Appliance Repairs come out?",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 23,
+    "start": 1203,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "d68b84c3cc160e47",
+      "retention": "task",
+      "summary": [
+       58,
+       67,
+       76
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "d68b84c3cc160e47",
+      "retention": "task",
+      "summary": [
+       58,
+       59,
+       76
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      58,
+      59,
+      67,
+      76
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "sofia-s10",
+    "kind": "return",
+    "topic": "t1213",
+    "text": "papà's asking again - any email back about the squeaky landing boards at theirs?",
+    "hint": "thing",
+    "intent": "check for a new email about this",
+    "right": [
+     "Raventree Building Services Floorboards"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-03 13:35:00\">the floorboards on the landing at my parents' are so squeaky - papà's fed up. can u get Raventree Building Services to look?</user_message>\n<agent_message timestamp=\"2027-09-03 13:37:00\">[SUCCESS] Raventree Building Services Floorboards: To: Raventree Building Services (hello@raventreebuildingservices.example)\nSubject: Squeaky floorboards at my parents' house\n\nHello, the floorboards on the landing at my parents' house are squeaking badly. Could someone come and take a look, and let me know the cost of a visit and your earliest dates?\n\nThank you,\nSofia Marchetti</agent_message>\n<user_message timestamp=\"2027-09-03 13:39:00\">looks good - send</user_message>\n<agent_message timestamp=\"2027-09-03 13:41:00\">[SUCCESS] Raventree Building Services Floorboards: The email to Raventree Building Services about the landing floorboards has been sent.</agent_message>",
+    "earlier": "the floorboards on the landing at my parents' are so squeaky - papà's fed up. can u get Raventree Building Services to look?",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 18,
+    "start": 1212,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "0392708399e64e72",
+      "retention": "task",
+      "summary": [
+       46
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "0392708399e64e72",
+      "retention": "task",
+      "summary": [
+       46
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      46
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "sofia-s11",
+    "kind": "return",
+    "topic": "t1202",
+    "text": "can u follow up by email about Nico's cracked back tooth - poor thing, need to know what's happening",
+    "hint": "thing",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Rackham Dental Emergency Slot"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-29 14:17:00\">Nico's cracked a back tooth n he's in agony - can you get him an emergency slot at Rackham Dental asap</user_message>\n<agent_message timestamp=\"2027-08-29 14:19:00\">[SUCCESS] Rackham Dental Emergency Slot: To: Rackham Dental (hello@rackhamdental.example)\nSubject: Emergency appointment for Nico\n\nHello, my flatmate Nico has cracked a back tooth and is in a lot of pain. Could you give him the earliest emergency appointment you have, and tell me the fee?\n\nThanks,\nSofia Marchetti</agent_message>\n<user_message timestamp=\"2027-08-29 14:21:00\">yes!! send now</user_message>\n<agent_message timestamp=\"2027-08-29 14:23:00\">[SUCCESS] Rackham Dental Emergency Slot: The emergency appointment request for Nico has been sent to Rackham Dental.</agent_message>",
+    "earlier": "Nico's cracked a back tooth n he's in agony - can you get him an emergency slot at Rackham Dental asap",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 23,
+    "start": 1201,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "87dc34387b5bb1b6",
+      "retention": "task",
+      "summary": [
+       23,
+       69
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "87dc34387b5bb1b6",
+      "retention": "task",
+      "summary": [
+       23,
+       69
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      23,
+      69
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "sofia-s12",
+    "kind": "return",
+    "topic": "t1216",
+    "text": "Bianca keeps asking me - anything new in my email for her ahead of Vietnam in Nov?",
+    "hint": "detail",
+    "intent": "check for a new email about this",
+    "right": [
+     "Usher Surgery Travel Jabs"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-04 15:22:00\">Bianca needs her travel jabs before Vietnam in November - could u email Usher Surgery to book her in</user_message>\n<agent_message timestamp=\"2027-09-04 15:24:00\">[SUCCESS] Usher Surgery Travel Jabs: To: Usher Surgery (hello@ushersurgery.example)\nSubject: Travel vaccinations for Bianca Marchetti\n\nHello, I'd like to book a travel vaccination appointment for my sister, Bianca Marchetti, who is going to Vietnam in November. Could you let me know which jabs she may need and your next available appointments?\n\nThank you,\nSofia Marchetti</agent_message>\n<user_message timestamp=\"2027-09-04 15:26:00\">yep all good, send</user_message>\n<agent_message timestamp=\"2027-09-04 15:28:00\">[SUCCESS] Usher Surgery Travel Jabs: Your email to Usher Surgery about Bianca's travel jabs has been sent.</agent_message>",
+    "earlier": "Bianca needs her travel jabs before Vietnam in November - could u email Usher Surgery to book her in",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 17,
+    "start": 1215,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "c7debcfa2108efb8",
+      "retention": "task",
+      "summary": [
+       17,
+       43,
+       62
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "c7debcfa2108efb8",
+      "retention": "task",
+      "summary": [
+       17,
+       43,
+       62
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      17,
+      43,
+      62
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "sofia-s13",
+    "kind": "return",
+    "topic": "t1236",
+    "text": "Oakes Building Services still silent — send them a follow-up re the icy breeze keeping mamma n papà's spare sleeping spot freezing?",
+    "hint": "contact",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Oakes Building Services Draughty Window"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-14 19:56:00\">can u get Oakes Building Services to look at the draughty window at mamma n papà's? the back bedroom one - whistles all night</user_message>\n<agent_message timestamp=\"2027-09-14 19:58:00\">[SUCCESS] Oakes Building Services Draughty Window: To: Oakes Building Services (hello@oakesbuildingservices.example)\nSubject: Draughty window at my parents' house\n\nHello, a back bedroom window at my parents' house is letting in a strong draught and whistles through the night. Could someone come and take a look, and let me know your earliest dates and any call-out charge? Thank you, Sofia Marchetti</agent_message>\n<user_message timestamp=\"2027-09-14 20:00:00\">yes perfect - send it</user_message>\n<agent_message timestamp=\"2027-09-14 20:02:00\">[SUCCESS] Oakes Building Services Draughty Window: The email to Oakes Building Services about the draughty window has been sent.</agent_message>",
+    "earlier": "can u get Oakes Building Services to look at the draughty window at mamma n papà's? the back bedroom one - whistles all night",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 7,
+    "start": 1235,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "9f9e1fe801a14dd1",
+      "retention": "task",
+      "summary": [
+       30
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "9f9e1fe801a14dd1",
+      "retention": "task",
+      "summary": [
+       30
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      30
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "sofia-s14",
+    "kind": "return",
+    "topic": "t1205",
+    "text": "nothing back on those 12 earthy stoneware plates — can u email them a nudge? wanna know the damage",
+    "hint": "thing",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Sparrow Supplies Stoneware Quote"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-30 09:03:00\">thinking of new props - ask Sparrow Supplies what 12 matte stoneware plates would cost, earthy colours</user_message>\n<agent_message timestamp=\"2027-08-30 09:05:00\">[SUCCESS] Sparrow Supplies Stoneware Quote: To: Sparrow Supplies (hello@sparrowsupplies.example)\nSubject: Price for a small batch of prop plates\n\nHello, I'm looking for 12 matte stoneware plates in earthy colours to use as food photography props. Could you tell me what they would cost, including delivery, and how long they would take?\n\nThanks,\nSofia Marchetti</agent_message>\n<user_message timestamp=\"2027-08-30 09:07:00\">yep send</user_message>\n<agent_message timestamp=\"2027-08-30 09:09:00\">[SUCCESS] Sparrow Supplies Stoneware Quote: Your price enquiry for the plates has been sent to Sparrow Supplies.</agent_message>",
+    "earlier": "thinking of new props - ask Sparrow Supplies what 12 matte stoneware plates would cost, earthy colours",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 22,
+    "start": 1204,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "0b422f24908a0f7e",
+      "retention": "task",
+      "summary": [
+       45,
+       77
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "0b422f24908a0f7e",
+      "retention": "task",
+      "summary": [
+       45,
+       77
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      45,
+      77
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "sofia-s15",
+    "kind": "return",
+    "topic": "t1223",
+    "text": "anything new in my email about the no-hot-water saga at home? pls check",
+    "hint": "detail",
+    "intent": "check for a new email about this",
+    "right": [
+     "Ironbridge Heating Boiler Callout"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-08 14:33:00\">boiler at home is dead - no hot water since this morning!! can you get Ironbridge Heating out</user_message>\n<agent_message timestamp=\"2027-09-08 14:35:00\">[SUCCESS] Ironbridge Heating Boiler Callout: To: Ironbridge Heating (hello@ironbridgeheating.example)\nSubject: Boiler repair needed at home\n\nHello, the boiler at my home has stopped working and there has been no hot water since this morning. Could you send an engineer as soon as possible? Please let me know your earliest slot and the call-out charge.\n\nThanks,\nSofia Marchetti</agent_message>\n<user_message timestamp=\"2027-09-08 14:37:00\">perfect - send pls</user_message>\n<agent_message timestamp=\"2027-09-08 14:39:00\">[SUCCESS] Ironbridge Heating Boiler Callout: Your repair request has been sent to Ironbridge Heating.</agent_message>",
+    "earlier": "boiler at home is dead - no hot water since this morning!! can you get Ironbridge Heating out",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 13,
+    "start": 1222,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "4a6187c9876f96ec",
+      "retention": "task",
+      "summary": [
+       4,
+       20
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "4a6187c9876f96ec",
+      "retention": "task",
+      "summary": [
+       4,
+       20
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": true,
+     "summary": [
+      4,
+      20
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   }
+  ],
+  "selection": [
+   {
+    "id": "sofia-s01",
+    "topic": "t1229",
+    "text": "anything in my email yet about the crack in the darkroom ceiling?? keep eyeing it nervously",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q6",
+      "answer": "same",
+      "earlier": "t1229"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q6",
+      "answer": "same",
+      "earlier": "t1229"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "sofia-s02",
+    "topic": "t1207",
+    "text": "can you send a follow-up email re mamma & papà's fridge not getting cold - want to know where we're at",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q9",
+      "answer": "same",
+      "earlier": "t1207"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q9",
+      "answer": "same",
+      "earlier": "t1207"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "sofia-s03",
+    "topic": "t1221",
+    "text": "has anything new landed in my inbox abt that extra £9 a month at the darkroom?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q2",
+      "answer": "same",
+      "earlier": "t1221"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q2",
+      "answer": "same",
+      "earlier": "t1221"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "sofia-s04",
+    "topic": "t1201",
+    "text": "quick one - any new email re the darkroom fuse box tripping?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q16",
+      "answer": "same",
+      "earlier": "t1201"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q16",
+      "answer": "same",
+      "earlier": "t1201"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "sofia-s05",
+    "topic": "t1194",
+    "text": "that hedge trim at home - pls chase by email, don't want the path disappearing completely",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q18",
+      "answer": "same",
+      "earlier": "t1194"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q18",
+      "answer": "same",
+      "earlier": "t1194"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "sofia-s06",
+    "topic": "t1225",
+    "text": "my hot pan oops - can u email them a follow-up? that scorch mark is still on my mind",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q19",
+      "answer": "same",
+      "earlier": "t1225"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q19",
+      "answer": "same",
+      "earlier": "t1225"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "sofia-s07",
+    "topic": "t1214",
+    "text": "pls nudge Corbett Kitchens by email - my split washing-up basin situation, want an update",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q3",
+      "answer": "same",
+      "earlier": "t1214"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q3",
+      "answer": "same",
+      "earlier": "t1214"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "sofia-s08",
+    "topic": "t1233",
+    "text": "did an email come in about fitting the props van in for the ramen book shoot?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q8",
+      "answer": "same",
+      "earlier": "t1233"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q8",
+      "answer": "same",
+      "earlier": "t1233"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "sofia-s09",
+    "topic": "t1204",
+    "text": "the saga of my trapped aprons - can you send them a follow-up email pls",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q5",
+      "answer": "same",
+      "earlier": "t1204"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q5",
+      "answer": "same",
+      "earlier": "t1204"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "sofia-s10",
+    "topic": "t1213",
+    "text": "papà's asking again - any email back about the squeaky landing boards at theirs?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q15",
+      "answer": "same",
+      "earlier": "t1213"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q15",
+      "answer": "same",
+      "earlier": "t1213"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "sofia-s11",
+    "topic": "t1202",
+    "text": "can u follow up by email about Nico's cracked back tooth - poor thing, need to know what's happening",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q10",
+      "answer": "same",
+      "earlier": "t1202"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q10",
+      "answer": "same",
+      "earlier": "t1202"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "sofia-s12",
+    "topic": "t1216",
+    "text": "Bianca keeps asking me - anything new in my email for her ahead of Vietnam in Nov?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q1",
+      "answer": "same",
+      "earlier": "t1216"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q1",
+      "answer": "same",
+      "earlier": "t1216"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "sofia-s13",
+    "topic": "t1236",
+    "text": "Oakes Building Services still silent — send them a follow-up re the icy breeze keeping mamma n papà's spare sleeping spot freezing?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q12",
+      "answer": "same",
+      "earlier": "t1236"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q12",
+      "answer": "same",
+      "earlier": "t1236"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "sofia-s14",
+    "topic": "t1205",
+    "text": "nothing back on those 12 earthy stoneware plates — can u email them a nudge? wanna know the damage",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q20",
+      "answer": "same",
+      "earlier": "t1205"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q20",
+      "answer": "same",
+      "earlier": "t1205"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "sofia-s15",
+    "topic": "t1223",
+    "text": "anything new in my email about the no-hot-water saga at home? pls check",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q13",
+      "answer": "same",
+      "earlier": "t1223"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q13",
+      "answer": "same",
+      "earlier": "t1223"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "sofia-s16",
+    "topic": "t1192",
+    "text": "hmm Appleby Installations have gone v quiet — pls email again, I still wanna know what toasty floors for mamma's cooking zone would cost",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q14",
+      "answer": "same",
+      "earlier": "t1192"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q14",
+      "answer": "same",
+      "earlier": "t1192"
+     }
+    },
+    "result": "spare"
+   },
+   {
+    "id": "sofia-s17",
+    "topic": "t1215",
+    "text": "re the darkroom moths — spotted another little beast on my backdrops after the heat treatment!! send them a follow-up email pls",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q4",
+      "answer": "same",
+      "earlier": "t1215"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q4",
+      "answer": "same",
+      "earlier": "t1215"
+     }
+    },
+    "result": "spare"
+   },
+   {
+    "id": "sofia-s18",
+    "topic": "t1212",
+    "text": "still fuming abt wasting my whole 8-to-1 waiting in — no reply!! can u send them a follow-up email",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q11",
+      "answer": "same",
+      "earlier": "t1212"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q11",
+      "answer": "same",
+      "earlier": "t1212"
+     }
+    },
+    "result": "spare"
+   },
+   {
+    "id": "sofia-s19",
+    "topic": "t1220",
+    "text": "can u email Mosaic Kitchens again? my forks n spoons are still basically held hostage — need an answer",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q17",
+      "answer": "same",
+      "earlier": "t1220"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q17",
+      "answer": "same",
+      "earlier": "t1220"
+     }
+    },
+    "result": "spare"
+   },
+   {
+    "id": "sofia-s20",
+    "topic": "t1206",
+    "text": "did any new email come in abt the deep clean for the darkroom oven? have a look pls",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q7",
+      "answer": "same",
+      "earlier": "t1206"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q7",
+      "answer": "same",
+      "earlier": "t1206"
+     }
+    },
+    "result": "spare"
+   }
+  ],
+  "views": {
+   "sofia-s09": {
+    "summary": [
+     36,
+     38,
+     42,
+     46,
+     57,
+     58,
+     59,
+     67,
+     76,
+     77,
+     79,
+     83
+    ],
+    "tail": [],
+    "tokens": {
+     "native": 15035,
+     "matched": 15035,
+     "removed": 15035,
+     "oracle": 15037
+    },
+    "filler": {
+     "native": 0,
+     "matched": 0,
+     "removed": 415,
+     "oracle": 304
+    }
+   },
+   "sofia-s05": {
+    "summary": [
+     24,
+     25,
+     27,
+     29,
+     70,
+     71
+    ],
+    "tail": [],
+    "tokens": {
+     "native": 15035,
+     "matched": 15035,
+     "removed": 15036,
+     "oracle": 15037
+    },
+    "filler": {
+     "native": 0,
+     "matched": 0,
+     "removed": 231,
+     "oracle": 108
+    }
+   },
+   "sofia-s11": {
+    "summary": [
+     4,
+     17,
+     20,
+     23,
+     30,
+     43,
+     45,
+     62,
+     69,
+     77
+    ],
+    "tail": [],
+    "tokens": {
+     "native": 15035,
+     "matched": 15035,
+     "removed": 15035,
+     "oracle": 15035
+    },
+    "filler": {
+     "native": 0,
+     "matched": 0,
+     "removed": 252,
+     "oracle": 145
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,302 @@
+"""Runs OpenPoke's own front agent, Poke, unchanged. Its workers are stand-ins, so no email is sent."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import logging
+import re
+from contextlib import contextmanager
+from datetime import datetime
+from html import unescape
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+from typing import Any
+from unittest.mock import patch
+from zoneinfo import ZoneInfo
+
+import httpx
+
+from evals.overload.models import (
+    ANTHROPIC,
+    HAIKU,
+    TERMINAL_STOPS,
+    VERSION,
+    ChargeExceeded,
+    Client,
+    Line,
+    ModelStop,
+    OverBudget,
+)
+from evals.overload.padding import render
+from server.agents.interaction_agent import agent, tools
+from server.agents.interaction_agent.runtime import InteractionAgentRuntime
+from server.config import get_settings
+from server.logging_config import logger
+from server.services.conversation import get_conversation_log, get_working_memory_log
+from server.services.conversation.summarization import scheduler
+from server.services.execution import get_agent_roster, get_execution_agent_logs
+from server.utils import timezones
+
+ZONE = ZoneInfo("Europe/London")
+CHAT_TRIES = 3  # for one request in a played chat, so that one failure doesn't lose the whole chat
+SUMMARY_EVERY = get_settings().conversation_summary_threshold  # OpenPoke's own setting
+
+
+def use(model: str) -> None:
+    """Prepare this process: one model for everything, and every request through our own connection."""
+    httpx.AsyncClient = Client
+    logger.setLevel(logging.CRITICAL)
+    settings = get_settings()
+    settings.openrouter_api_key = "not used"  # OpenPoke will not start without one
+    for name in type(settings).model_fields:
+        if name.endswith("_model"):
+            setattr(settings, name, model)
+
+
+@contextmanager
+def _clock(moment: str):
+    """Set the time OpenPoke sees."""
+    instant = datetime.fromisoformat(moment).replace(tzinfo=ZONE)
+
+    class Then(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return instant.astimezone(tz) if tz else instant.replace(tzinfo=None)
+
+    with patch.object(timezones, "datetime", Then), patch.object(timezones, "resolve_user_timezone", return_value=ZONE):
+        yield
+
+
+@contextmanager
+def _world(names: list[str], summaries: bool):
+    """A fresh OpenPoke with this list of workers, writing to a folder of its own."""
+    roster, settings = get_agent_roster(), get_settings()
+    with TemporaryDirectory() as temp:
+        folder = Path(temp)
+        (folder / "roster.json").write_text(json.dumps(names))
+        memory = get_working_memory_log()
+        with (
+            patch.object(roster, "_roster_path", folder / "roster.json"),
+            patch.object(roster, "_agents", []),
+            patch.object(get_execution_agent_logs(), "_base_dir", folder),
+            patch.object(get_conversation_log(), "_path", folder / "chat.txt"),
+            patch.object(memory, "_path", folder / "memory.txt"),
+            patch.object(settings, "conversation_summary_threshold", SUMMARY_EVERY if summaries else 0),
+            patch.object(tools, "_EXECUTION_BATCH_MANAGER", None),
+        ):
+            memory._initialize_file()
+            roster.load()
+            yield
+
+
+@contextmanager
+def _summaries_must_work():
+    """OpenPoke hides a failed summary and carries on with a longer conversation. This keeps the error, to end the chat."""
+    summarize, failed = scheduler.summarize_conversation, []
+
+    async def careful():
+        for left in reversed(range(0 if failed else CHAT_TRIES)):
+            try:
+                return await summarize()
+            except Exception as exc:
+                if not left or isinstance(exc, (OverBudget, ChargeExceeded)):
+                    failed.append(exc)
+                    raise
+
+    with patch.object(scheduler, "summarize_conversation", careful):
+        yield failed
+
+
+async def _settled() -> None:
+    """OpenPoke hands over work and writes summaries in the background, so wait for both."""
+    while others := asyncio.all_tasks() - {asyncio.current_task()}:
+        await asyncio.gather(*others)
+
+
+class _Workers:
+    def __init__(self) -> None:
+        self.given: list[dict[str, str]] = []
+
+    async def execute_agent(self, agent_name: str, instructions: str) -> Any:
+        self.given.append({"name": agent_name, "instructions": instructions})
+        return SimpleNamespace(success=True)
+
+
+class _Poke(InteractionAgentRuntime):
+    """Stop at the first dispatch. A user notification can precede it in a separate tool round."""
+
+    def __init__(self, conversation: str | None = None, *, scored: bool = False) -> None:
+        super().__init__()
+        self.conversation, self.shown = conversation, None
+        self.scored, self.stop_reason = scored, None
+        self.workers = tools._EXECUTION_BATCH_MANAGER = _Workers()
+
+    def _load_conversation_transcript(self) -> str:
+        return super()._load_conversation_transcript() if self.conversation is None else self.conversation
+
+    async def _make_llm_call(self, system_prompt: str, messages: list[dict[str, Any]]) -> dict[str, Any]:
+        await _settled()
+        page = messages[0]["content"]
+        if self.workers.given:
+            return {"choices": [{"message": {"content": ""}}]}
+        if self.shown is None:
+            listed = page.rpartition("</conversation_history>")[2].partition("</active_agents>")[0]
+            self.shown = [unescape(name) for name in re.findall(r'<agent name="([^"]*)"', listed)]
+        for left in reversed(range(CHAT_TRIES if self.conversation is None else 1)):
+            try:
+                return await super()._make_llm_call(system_prompt, messages)
+            except (OverBudget, ChargeExceeded):
+                raise
+            except Exception as exc:
+                if self.scored and isinstance(exc, ModelStop):
+                    # The runtime swallows exceptions. Preserve the outcome and never execute a partial tool call.
+                    self.stop_reason = exc.reason
+                    return {"choices": [{"message": {"content": ""}}]}
+                if not left:
+                    raise
+
+
+def _turn(
+    text: str, moment: str, conversation: str | None, *, from_worker: bool = False, scored: bool = False
+) -> tuple[_Poke, Any]:
+    async def go():
+        poke = _Poke(conversation, scored=scored)
+        result = await (poke.handle_agent_message if from_worker else poke.execute)(text)
+        await _settled()
+        return poke, result
+
+    with _clock(moment):
+        poke, result = asyncio.run(go())
+    ran_out = result.error == "Reached tool iteration limit without final response"
+    if not result.success and not ran_out:
+        raise RuntimeError(Line.failed or result.error)
+    return poke, result
+
+
+def _visible(names, body):
+    """Override only the display. Tool calls still consult the complete registry."""
+    return patch.object(
+        agent, "_render_active_agents", return_value=body if body is not None else render(names) or "None"
+    )
+
+
+def prompt(
+    text: str,
+    moment: str,
+    conversation: str = "",
+    names: tuple | list = (),
+    same_list: bool = False,
+    registry: list[str] | None = None,
+    body: str | None = None,
+) -> str:
+    """Exact first user page for blind review, without making a request or loading the private registry."""
+    with _visible(names, body):
+        return agent.prepare_message_with_history(text, conversation)[0]["content"]
+
+
+def route(
+    text: str,
+    moment: str,
+    conversation: str = "",
+    names: tuple | list = (),
+    same_list: bool = False,
+    registry: list[str] | None = None,
+    body: str | None = None,
+    *,
+    scored: bool = True,
+) -> dict:
+    """Give Poke one message and see which workers it hands the work to."""
+    names, Line.same_list = list(names), same_list
+    with _world(names if registry is None else registry, summaries=False):
+        if registry is None and body is None:
+            poke, result = _turn(text, moment, conversation, scored=scored)
+        else:
+            if not set(names).issubset(get_agent_roster().get_agents()):
+                raise RuntimeError("The displayed list contains an unregistered worker")
+            with _visible(names, body):
+                poke, result = _turn(text, moment, conversation, scored=scored)
+    if poke.shown != names:
+        raise RuntimeError("Poke was not shown the list it should have been")
+    given = poke.workers.given
+    return {
+        "gave_to": [g["name"] for g in given],
+        "instructions": [g["instructions"] for g in given],
+        "reply": result.response,
+        **({"stop_reason": poke.stop_reason} if poke.stop_reason else {}),
+    }
+
+
+def play(turns: list[dict]) -> dict:
+    """Play a whole chat. Each turn is a message, and the report that comes back if Poke hands it over.
+
+    Poke sees the workers made in this chat, and OpenPoke writes its own summaries of older messages.
+    """
+    times = [moment for turn in turns for moment in (turn["at"], turn["back_at"])]
+    if times != sorted(times):
+        raise ValueError("The chat goes back in time")
+    gave = []
+
+    def handed(topic: str, at: str, text: str, poke: _Poke) -> dict:
+        by_worker = {}
+        for handoff in poke.workers.given:
+            by_worker.setdefault(handoff["name"], []).append(handoff["instructions"])
+        instructions = ["\n".join(group) for group in by_worker.values()]
+        return {"topic": topic, "at": at, "text": text, "names": list(by_worker), "instructions": instructions}
+
+    with _world([], summaries=True), _summaries_must_work() as failed:
+        for turn in turns:
+            poke, _ = _turn(turn["text"], turn["at"], None)
+            gave.append(handed(turn["topic"], turn["at"], turn["text"], poke))
+            worker = next((name for name in gave[-1]["names"] if name.strip()), None)
+            if worker and turn["report"]:
+                poke, _ = _turn(f"[SUCCESS] {worker}: {turn['report']}", turn["back_at"], None, from_worker=True)
+                if poke.workers.given:  # Poke passed the task on after the report, so somebody else may have it now
+                    gave.append(handed(turn["topic"], turn["back_at"], turn["report"], poke))
+            if failed:
+                Line.failed = f"{type(failed[0]).__name__}: {failed[0]}"
+                raise failed[0]
+        return {"gave": gave, "conversation": _Poke()._load_conversation_transcript()}
+
+
+def dry_run() -> list:
+    """Fingerprint requests and saved outcomes, including a delayed handoff and stopped trials."""
+    sent = []
+
+    def answer(body: dict) -> dict:
+        sent.append(json.loads(json.dumps(body)))
+        calls = [("send_message_to_user", {"message": "On it."})]
+        if "<new_agent_message>" in json.dumps(body["messages"][0]):
+            if len(body["messages"]) > 1:
+                calls = [("send_message_to_agent", {"agent_name": "Later", "instructions": "Do it"})]
+        else:
+            calls += [("send_message_to_agent", {"agent_name": name, "instructions": "Do it"}) for name in ("B", "New")]
+        blocks = [{"type": "tool_use", "id": f"call-{n}", "name": a, "input": b} for n, (a, b) in enumerate(calls)]
+        return {
+            "stop_reason": "tool_use",
+            "content": blocks,
+            "usage": {"input_tokens": 1, "output_tokens": 1},
+        }
+
+    use(HAIKU)
+    Line.ledger = SimpleNamespace(reserve=lambda *_: "", settle=lambda *_: None)
+    Line.rehearse = answer
+    Line.reset()
+    moment, chat = "2027-09-21T13:18", "\n".join(f"<user_message>line {n}</user_message>" for n in range(12))
+    saved = [
+        route("ok", moment, chat, ["A", "B"], same_list, ["A", "B", "C"], body)
+        for same_list, body in ((True, None), (False, render(["A"]) + "\nneutral\n" + render(["B"])))
+    ]
+    turn = {"topic": "t", "text": "hello", "report": "Done.", "at": moment, "back_at": "2027-09-21T13:20"}
+    later = {"text": "thanks", "report": "", "at": "2027-09-21T13:22", "back_at": "2027-09-21T13:24"}
+    saved.append(play([turn, {**turn, **later}]))
+    for reason in TERMINAL_STOPS:
+        Line.reset()
+        Line.rehearse = lambda body, stop=reason: {
+            "stop_reason": stop,
+            "content": [],
+            "usage": {"input_tokens": 1, "output_tokens": 1},
+        }
+        saved.append(route("ok", moment, chat, ["A"], registry=["A"]))
+    return [ANTHROPIC, VERSION, sent, saved]

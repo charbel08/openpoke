@@ -1,0 +1,26 @@
+source,condition,size,people,questions,trials,accuracy,right,duplicate,wrong_worker,right_plus_extra,no_worker,refusal,max_tokens
+"D, long chat, by claude-haiku-5-5",native,10,1,45,135,0.8444444444444444,114,20,0,0,1,0,0
+"D, long chat, by claude-haiku-5-5",native,30,1,45,135,0.7925925925925926,107,24,2,0,2,0,0
+"D, long chat, by claude-haiku-5-5",native,100,1,45,135,0.7555555555555555,102,27,2,0,4,0,0
+"D, long chat, by claude-haiku-5-5",native,300,1,45,135,0.7111111111111111,96,34,1,0,4,0,0
+"D, long chat, by claude-haiku-5-5",native,1000,1,45,135,0.6370370370370371,86,44,0,0,5,0,0
+"D, long chat, by claude-haiku-5-5",matched,10,1,45,135,0.8296296296296296,112,20,0,0,3,0,0
+"D, long chat, by claude-haiku-5-5",matched,30,1,45,135,0.8222222222222222,111,20,2,0,2,0,0
+"D, long chat, by claude-haiku-5-5",matched,100,1,45,135,0.7703703703703704,104,25,1,0,5,0,0
+"D, long chat, by claude-haiku-5-5",matched,300,1,45,135,0.6888888888888889,93,38,0,1,3,0,0
+"D, long chat, by claude-haiku-5-5",matched,1000,1,45,135,0.6370370370370371,86,46,1,0,2,0,0
+"D, long chat, by claude-haiku-5-5",removed,10,1,45,135,0.8222222222222222,111,23,0,1,0,0,0
+"D, long chat, by claude-haiku-5-5",removed,30,1,45,135,0.762962962962963,103,27,2,0,3,0,0
+"D, long chat, by claude-haiku-5-5",removed,100,1,45,135,0.7185185185185186,97,33,2,1,2,0,0
+"D, long chat, by claude-haiku-5-5",removed,300,1,45,135,0.6888888888888889,93,38,1,0,3,0,0
+"D, long chat, by claude-haiku-5-5",removed,1000,1,45,135,0.6148148148148148,83,46,2,1,3,0,0
+"D, long chat, by claude-haiku-5-5",oracle,10,1,45,135,1.0,135,0,0,0,0,0,0
+"D, long chat, by claude-haiku-5-5",oracle,30,1,45,135,1.0,135,0,0,0,0,0,0
+"D, long chat, by claude-haiku-5-5",oracle,100,1,45,135,1.0,135,0,0,0,0,0,0
+"D, long chat, by claude-haiku-5-5",oracle,300,1,45,135,0.9851851851851852,133,0,1,0,1,0,0
+"D, long chat, by claude-haiku-5-5",oracle,1000,1,45,135,0.9925925925925926,134,1,0,0,0,0,0
+"D, long chat, by claude-haiku-5-5",original,10,1,45,135,0.9925925925925926,134,0,0,0,1,0,0
+"D, long chat, by claude-haiku-5-5",original,30,1,45,135,1.0,135,0,0,0,0,0,0
+"D, long chat, by claude-haiku-5-5",original,100,1,45,135,0.9555555555555556,129,1,1,0,4,0,0
+"D, long chat, by claude-haiku-5-5",original,300,1,45,135,0.9777777777777777,132,1,0,0,2,0,0
+"D, long chat, by claude-haiku-5-5",original,1000,1,45,135,0.9629629629629629,130,0,0,0,5,0,0

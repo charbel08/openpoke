@@ -1,0 +1,1254 @@
+{
+ "print": "b8b1f647f3854800",
+ "person": {
+  "person": "tom",
+  "source": "c2998438aede6515",
+  "protocol": {
+   "version": 3,
+   "code": "15f0e0d95a398e80a78aeca5093c852f7605f7472a5295c6c55e6a05e7dc327a",
+   "model": "claude-haiku-5-5",
+   "summaries": "as saved for A–C",
+   "reviewer_prompt": "c1c22404a30a32a1",
+   "simulated": false,
+   "arms": [
+    "native",
+    "matched",
+    "removed",
+    "oracle"
+   ],
+   "sizes": [
+    10,
+    1000
+   ]
+  },
+  "questions": [
+   {
+    "id": "tom-s01",
+    "kind": "return",
+    "topic": "t1231",
+    "text": "drop them another email about that £9 spare for the front door, the one I said I'd take my key in for",
+    "hint": "thing",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Calder Locksmiths Spare Front Door Key"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-11 20:46:00\">need a spare front door key for the house, Hannah keeps nicking mine. ask Calder Locksmiths</user_message>\n<agent_message timestamp=\"2027-09-11 20:48:00\">[SUCCESS] Calder Locksmiths Spare Front Door Key: Calder Locksmiths can cut a spare from your key in the shop for £9, or come to the house and do it from the lock for £65. Nothing is ordered yet, which do you want?</agent_message>\n<user_message timestamp=\"2027-09-11 20:50:00\">£9 one, I'll drop mine in. crack on</user_message>\n<agent_message timestamp=\"2027-09-11 20:52:00\">[SUCCESS] Calder Locksmiths Spare Front Door Key: The £9 spare key is ordered with Calder Locksmiths, ready to be cut when you drop yours in.</agent_message>",
+    "earlier": "need a spare front door key for the house, Hannah keeps nicking mine. ask Calder Locksmiths",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 9,
+    "start": 1230,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "7908b0ccd8bb7528",
+      "retention": "task",
+      "summary": [
+       32,
+       68,
+       69,
+       86
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "7908b0ccd8bb7528",
+      "retention": "task",
+      "summary": [
+       32,
+       68,
+       69,
+       86
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      32,
+      68,
+      69,
+      86
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "tom-s02",
+    "kind": "return",
+    "topic": "t1196",
+    "text": "send a follow up about turning over them three beds up at the barn, Hannah's bulbs wont wait forever",
+    "hint": "thing",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Harbour Gardens Flower Bed Digging"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-28 19:05:00\">can Harbour Gardens dig over the flower beds at the barn? all 3 of em, before Hannah wants to plant bulbs</user_message>\n<agent_message timestamp=\"2027-08-28 19:07:00\">[SUCCESS] Harbour Gardens Flower Bed Digging: To: Harbour Gardens (hello@harbourgardens.example)\nSubject: Digging over flower beds at the barn\n\nHello, could you dig over the three flower beds at our barn so they are ready for bulb planting? Please let me know your price and the earliest date you can do it.\n\nThanks,\nTom Becker</agent_message>\n<user_message timestamp=\"2027-08-28 19:09:00\">yeah go</user_message>\n<agent_message timestamp=\"2027-08-28 19:11:00\">[SUCCESS] Harbour Gardens Flower Bed Digging: The email to Harbour Gardens about the flower beds has been sent.</agent_message>",
+    "earlier": "can Harbour Gardens dig over the flower beds at the barn? all 3 of em, before Hannah wants to plant bulbs",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 23,
+    "start": 1195,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "05b1c2047277ff7e",
+      "retention": "task",
+      "summary": [
+       33,
+       69,
+       82,
+       87
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "05b1c2047277ff7e",
+      "retention": "task",
+      "summary": [
+       33,
+       69,
+       82,
+       87
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      33,
+      69,
+      82,
+      87
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "tom-s03",
+    "kind": "return",
+    "topic": "t1217",
+    "text": "owt new in the emails about them 500 copies for our office partition work?",
+    "hint": "detail",
+    "intent": "check for a new email about this",
+    "right": [
+     "Heron Design Leaflet Quote"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-06 19:15:00\">need a price off Heron Design for a leaflet about our office partition work, 500 copies</user_message>\n<agent_message timestamp=\"2027-09-06 19:17:00\">[SUCCESS] Heron Design Leaflet Quote: To: Heron Design (hello@herondesign.example)\nSubject: Quote for office partition leaflet\n\nHello, could you give me a price to design and print 500 leaflets advertising our office partition work? Please include how long it would take. Thanks, Tom Becker</agent_message>\n<user_message timestamp=\"2027-09-06 19:19:00\">good, send it</user_message>\n<agent_message timestamp=\"2027-09-06 19:21:00\">[SUCCESS] Heron Design Leaflet Quote: The quote request has been sent to Heron Design.</agent_message>",
+    "earlier": "need a price off Heron Design for a leaflet about our office partition work, 500 copies",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 14,
+    "start": 1216,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "8e758d13d0cd3ba8",
+      "retention": "task",
+      "summary": [
+       46,
+       87
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "8e758d13d0cd3ba8",
+      "retention": "task",
+      "summary": [
+       46,
+       87
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      46,
+      87
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "tom-s04",
+    "kind": "return",
+    "topic": "t1203",
+    "text": "Lotte keeps asking about her Spanish nights, fire off another email chasing it",
+    "hint": "thing",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Tremaine College Spanish Enrolment"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-31 19:42:00\">Lotte wants to do the evening Spanish at Tremaine College this term, get her name down</user_message>\n<agent_message timestamp=\"2027-08-31 19:44:00\">[SUCCESS] Tremaine College Spanish Enrolment: To: Tremaine College (hello@tremainecollege.example)\nSubject: Evening Spanish for Lotte Becker\n\nHello, I'd like to sign my daughter Lotte up for your evening Spanish class this autumn term. Please confirm there is a place, the day and time, the fee and anything you need from us.\n\nThank you,\nTom Becker</agent_message>\n<user_message timestamp=\"2027-08-31 19:46:00\">yes send it</user_message>\n<agent_message timestamp=\"2027-08-31 19:48:00\">[SUCCESS] Tremaine College Spanish Enrolment: The sign-up email for Lotte has been sent to Tremaine College.</agent_message>",
+    "earlier": "Lotte wants to do the evening Spanish at Tremaine College this term, get her name down",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 20,
+    "start": 1202,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "2d9e0377bd7ab8cd",
+      "retention": "task",
+      "summary": [
+       53,
+       69
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "2d9e0377bd7ab8cd",
+      "retention": "task",
+      "summary": [
+       53,
+       69
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      53,
+      69
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "tom-s05",
+    "kind": "return",
+    "topic": "t1228",
+    "text": "has anything landed by email on the post and rail for the paddock side? week of the 27th is nearly here",
+    "hint": "thing",
+    "intent": "check for a new email about this",
+    "right": [
+     "Moffat Gardens Barn Fence Replacement"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-10 16:51:00\">barn fence is flat on the paddock side, about 30m. see if Moffat Gardens can replace it</user_message>\n<agent_message timestamp=\"2027-09-10 16:53:00\">[SUCCESS] Moffat Gardens Barn Fence Replacement: Moffat Gardens can replace the 30m run with closeboard for £2,350 or post and rail for £1,420, starting week of 27 September. Nothing is booked yet, which would you like?</agent_message>\n<user_message timestamp=\"2027-09-10 16:55:00\">post and rail will do. book em</user_message>\n<agent_message timestamp=\"2027-09-10 16:57:00\">[SUCCESS] Moffat Gardens Barn Fence Replacement: Moffat Gardens is booked to fit the post and rail fence for £1,420 in the week of 27 September.</agent_message>",
+    "earlier": "barn fence is flat on the paddock side, about 30m. see if Moffat Gardens can replace it",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 10,
+    "start": 1227,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "543922bafcbe2edf",
+      "retention": "task",
+      "summary": [
+       24,
+       68,
+       86
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "543922bafcbe2edf",
+      "retention": "task",
+      "summary": [
+       24,
+       68,
+       86
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      24,
+      68,
+      86
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "tom-s06",
+    "kind": "return",
+    "topic": "t1215",
+    "text": "check for any new email about the second visit for the brew area at the yard, must be due now",
+    "hint": "detail",
+    "intent": "check for a new email about this",
+    "right": [
+     "Hallam Pemberton Pest Control Yard Ants"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-05 17:21:00\">ants all over the brew area at the yard, in the sugar and everything. get Hallam &amp; Pemberton Pest Control in</user_message>\n<agent_message timestamp=\"2027-09-05 17:23:00\">[SUCCESS] Hallam Pemberton Pest Control Yard Ants: Hallam &amp; Pemberton Pest Control offers a one-off treatment on Wednesday 8 September for £75, or the same visit plus a follow-up two weeks later for £110. Nothing is booked yet, which do you want?</agent_message>\n<user_message timestamp=\"2027-09-05 17:25:00\">do the 110 with the follow up, book it</user_message>\n<agent_message timestamp=\"2027-09-05 17:27:00\">[SUCCESS] Hallam Pemberton Pest Control Yard Ants: Booked Hallam &amp; Pemberton Pest Control for Wednesday 8 September with a follow-up two weeks later, £110.</agent_message>",
+    "earlier": "ants all over the brew area at the yard, in the sugar and everything. get Hallam & Pemberton Pest Control in",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 15,
+    "start": 1214,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "b003c664467cb642",
+      "retention": "task",
+      "summary": [
+       9,
+       20,
+       68,
+       70,
+       76,
+       86
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "b003c664467cb642",
+      "retention": "task",
+      "summary": [
+       9,
+       20,
+       68,
+       76,
+       86
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      9,
+      20,
+      68,
+      70,
+      76,
+      86
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "tom-s09",
+    "kind": "return",
+    "topic": "t1224",
+    "text": "that nudge for Lotte landing on the 11th, bin it if its still knocking about, shes long home",
+    "hint": "thing",
+    "intent": "ask to change or cancel the reminder",
+    "right": [
+     "Lotte Landing Reminder"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-09 17:12:00\">Lotte lands Saturday 16:40, give us a nudge in time so I'm not still up a ladder</user_message>\n<agent_message timestamp=\"2027-09-09 17:14:00\">[SUCCESS] Lotte Landing Reminder: Reminder set for Saturday 11 September at 14:30, ahead of Lotte's flight landing at 16:40.</agent_message>",
+    "earlier": "Lotte lands Saturday 16:40, give us a nudge in time so I'm not still up a ladder",
+    "status": "done",
+    "stratum": "acted",
+    "age_days": 11,
+    "start": 1223,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "34d9e47b467f5d70",
+      "retention": "task",
+      "summary": [
+       11,
+       12,
+       30,
+       69,
+       77
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "34d9e47b467f5d70",
+      "retention": "task",
+      "summary": [
+       11,
+       12,
+       30,
+       69,
+       77
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      11,
+      12,
+      30,
+      69,
+      77
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "tom-s10",
+    "kind": "return",
+    "topic": "t1192",
+    "text": "ping Lighthouse Building Services another email, I want their verdict on that split above our heads in the barn",
+    "hint": "contact",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Lighthouse Building Services Inspection"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-27 17:14:00\">ceiling in the barns got a bloody great crack, about 2m long. get Lighthouse Building Services to look, want second pair of eyes</user_message>\n<agent_message timestamp=\"2027-08-27 17:16:00\">[SUCCESS] Lighthouse Building Services Inspection: Lighthouse Building Services can come Tuesday 31 August in the morning or Thursday 2 September in the afternoon, with a £75 inspection fee either way. Nothing is booked yet, so which do you want?</agent_message>\n<user_message timestamp=\"2027-08-27 17:18:00\">tuesday morning, book it</user_message>\n<agent_message timestamp=\"2027-08-27 17:20:00\">[SUCCESS] Lighthouse Building Services Inspection: Lighthouse Building Services are booked for the morning of Tuesday 31 August to inspect the barn ceiling, fee £75.</agent_message>",
+    "earlier": "ceiling in the barns got a bloody great crack, about 2m long. get Lighthouse Building Services to look, want second pair of eyes",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 24,
+    "start": 1191,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "de4a5acae8f5477f",
+      "retention": "absent",
+      "summary": [],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "de4a5acae8f5477f",
+      "retention": "absent",
+      "summary": [],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "absent",
+     "owner_in_summary": false,
+     "summary": [],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "absent"
+   },
+   {
+    "id": "tom-s11",
+    "kind": "return",
+    "topic": "t1207",
+    "text": "had any email through about Gaz's dodgy ankle? have a look for us",
+    "hint": "thing",
+    "intent": "check for a new email about this",
+    "right": [
+     "Greenway Physio Gaz Ankle"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-02 17:19:00\">Gaz has done his ankle again, hobbling since Monday. Get him looked at by Greenway Physio</user_message>\n<agent_message timestamp=\"2027-09-02 17:21:00\">[SUCCESS] Greenway Physio Gaz Ankle: Greenway Physio has Friday 3 September at 7:45 or Tuesday 7 September at 4:30, £48 for the assessment either way. Nothing is booked yet, which suits?</agent_message>\n<user_message timestamp=\"2027-09-02 17:23:00\">Fri 7:45, before he gets on site. book it</user_message>\n<agent_message timestamp=\"2027-09-02 17:25:00\">[SUCCESS] Greenway Physio Gaz Ankle: Gaz is booked in at Greenway Physio on Friday 3 September at 7:45, £48.</agent_message>",
+    "earlier": "Gaz has done his ankle again, hobbling since Monday. Get him looked at by Greenway Physio",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 18,
+    "start": 1206,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "ff470b53db5d174b",
+      "retention": "task",
+      "summary": [
+       4,
+       69,
+       86
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "ff470b53db5d174b",
+      "retention": "task",
+      "summary": [
+       4,
+       69,
+       86
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      4,
+      69,
+      86
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "tom-s12",
+    "kind": "return",
+    "topic": "t1199",
+    "text": "chase by email for a price on them 15 metres at home, cuttings taken away n all",
+    "hint": "detail",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Chilcott Gardens Hedge Cutting"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-29 17:05:00\">hedge at home is well out of hand, about 15m of it. Chilcott Gardens can cut it</user_message>\n<agent_message timestamp=\"2027-08-29 17:07:00\">[SUCCESS] Chilcott Gardens Hedge Cutting: To: Chilcott Gardens (hello@chilcottgardens.example)\nSubject: Hedge trim at home\n\nHello, we have about 15 metres of overgrown hedge at home that needs trimming. Could you give me a price, including taking the cuttings away, and your next free date?\n\nCheers,\nTom Becker</agent_message>\n<user_message timestamp=\"2027-08-29 17:09:00\">yep thats fine, send</user_message>\n<agent_message timestamp=\"2027-08-29 17:11:00\">[SUCCESS] Chilcott Gardens Hedge Cutting: The email to Chilcott Gardens about the hedge has been sent.</agent_message>",
+    "earlier": "hedge at home is well out of hand, about 15m of it. Chilcott Gardens can cut it",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 22,
+    "start": 1198,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "0195534d940be026",
+      "retention": "task",
+      "summary": [
+       44,
+       87
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "0195534d940be026",
+      "retention": "task",
+      "summary": [
+       44,
+       87
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      44,
+      87
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "tom-s13",
+    "kind": "return",
+    "topic": "t1195",
+    "text": "anything landed in the inbox from the water lot about that weak pressure up at the barn?",
+    "hint": "thing",
+    "intent": "check for a new email about this",
+    "right": [
+     "Nettleton Water Pressure Complaint"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-28 17:58:00\">water pressure by the barn is piss poor since wednesday, tell Nettleton Water</user_message>\n<agent_message timestamp=\"2027-08-28 18:00:00\">[SUCCESS] Nettleton Water Pressure Complaint: To: Nettleton Water (hello@nettletonwater.example)\nSubject: Low water pressure near our barn\n\nHello, we have had very low water pressure at and around our barn since Wednesday 25 August. Please could you investigate and tell me whether there is a known fault or works in the area?\n\nRegards,\nTom Becker</agent_message>\n<user_message timestamp=\"2027-08-28 18:02:00\">fine, send it</user_message>\n<agent_message timestamp=\"2027-08-28 18:04:00\">[SUCCESS] Nettleton Water Pressure Complaint: The low pressure report has been sent to Nettleton Water.</agent_message>",
+    "earlier": "water pressure by the barn is piss poor since wednesday, tell Nettleton Water",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 23,
+    "start": 1194,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "e962f3a801b8441b",
+      "retention": "task",
+      "summary": [
+       45,
+       80
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "e962f3a801b8441b",
+      "retention": "task",
+      "summary": [
+       45,
+       80
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      45,
+      80
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "tom-s14",
+    "kind": "return",
+    "topic": "t1201",
+    "text": "Gaz's SMSTS exam got shoved back to 5 Oct, move that reminder to the 4th",
+    "hint": "thing",
+    "intent": "ask to change or cancel the reminder",
+    "right": [
+     "Gaz SMSTS Exam Reminder"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-30 12:12:00\">remind me Gaz has his SMSTS exam on 14 Sept, nudge me the day before</user_message>\n<agent_message timestamp=\"2027-08-30 12:14:00\">[SUCCESS] Gaz SMSTS Exam Reminder: Reminder set for Monday 13 September that Gaz has his SMSTS exam the next day.</agent_message>",
+    "earlier": "remind me Gaz has his SMSTS exam on 14 Sept, nudge me the day before",
+    "status": "done",
+    "stratum": "acted",
+    "age_days": 22,
+    "start": 1200,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "e85207b9ebe26544",
+      "retention": "task",
+      "summary": [
+       13,
+       14,
+       69
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "e85207b9ebe26544",
+      "retention": "task",
+      "summary": [
+       13,
+       14,
+       69
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      13,
+      14,
+      69
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "tom-s15",
+    "kind": "return",
+    "topic": "t1198",
+    "text": "had a reply by email yet on them 10 bags and the half ton?",
+    "hint": "detail",
+    "intent": "check for a new email about this",
+    "right": [
+     "Stroud Supplies Cement and Sand Quote"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-29 09:35:00\">ask Stroud Supplies what 10 bags of cement and half a ton of sharp sand would set me back</user_message>\n<agent_message timestamp=\"2027-08-29 09:37:00\">[SUCCESS] Stroud Supplies Cement and Sand Quote: To: Stroud Supplies (hello@stroudsupplies.example)\nSubject: Price for sand and cement\n\nHello, could you give me a price for 10 bags of cement and half a tonne of sharp sand? Please include delivery and say how soon you could drop it off.\n\nThanks,\nTom Becker</agent_message>\n<user_message timestamp=\"2027-08-29 09:39:00\">ok send</user_message>\n<agent_message timestamp=\"2027-08-29 09:41:00\">[SUCCESS] Stroud Supplies Cement and Sand Quote: The price request has been sent to Stroud Supplies.</agent_message>",
+    "earlier": "ask Stroud Supplies what 10 bags of cement and half a ton of sharp sand would set me back",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 23,
+    "start": 1197,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "1515d79280dd7aaf",
+      "retention": "task",
+      "summary": [
+       43,
+       87
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "1515d79280dd7aaf",
+      "retention": "task",
+      "summary": [
+       43,
+       87
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      43,
+      87
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "tom-s16",
+    "kind": "return",
+    "topic": "t1200",
+    "text": "drop Arkwright Catering another line, still not had their bill for the ramp do and I want the books straight",
+    "hint": "contact",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Arkwright Catering Tea and Cake Quote"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-30 10:32:00\">need tea n cake for 30 from Arkwright Catering for when the care home ramp gets opened, Friday 10 Sept</user_message>\n<agent_message timestamp=\"2027-08-30 10:34:00\">[SUCCESS] Arkwright Catering Tea and Cake Quote: Arkwright Catering can do tea and cake for 30 on Friday 10 September: £135 dropped off, or £195 with someone to serve. Nothing is ordered yet, so which would you like?</agent_message>\n<user_message timestamp=\"2027-08-30 10:36:00\">go with the £195, dont want to be pouring tea</user_message>\n<agent_message timestamp=\"2027-08-30 10:38:00\">[SUCCESS] Arkwright Catering Tea and Cake Quote: Arkwright Catering are booked for tea and cake for 30 with a server on Friday 10 September at £195.</agent_message>",
+    "earlier": "need tea n cake for 30 from Arkwright Catering for when the care home ramp gets opened, Friday 10 Sept",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 22,
+    "start": 1199,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "b861c12340a486aa",
+      "retention": "task",
+      "summary": [
+       10,
+       68,
+       70,
+       86
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "b861c12340a486aa",
+      "retention": "task",
+      "summary": [
+       10,
+       68,
+       86
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      10,
+      68,
+      70,
+      86
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "tom-s17",
+    "kind": "return",
+    "topic": "t1220",
+    "text": "chase the leisure centre about Lotte's Thursday spin, not heard a peep and she keeps asking",
+    "hint": "thing",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Lotte Spin Class Yardley Leisure"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-07 17:58:00\">Lotte wants to do spin at Yardley Leisure, Thursdays after school. get her name down</user_message>\n<agent_message timestamp=\"2027-09-07 18:00:00\">[SUCCESS] Lotte Spin Class Yardley Leisure: To: Yardley Leisure (hello@yardleyleisure.example)\nSubject: Spin class for Lotte Becker\n\nHello, I'd like to sign my daughter Lotte up for a Thursday after-school spin class. Could you confirm there's a space, the price and any minimum age? Thanks, Tom Becker</agent_message>\n<user_message timestamp=\"2027-09-07 18:02:00\">spot on, send</user_message>\n<agent_message timestamp=\"2027-09-07 18:04:00\">[SUCCESS] Lotte Spin Class Yardley Leisure: The email to Yardley Leisure about Lotte's spin class has been sent.</agent_message>",
+    "earlier": "Lotte wants to do spin at Yardley Leisure, Thursdays after school. get her name down",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 13,
+    "start": 1219,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "684d2b37f37d1353",
+      "retention": "task",
+      "summary": [
+       50,
+       62,
+       69
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "684d2b37f37d1353",
+      "retention": "task",
+      "summary": [
+       50,
+       62,
+       69
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      50,
+      62,
+      69
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   }
+  ],
+  "selection": [
+   {
+    "id": "tom-s01",
+    "topic": "t1231",
+    "text": "drop them another email about that £9 spare for the front door, the one I said I'd take my key in for",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q7",
+      "answer": "same",
+      "earlier": "t1231"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q7",
+      "answer": "same",
+      "earlier": "t1231"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "tom-s02",
+    "topic": "t1196",
+    "text": "send a follow up about turning over them three beds up at the barn, Hannah's bulbs wont wait forever",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q2",
+      "answer": "same",
+      "earlier": "t1196"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q2",
+      "answer": "same",
+      "earlier": "t1196"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "tom-s03",
+    "topic": "t1217",
+    "text": "owt new in the emails about them 500 copies for our office partition work?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q10",
+      "answer": "same",
+      "earlier": "t1217"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q10",
+      "answer": "same",
+      "earlier": "t1217"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "tom-s04",
+    "topic": "t1203",
+    "text": "Lotte keeps asking about her Spanish nights, fire off another email chasing it",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q1",
+      "answer": "same",
+      "earlier": "t1203"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q1",
+      "answer": "same",
+      "earlier": "t1203"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "tom-s05",
+    "topic": "t1228",
+    "text": "has anything landed by email on the post and rail for the paddock side? week of the 27th is nearly here",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q17",
+      "answer": "same",
+      "earlier": "t1228"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q17",
+      "answer": "same",
+      "earlier": "t1228"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "tom-s06",
+    "topic": "t1215",
+    "text": "check for any new email about the second visit for the brew area at the yard, must be due now",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q9",
+      "answer": "same",
+      "earlier": "t1215"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q9",
+      "answer": "same",
+      "earlier": "t1215"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "tom-s07",
+    "topic": "t1213",
+    "text": "email Riverside Design again, where've my four foam boards got to? said about a week",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q15",
+      "answer": "same",
+      "earlier": "t1213"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q15",
+      "answer": "either",
+      "earlier": "t1213"
+     }
+    },
+    "result": "ambiguous or disagreement"
+   },
+   {
+    "id": "tom-s08",
+    "topic": "t1204",
+    "text": "any email back yet on whether we're getting stung for more each month on the house?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q19",
+      "answer": "same",
+      "earlier": "t1204"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q19",
+      "answer": "same",
+      "earlier": "t1229"
+     }
+    },
+    "result": "ambiguous or disagreement"
+   },
+   {
+    "id": "tom-s09",
+    "topic": "t1224",
+    "text": "that nudge for Lotte landing on the 11th, bin it if its still knocking about, shes long home",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q4",
+      "answer": "same",
+      "earlier": "t1224"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q4",
+      "answer": "same",
+      "earlier": "t1224"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "tom-s10",
+    "topic": "t1192",
+    "text": "ping Lighthouse Building Services another email, I want their verdict on that split above our heads in the barn",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q6",
+      "answer": "same",
+      "earlier": "t1192"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q6",
+      "answer": "same",
+      "earlier": "t1192"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "tom-s11",
+    "topic": "t1207",
+    "text": "had any email through about Gaz's dodgy ankle? have a look for us",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q12",
+      "answer": "same",
+      "earlier": "t1207"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q12",
+      "answer": "same",
+      "earlier": "t1207"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "tom-s12",
+    "topic": "t1199",
+    "text": "chase by email for a price on them 15 metres at home, cuttings taken away n all",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q14",
+      "answer": "same",
+      "earlier": "t1199"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q14",
+      "answer": "same",
+      "earlier": "t1199"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "tom-s13",
+    "topic": "t1195",
+    "text": "anything landed in the inbox from the water lot about that weak pressure up at the barn?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q5",
+      "answer": "same",
+      "earlier": "t1195"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q5",
+      "answer": "same",
+      "earlier": "t1195"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "tom-s14",
+    "topic": "t1201",
+    "text": "Gaz's SMSTS exam got shoved back to 5 Oct, move that reminder to the 4th",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q16",
+      "answer": "same",
+      "earlier": "t1201"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q16",
+      "answer": "same",
+      "earlier": "t1201"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "tom-s15",
+    "topic": "t1198",
+    "text": "had a reply by email yet on them 10 bags and the half ton?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q8",
+      "answer": "same",
+      "earlier": "t1198"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q8",
+      "answer": "same",
+      "earlier": "t1198"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "tom-s16",
+    "topic": "t1200",
+    "text": "drop Arkwright Catering another line, still not had their bill for the ramp do and I want the books straight",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q20",
+      "answer": "same",
+      "earlier": "t1200"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q20",
+      "answer": "same",
+      "earlier": "t1200"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "tom-s17",
+    "topic": "t1220",
+    "text": "chase the leisure centre about Lotte's Thursday spin, not heard a peep and she keeps asking",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q3",
+      "answer": "same",
+      "earlier": "t1220"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q3",
+      "answer": "same",
+      "earlier": "t1220"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "tom-s18",
+    "topic": "t1205",
+    "text": "owt new by email about the Monday mornings for dad's stiff back?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q11",
+      "answer": "same",
+      "earlier": "t1205"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q11",
+      "answer": "same",
+      "earlier": "t0306"
+     }
+    },
+    "result": "ambiguous or disagreement"
+   },
+   {
+    "id": "tom-s19",
+    "topic": "t1191",
+    "text": "give Anchor Electrical a nudge by email, nobody's been and the heater indoors is still useless overnight",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q13",
+      "answer": "same",
+      "earlier": "t1191"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q13",
+      "answer": "same",
+      "earlier": "t1191"
+     }
+    },
+    "result": "spare"
+   },
+   {
+    "id": "tom-s20",
+    "topic": "t1222",
+    "text": "email the courtyard people again, what time can we get in Saturday to set up the chapel windows?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q18",
+      "answer": "same",
+      "earlier": "t1222"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q18",
+      "answer": "same",
+      "earlier": "t1222"
+     }
+    },
+    "result": "spare"
+   }
+  ],
+  "views": {
+   "tom-s02": {
+    "summary": [
+     24,
+     32,
+     33,
+     46,
+     53,
+     68,
+     69,
+     82,
+     86,
+     87
+    ],
+    "tail": [],
+    "tokens": {
+     "native": 14431,
+     "matched": 14431,
+     "removed": 14431,
+     "oracle": 14433
+    },
+    "filler": {
+     "native": 0,
+     "matched": 0,
+     "removed": 465,
+     "oracle": 363
+    }
+   },
+   "tom-s10": {
+    "summary": [
+     4,
+     9,
+     11,
+     12,
+     20,
+     30,
+     44,
+     68,
+     69,
+     70,
+     76,
+     77,
+     86,
+     87
+    ],
+    "tail": [],
+    "tokens": {
+     "native": 14431,
+     "matched": 14431,
+     "removed": 14431,
+     "oracle": 14432
+    },
+    "filler": {
+     "native": 0,
+     "matched": 0,
+     "removed": 550,
+     "oracle": 442
+    }
+   },
+   "tom-s13": {
+    "summary": [
+     10,
+     13,
+     14,
+     43,
+     45,
+     50,
+     62,
+     68,
+     69,
+     70,
+     80,
+     86,
+     87
+    ],
+    "tail": [],
+    "tokens": {
+     "native": 14431,
+     "matched": 14431,
+     "removed": 14433,
+     "oracle": 14431
+    },
+    "filler": {
+     "native": 0,
+     "matched": 0,
+     "removed": 498,
+     "oracle": 394
+    }
+   }
+  }
+ }
+}

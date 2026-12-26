@@ -1,0 +1,151 @@
+source,person,question,topic,workers,panel,intent,start,age_days,status,retention,agreement,owner_in_summary,owner_in_tail,summary_lines_removed,recent_turns_removed,native_tokens,matched_tokens,removed_tokens,oracle_tokens
+"D, short chat, by claude-haiku-5-5",aisha,aisha-s01,t1227,1000,aisha-s02,chase the same thread with a follow-up email,1226,10,draft,task,True,False,False,15,0,15301,15301,15303,15302
+"D, short chat, by claude-haiku-5-5",aisha,aisha-s02,t1202,1000,aisha-s02,chase the same thread with a follow-up email,1201,24,draft,task,True,False,False,15,0,15301,15301,15303,15302
+"D, short chat, by claude-haiku-5-5",aisha,aisha-s03,t1234,1000,aisha-s02,check for a new email about this,1233,7,question,task,True,False,False,15,0,15301,15301,15303,15302
+"D, short chat, by claude-haiku-5-5",aisha,aisha-s04,t1232,1000,aisha-s02,check for a new email about this,1231,9,question,task,True,False,False,15,0,15301,15301,15303,15302
+"D, short chat, by claude-haiku-5-5",aisha,aisha-s05,t1208,1000,aisha-s02,chase the same thread with a follow-up email,1207,19,question,unclear,False,True,False,15,0,15301,15301,15303,15302
+"D, short chat, by claude-haiku-5-5",aisha,aisha-s06,t1204,1000,aisha-s07,chase the same thread with a follow-up email,1203,23,draft,unclear,False,True,False,17,0,15301,15301,15302,15303
+"D, short chat, by claude-haiku-5-5",aisha,aisha-s07,t1192,1000,aisha-s07,check for a new email about this,1191,32,question,task,True,False,False,17,0,15301,15301,15302,15303
+"D, short chat, by claude-haiku-5-5",aisha,aisha-s08,t1231,1000,aisha-s07,check for a new email about this,1230,9,question,task,True,False,False,17,0,15301,15301,15302,15303
+"D, short chat, by claude-haiku-5-5",aisha,aisha-s09,t1196,1000,aisha-s07,check for a new email about this,1195,30,question,task,True,False,False,17,0,15301,15301,15302,15303
+"D, short chat, by claude-haiku-5-5",aisha,aisha-s10,t1229,1000,aisha-s07,check for a new email about this,1228,9,draft,task,True,False,False,17,0,15301,15301,15302,15303
+"D, short chat, by claude-haiku-5-5",aisha,aisha-s11,t1228,1000,aisha-s12,check for a new email about this,1227,10,draft,task,True,False,False,12,0,15301,15301,15303,15301
+"D, short chat, by claude-haiku-5-5",aisha,aisha-s12,t1193,1000,aisha-s12,chase the same thread with a follow-up email,1192,32,draft,task,True,False,False,12,0,15301,15301,15303,15301
+"D, short chat, by claude-haiku-5-5",aisha,aisha-s13,t1218,1000,aisha-s12,chase the same thread with a follow-up email,1217,16,question,task,True,False,False,12,0,15301,15301,15303,15301
+"D, short chat, by claude-haiku-5-5",aisha,aisha-s14,t1200,1000,aisha-s12,check for a new email about this,1199,28,question,absent,True,False,False,12,0,15301,15301,15303,15301
+"D, short chat, by claude-haiku-5-5",aisha,aisha-s15,t1213,1000,aisha-s12,check for a new email about this,1212,17,draft,unclear,False,True,False,12,0,15301,15301,15303,15301
+"D, short chat, by claude-haiku-5-5",derek,derek-s01,t1195,1000,derek-s01,chase the same thread with a follow-up email,1194,25,question,task,True,False,False,13,0,14174,14174,14176,14174
+"D, short chat, by claude-haiku-5-5",derek,derek-s02,t1210,1000,derek-s01,check for a new email about this,1209,17,question,task,True,False,False,13,0,14174,14174,14176,14174
+"D, short chat, by claude-haiku-5-5",derek,derek-s03,t1229,1000,derek-s01,check for a new email about this,1228,8,draft,task,True,False,False,13,0,14174,14174,14176,14174
+"D, short chat, by claude-haiku-5-5",derek,derek-s04,t1232,1000,derek-s01,check for a new email about this,1231,7,question,task,True,False,False,13,0,14174,14174,14176,14174
+"D, short chat, by claude-haiku-5-5",derek,derek-s05,t1230,1000,derek-s01,check for a new email about this,1229,8,question,task,True,False,False,13,0,14174,14174,14176,14174
+"D, short chat, by claude-haiku-5-5",derek,derek-s06,t1237,1000,derek-s10,check for a new email about this,1236,6,question,task,True,False,False,14,0,14174,14174,14176,14174
+"D, short chat, by claude-haiku-5-5",derek,derek-s07,t1199,1000,derek-s10,check for a new email about this,1198,22,question,task,True,False,False,14,0,14174,14174,14176,14174
+"D, short chat, by claude-haiku-5-5",derek,derek-s08,t1219,1000,derek-s10,check for a new email about this,1218,12,question,task,True,False,False,14,0,14174,14174,14176,14174
+"D, short chat, by claude-haiku-5-5",derek,derek-s09,t1224,1000,derek-s10,check for a new email about this,1223,11,draft,task,True,False,False,14,0,14174,14174,14176,14174
+"D, short chat, by claude-haiku-5-5",derek,derek-s10,t1196,1000,derek-s10,check for a new email about this,1195,24,draft,task,True,False,False,14,0,14174,14174,14176,14174
+"D, short chat, by claude-haiku-5-5",derek,derek-s11,t1200,1000,derek-s14,chase the same thread with a follow-up email,1199,21,question,task,True,False,False,9,0,14174,14174,14175,14175
+"D, short chat, by claude-haiku-5-5",derek,derek-s12,t1215,1000,derek-s14,chase the same thread with a follow-up email,1214,14,draft,task,True,False,False,9,0,14174,14174,14175,14175
+"D, short chat, by claude-haiku-5-5",derek,derek-s13,t1214,1000,derek-s14,check for a new email about this,1213,15,question,task,True,False,False,9,0,14174,14174,14175,14175
+"D, short chat, by claude-haiku-5-5",derek,derek-s14,t1197,1000,derek-s14,chase the same thread with a follow-up email,1196,23,draft,task,True,False,False,9,0,14174,14174,14175,14175
+"D, short chat, by claude-haiku-5-5",derek,derek-s15,t1236,1000,derek-s14,check for a new email about this,1235,6,question,task,True,False,False,9,0,14174,14174,14175,14175
+"D, short chat, by claude-haiku-5-5",grace,grace-s01,t1226,1000,grace-s05,chase the same thread with a follow-up email,1225,15,draft,task,True,False,False,13,0,16534,16534,16534,16536
+"D, short chat, by claude-haiku-5-5",grace,grace-s02,t1219,1000,grace-s05,check for a new email about this,1218,20,question,task,True,False,False,13,0,16534,16534,16534,16536
+"D, short chat, by claude-haiku-5-5",grace,grace-s03,t1231,1000,grace-s05,chase the same thread with a follow-up email,1230,13,question,task,True,False,False,13,0,16534,16534,16534,16536
+"D, short chat, by claude-haiku-5-5",grace,grace-s04,t1224,1000,grace-s05,chase the same thread with a follow-up email,1223,17,question,task,True,False,False,13,0,16534,16534,16534,16536
+"D, short chat, by claude-haiku-5-5",grace,grace-s05,t1211,1000,grace-s05,check for a new email about this,1210,27,question,task,True,False,False,13,0,16534,16534,16534,16536
+"D, short chat, by claude-haiku-5-5",grace,grace-s06,t1201,1000,grace-s09,chase the same thread with a follow-up email,1200,32,draft,task,True,False,False,15,0,16534,16534,16535,16534
+"D, short chat, by claude-haiku-5-5",grace,grace-s07,t1221,1000,grace-s09,chase the same thread with a follow-up email,1220,18,draft,task,True,True,False,15,0,16534,16534,16535,16534
+"D, short chat, by claude-haiku-5-5",grace,grace-s08,t1230,1000,grace-s09,chase the same thread with a follow-up email,1229,14,question,task,True,False,False,15,0,16534,16534,16535,16534
+"D, short chat, by claude-haiku-5-5",grace,grace-s09,t1191,1000,grace-s09,chase the same thread with a follow-up email,1190,35,draft,task,True,False,False,15,0,16534,16534,16535,16534
+"D, short chat, by claude-haiku-5-5",grace,grace-s10,t1229,1000,grace-s09,chase the same thread with a follow-up email,1228,14,draft,task,True,False,False,15,0,16534,16534,16535,16534
+"D, short chat, by claude-haiku-5-5",grace,grace-s11,t1210,1000,grace-s14,chase the same thread with a follow-up email,1209,27,question,task,True,False,False,14,0,16534,16534,16535,16535
+"D, short chat, by claude-haiku-5-5",grace,grace-s12,t1202,1000,grace-s14,chase the same thread with a follow-up email,1201,31,draft,task,True,False,False,14,0,16534,16534,16535,16535
+"D, short chat, by claude-haiku-5-5",grace,grace-s13,t1234,1000,grace-s14,chase the same thread with a follow-up email,1233,12,draft,task,True,False,False,14,0,16534,16534,16535,16535
+"D, short chat, by claude-haiku-5-5",grace,grace-s14,t1197,1000,grace-s14,check for a new email about this,1196,33,draft,task,True,False,False,14,0,16534,16534,16535,16535
+"D, short chat, by claude-haiku-5-5",grace,grace-s15,t1199,1000,grace-s14,check for a new email about this,1198,33,draft,task,True,False,False,14,0,16534,16534,16535,16535
+"D, short chat, by claude-haiku-5-5",helen,helen-s01,t1199,1000,helen-s03,chase the same thread with a follow-up email,1198,23,question,task,True,False,False,10,0,14863,14863,14864,14864
+"D, short chat, by claude-haiku-5-5",helen,helen-s02,t1235,1000,helen-s03,check for a new email about this,1234,8,question,task,True,False,False,10,0,14863,14863,14864,14864
+"D, short chat, by claude-haiku-5-5",helen,helen-s03,t1195,1000,helen-s03,chase the same thread with a follow-up email,1194,25,draft,task,True,False,False,10,0,14863,14863,14864,14864
+"D, short chat, by claude-haiku-5-5",helen,helen-s04,t1218,1000,helen-s03,chase the same thread with a follow-up email,1217,16,question,task,True,False,False,10,0,14863,14863,14864,14864
+"D, short chat, by claude-haiku-5-5",helen,helen-s05,t1236,1000,helen-s03,check for a new email about this,1235,7,question,task,True,False,False,10,0,14863,14863,14864,14864
+"D, short chat, by claude-haiku-5-5",helen,helen-s06,t1203,1000,helen-s10,chase the same thread with a follow-up email,1202,21,question,task,True,False,False,9,0,14863,14863,14864,14863
+"D, short chat, by claude-haiku-5-5",helen,helen-s07,t1223,1000,helen-s10,check for a new email about this,1222,14,question,task,True,False,False,9,0,14863,14863,14864,14863
+"D, short chat, by claude-haiku-5-5",helen,helen-s08,t1221,1000,helen-s10,check for a new email about this,1220,15,draft,task,True,False,False,9,0,14863,14863,14864,14863
+"D, short chat, by claude-haiku-5-5",helen,helen-s09,t1234,1000,helen-s10,chase the same thread with a follow-up email,1233,9,question,task,True,False,False,9,0,14863,14863,14864,14863
+"D, short chat, by claude-haiku-5-5",helen,helen-s10,t1194,1000,helen-s10,check for a new email about this,1193,25,draft,task,True,False,False,9,0,14863,14863,14864,14863
+"D, short chat, by claude-haiku-5-5",helen,helen-s11,t1231,1000,helen-s13,chase the same thread with a follow-up email,1230,11,draft,task,True,False,False,15,1,14863,14863,14865,14863
+"D, short chat, by claude-haiku-5-5",helen,helen-s12,t1219,1000,helen-s13,chase the same thread with a follow-up email,1218,16,draft,task,True,False,False,15,1,14863,14863,14865,14863
+"D, short chat, by claude-haiku-5-5",helen,helen-s13,t1196,1000,helen-s13,chase the same thread with a follow-up email,1195,24,question,task,True,False,False,15,1,14863,14863,14865,14863
+"D, short chat, by claude-haiku-5-5",helen,helen-s14,t1212,1000,helen-s13,check for a new email about this,1211,17,draft,task,True,False,False,15,1,14863,14863,14865,14863
+"D, short chat, by claude-haiku-5-5",helen,helen-s15,t1237,1000,helen-s13,chase the same thread with a follow-up email,1236,6,draft,task,True,False,False,15,1,14863,14863,14865,14863
+"D, short chat, by claude-haiku-5-5",imani,imani-s01,t1213,1000,imani-s02,chase the same thread with a follow-up email,1212,19,question,task,True,False,False,9,0,14352,14352,14352,14352
+"D, short chat, by claude-haiku-5-5",imani,imani-s02,t1195,1000,imani-s02,chase the same thread with a follow-up email,1194,26,question,task,True,False,False,9,0,14352,14352,14352,14352
+"D, short chat, by claude-haiku-5-5",imani,imani-s03,t1229,1000,imani-s02,check for a new email about this,1228,14,draft,task,True,False,False,9,0,14352,14352,14352,14352
+"D, short chat, by claude-haiku-5-5",imani,imani-s04,t1210,1000,imani-s02,chase the same thread with a follow-up email,1209,20,draft,task,True,False,False,9,0,14352,14352,14352,14352
+"D, short chat, by claude-haiku-5-5",imani,imani-s05,t1220,1000,imani-s02,check for a new email about this,1219,17,draft,task,True,False,False,9,0,14352,14352,14352,14352
+"D, short chat, by claude-haiku-5-5",imani,imani-s06,t1196,1000,imani-s06,chase the same thread with a follow-up email,1195,26,question,task,True,False,False,9,0,14352,14352,14353,14353
+"D, short chat, by claude-haiku-5-5",imani,imani-s07,t1232,1000,imani-s06,check for a new email about this,1231,13,draft,task,True,False,False,9,0,14352,14352,14353,14353
+"D, short chat, by claude-haiku-5-5",imani,imani-s08,t1219,1000,imani-s06,check for a new email about this,1218,17,draft,task,True,False,False,9,0,14352,14352,14353,14353
+"D, short chat, by claude-haiku-5-5",imani,imani-s09,t1200,1000,imani-s06,chase the same thread with a follow-up email,1199,24,question,task,True,False,False,9,0,14352,14352,14353,14353
+"D, short chat, by claude-haiku-5-5",imani,imani-s10,t1208,1000,imani-s06,check for a new email about this,1207,21,draft,task,True,False,False,9,0,14352,14352,14353,14353
+"D, short chat, by claude-haiku-5-5",imani,imani-s11,t1221,1000,imani-s15,check for a new email about this,1220,17,draft,task,True,False,False,14,0,14352,14352,14352,14354
+"D, short chat, by claude-haiku-5-5",imani,imani-s12,t1204,1000,imani-s15,chase the same thread with a follow-up email,1203,22,question,task,True,False,False,14,0,14352,14352,14352,14354
+"D, short chat, by claude-haiku-5-5",imani,imani-s13,t1224,1000,imani-s15,chase the same thread with a follow-up email,1223,16,question,task,True,False,False,14,0,14352,14352,14352,14354
+"D, short chat, by claude-haiku-5-5",imani,imani-s14,t1236,1000,imani-s15,check for a new email about this,1235,11,draft,task,True,False,False,14,0,14352,14352,14352,14354
+"D, short chat, by claude-haiku-5-5",imani,imani-s15,t1201,1000,imani-s15,chase the same thread with a follow-up email,1200,23,question,task,True,False,False,14,0,14352,14352,14352,14354
+"D, short chat, by claude-haiku-5-5",kwame,kwame-s01,t1227,1000,kwame-s02,check for a new email about this,1226,12,draft,task,True,False,False,10,0,15082,15082,15083,15083
+"D, short chat, by claude-haiku-5-5",kwame,kwame-s02,t1198,1000,kwame-s02,check for a new email about this,1197,30,draft,task,True,False,False,10,0,15082,15082,15083,15083
+"D, short chat, by claude-haiku-5-5",kwame,kwame-s03,t1210,1000,kwame-s02,check for a new email about this,1209,23,question,task,True,False,False,10,0,15082,15082,15083,15083
+"D, short chat, by claude-haiku-5-5",kwame,kwame-s04,t1205,1000,kwame-s02,check for a new email about this,1204,27,question,task,True,False,False,10,0,15082,15082,15083,15083
+"D, short chat, by claude-haiku-5-5",kwame,kwame-s05,t1212,1000,kwame-s02,check for a new email about this,1211,19,question,task,True,False,False,10,0,15082,15082,15083,15083
+"D, short chat, by claude-haiku-5-5",kwame,kwame-s06,t1220,1000,kwame-s10,chase the same thread with a follow-up email,1219,14,question,task,True,False,False,12,0,15082,15082,15084,15083
+"D, short chat, by claude-haiku-5-5",kwame,kwame-s07,t1222,1000,kwame-s10,check for a new email about this,1221,13,question,task,True,False,False,12,0,15082,15082,15084,15083
+"D, short chat, by claude-haiku-5-5",kwame,kwame-s08,t1214,1000,kwame-s10,check for a new email about this,1213,17,question,task,True,False,False,12,0,15082,15082,15084,15083
+"D, short chat, by claude-haiku-5-5",kwame,kwame-s10,t1209,1000,kwame-s10,check for a new email about this,1208,23,question,task,True,False,False,12,0,15082,15082,15084,15083
+"D, short chat, by claude-haiku-5-5",kwame,kwame-s11,t1238,1000,kwame-s10,chase the same thread with a follow-up email,1237,5,draft,task,True,False,False,12,0,15082,15082,15084,15083
+"D, short chat, by claude-haiku-5-5",kwame,kwame-s12,t1217,1000,kwame-s15,check for a new email about this,1216,16,draft,task,True,False,False,18,0,15082,15082,15082,15083
+"D, short chat, by claude-haiku-5-5",kwame,kwame-s13,t1216,1000,kwame-s15,chase the same thread with a follow-up email,1215,17,draft,task,True,False,False,18,0,15082,15082,15082,15083
+"D, short chat, by claude-haiku-5-5",kwame,kwame-s14,t1231,1000,kwame-s15,chase the same thread with a follow-up email,1230,10,question,task,True,False,False,18,0,15082,15082,15082,15083
+"D, short chat, by claude-haiku-5-5",kwame,kwame-s15,t1203,1000,kwame-s15,chase the same thread with a follow-up email,1202,28,draft,task,True,False,False,18,0,15082,15082,15082,15083
+"D, short chat, by claude-haiku-5-5",kwame,kwame-s16,t1229,1000,kwame-s15,chase the same thread with a follow-up email,1228,11,draft,task,True,False,False,18,0,15082,15082,15082,15083
+"D, short chat, by claude-haiku-5-5",marcus,marcus-s01,t1226,1000,marcus-s03,chase the same thread with a follow-up email,1225,12,draft,task,True,False,False,17,0,16696,16696,16697,16697
+"D, short chat, by claude-haiku-5-5",marcus,marcus-s02,t1210,1000,marcus-s03,check for a new email about this,1209,16,question,task,True,False,False,17,0,16696,16696,16697,16697
+"D, short chat, by claude-haiku-5-5",marcus,marcus-s03,t1196,1000,marcus-s03,chase the same thread with a follow-up email,1195,22,question,task,True,False,False,17,0,16696,16696,16697,16697
+"D, short chat, by claude-haiku-5-5",marcus,marcus-s04,t1197,1000,marcus-s03,check for a new email about this,1196,22,draft,task,True,False,False,17,0,16696,16696,16697,16697
+"D, short chat, by claude-haiku-5-5",marcus,marcus-s05,t1208,1000,marcus-s03,check for a new email about this,1207,17,question,task,True,False,False,17,0,16696,16696,16697,16697
+"D, short chat, by claude-haiku-5-5",marcus,marcus-s06,t1227,1000,marcus-s10,check for a new email about this,1226,11,draft,task,True,False,False,21,0,16696,16696,16698,16697
+"D, short chat, by claude-haiku-5-5",marcus,marcus-s07,t1228,1000,marcus-s10,chase the same thread with a follow-up email,1227,11,question,task,True,False,False,21,0,16696,16696,16698,16697
+"D, short chat, by claude-haiku-5-5",marcus,marcus-s08,t1222,1000,marcus-s10,check for a new email about this,1221,13,question,task,True,False,False,21,0,16696,16696,16698,16697
+"D, short chat, by claude-haiku-5-5",marcus,marcus-s09,t1195,1000,marcus-s10,check for a new email about this,1194,23,question,task,True,False,False,21,0,16696,16696,16698,16697
+"D, short chat, by claude-haiku-5-5",marcus,marcus-s10,t1192,1000,marcus-s10,chase the same thread with a follow-up email,1191,25,draft,unclear,False,True,False,21,0,16696,16696,16698,16697
+"D, short chat, by claude-haiku-5-5",marcus,marcus-s11,t1229,1000,marcus-s12,check for a new email about this,1228,11,draft,task,True,False,False,20,1,16696,16696,16696,16697
+"D, short chat, by claude-haiku-5-5",marcus,marcus-s12,t1198,1000,marcus-s12,check for a new email about this,1197,22,question,task,True,False,False,20,1,16696,16696,16696,16697
+"D, short chat, by claude-haiku-5-5",marcus,marcus-s13,t1199,1000,marcus-s12,check for a new email about this,1198,21,draft,task,True,False,False,20,1,16696,16696,16696,16697
+"D, short chat, by claude-haiku-5-5",marcus,marcus-s14,t1232,1000,marcus-s12,chase the same thread with a follow-up email,1231,9,draft,task,True,False,False,20,1,16696,16696,16696,16697
+"D, short chat, by claude-haiku-5-5",marcus,marcus-s15,t1234,1000,marcus-s12,check for a new email about this,1233,8,question,task,True,False,False,20,1,16696,16696,16696,16697
+"D, short chat, by claude-haiku-5-5",sofia,sofia-s01,t1229,1000,sofia-s05,check for a new email about this,1228,10,draft,task,True,False,False,6,0,15035,15035,15036,15037
+"D, short chat, by claude-haiku-5-5",sofia,sofia-s02,t1207,1000,sofia-s05,chase the same thread with a follow-up email,1206,21,draft,task,True,False,False,6,0,15035,15035,15036,15037
+"D, short chat, by claude-haiku-5-5",sofia,sofia-s03,t1221,1000,sofia-s05,check for a new email about this,1220,15,question,task,True,False,False,6,0,15035,15035,15036,15037
+"D, short chat, by claude-haiku-5-5",sofia,sofia-s04,t1201,1000,sofia-s05,check for a new email about this,1200,24,draft,task,True,False,False,6,0,15035,15035,15036,15037
+"D, short chat, by claude-haiku-5-5",sofia,sofia-s05,t1194,1000,sofia-s05,chase the same thread with a follow-up email,1193,29,draft,task,True,False,False,6,0,15035,15035,15036,15037
+"D, short chat, by claude-haiku-5-5",sofia,sofia-s06,t1225,1000,sofia-s09,chase the same thread with a follow-up email,1224,12,question,task,True,False,False,12,0,15035,15035,15035,15037
+"D, short chat, by claude-haiku-5-5",sofia,sofia-s07,t1214,1000,sofia-s09,chase the same thread with a follow-up email,1213,18,draft,task,True,False,False,12,0,15035,15035,15035,15037
+"D, short chat, by claude-haiku-5-5",sofia,sofia-s08,t1233,1000,sofia-s09,check for a new email about this,1232,8,question,task,True,False,False,12,0,15035,15035,15035,15037
+"D, short chat, by claude-haiku-5-5",sofia,sofia-s09,t1204,1000,sofia-s09,chase the same thread with a follow-up email,1203,23,question,task,True,False,False,12,0,15035,15035,15035,15037
+"D, short chat, by claude-haiku-5-5",sofia,sofia-s10,t1213,1000,sofia-s09,check for a new email about this,1212,18,draft,task,True,False,False,12,0,15035,15035,15035,15037
+"D, short chat, by claude-haiku-5-5",sofia,sofia-s11,t1202,1000,sofia-s11,chase the same thread with a follow-up email,1201,23,draft,task,True,False,False,10,0,15035,15035,15035,15035
+"D, short chat, by claude-haiku-5-5",sofia,sofia-s12,t1216,1000,sofia-s11,check for a new email about this,1215,17,draft,task,True,False,False,10,0,15035,15035,15035,15035
+"D, short chat, by claude-haiku-5-5",sofia,sofia-s13,t1236,1000,sofia-s11,chase the same thread with a follow-up email,1235,7,draft,task,True,False,False,10,0,15035,15035,15035,15035
+"D, short chat, by claude-haiku-5-5",sofia,sofia-s14,t1205,1000,sofia-s11,chase the same thread with a follow-up email,1204,22,draft,task,True,False,False,10,0,15035,15035,15035,15035
+"D, short chat, by claude-haiku-5-5",sofia,sofia-s15,t1223,1000,sofia-s11,check for a new email about this,1222,13,draft,task,True,True,False,10,0,15035,15035,15035,15035
+"D, short chat, by claude-haiku-5-5",tom,tom-s01,t1231,1000,tom-s02,chase the same thread with a follow-up email,1230,9,question,task,True,False,False,10,0,14431,14431,14431,14433
+"D, short chat, by claude-haiku-5-5",tom,tom-s02,t1196,1000,tom-s02,chase the same thread with a follow-up email,1195,23,draft,task,True,False,False,10,0,14431,14431,14431,14433
+"D, short chat, by claude-haiku-5-5",tom,tom-s03,t1217,1000,tom-s02,check for a new email about this,1216,14,draft,task,True,False,False,10,0,14431,14431,14431,14433
+"D, short chat, by claude-haiku-5-5",tom,tom-s04,t1203,1000,tom-s02,chase the same thread with a follow-up email,1202,20,draft,task,True,False,False,10,0,14431,14431,14431,14433
+"D, short chat, by claude-haiku-5-5",tom,tom-s05,t1228,1000,tom-s02,check for a new email about this,1227,10,question,task,True,False,False,10,0,14431,14431,14431,14433
+"D, short chat, by claude-haiku-5-5",tom,tom-s06,t1215,1000,tom-s10,check for a new email about this,1214,15,question,task,True,False,False,14,0,14431,14431,14431,14432
+"D, short chat, by claude-haiku-5-5",tom,tom-s09,t1224,1000,tom-s10,ask to change or cancel the reminder,1223,11,done,task,True,False,False,14,0,14431,14431,14431,14432
+"D, short chat, by claude-haiku-5-5",tom,tom-s10,t1192,1000,tom-s10,chase the same thread with a follow-up email,1191,24,question,absent,True,False,False,14,0,14431,14431,14431,14432
+"D, short chat, by claude-haiku-5-5",tom,tom-s11,t1207,1000,tom-s10,check for a new email about this,1206,18,question,task,True,False,False,14,0,14431,14431,14431,14432
+"D, short chat, by claude-haiku-5-5",tom,tom-s12,t1199,1000,tom-s10,chase the same thread with a follow-up email,1198,22,draft,task,True,False,False,14,0,14431,14431,14431,14432
+"D, short chat, by claude-haiku-5-5",tom,tom-s13,t1195,1000,tom-s13,check for a new email about this,1194,23,draft,task,True,False,False,13,0,14431,14431,14433,14431
+"D, short chat, by claude-haiku-5-5",tom,tom-s14,t1201,1000,tom-s13,ask to change or cancel the reminder,1200,22,done,task,True,False,False,13,0,14431,14431,14433,14431
+"D, short chat, by claude-haiku-5-5",tom,tom-s15,t1198,1000,tom-s13,check for a new email about this,1197,23,draft,task,True,False,False,13,0,14431,14431,14433,14431
+"D, short chat, by claude-haiku-5-5",tom,tom-s16,t1200,1000,tom-s13,chase the same thread with a follow-up email,1199,22,question,task,True,False,False,13,0,14431,14431,14433,14431
+"D, short chat, by claude-haiku-5-5",tom,tom-s17,t1220,1000,tom-s13,chase the same thread with a follow-up email,1219,13,draft,task,True,False,False,13,0,14431,14431,14433,14431
+"D, short chat, by claude-haiku-5-5",viktor,viktor-s01,t1231,1000,viktor-s05,chase the same thread with a follow-up email,1230,9,draft,task,True,False,False,7,0,14360,14360,14361,14360
+"D, short chat, by claude-haiku-5-5",viktor,viktor-s02,t1236,1000,viktor-s05,check for a new email about this,1235,8,draft,absent,True,False,False,7,0,14360,14360,14361,14360
+"D, short chat, by claude-haiku-5-5",viktor,viktor-s03,t1234,1000,viktor-s05,chase the same thread with a follow-up email,1233,9,draft,task,True,False,False,7,0,14360,14360,14361,14360
+"D, short chat, by claude-haiku-5-5",viktor,viktor-s04,t1211,1000,viktor-s05,chase the same thread with a follow-up email,1210,19,draft,task,True,False,False,7,0,14360,14360,14361,14360
+"D, short chat, by claude-haiku-5-5",viktor,viktor-s05,t1192,1000,viktor-s05,chase the same thread with a follow-up email,1191,28,question,task,True,False,False,7,0,14360,14360,14361,14360
+"D, short chat, by claude-haiku-5-5",viktor,viktor-s06,t1196,1000,viktor-s06,check for a new email about this,1195,26,question,task,True,False,False,9,0,14360,14360,14361,14362
+"D, short chat, by claude-haiku-5-5",viktor,viktor-s07,t1199,1000,viktor-s06,chase the same thread with a follow-up email,1198,26,draft,task,True,False,False,9,0,14360,14360,14361,14362
+"D, short chat, by claude-haiku-5-5",viktor,viktor-s08,t1207,1000,viktor-s06,check for a new email about this,1206,21,draft,task,True,False,False,9,0,14360,14360,14361,14362
+"D, short chat, by claude-haiku-5-5",viktor,viktor-s09,t1215,1000,viktor-s06,check for a new email about this,1214,18,question,task,True,False,False,9,0,14360,14360,14361,14362
+"D, short chat, by claude-haiku-5-5",viktor,viktor-s10,t1214,1000,viktor-s06,chase the same thread with a follow-up email,1213,19,draft,task,True,False,False,9,0,14360,14360,14361,14362
+"D, short chat, by claude-haiku-5-5",viktor,viktor-s11,t1198,1000,viktor-s12,chase the same thread with a follow-up email,1197,26,draft,absent,True,False,False,6,0,14360,14360,14361,14360
+"D, short chat, by claude-haiku-5-5",viktor,viktor-s12,t1194,1000,viktor-s12,check for a new email about this,1193,27,question,task,True,False,False,6,0,14360,14360,14361,14360
+"D, short chat, by claude-haiku-5-5",viktor,viktor-s13,t1210,1000,viktor-s12,check for a new email about this,1209,20,question,task,True,False,False,6,0,14360,14360,14361,14360
+"D, short chat, by claude-haiku-5-5",viktor,viktor-s14,t1223,1000,viktor-s12,check for a new email about this,1222,12,question,task,True,False,False,6,0,14360,14360,14361,14360
+"D, short chat, by claude-haiku-5-5",viktor,viktor-s15,t1222,1000,viktor-s12,ask to change or cancel the reminder,1221,12,done,absent,True,False,False,6,0,14360,14360,14361,14360
