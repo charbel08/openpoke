@@ -17,6 +17,7 @@ from pathlib import Path
 
 # Measured on 990 earlier calls of the same Poke with Haiku 5.5.
 CHARACTERS_PER_TOKEN, POKE_ANSWER = 2.3, 690
+CARD_ANSWER = 370  # on 2,159 matter cards, also by Haiku 5.5
 PLAIN = 1.3  # tokens for each word of a line that is only words. A guess, but plain words do take fewer than names
 THINKING = 3_000  # a guess for our own requests, to be replaced by what the pilot shows
 WRONG = {10: 0.04, 30: 0.08, 100: 0.14, 300: 0.20, 1000: 0.30}  # the planted error at each length
@@ -82,6 +83,8 @@ def answer(body: dict) -> dict:
         content, output = [{"type": "text", "text": text}], _tokens(text) + THINKING
     elif body.get("tools"):
         content, output = _poke(body), POKE_ANSWER
+    elif body.get("system", [{"text": ""}])[0]["text"].startswith("You keep the index card"):
+        content, output = [{"type": "text", "text": _card(body)}], CARD_ANSWER
     else:
         content = [
             {"type": "text", "text": "Summary of what happened so far. " + "The user asked for something. " * 200}
@@ -140,6 +143,14 @@ def _check(item: dict, body: dict) -> dict:
         rows = re.findall(r"^(t\d+) \| \S+ \| (.*)$", page, re.MULTILINE)
         return {"id": item["id"], "answer": "same", "earlier": next(t for t, text in rows if _code(text) == number[1])}
     return {"id": item["id"], "answer": "same" if number else "new", "earlier": f"t{number[1]}" if number else ""}
+
+
+def _card(body: dict) -> str:
+    """The name, and the first request or whatever the last card said about it."""
+    page = body["messages"][0]["content"][0]["text"]
+    name = re.search(r"^Worker: (.+)$", page, re.MULTILINE)
+    matter = re.search(r"^(?:Matter:|\[.*\] Asked to:) (.+)$", page, re.MULTILINE)
+    return f"Matter: {matter[1][:300]}\nPeople: {name[1][:100]}\nStatus: Asked for it\nAlso: errand, job, thing"
 
 
 def _review(body: dict) -> dict:

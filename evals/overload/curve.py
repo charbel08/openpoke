@@ -33,7 +33,7 @@ def write_table(path: Path, rows: list[dict]):
 
 def tasks(
     data: dict[str, dict], arms: list[str], tries: int, model: str, *,
-    historical_check: bool = False, published_check: bool = False,
+    historical_check: bool = False, published_check: bool = False, cards: dict[str, list[tuple]] | None = None,
 ) -> list[dict]:
     """Keep paired attempts together by ID, while randomizing presentation order within person."""
     if tries < 1 or len(set(arms)) != len(arms) or not arms or set(arms) - {*ARMS, *SHORT}:
@@ -60,7 +60,8 @@ def tasks(
         if shorten:
             from evals.overload import fix
 
-            fix.shorten(person["workers"], fix.saved(person), shorten, published_check=published_check)
+            written = cards and cards[who]
+            fix.shorten(person["workers"], fix.saved(person), shorten, cards=written, published_check=published_check)
         for task in block:
             if historical_check and "check" in task["input"]:
                 # Rebuild the original pilot fingerprint, still checking the full saved input.
@@ -92,7 +93,7 @@ def mark(right: list[str], registry: list[str], gave_to: list[str]) -> str:
 
 
 def _recorded_check(listing: str | None, checks, registry: list[str]) -> bool:
-    if listing not in LISTS or not LISTS[listing][2] or not isinstance(checks, list) or not checks:
+    if listing not in LISTS or not LISTS[listing].similar or not isinstance(checks, list) or not checks:
         return False
     return all(
         isinstance(check, dict)
@@ -252,6 +253,8 @@ def _lists(rows: list[dict], source: str) -> str | None:
     print_shares({k: v for k, v in shares.items() if k[0] == "draft"}, all_drafts=True)
     if not any(("return", name) in shares for name in LISTS):
         return None  # C alone or with B has no old-task shortlist comparison.
+    if len({size for (kind, _), row in shares.items() if kind == "return" for size in row}) < 2:
+        return None  # one size has no curve
     series = [
         (n, chart.GREEN if n in LISTS else chart.BLUE, shares["return", n])
         for n in names
@@ -260,7 +263,7 @@ def _lists(rows: list[dict], source: str) -> str | None:
     note = "The short lists show 10 to 20 of these workers."
     if ("return", "BM25") in shares:
         note = "BM25 shows up to 10 matches."
-    if ("return", "LRU+BM25+check") in shares:
+    if any(("return", name) in shares for name, listing in LISTS.items() if listing.similar):
         note += " The check shows up to 5 before Poke creates a new one."
     return chart.curves(source, "Old tasks: correct first handoffs by number of workers", series, note)
 
@@ -271,9 +274,9 @@ def print_shares(shares: dict[tuple[str, str], dict[int, float]], *, all_drafts:
         return
     sizes = sorted({size for row in shares.values() for size in row})
     labels = ["All" if all_drafts and size == panels.SIZES[-1] else f"{size:,}" for size in sizes]
-    print(f"{'Task':<10} {'List':<15}" + "".join(f"{label:>8}" for label in labels))
+    print(f"{'Task':<10} {'List':<21}" + "".join(f"{label:>8}" for label in labels))
     for (kind, name), row in shares.items():
-        print(f"{kind:<10} {name:<15}" + "".join(f"{row[s]:>8.0%}" if s in row else " " * 8 for s in sizes))
+        print(f"{kind:<10} {name:<21}" + "".join(f"{row[s]:>8.0%}" if s in row else " " * 8 for s in sizes))
 
 
 def report(found: dict, data: dict, folder: Path, source: str):

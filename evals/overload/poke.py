@@ -38,7 +38,7 @@ from server.config import get_settings
 from server.logging_config import logger
 from server.services.conversation import get_conversation_log, get_working_memory_log
 from server.services.conversation.summarization import scheduler
-from server.services.execution import get_agent_roster, get_execution_agent_logs, shortlist
+from server.services.execution import get_agent_roster, get_execution_agent_logs, matter_cards, shortlist
 from server.utils import timezones
 
 ZONE = ZoneInfo("Europe/London")
@@ -54,6 +54,7 @@ def use(model: str) -> None:
     settings.openrouter_api_key = "not used"  # OpenPoke will not start without one
     # List every worker and create new ones at once, as in the published answers
     settings.recent_agents_limit = settings.matching_agents_limit = settings.similar_agents_limit = 0
+    settings.matter_cards = 0
     for name in type(settings).model_fields:
         if name.endswith("_model"):
             setattr(settings, name, model)
@@ -192,26 +193,38 @@ def _turn(
     return poke, result
 
 
+def _record(entries: list[tuple]) -> None:
+    """Log requests, results and cards: a time, a worker, "request", "result" or "card", and a text."""
+    logs = get_execution_agent_logs()
+
+    def card(name: str, text: str) -> None:
+        covered, _, matter = text.partition("\n")
+        with logs.card_snapshot(name) as snapshot:
+            logs.record_matter_card(name, matter, int(covered), snapshot)
+
+    record = {"request": logs.record_request, "result": logs.record_agent_response, "card": card}
+    for moment, name, kind, text in entries:
+        with _clock(moment):
+            record[kind](name, text)
+
+
 @contextmanager
 def workers(names: list[str], entries: list[tuple]):
-    """An OpenPoke whose workers logged these requests and results: a time, a worker, "request" or "result", and a text."""
-    logs = get_execution_agent_logs()
-    record = {"request": logs.record_request, "result": logs.record_agent_response}
+    """An OpenPoke whose workers logged these entries."""
     with _world(names, summaries=False):
-        for moment, name, kind, text in entries:
-            with _clock(moment):
-                record[kind](name, text)
+        _record(entries)
         with patch.object(shortlist, "_read", cache(shortlist._read)):  # the logs won't change now
             yield
 
 
-def short_list(names: list[str], text: str, recent: int, matching: int) -> str:
+def short_list(names: list[str], text: str, recent: int, matching: int, cards: int = 0) -> str:
     """The list that OpenPoke itself writes for this message if it has these workers. Use it inside workers()."""
     settings = get_settings()
     with (
         patch.object(get_agent_roster(), "get_agents", return_value=names),
         patch.object(settings, "recent_agents_limit", recent),
         patch.object(settings, "matching_agents_limit", matching),
+        patch.object(settings, "matter_cards", cards),
     ):
         return agent._render_active_agents(text)
 
@@ -226,30 +239,35 @@ def check_protocol() -> str:
     return jobs.fingerprint("batch-v3", runtime.read_text(encoding="utf-8"), Path(__file__).read_text(encoding="utf-8"))
 
 
-def check(names: list[str], text: str, limit: int, entries: list[tuple]) -> dict:
+def check(names: list[str], text: str, limit: int, entries: list[tuple], cards: int = 0) -> dict:
     """What route() needs to let OpenPoke check these workers before it creates one. Use it inside workers().
 
     The example is only there for the fingerprint: another wording or other cards need new answers.
     """
-    with _checking(names, limit), patch.object(tools, "logger"):
+    with _checking(names, limit, cards), patch.object(tools, "logger"):
         example = tools.find_similar_agents("New worker", text)
     known = set(names)
     log = [entry for entry in entries if entry[1] in known]
     # The pilot checked proposals one at a time. A sibling dispatch could change the next card.
     return dict(
-        names=names, limit=limit, entries=log, example=example.payload if example else None, protocol=check_protocol()
+        names=names, limit=limit, entries=log, example=example.payload if example else None, protocol=check_protocol(),
+        **({"cards": cards} if cards else {}),
     )
 
 
 @contextmanager
-def _checking(names: list[str], limit: int):
+def _checking(names: list[str], limit: int, cards: int = 0):
     """Poke can reach every registered worker, but the check only knows the ones that could be on the list."""
     known, search = set(names), tools.shortlist_agents
 
     def among(registry, *args, **kwargs):
         return search([name for name in registry if name in known], *args, **kwargs)
 
-    with patch.object(get_settings(), "similar_agents_limit", limit), patch.object(tools, "shortlist_agents", among):
+    with (
+        patch.object(get_settings(), "similar_agents_limit", limit),
+        patch.object(get_settings(), "matter_cards", cards),
+        patch.object(tools, "shortlist_agents", among),
+    ):
         yield
 
 
@@ -293,7 +311,9 @@ def route(
     """Give Poke one message and see which workers it hands the work to."""
     names, Line.same_list = list(names), same_list
     check = check or dict(names=[], limit=0, entries=[])
-    with workers(names if registry is None else registry, check["entries"]), _checking(check["names"], check["limit"]):
+    everyone = names if registry is None else registry
+    checking = _checking(check["names"], check["limit"], check.get("cards", 0))
+    with workers(everyone, check["entries"]), checking:
         if registry is None and body is None:
             poke, result = _turn(text, moment, conversation, scored=scored)
         else:
@@ -345,6 +365,27 @@ def play(turns: list[dict]) -> dict:
                 Line.failed = f"{type(failed[0]).__name__}: {failed[0]}"
                 raise failed[0]
         return {"gave": gave, "conversation": _Poke()._load_conversation_transcript()}
+
+
+def write_cards(name: str, work: list) -> dict:
+    """The matter cards that OpenPoke writes for one worker, after each of its jobs and at the time of that job.
+
+    If the model returns a broken card, OpenPoke keeps the old one, and so does this. A failed request ends it instead.
+    """
+    written, refused = [], 0
+    with _world([name], summaries=False), patch.object(get_settings(), "matter_cards", 1):
+        for job in work:
+            _record(job)
+            with _clock(job[-1][0]):
+                asyncio.run(matter_cards.update_matter_card(name))
+            if Line.failed and not Line.failed.startswith(ModelStop.__name__):
+                raise RuntimeError(Line.failed)
+            cards = [text for tag, _, text in get_execution_agent_logs().iter_entries(name) if tag == "matter_card"]
+            if len(cards) > len(written):
+                written.append([job[-1][0], cards[-1]])
+            else:
+                refused += 1
+    return {"cards": written, **({"refused": refused} if refused else {})}
 
 
 def dry_run() -> list:

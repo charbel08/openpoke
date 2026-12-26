@@ -5,6 +5,7 @@ from __future__ import annotations
 import random
 import re
 from html import escape
+from typing import NamedTuple
 
 from evals.overload import memory
 from evals.overload.jobs import fingerprint
@@ -18,8 +19,24 @@ MIXED = {size: tuple(f"{size}, mixed, {cell}" for cell in CELLS) for size in ("1
 SAME = ("10, same message", "1000, same message")
 C = (*MIXED["10"], *MIXED["1000"], *SAME)
 ARMS = A + B + C
-# Short lists: how many recently used workers, how many matches, and how many to check before Poke creates a new one.
-LISTS = {"LRU": (10, 0, 0), "BM25": (0, 10, 0), "LRU+BM25": (10, 10, 0), "LRU+BM25+check": (10, 10, 5)}
+
+
+class Listing(NamedTuple):
+    """OpenPoke's own settings. With neither recent nor matching workers, Poke sees every name."""
+
+    recent: int = 0  # the last used workers
+    matching: int = 0  # the best word matches
+    similar: int = 0  # the check: how many to suggest before Poke creates a new worker
+    cards: int = 0  # 1 to show and search matter cards instead of requests and results
+
+
+# Every combination of the methods. Cards of all 1,000 workers would be about 500,000 characters, so "names" goes without.
+LISTS = {"names+check": Listing(similar=5)} | {
+    name + "+check" * check + "+cards" * cards: Listing(recent, matching, 5 * check, cards)
+    for name, recent, matching in (("LRU", 10, 0), ("BM25", 0, 10), ("LRU+BM25", 10, 10))
+    for cards in (0, 1)
+    for check in (0, 1)
+}
 SHORT = {f"{arm}, {name}": (arm, name) for name in LISTS for arm in (*A, *SAME)}  # the same pages, for fix.py to shorten
 FILLER = dict(zip(B, ("neutral", "prose")))
 TRIES = 3  # the most often a question can be asked, because make measures the filler for this many

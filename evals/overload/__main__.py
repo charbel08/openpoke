@@ -1,6 +1,6 @@
 """Measure overload in OpenPoke's first handoff.
 
-make/run require an explicit choice of --rehearse or --paid. Every other command is offline.
+make/cards/run require an explicit choice of --rehearse or --paid. Every other command is offline.
 """
 
 from __future__ import annotations
@@ -29,6 +29,7 @@ def parser() -> argparse.ArgumentParser:
     commands = cli.add_subparsers(dest="command", required=True)
     for name, detail in (
         ("make", "build and freeze people"),
+        ("cards", "write every worker's matter cards, for the lists with +cards"),
         ("run", "run matched first handoffs"),
         ("score", "rebuild the exact requested report from saved trials"),
         ("offline", "audit matched panels and retrieval baselines without calling models"),
@@ -38,7 +39,7 @@ def parser() -> argparse.ArgumentParser:
         one.add_argument(
             "--people", nargs="+", default=["test"], help="test, reserve, development, all, or IDs from people.json"
         )
-        if name in ("make", "run"):
+        if name in ("make", "cards", "run"):
             mode = one.add_mutually_exclusive_group(required=True)
             mode.add_argument("--rehearse", action="store_true", help="free stand-in, isolated files")
             mode.add_argument("--paid", action="store_true", help="use providers and incur charges")
@@ -46,7 +47,7 @@ def parser() -> argparse.ArgumentParser:
             one.add_argument("--at-once", type=int, default=16)
         else:
             one.add_argument("--rehearse", action="store_true", help="read rehearsal files")
-        if name != "make":
+        if name not in ("make", "cards"):
             one.add_argument("--out", type=Path, help="directory for derived tables or review prompts")
         if name in ("run", "score"):
             if name == "score":
@@ -70,17 +71,18 @@ def parser() -> argparse.ArgumentParser:
             one.add_argument(
                 "--list",
                 nargs="+",
-                choices=panels.LISTS,
+                choices=(*panels.LISTS, "all"),
                 default=[],
-                help="also show Poke these short lists instead of every name, in A, in D, and in C after a draft",
+                help="also try these instead of every name, in A, in D (without +cards), and in C after a draft",
             )
         if name in ("make", "offline", "review"):
             one.add_argument("--experiment", nargs=1, choices=("D",), help="use D's separate chronological cohort")
         if name in ("run", "score", "offline"):
             one.add_argument("--tries", type=int, default=panels.TRIES)
-        one.add_argument(
-            "--chat", choices=("short", "long"), help="for D: ask about the saved A–C chats, or replay 1,250 tasks"
-        )
+        if name != "cards":
+            one.add_argument(
+                "--chat", choices=("short", "long"), help="for D: ask about the saved A–C chats, or replay 1,250 tasks"
+            )
         if name == "review":
             one.add_argument("--size", type=int, choices=panels.SIZES, default=10, help="D native roster size")
             one.add_argument("--answers", nargs="+", type=Path, help="one JSONL file per independent reviewer")
@@ -130,7 +132,14 @@ def run(args, home, data, paid):
     arms += short
     historical = getattr(args, "historical_check", False)
     published = getattr(args, "published_check", False)
-    tasks = curve.tasks(data, arms, args.tries, MODEL, historical_check=historical, published_check=published)
+    written = None
+    if any(panels.LISTS[name].cards for name in args.list):
+        from evals.overload import cards
+
+        written = cards.saved(home / cards.FILE, data, MODEL)
+    tasks = curve.tasks(
+        data, arms, args.tries, MODEL, historical_check=historical, published_check=published, cards=written
+    )
     source = "Rehearsal with planted errors" if args.rehearse else f"First handoffs by {MODEL}"
     if historical:
         source += " (historical check pilot)"
@@ -176,6 +185,8 @@ def execute(args):
     if not 1 <= getattr(args, "tries", 1) <= panels.TRIES:
         raise ValueError(f"Choose 1 to {panels.TRIES} tries")
     ids = sorted({i for name in args.people for i in plan.group(name)})
+    if "all" in getattr(args, "list", ()):
+        args.list = list(panels.LISTS)
     if getattr(args, "published_check", False) and (
         args.command != "score" or args.rehearse or "LRU+BM25+check" not in args.list
     ):
@@ -196,7 +207,7 @@ def execute(args):
     if chronological != (getattr(args, "chat", None) is not None):
         raise ValueError("Choose --chat short or --chat long for D" if chronological else "Only D has a --chat")
     paid = None
-    if args.command in ("make", "run"):
+    if args.command in ("make", "cards", "run"):
         from evals.overload import make, rehearse
 
         if not math.isfinite(args.cap) or args.cap <= 0 or args.at_once < 1:
@@ -227,6 +238,10 @@ def execute(args):
 
         return chronicle.execute(args, ids, home / "chronology", paid)
     data = cohort(home, ids)
+    if args.command == "cards":
+        from evals.overload import cards
+
+        return cards.write(data, paid, home, MODEL)
     if args.command in ("offline", "review"):
         from evals.overload import audit
 

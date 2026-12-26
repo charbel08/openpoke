@@ -213,8 +213,28 @@ The writer includes the reminder instructions and the worker's report. It accept
 if the worker log is still the same and unchanged. If the model stops early, the old card remains and the next job
 retries the missed entries. A late response cannot restore a cleared log or overwrite a newer card.
 
-**All benchmark tables here use the original request and result logs.** The replay has no saved matter cards.
-Setting this flag locally cannot reproduce the separate two-person matter-card pilot, whose answers are absent.
+**The benchmark has no results with matter cards yet.** All result tables here use the original request and result logs.
+The answers of a separate two-person pilot are not included.
+
+### Every combination
+
+The benchmark can now test LRU, BM25, the check and matter cards in every combination, on the same people and questions.
+This is how often an old task reaches the right worker with 1,000 workers (A, 10 people):
+
+| What Poke sees | On its own | + check | + matter cards | + check and matter cards |
+|---|---:|---:|---:|---:|
+| **Every name** | 44% | not run | – | – |
+| **LRU** | 0% | not run | not run | not run |
+| **BM25** | not run | not run | not run | not run |
+| **LRU+BM25** | 85% | 87% | not run | not run |
+
+- Every name has no version with cards, because the cards of 1,000 workers would be about 500,000 characters in every message.
+- The 87% is from the [archived check](#check-before-creating-a-worker-experimental). It has to run again to be compared with
+  the other combinations.
+- OpenPoke's own code writes the cards, one after each job, from the same requests and results that the other lists use.
+  A question never sees a card from after it was asked.
+- In a list's name, `+check` and `+cards` switch those on, as in `LRU+BM25+check+cards`. `names+check` is every name with the
+  check. The commands are under [Run it](#run-it).
 
 ### Upgrading existing worker logs
 
@@ -300,6 +320,8 @@ python -m evals.overload make --rehearse --people ellen --cap 100
 python -m evals.overload offline --rehearse --people ellen
 python -m evals.overload run --rehearse --people ellen --cap 100
 python -m evals.overload run --rehearse --people ellen --cap 100 --experiment A C --list LRU LRU+BM25
+python -m evals.overload cards --rehearse --people ellen --cap 100
+python -m evals.overload run --rehearse --people ellen --cap 100 --arms 1000 "1000, same message" --list all
 ```
 
 Paid. These need `ANTHROPIC_API_KEY` and `OPENROUTER_API_KEY` (only for the second checker) in `.env`:
@@ -307,6 +329,15 @@ Paid. These need `ANTHROPIC_API_KEY` and `OPENROUTER_API_KEY` (only for the seco
 ```bash
 python -m evals.overload make --paid --people test --cap 35
 python -m evals.overload run --paid --people test --cap 35
+```
+
+[Every combination](#every-combination) at 1,000 workers, also paid. The first command writes the matter cards, and the second
+only buys the answers that aren't saved yet. Both need only `ANTHROPIC_API_KEY`. For the 10
+people, expect about $3 for the cards and $12 for the answers. `--cap` counts earlier spending too, so add that to the 18.
+
+```bash
+python -m evals.overload cards --paid --people test --cap 18
+python -m evals.overload run --paid --people test --cap 18 --arms 1000 "1000, same message" --list all
 ```
 
 | What it cost | Make | Ask Haiku | Total |
@@ -324,8 +355,8 @@ python -m evals.overload run --paid --people test --cap 35
 - `--list LRU LRU+BM25` compares the short lists with every name, for `--experiment A C` or for D. In C it covers only the "send
   it" check, and starts every list from the workers that existed when the draft was made. Without it, that check uses one fixed
   list, which gives the same 97% and 96%.
-- `--list` also takes `BM25` (up to 10 matches) and `LRU+BM25+check` (the fix, plus the check before creating a worker).
-  `BM25` alone has no paid results yet.
+- `--list` takes the name of any [combination](#every-combination), or `all`. Lists with `+cards` need the `cards` command first
+  and work in A and C only.
 - `--cap` counts everything ever spent here, not only this run. Each request is written to `spending.jsonl` at its highest likely
   price before it is sent, and at its real price afterwards.
 - Only one run can use the spending record at a time. Before resuming, check `spending.jsonl` and the remaining budget.

@@ -13,7 +13,8 @@ from evals.overload import plan, short
 from server.agents.interaction_agent import tools
 from server.services.execution import shortlist
 
-LRU, WORDS, BOTH, CHECK = panels.LISTS
+LRU, WORDS, BOTH, CHECK = "LRU", "BM25", "LRU+BM25", "LRU+BM25+check"
+SHORTER = [name for name in panels.LISTS if name != "names+check"]  # that one still has every name
 
 
 def _chat(*entries):
@@ -49,7 +50,11 @@ def data():
 
 
 def _tasks(data, arms, tries=1):
-    return {t["key"]: t for t in curve.tasks(data, arms, tries, models.HAIKU)}
+    cards = {
+        who: [(at, name, "card", f"1\nMatter: {text}") for at, name, kind, text in fix.saved(p) if kind == "request"]
+        for who, p in data.items()
+    }
+    return {t["key"]: t for t in curve.tasks(data, arms, tries, models.HAIKU, cards=cards)}
 
 
 def test_only_the_list_differs_from_every_name(data):
@@ -61,17 +66,18 @@ def test_only_the_list_differs_from_every_name(data):
         if arm not in panels.SHORT:
             continue
         short, every = task["input"], tasks[f"{q}/{panels.SHORT[arm][0]}/{n}"]["input"]
-        assert set(short["names"]) <= set(every["names"]) and len(short["names"]) <= 20
+        assert set(short["names"]) <= set(every["names"])
+        assert len(short["names"]) <= 20 if panels.SHORT[arm][1] in SHORTER else short["names"] == every["names"]
         same = ("text", "moment", "conversation", "registry")
         assert {k: short[k] for k in same} == {k: every[k] for k in same}
         checked += 1
-    assert checked == 2 * 4 * (2 * 5 + 2 * 2)  # tries, lists, and two questions at five sizes or two drafts at two
+    assert checked == 2 * 13 * (2 * 5 + 2 * 2)  # tries, lists, and two questions at five sizes or two drafts at two
     assert len(tasks["p-1/10, LRU/1"]["input"]["names"]) == 10
 
 
 def test_the_word_search_finds_an_old_worker_that_was_not_used_recently(data):
     tasks = _tasks(data, ["1000", *panels.SHORT])
-    lru, words, both, check = (tasks[f"p-1/1000, {name}/1"]["input"] for name in panels.LISTS)
+    lru, words, both, check = (tasks[f"p-1/1000, {name}/1"]["input"] for name in (LRU, WORDS, BOTH, CHECK))
     assert lru["names"][:2] == ["Task 0999", "Task 0998"] and "Task 0007" not in lru["names"]
     assert both["names"][:10] == lru["names"] and "Task 0007" in both["names"]
     assert check["body"] == both["body"] and "check" not in both
@@ -108,7 +114,7 @@ def test_draft_control_and_shortlists_use_the_same_available_workers(data, monke
         assert "Task 0999" in frozen[key]["input"]["names"] and "Task 0999" not in names
         assert control["print"] != frozen[key]["print"]
         assert len(names) == control["pool_size"] == (10, 999)[i]
-        assert observed.count(names) == len(panels.LISTS)
+        assert observed.count(names) == len(SHORTER)
         assert "Task 0998" in names
         # The second draft has no future workers, so its paid control remains valid.
         last = f"p-draft-2/{arm}/1"
@@ -125,7 +131,8 @@ def test_counts_the_right_worker_on_the_list(data, tmp_path):
         found = {(r["kind"], r["list"], r["workers"]): (r["listed"], r["trials"]) for r in csv.DictReader(file)}
     assert found["return", LRU, "1000"] == ("0", "1") and found["return", BOTH, "1000"] == ("1", "1")
     assert found["return", WORDS, "1000"] == ("1", "1") and found["draft", WORDS, "999"] == ("0", "1")
-    assert found["return", LRU, "10"] == found["draft", LRU, "999"] == ("1", "1") and len(found) == 28
+    assert found["return", LRU, "10"] == found["draft", LRU, "999"] == ("1", "1")
+    assert len(found) == 7 * len(SHORTER)  # every name always has the right one, so it isn't counted
 
 
 def test_a_changed_card_needs_new_answers(data, monkeypatch):
@@ -463,7 +470,7 @@ def test_short_chat_results_follow_the_worker_asked_on_each_turn(monkeypatch):
 
 def test_d_compares_the_lists_on_the_untouched_chat(long_chat, tmp_path):
     whole = long_chat["ellen"]
-    person = {**whole, "arms": ("native", *panels.LISTS), "sizes": (10, 1000)}
+    person = {**whole, "arms": ("native", LRU, WORDS, BOTH, CHECK), "sizes": (10, 1000)}
     tasks = {t["key"]: t for t in chronicle.tasks({"ellen": person})}
     archived = chronicle.tasks({"ellen": {**person, "arms": ("native", CHECK), "sizes": (10,)}}, published_check=True)
     for t in archived:

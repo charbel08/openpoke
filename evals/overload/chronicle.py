@@ -214,6 +214,8 @@ def execute(args, ids: list[str], home: Path, paid) -> None:
         return (short if args.chat == "short" else chronology).build(ids, paid, home, args.rehearse)
     data = cohort(ids, home, args.rehearse, args.chat)
     lists = [name for name in panels.LISTS if name in getattr(args, "list", ())]
+    if any(panels.LISTS[name].cards for name in lists):
+        raise ValueError("Matter cards are only written for A and C, so D has no list with +cards")
     if lists:  # the other conditions change the chat, to explain why every name is hard
         data = {who: {**p, "arms": ("native", *lists)} for who, p in data.items()}
     published = getattr(args, "published_check", False)

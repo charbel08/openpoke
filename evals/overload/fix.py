@@ -92,7 +92,12 @@ def replayed(person: dict) -> list[tuple]:
 
 
 def shorten(
-    workers: list[str], log: list[tuple], pages: list[tuple[dict, str]], *, published_check: bool = False
+    workers: list[str],
+    log: list[tuple],
+    pages: list[tuple[dict, str]],
+    *,
+    cards: list[tuple] | None = None,
+    published_check: bool = False,
 ) -> None:
     """Replace the names on each page by a short list, which knows only what had happened by then."""
 
@@ -103,16 +108,33 @@ def shorten(
     for now, group in groupby(sorted(pages, key=moment), key=moment):
         entries = [entry for entry in log if entry[0] < now and entry[1] in known]
         started = {name for _, name, _, _ in entries}
-        with poke.workers(workers, entries):
+        group, written = list(group), []
+        if any(panels.LISTS[kind].cards for _, kind in group):
+            if cards is None:
+                raise ValueError("This list needs the workers' matter cards")
+            # OpenPoke only reads the newest card of each worker
+            written = list({entry[1]: entry for entry in cards if entry[0] < now and entry[1] in known}.values())
+        made = {}  # with the whole pool, every try has the same page
+        with poke.workers(workers, entries + written):
             for given, kind in group:
                 there = set(given["names"])
                 if not there <= started:
                     raise ValueError("Short list includes workers without prior activity in the matched pool")
-                names, (recent, matching, similar) = [n for n in workers if n in there], panels.LISTS[kind]
-                body = poke.short_list(names, given["text"], recent, matching)
-                given.update(names=poke.listed(body), body=body, same_list=False)
-                if similar:
-                    given["check"] = poke.check(names, given["text"], similar, entries)
+                names, listing = [n for n in workers if n in there], panels.LISTS[kind]
+                page = kind, given["text"], *names
+                if page not in made:
+                    body = check = None
+                    if listing.recent or listing.matching:
+                        body = poke.short_list(names, given["text"], listing.recent, listing.matching, listing.cards)
+                    if listing.similar:
+                        read = entries + written if listing.cards else entries
+                        check = poke.check(names, given["text"], listing.similar, read, listing.cards)
+                    made[page] = body, check
+                body, check = made[page]
+                if body is not None:
+                    given.update(names=poke.listed(body), body=body, same_list=False)
+                if check:
+                    given["check"] = dict(check)
                     if published_check:
                         given["check"]["protocol"] = "batch-v2"
 
@@ -129,7 +151,7 @@ def on_the_list(owners: dict[str, tuple[str, str]], tasks: list[dict], folder: P
         name, _, size = arm.partition("-")  # D says "LRU-300", and A–C say "300, LRU"
         if arm in panels.SHORT:
             size, name = arm.split(",")[0], panels.SHORT[arm][1]
-        if question in owners and name in panels.LISTS:
+        if question in owners and name in panels.LISTS and "body" in task["input"]:  # not with every name on it
             kind, owner = owners[question]
             pool_size = task.get("pool_size", int(size))
             counts[kind, name, pool_size][0] += owner in task["input"]["names"]
