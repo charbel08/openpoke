@@ -1,73 +1,73 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="410" viewBox="0 0 1050 410">
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="394" viewBox="0 0 800 394">
 <rect width="100%" height="100%" fill="white"/>
 <g font-family="system-ui, sans-serif" fill="#18273b">
-<text x="30" y="40" font-size="24" font-weight="bold">First handoffs by claude-haiku-5-5</text>
-<text x="30" y="68" font-size="15">Correct first handoffs by visible roster size · 1,000 registered workers</text>
-<text x="65" y="112" font-size="17" font-weight="bold">Returning tasks</text>
-<path d="M65 342h265" stroke="#dce3ed"/>
-<text x="58" y="346" font-size="12" text-anchor="end">0%</text>
-<path d="M65 292h265" stroke="#dce3ed"/>
-<text x="58" y="296" font-size="12" text-anchor="end">25%</text>
-<path d="M65 242h265" stroke="#dce3ed"/>
-<text x="58" y="246" font-size="12" text-anchor="end">50%</text>
-<path d="M65 192h265" stroke="#dce3ed"/>
-<text x="58" y="196" font-size="12" text-anchor="end">75%</text>
-<path d="M65 142h265" stroke="#dce3ed"/>
-<text x="58" y="146" font-size="12" text-anchor="end">100%</text>
-<circle cx="65.0" cy="185.1" r="4" fill="#106653"/>
-<text x="65.0" y="365" font-size="12" text-anchor="middle">10</text>
-<circle cx="128.2" cy="204.2" r="4" fill="#106653"/>
-<text x="128.2" y="365" font-size="12" text-anchor="middle">30</text>
-<circle cx="197.5" cy="220.2" r="4" fill="#106653"/>
-<text x="197.5" y="365" font-size="12" text-anchor="middle">100</text>
-<circle cx="260.7" cy="239.8" r="4" fill="#106653"/>
-<text x="260.7" y="365" font-size="12" text-anchor="middle">300</text>
-<circle cx="330.0" cy="254.4" r="4" fill="#106653"/>
-<text x="330.0" y="365" font-size="12" text-anchor="middle">1,000</text>
-<polyline points="65.0,185.1 128.2,204.2 197.5,220.2 260.7,239.8 330.0,254.4" stroke="#106653" stroke-width="3" fill="none"/>
-<text x="410" y="112" font-size="17" font-weight="bold">New tasks</text>
-<path d="M410 342h265" stroke="#dce3ed"/>
-<text x="403" y="346" font-size="12" text-anchor="end">0%</text>
-<path d="M410 292h265" stroke="#dce3ed"/>
-<text x="403" y="296" font-size="12" text-anchor="end">25%</text>
-<path d="M410 242h265" stroke="#dce3ed"/>
-<text x="403" y="246" font-size="12" text-anchor="end">50%</text>
-<path d="M410 192h265" stroke="#dce3ed"/>
-<text x="403" y="196" font-size="12" text-anchor="end">75%</text>
-<path d="M410 142h265" stroke="#dce3ed"/>
-<text x="403" y="146" font-size="12" text-anchor="end">100%</text>
-<circle cx="410.0" cy="143.3" r="4" fill="#325cb5"/>
-<text x="410.0" y="365" font-size="12" text-anchor="middle">10</text>
-<circle cx="473.2" cy="143.3" r="4" fill="#325cb5"/>
-<text x="473.2" y="365" font-size="12" text-anchor="middle">30</text>
-<circle cx="542.5" cy="143.3" r="4" fill="#325cb5"/>
-<text x="542.5" y="365" font-size="12" text-anchor="middle">100</text>
-<circle cx="605.7" cy="148.7" r="4" fill="#325cb5"/>
-<text x="605.7" y="365" font-size="12" text-anchor="middle">300</text>
-<circle cx="675.0" cy="147.3" r="4" fill="#325cb5"/>
-<text x="675.0" y="365" font-size="12" text-anchor="middle">1,000</text>
-<polyline points="410.0,143.3 473.2,143.3 542.5,143.3 605.7,148.7 675.0,147.3" stroke="#325cb5" stroke-width="3" fill="none"/>
-<text x="755" y="112" font-size="17" font-weight="bold">Immediate follow-ups</text>
-<path d="M755 342h265" stroke="#dce3ed"/>
-<text x="748" y="346" font-size="12" text-anchor="end">0%</text>
-<path d="M755 292h265" stroke="#dce3ed"/>
-<text x="748" y="296" font-size="12" text-anchor="end">25%</text>
-<path d="M755 242h265" stroke="#dce3ed"/>
-<text x="748" y="246" font-size="12" text-anchor="end">50%</text>
-<path d="M755 192h265" stroke="#dce3ed"/>
-<text x="748" y="196" font-size="12" text-anchor="end">75%</text>
-<path d="M755 142h265" stroke="#dce3ed"/>
-<text x="748" y="146" font-size="12" text-anchor="end">100%</text>
-<circle cx="755.0" cy="150.0" r="4" fill="#a3541a"/>
-<text x="755.0" y="365" font-size="12" text-anchor="middle">10</text>
-<circle cx="818.2" cy="146.0" r="4" fill="#a3541a"/>
-<text x="818.2" y="365" font-size="12" text-anchor="middle">30</text>
-<circle cx="887.5" cy="150.0" r="4" fill="#a3541a"/>
-<text x="887.5" y="365" font-size="12" text-anchor="middle">100</text>
-<circle cx="950.7" cy="150.0" r="4" fill="#a3541a"/>
-<text x="950.7" y="365" font-size="12" text-anchor="middle">300</text>
-<circle cx="1020.0" cy="147.3" r="4" fill="#a3541a"/>
-<text x="1020.0" y="365" font-size="12" text-anchor="middle">1,000</text>
-<polyline points="755.0,150.0 818.2,146.0 887.5,150.0 950.7,150.0 1020.0,147.3" stroke="#a3541a" stroke-width="3" fill="none"/>
-<text x="30" y="395" font-size="13">Logarithmic horizontal scale · See effects.csv for paired changes by task type.</text>
+<text x="28" y="36" font-size="22" font-weight="bold">First handoffs by claude-haiku-5-5</text>
+<text x="28" y="62">Correct first handoffs by visible worker count, out of 1,000 registered workers</text>
+<text x="58" y="99" font-size="17" font-weight="bold">Old tasks</text>
+<path d="M58 320h188" stroke="#dce3ed"/>
+<text x="51" y="324" font-size="12" text-anchor="end">0%</text>
+<path d="M58 270h188" stroke="#dce3ed"/>
+<text x="51" y="274" font-size="12" text-anchor="end">25%</text>
+<path d="M58 220h188" stroke="#dce3ed"/>
+<text x="51" y="224" font-size="12" text-anchor="end">50%</text>
+<path d="M58 170h188" stroke="#dce3ed"/>
+<text x="51" y="174" font-size="12" text-anchor="end">75%</text>
+<path d="M58 120h188" stroke="#dce3ed"/>
+<text x="51" y="124" font-size="12" text-anchor="end">100%</text>
+<circle cx="58.0" cy="163.1" r="4" fill="#106653"/>
+<text x="58.0" y="343" font-size="12" text-anchor="middle">10</text>
+<circle cx="102.8" cy="182.2" r="4" fill="#106653"/>
+<text x="102.8" y="343" font-size="12" text-anchor="middle">30</text>
+<circle cx="152.0" cy="198.2" r="4" fill="#106653"/>
+<text x="152.0" y="343" font-size="12" text-anchor="middle">100</text>
+<circle cx="196.8" cy="217.8" r="4" fill="#106653"/>
+<text x="196.8" y="343" font-size="12" text-anchor="middle">300</text>
+<circle cx="246.0" cy="232.4" r="4" fill="#106653"/>
+<text x="246.0" y="343" font-size="12" text-anchor="middle">1,000</text>
+<polyline points="58.0,163.1 102.8,182.2 152.0,198.2 196.8,217.8 246.0,232.4" stroke="#106653" stroke-width="3" fill="none"/>
+<text x="318" y="99" font-size="17" font-weight="bold">New tasks</text>
+<path d="M318 320h188" stroke="#dce3ed"/>
+<text x="311" y="324" font-size="12" text-anchor="end">0%</text>
+<path d="M318 270h188" stroke="#dce3ed"/>
+<text x="311" y="274" font-size="12" text-anchor="end">25%</text>
+<path d="M318 220h188" stroke="#dce3ed"/>
+<text x="311" y="224" font-size="12" text-anchor="end">50%</text>
+<path d="M318 170h188" stroke="#dce3ed"/>
+<text x="311" y="174" font-size="12" text-anchor="end">75%</text>
+<path d="M318 120h188" stroke="#dce3ed"/>
+<text x="311" y="124" font-size="12" text-anchor="end">100%</text>
+<circle cx="318.0" cy="121.3" r="4" fill="#325cb5"/>
+<text x="318.0" y="343" font-size="12" text-anchor="middle">10</text>
+<circle cx="362.8" cy="121.3" r="4" fill="#325cb5"/>
+<text x="362.8" y="343" font-size="12" text-anchor="middle">30</text>
+<circle cx="412.0" cy="121.3" r="4" fill="#325cb5"/>
+<text x="412.0" y="343" font-size="12" text-anchor="middle">100</text>
+<circle cx="456.8" cy="126.7" r="4" fill="#325cb5"/>
+<text x="456.8" y="343" font-size="12" text-anchor="middle">300</text>
+<circle cx="506.0" cy="125.3" r="4" fill="#325cb5"/>
+<text x="506.0" y="343" font-size="12" text-anchor="middle">1,000</text>
+<polyline points="318.0,121.3 362.8,121.3 412.0,121.3 456.8,126.7 506.0,125.3" stroke="#325cb5" stroke-width="3" fill="none"/>
+<text x="578" y="99" font-size="17" font-weight="bold">Follow-ups</text>
+<path d="M578 320h188" stroke="#dce3ed"/>
+<text x="571" y="324" font-size="12" text-anchor="end">0%</text>
+<path d="M578 270h188" stroke="#dce3ed"/>
+<text x="571" y="274" font-size="12" text-anchor="end">25%</text>
+<path d="M578 220h188" stroke="#dce3ed"/>
+<text x="571" y="224" font-size="12" text-anchor="end">50%</text>
+<path d="M578 170h188" stroke="#dce3ed"/>
+<text x="571" y="174" font-size="12" text-anchor="end">75%</text>
+<path d="M578 120h188" stroke="#dce3ed"/>
+<text x="571" y="124" font-size="12" text-anchor="end">100%</text>
+<circle cx="578.0" cy="128.0" r="4" fill="#a3541a"/>
+<text x="578.0" y="343" font-size="12" text-anchor="middle">10</text>
+<circle cx="622.8" cy="124.0" r="4" fill="#a3541a"/>
+<text x="622.8" y="343" font-size="12" text-anchor="middle">30</text>
+<circle cx="672.0" cy="128.0" r="4" fill="#a3541a"/>
+<text x="672.0" y="343" font-size="12" text-anchor="middle">100</text>
+<circle cx="716.8" cy="128.0" r="4" fill="#a3541a"/>
+<text x="716.8" y="343" font-size="12" text-anchor="middle">300</text>
+<circle cx="766.0" cy="125.3" r="4" fill="#a3541a"/>
+<text x="766.0" y="343" font-size="12" text-anchor="middle">1,000</text>
+<polyline points="578.0,128.0 622.8,124.0 672.0,128.0 716.8,128.0 766.0,125.3" stroke="#a3541a" stroke-width="3" fill="none"/>
+<text x="28" y="378" font-size="14">See effects.csv for the paired changes. Worker count is on a logarithmic scale.</text>
 </g></svg>

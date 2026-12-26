@@ -203,9 +203,8 @@ def plan(person_id: str) -> dict:
     contacts = _Contacts(rng)
     pool, seen = [], set()
     for number, (job, who, things) in enumerate(_kinds()):
-        filled = _fill(
-            job, person
-        )  # the same thing comes up at most three times, such as the oven at home and at dad's
+        filled = _fill(job, person)
+        # The same thing comes up at most three times, such as the oven at home and at dad's
         ways = [(f, thing) for thing in things or [None] for f in rng.sample(filled, min(3, len(filled)))]
         rng.shuffle(ways)
         if ways:

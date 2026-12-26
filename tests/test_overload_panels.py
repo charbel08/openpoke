@@ -39,13 +39,17 @@ def test_registry_and_query_constant_across_sizes_and_filler(case):
         assert shown == panels.panel(person, q, arm, 2)
 
 
-def test_nested_sweep_preserves_chronology_and_owner(case):
+@pytest.mark.parametrize("kind", ["follow-up", "new"])
+def test_nested_sweep_preserves_chronology_and_owner(case, kind):
     person, q = case
+    if kind == "new":
+        q = {**q, "kind": "new", "right": []}
+    assert panels.names(person, q, "30", 1) != panels.names(person, q, "30", 2)
     for attempt in (1, 2, 3):
         previous = []
         for size in panels.SIZES:
             listed = panels.panel(person, q, str(size), attempt)["names"]
-            assert len(listed) == size and q["right"][0] in listed
+            assert len(listed) == size and set(q["right"]) <= set(listed)
             keep = set(previous)
             assert [name for name in listed if name in keep] == previous
             previous = listed

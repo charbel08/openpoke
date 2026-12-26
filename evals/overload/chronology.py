@@ -254,11 +254,12 @@ def build(ids: list[str], paid, home: Path, simulated: bool) -> None:
         chat = chats[who]
         # Retain the complete source log and summary chain for offline provenance checks.
         person.update(
+            views=packed(person["views"]),
             replay={k: chat[k] for k in ("episodes", "cutoff", "summaries", "summary")},
             script=turns(builder.plans[who]["topics"], builder.text[who]),
             protocol=protocol(simulated),
         )
-        validate(person, who, simulated)
+        load(person, who, simulated)
         path = builder.ready / f"{who}.json"
         staged = path.with_suffix(".tmp")
         staged.write_text(json.dumps({"print": jobs.fingerprint(person), "person": person}, ensure_ascii=False))
@@ -325,6 +326,21 @@ def groups(person: dict):
             yield group[0]["id"], group
 
 
+def packed(views: dict) -> dict:
+    """The edited chats can be rebuilt from the cuts and the padding, so they are not stored."""
+    return {key: {k: v for k, v in view.items() if k != "histories"} for key, view in views.items()}
+
+
+def unpacked(person: dict, views: dict, arms: tuple = recall.ARMS) -> dict:
+    """Put the edited chats back together, and check them."""
+    whole = {}
+    for key, group in groups(person):
+        view, members = views[key], [member(q) for q in group]
+        whole[key] = {**view, "histories": recall.rebuild(person["conversation"], members, view)}
+        recall.validate(person["conversation"], members, whole[key], arms)
+    return whole
+
+
 def protocol(simulated: bool) -> dict:
     return dict(
         version=3,
@@ -336,7 +352,7 @@ def protocol(simulated: bool) -> dict:
     )
 
 
-def validate(person: dict, who: str, simulated: bool) -> None:
+def load(person: dict, who: str, simulated: bool) -> dict:
     """Recheck the replay, eligibility, owner, interventions and counts before creating any scored trials."""
     if person["person"] != who or person["protocol"] != protocol(simulated):
         raise ValueError(f"Incompatible D replay for {who}. Check the model, code, mode and summary settings.")
@@ -407,5 +423,4 @@ def validate(person: dict, who: str, simulated: bool) -> None:
             or q["retention"] != q["assessment"]["retention"]
         ):
             raise ValueError(f"{qid} is not a verified historical return")
-    for key, group in groups(person):
-        recall.validate(person["conversation"], [member(q) for q in group], person["views"][key])
+    return {**person, "views": unpacked(person, person["views"])}

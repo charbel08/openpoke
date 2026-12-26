@@ -6,9 +6,8 @@ import math
 import re
 from collections import Counter
 from functools import lru_cache
-from html import unescape
 
-METHODS = ("recency", "names", "bm25", "mix", "bm25-context")
+METHODS = ("recency", "names", "bm25")
 
 
 def _tokens(text: str) -> list[str]:
@@ -21,20 +20,8 @@ def _counts(text: str) -> Counter[str]:
     return Counter(_tokens(text))
 
 
-def scores(
-    method: str, query: str, requests: dict[str, list[tuple[str, str]]], *, history: str = ""
-) -> dict[str, float | str | tuple]:
-    """Mix lists the three most recent workers first, then the best BM25 matches. Only bm25-context reads the conversation."""
-    if method == "mix":
-        latest = scores("recency", query, requests)
-        matches = scores("bm25", query, requests)
-        recent = sorted(requests, key=lambda name: (latest[name], matches[name]), reverse=True)[:3]
-        return {n: (1, latest[n]) if n in recent else (0, matches[n]) for n in requests}
-    if method == "bm25-context":
-        # The end of the conversation, without its tags and times.
-        text = unescape(re.sub(r"<[^>]+>", " ", history))
-        query += " " + " ".join(_tokens(text)[-256:])
-        method = "bm25"
+def scores(method: str, query: str, requests: dict[str, list[tuple[str, str]]]) -> dict[str, float | str]:
+    """The latest request, a word search in the names, or one in the names and everything each worker was told."""
     if method == "recency":
         return {name: max((ts for ts, _ in log), default="") for name, log in requests.items()}
     if method not in ("names", "bm25"):

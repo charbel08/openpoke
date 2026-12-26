@@ -1,11 +1,9 @@
 """Experiment D. Compare the same return, draw and owner position in every arm."""
 
 from collections import Counter, defaultdict
-from html import escape
-from math import log10
 from pathlib import Path
 
-from evals.overload import curve, panels, recall
+from evals.overload import chart, curve, panels, recall
 from evals.overload.models import TERMINAL_STOPS
 
 
@@ -138,33 +136,16 @@ def _slices(source, questions, table):
 
 
 def _curves(source, results, arms, sizes):
-    points, wide = {(r["condition"], r["size"]): r["accuracy"] for r in results}, 20 + 260 * len(arms)
-    svg = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{wide}" height="394" viewBox="0 0 {wide} 394">',
-        '<rect width="100%" height="100%" fill="white"/>',
-        '<g font-family="system-ui, sans-serif" fill="#18273b">',
-        f'<text x="28" y="36" font-size="22" font-weight="bold">{escape(source)}</text>',
-        '<text x="28" y="62">D · Correct first handoffs on historical tasks by visible worker count</text>',
-    ]
-    for i, arm in enumerate(arms):
-        x, color = 58 + 260 * i, "#106653" if arm == "native" else "#325cb5"
-        svg.append(f'<text x="{x}" y="99" font-size="17" font-weight="bold">{arm.capitalize()}</text>')
-        for pct in (0, 25, 50, 75, 100):
-            y = 320 - 2 * pct
-            svg.append(f'<path d="M{x} {y}h188" stroke="#dce3ed"/>')
-            svg.append(f'<text x="{x - 7}" y="{y + 4}" font-size="12" text-anchor="end">{pct}%</text>')
-        coords = []
-        for size in sizes:
-            a, b = x + 94 * (log10(size) - 1), 320 - 200 * points[arm, size]
-            coords.append(f"{a:.1f},{b:.1f}")
-            svg.append(f'<circle cx="{a:.1f}" cy="{b:.1f}" r="4" fill="{color}"/>')
-            svg.append(f'<text x="{a:.1f}" y="343" font-size="12" text-anchor="middle">{size:,}</text>')
-        svg.append(f'<polyline points="{" ".join(coords)}" stroke="{color}" stroke-width="3" fill="none"/>')
-    svg.append(
-        '<text x="28" y="378" font-size="14">Native uses the untouched history. Matched adds padding for comparisons '
-        "with the memory controls. Worker count is on a logarithmic scale.</text>"
+    found = {(r["condition"], r["size"]): r["accuracy"] for r in results}
+    return chart.curves(
+        source,
+        "D · Correct first handoffs on historical tasks by visible worker count",
+        [
+            (arm.capitalize(), chart.GREEN if arm == "native" else chart.BLUE, {n: found[arm, n] for n in sizes})
+            for arm in arms
+        ],
+        "Native uses the untouched history. Matched adds padding for comparisons with the memory controls.",
     )
-    return "\n".join([*svg, "</g></svg>"]) + "\n"
 
 
 def report(data: dict, rows: dict, folder: Path, source: str) -> list[dict]:

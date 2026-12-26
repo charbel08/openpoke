@@ -15,7 +15,7 @@ from datetime import datetime, timedelta
 from functools import partial
 from pathlib import Path
 
-from evals.overload import curve, memory, padding, panels, poke
+from evals.overload import memory, padding, panels, poke
 from evals.overload.models import HAIKU, OTHER, SONNET, SUMMARY_TOKENS, ask, outgoing, question
 from evals.overload.jobs import HISTORY_VERSION, fingerprint, openpoke
 from evals.overload.plan import HINTS, NEED, SETS, people, plan
@@ -714,6 +714,3 @@ def build(ids: list[str], paid: partial, folder: Path, ready: Path) -> None:
     builder = Builder(ids, paid, folder, ready)
     for step in (builder.write, builder.name, builder.ask, builder.measure, builder.freeze):
         step()
-    print("Simple rules that need no model, on the longest list:")
-    for rule, right in curve.tricks({i: p for i, p in curve.load(ready).items() if i in ids}).items():
-        print(f"  {rule}: {right:.0%} right")

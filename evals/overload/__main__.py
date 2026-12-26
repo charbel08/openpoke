@@ -50,7 +50,7 @@ def parser() -> argparse.ArgumentParser:
             one.add_argument("--out", type=Path, help="directory for derived tables or review prompts")
         if name in ("run", "score"):
             design = one.add_mutually_exclusive_group()
-            design.add_argument("--arms", nargs="+", choices=curve.ARMS)
+            design.add_argument("--arms", nargs="+", choices=panels.ARMS)
             design.add_argument(
                 "--experiment",
                 nargs="+",
@@ -84,7 +84,7 @@ def cohort(home, ids):
             or Counter(q["kind"] for q in questions) != plan.NEED
             or len({q["id"] for q in questions}) != len(questions)
             or set(person.get("requests", {})) != set(person["workers"])
-            or {f for f, measured in person.get("filler", {}).items() if "pages" in measured} != set(padding.FILLERS)
+            or set(person.get("filler", {})) != set(padding.FILLERS)
             or any("similar" not in q or panels.exclusion(person, q, "10") for q in questions)
         ):
             raise ValueError(f"Incomplete or outdated cohort for {who}. Check selection counts and rebuild.")

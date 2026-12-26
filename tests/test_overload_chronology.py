@@ -178,7 +178,7 @@ def test_d_rehearsal_end_to_end(tmp_path, monkeypatch, capsys):
     # Even a newly fingerprinted, hand-edited fixture cannot move ownership or restore an unsummarized episode.
     p["questions"][0]["right"] = ["Wrong"]
     with pytest.raises(ValueError, match="verified historical return"):
-        chronology.validate(p, "ellen", True)
+        chronology.load(p, "ellen", True)
     (home / "people/ellen.json").write_text(json.dumps({"person": p, "print": "old"}))
     with pytest.raises(ValueError, match="changed"):
         chronicle.cohort(["ellen"], home, True)

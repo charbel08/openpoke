@@ -159,14 +159,6 @@ def test_frozen_history_from_before_delayed_dispatches_is_refused(data, tmp_path
         cli.cohort(tmp_path / "rehearsal", [who])
 
 
-def test_a_person_from_before_every_page_was_measured_is_refused(data, tmp_path):
-    who = next(iter(data))
-    data[who]["filler"] = {f: {"ratio": 1.5, "tokens": 100, "list_tokens": 100} for f in padding.FILLERS}
-    (tmp_path / "rehearsal/people" / f"{who}.json").write_text(json.dumps(data[who]))
-    with pytest.raises(ValueError, match="outdated"):
-        cli.cohort(tmp_path / "rehearsal", [who])
-
-
 def _two_calls():
     ledger = models.Line.ledger
     token = ledger.reserve(0.01, models.HAIKU)

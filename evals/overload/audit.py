@@ -38,7 +38,7 @@ def _baselines(person, q, names):
         return stats
     requests = {name: person["requests"][name] for name in names}
     for method in ranking.METHODS:
-        scores = ranking.scores(method, q["text"], requests, history=person["conversation"])
+        scores = ranking.scores(method, q["text"], requests)
         for k in (1, 10):
             stats[f"{method}_at{k}"] = ranking.hit_at(scores, right, k)
     return stats

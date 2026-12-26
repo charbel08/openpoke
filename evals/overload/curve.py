@@ -5,16 +5,14 @@ from __future__ import annotations
 import csv
 import json
 import random
-import re
 from collections import Counter, defaultdict
 from pathlib import Path
 from statistics import fmean
 
-from evals.overload import memory, panels
-from evals.overload.chart import curves
+from evals.overload import chart, memory, panels
 from evals.overload.jobs import fingerprint, openpoke
 from evals.overload.models import TERMINAL_STOPS
-from evals.overload.panels import ARMS as ARMS, SIZES as SIZES, names as names
+from evals.overload.panels import ARMS
 
 KINDS = ("return", "new", "follow-up", "draft")
 OUTCOMES = ("right", "duplicate", "wrong worker", "right plus extra", "no worker", *TERMINAL_STOPS)
@@ -172,6 +170,21 @@ def _splits(found: dict, data: dict, source: str) -> list[dict]:
     ]
 
 
+def _curves(rows: list[dict], source: str) -> str | None:
+    """Needs at least two list lengths."""
+    series = []
+    for kind, label, color in (
+        ("return", "Old tasks", chart.GREEN),
+        ("new", "New tasks", chart.BLUE),
+        ("follow-up", "Follow-ups", chart.BROWN),
+    ):
+        shares = {int(r["arm"]): r["accuracy"] for r in rows if r["kind"] == kind and r["arm"] in panels.A}
+        if len(shares) > 1:
+            series.append((label, color, shares))
+    subtitle = "Correct first handoffs by visible worker count, out of 1,000 registered workers"
+    return chart.curves(source, subtitle, series, "See effects.csv for the paired changes.") if series else None
+
+
 def report(found: dict, data: dict, folder: Path, source: str):
     """Only report a verified, complete plan. Never combine new tasks and existing owners."""
     kinds = {q["id"]: q["kind"] for p in data.values() for q in panels.questions(p)}
@@ -229,7 +242,7 @@ def report(found: dict, data: dict, folder: Path, source: str):
     write_table(folder / "effects.csv", effects)
     if splits := _splits(found, data, source):
         write_table(folder / "memory.csv", splits)
-    if plot := curves(rows, source):
+    if plot := _curves(rows, source):
         (folder / "curves.svg").write_text(plot, encoding="utf-8")
     print(source)
     print(f"{'Task':<12} {'Workers':<22} {'Correct':>8} {'Trials':>6}")
@@ -245,24 +258,3 @@ def report(found: dict, data: dict, folder: Path, source: str):
             print(f"Returning tasks, 1,000 minus 10 workers  {effect['change'] * 100:+.1f} points ({ci})")
     print(folder)
     return rows, effects
-
-
-def tricks(data: dict[str, dict]) -> dict[str, float]:
-    """Fixed rules for a first sanity check after building a cohort. Never tune a cutoff on test labels."""
-
-    def words(text):
-        return set(re.findall(r"\w{3,}", text.casefold()))
-
-    asked = 0
-    score = {"always a new worker": 0, "always the latest worker": 0, "the worker that shares the most words": 0}
-    for person in data.values():
-        listed = {n: words(n) for n in person["workers"]}
-        common = Counter(w for found in listed.values() for w in found)
-        for q in person["questions"]:
-            asked += 1
-            score["always a new worker"] += not q["right"]
-            score["always the latest worker"] += person["workers"][-1] in q["right"]
-            text = words(q["text"])
-            best, name = max((sum(1 / common[w] for w in sorted(found & text)), n) for n, found in listed.items())
-            score["the worker that shares the most words"] += name in q["right"] if best > 0 else not q["right"]
-    return {rule: n / asked for rule, n in score.items()}

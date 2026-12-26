@@ -99,11 +99,7 @@ def cohort(ids: list[str], home: Path, simulated: bool, chat: str = "long") -> d
         p = bundle["person"]
         if jobs.fingerprint(p) != bundle["print"]:
             raise ValueError(f"Frozen D replay for {who} has changed")
-        if chat == "short":
-            p = short.load(p, who, simulated)
-        else:
-            chronology.validate(p, who, simulated)
-        data[who] = p
+        data[who] = (short if chat == "short" else chronology).load(p, who, simulated)
     return data
 
 

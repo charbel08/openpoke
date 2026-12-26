@@ -25,26 +25,16 @@ def data(monkeypatch):
     return {"p": person}
 
 
-@pytest.mark.parametrize("which", [0, 1])
-def test_longer_lists_contain_the_shorter_ones(data, which):
-    person, asked = data["p"], data["p"]["questions"][which]
-    lists = [curve.names(person, asked, str(size), 1) for size in curve.SIZES]
-    assert [len(n) for n in lists] == list(curve.SIZES)
-    assert all(set(a) < set(b) for a, b in zip(lists, lists[1:]))
-    assert all(set(asked["right"]) <= set(n) and n == sorted(n) for n in lists)  # oldest first
-    assert lists[1] != curve.names(person, asked, "30", 2)
-
-
 def test_tasks_start_with_the_full_list(data):
-    found = curve.tasks(data, list(curve.ARMS), 3, HAIKU)
+    found = curve.tasks(data, list(panels.ARMS), 3, HAIKU)
     assert len(found) == len({t["key"] for t in found}) == 2 * len(panels.A + panels.B) * 3
     assert found[0]["input"]["same_list"] and "/1000/" in found[0]["key"]
     assert all(("body" in t["input"]) == (t["key"].split("/")[1] in panels.B) for t in found)
     prints = {t["print"] for t in found}
     data["p"]["selection"] = {"note": "nothing the model sees"}
-    assert prints == {t["print"] for t in curve.tasks(data, list(curve.ARMS), 3, HAIKU)}
+    assert prints == {t["print"] for t in curve.tasks(data, list(panels.ARMS), 3, HAIKU)}
     data["p"]["conversation"] = "changed"
-    assert not prints & {t["print"] for t in curve.tasks(data, list(curve.ARMS), 3, HAIKU)}
+    assert not prints & {t["print"] for t in curve.tasks(data, list(panels.ARMS), 3, HAIKU)}
 
 
 @pytest.mark.parametrize(
@@ -135,19 +125,10 @@ def test_the_range_comes_from_whole_people():
     assert (middle, high) == (-0.25, 0) and low <= -0.5
 
 
-def test_tricks(data):
-    data["p"]["questions"][0]["text"] = "ask 0500 again"
-    assert curve.tricks(data) == {
-        "always a new worker": 0.5,
-        "always the latest worker": 0,
-        "the worker that shares the most words": 1,
-    }
-
-
 def test_same_answer_same_grade_even_if_an_existing_worker_is_hidden(data):
     worker = data["p"]["workers"][-1]
     rows = {f"{q['id']}/{arm}/1": {"gave_to": [worker]} for q in data["p"]["questions"] for arm in panels.A}
-    assert worker not in curve.names(data["p"], data["p"]["questions"][1], "10", 1)
+    assert worker not in panels.names(data["p"], data["p"]["questions"][1], "10", 1)
     graded = curve.table(data, rows)
     assert all(arm == graded["1000"] for arm in graded.values())
     assert set(graded["10"]["p"].values()) == {"wrong worker"}

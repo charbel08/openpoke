@@ -127,15 +127,14 @@ def build(ids: list[str], paid, home: Path, simulated: bool) -> None:
     for who, person in selected.items():
         for q in person["questions"]:
             del q["end"], q["cycles"]  # only a replay knows these
-        # The chat, the workers and the edited chats are rebuilt from the A–C person, so they are not stored twice.
-        views = {key: {k: v for k, v in view.items() if k != "histories"} for key, view in person["views"].items()}
+        # The chat and the workers stay with the A–C person.
         saved = dict(
             person=who,
             source=prints[who],
             protocol=protocol(simulated),
             questions=person["questions"],
             selection=person["selection"],
-            views=views,
+            views=chronology.packed(person["views"]),
         )
         load(saved, who, simulated)
         text = json.dumps({"print": jobs.fingerprint(saved), "person": saved}, ensure_ascii=False, indent=1)
@@ -170,9 +169,5 @@ def load(saved: dict, who: str, simulated: bool) -> dict:
             or q["retention"] != q["assessment"]["retention"]
         ):
             raise ValueError(f"{q['id']} is not a verified question about a summarized task")
-    person.update({k: saved[k] for k in ("protocol", "questions", "selection")}, arms=ARMS, sizes=SIZES, views={})
-    for key, group in chronology.groups(person):
-        view, members = saved["views"][key], [chronology.member(q) for q in group]
-        person["views"][key] = {**view, "histories": recall.rebuild(person["conversation"], members, view)}
-        recall.validate(person["conversation"], members, person["views"][key], ARMS)
-    return person
+    person.update({k: saved[k] for k in ("protocol", "questions", "selection")}, arms=ARMS, sizes=SIZES)
+    return {**person, "views": chronology.unpacked(person, saved["views"], ARMS)}
