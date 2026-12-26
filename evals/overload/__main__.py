@@ -21,6 +21,7 @@ EXPERIMENTS = {
     "A": panels.A,
     "B": ("10", *panels.B, "1000"),
     "C": panels.C,
+    "E": ("1000", panels.SAME[-1], *panels.E),
 }
 
 
@@ -50,12 +51,12 @@ def parser() -> argparse.ArgumentParser:
             one.add_argument("--out", type=Path, help="directory for derived tables or review prompts")
         if name in ("run", "score"):
             design = one.add_mutually_exclusive_group()
-            design.add_argument("--arms", nargs="+", choices=panels.ARMS)
+            design.add_argument("--arms", nargs="+", choices=panels.ARMS + panels.E)
             design.add_argument(
                 "--experiment",
                 nargs="+",
-                choices=(*EXPERIMENTS, "D"),
-                help="A–C by default. Run D separately on its own chronological cohort",
+                choices=sorted((*EXPERIMENTS, "D")),
+                help="A–C by default. E compares every name with the short lists. Run D separately on its own cohort",
             )
         if name in ("make", "offline", "review"):
             one.add_argument("--experiment", nargs=1, choices=("D",), help="use D's separate chronological cohort")
@@ -122,6 +123,13 @@ def run(args, home, data, paid):
     if path.exists() and json.loads(path.read_text()) != manifest:
         raise ValueError("This output directory describes another study. Choose a new --out.")
     path.write_text(json.dumps(manifest, indent=2) + "\n")
+    if set(arms) & set(panels.E):
+        from evals.overload import fix
+
+        shown = fix.on_the_list(data, tasks)
+        curve.write_table(folder / "lists.csv", shown)
+        for row in shown:
+            print(f"Right worker on the list: {row['kind']:<10} {row['arm']:<11} {row['listed']} of {row['questions']}")
     if args.command == "run":
         from evals.overload import poke
 

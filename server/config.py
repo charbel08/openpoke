@@ -71,6 +71,11 @@ class Settings(BaseModel):
     conversation_summary_threshold: int = Field(default=100)
     conversation_summary_tail_size: int = Field(default=10)
 
+    # Which agents Poke sees, each with a short card: the most recently used ones, and the ones that best match the new
+    # message. If both are 0, Poke sees the name of every agent instead.
+    recent_agents_limit: int = Field(default=_env_int("OPENPOKE_RECENT_AGENTS_LIMIT", 0))
+    matching_agents_limit: int = Field(default=_env_int("OPENPOKE_MATCHING_AGENTS_LIMIT", 0))
+
     @property
     def cors_allow_origins(self) -> List[str]:
         """Parse CORS origins from comma-separated string."""

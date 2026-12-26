@@ -12,7 +12,7 @@ from statistics import fmean
 from evals.overload import chart, memory, panels
 from evals.overload.jobs import fingerprint, openpoke
 from evals.overload.models import TERMINAL_STOPS
-from evals.overload.panels import ARMS
+from evals.overload.panels import ARMS, E
 
 KINDS = ("return", "new", "follow-up", "draft")
 OUTCOMES = ("right", "duplicate", "wrong worker", "right plus extra", "no worker", *TERMINAL_STOPS)
@@ -32,17 +32,21 @@ def write_table(path: Path, rows: list[dict]):
 
 def tasks(data: dict[str, dict], arms: list[str], tries: int, model: str) -> list[dict]:
     """Keep paired attempts together by ID, while randomizing presentation order within person."""
-    if tries < 1 or len(set(arms)) != len(arms) or not arms or set(arms) - set(ARMS):
+    if tries < 1 or len(set(arms)) != len(arms) or not arms or set(arms) - set(ARMS + E):
         raise ValueError("Choose distinct known arms and at least one try")
     code, found = openpoke(), []
     for who, person in data.items():
-        block = []
+        block, short = [], {}
+        if set(arms) & set(E):
+            from evals.overload import fix
+
+            short = fix.pages(person, arms)
         for q in panels.questions(person):
             for arm in arms:
                 if not panels.fits(q, arm) or panels.exclusion(person, q, arm):
                     continue
                 for n in range(1, tries + 1):
-                    given = panels.panel(person, q, arm, n)
+                    given = short.get((q["id"], arm)) if arm in E else panels.panel(person, q, arm, n)
                     if given is None:
                         raise ValueError(f"Unexpected missing panel for {q['id']} {arm}")
                     block.append(
@@ -148,6 +152,9 @@ def comparisons(kind):
             yield "C", f"{many} minus 10", (few, many), (-1, 1)
     if kind == "draft":
         yield "C", "same message, 1000 minus 10", panels.SAME, (-1, 1)
+    every = panels.SAME[-1] if kind == "draft" else "1000"
+    for left, right in ((every, E[0]), (every, E[1]), E):
+        yield "E", f"{right} minus {left}", (left, right), (-1, 1)
 
 
 def _splits(found: dict, data: dict, source: str) -> list[dict]:
@@ -191,7 +198,7 @@ def report(found: dict, data: dict, folder: Path, source: str):
     rows, effects = [], []
     for kind in KINDS:
         groups = {}
-        for arm in ARMS:
+        for arm in ARMS + E:
             if arm not in found:
                 continue
             group = {}

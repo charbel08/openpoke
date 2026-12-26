@@ -50,6 +50,7 @@ def use(model: str) -> None:
     logger.setLevel(logging.CRITICAL)
     settings = get_settings()
     settings.openrouter_api_key = "not used"  # OpenPoke will not start without one
+    settings.recent_agents_limit = settings.matching_agents_limit = 0  # list every worker, as in the published answers
     for name in type(settings).model_fields:
         if name.endswith("_model"):
             setattr(settings, name, model)
@@ -142,8 +143,7 @@ class _Poke(InteractionAgentRuntime):
         if self.workers.given:
             return {"choices": [{"message": {"content": ""}}]}
         if self.shown is None:
-            listed = page.rpartition("</conversation_history>")[2].partition("</active_agents>")[0]
-            self.shown = [unescape(name) for name in re.findall(r'<agent name="([^"]*)"', listed)]
+            self.shown = listed(page.rpartition("</conversation_history>")[2].partition("</active_agents>")[0])
         for left in reversed(range(CHAT_TRIES if self.conversation is None else 1)):
             try:
                 return await super()._make_llm_call(system_prompt, messages)
@@ -173,6 +173,32 @@ def _turn(
     if not result.success and not ran_out:
         raise RuntimeError(Line.failed or result.error)
     return poke, result
+
+
+@contextmanager
+def workers(names: list[str], entries: list[tuple]):
+    """An OpenPoke whose workers logged these requests and results: a time, a worker, "request" or "result", and a text."""
+    logs = get_execution_agent_logs()
+    record = {"request": logs.record_request, "result": logs.record_agent_response}
+    with _world(names, summaries=False):
+        for moment, name, kind, text in entries:
+            with _clock(moment):
+                record[kind](name, text)
+        yield
+
+
+def short_list(text: str, recent: int, matching: int) -> str:
+    """The list that OpenPoke itself writes for this message. Use it inside workers()."""
+    settings = get_settings()
+    with (
+        patch.object(settings, "recent_agents_limit", recent),
+        patch.object(settings, "matching_agents_limit", matching),
+    ):
+        return agent._render_active_agents(text)
+
+
+def listed(body: str) -> list[str]:
+    return [unescape(name) for name in re.findall(r'<agent name="([^"]*)"', body)]
 
 
 def _visible(names, body):

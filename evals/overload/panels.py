@@ -18,6 +18,7 @@ MIXED = {size: tuple(f"{size}, mixed, {cell}" for cell in CELLS) for size in ("1
 SAME = ("10, same message", "1000, same message")
 C = (*MIXED["10"], *MIXED["1000"], *SAME)
 ARMS = A + B + C
+E = ("LRU", "LRU + BM25")  # the short lists, which fix.py makes
 FILLER = dict(zip(B, ("neutral", "prose")))
 TRIES = 3  # the most often a question can be asked, because make measures the filler for this many
 
@@ -37,12 +38,12 @@ def questions(person: dict) -> list[dict]:
 
 
 def fits(q: dict, arm: str) -> bool:
-    return (q["kind"] == "draft") == (arm in SAME)
+    return arm in E or (q["kind"] == "draft") == (arm in SAME)
 
 
 def exclusion(person: dict, q: dict, arm: str) -> str | None:
     """Return a reason for omitting the entire contrast, before any model calls."""
-    if arm not in ARMS:
+    if arm not in ARMS + E:
         raise ValueError(f"Unknown arm {arm!r}")
     workers, right = set(person["workers"]), set(q["right"])
     if len(person["workers"]) != SIZES[-1] or len(workers) != SIZES[-1]:
@@ -51,7 +52,7 @@ def exclusion(person: dict, q: dict, arm: str) -> str | None:
         return "invalid owner"
     if arm in B and any(gap(person["filler"][FILLER[arm]], f"{q['id']}/{n}") > CLOSE for n in range(1, TRIES + 1)):
         return "filler not as long as the full list"
-    if arm in SAME and len(q["drafters"]) < 2:
+    if q["kind"] == "draft" and len(q["drafters"]) < 2:
         return "only one draft in the chat"
     if arm in C and arm not in SAME:
         if q["kind"] != "follow-up":

@@ -2,7 +2,7 @@
 
 OpenPoke gives each task its own worker and shows Poke a list of all their names. Nothing ever leaves that list. This
 benchmark measures how often Poke picks the right worker as the list grows from 10 to 1,000. It tests Claude Haiku 5.5 on
-made-up people, and OpenPoke's own code is unchanged.
+made-up people, with OpenPoke as it was published.
 
 **Yes, for old tasks.** Poke then mostly makes a second worker for a task that already has one.
 
@@ -93,6 +93,19 @@ person, with 45 questions.
   gets 99% with 1,000 workers in both chats.
 
 [chronology.md](chronology.md) has every number and how D works.
+
+### E: a short list instead of every name (not run yet)
+
+OpenPoke can now show Poke a short list of workers, each with its name, first request, latest result and when it was last used:
+
+- **LRU**: the 10 most recently used workers. This is the simple baseline.
+- **LRU + BM25**: the same 10, plus the 10 that best match the new message in a word search of what each worker was told.
+
+Both are off by default, and A–D ran without them. E asks the questions of A–C again with each list, written by OpenPoke's own
+code. In A–C only the tasks still in the chat have a result, so the cards of old tasks don't show one.
+
+To switch the fix on in OpenPoke itself, set `OPENPOKE_RECENT_AGENTS_LIMIT=10` and `OPENPOKE_MATCHING_AGENTS_LIMIT=10` in
+`.env`.
 
 ## How A–C are made
 

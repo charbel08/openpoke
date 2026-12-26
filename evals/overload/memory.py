@@ -37,6 +37,16 @@ def turns(conversation: str) -> tuple[str, list[dict]]:
     return head, found
 
 
+def reports(conversation: str) -> list[tuple[str, str, str]]:
+    """The time, worker and text of each report that the chat still has in full."""
+    found = []
+    for kind, at, text in ENTRY.findall(conversation):
+        report = re.match(r"\s*\[SUCCESS\] (.*?):\s*(.*)", unescape(unescape(text)), re.S)
+        if kind == "agent_message" and report:
+            found.append((at[:16].replace(" ", "T"), report[1], report[2].strip()))
+    return found
+
+
 def _own(person: dict, worker: str, found: list[dict]) -> list[dict]:
     given = {at[:16] for at, _ in person["requests"][worker]}
     return [t for t in found if worker in t["workers"] or (t["whole"] and t["at"] in given)]
