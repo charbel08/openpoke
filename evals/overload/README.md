@@ -1,18 +1,88 @@
 # Does Poke get worse as its list of workers grows?
 
-OpenPoke gives each task its own worker and shows Poke a list of all their names. Nothing ever leaves that list. This
-benchmark measures how often Poke picks the right worker as the list grows from 10 to 1,000. It tests Claude Haiku 5.5 on
-made-up people, with OpenPoke as it was published.
+OpenPoke gives each task its own worker and never removes one. For every message, Poke reads the names of all its workers and
+picks who gets it. This benchmark measures how often it picks the right one as the list grows from 10 to 1,000 workers, and
+whether a shorter list helps. It tests Claude Haiku 5.5 on made-up people.
 
-**Yes, for old tasks.** Poke then mostly makes a second worker for a task that already has one.
+**Yes, Poke gets worse, but only when a message is about an old task.** With 1,000 workers it picks the right one 44% of the
+time. With the fix, it picks the right one **85%** of the time.
 
-| The message is about | 10 workers listed | 1,000 workers listed |
+## Words used below
+
+| The message is | What that means | Right answer |
+|---|---|---|
+| **An old task** | About something a worker did a while ago, no longer in the recent chat | That same worker |
+| **A new task** | Something nobody has worked on yet | One new worker |
+| **A follow-up** | About something still in the recent chat | The worker already on it |
+
+| The list | What Poke sees |
+|---|---|
+| **Every name** | The name of every worker. This is OpenPoke today. |
+| **LRU** | Only the 10 most recently used workers. This is a simple baseline. |
+| **LRU+BM25** | Those 10, plus the 10 whose names and past requests share the most words with the message. **This is the fix.** |
+
+Both short lists also show each worker's first request, latest result and when it was last used.
+
+## Results
+
+Every percentage is how often Poke gave the message to the right worker and nobody else. Higher is better.
+
+### A. Does Poke get worse as workers pile up?
+
+**Yes, and the fix prevents most of it.** Old tasks, 10 people:
+
+| Workers | Every name (today) | LRU | LRU+BM25 (the fix) |
+|---:|---:|---:|---:|
+| 10 | 78% | 95% | **94%** |
+| 30 | 69% | 26% | **94%** |
+| 100 | 61% | 5% | **93%** |
+| 300 | 51% | 0% | **88%** |
+| 1,000 | 44% | 0% | **85%** |
+
+New tasks and follow-ups were never the problem: they score 94% or more with every list, at every size. Counting all three kinds
+of message, the average with 1,000 workers is 71% today, 49% with LRU and **90%** with the fix.
+
+### B. Is it only because the prompt gets longer?
+
+**No, that explains about half of it.** Here Poke sees 10 names plus filler, so its prompt is as long as with 1,000 names (within
+1%). Old tasks, 10 people:
+
+| What Poke sees | Right worker |
+|---|---:|
+| 10 names | 78% |
+| 10 names and filler (one word, repeated) | 61% |
+| 10 names and filler (short sentences) | 59% |
+| 1,000 names | 44% |
+
+The short lists aren't tested here, because B is about why the full list causes trouble.
+
+### C. Does Poke use the list or the chat?
+
+**Both, but the list alone stops being enough when it is long.** Follow-ups, 10 people, with today's list of names:
+
+| Where Poke can find the right worker | 10 workers | 1,000 workers |
 |---|---:|---:|
-| An old task that was never in the chat (A) | 78% | **44%** |
-| An old task that only the chat's summary can still mention: short chat (D) | 95% | **87%** |
-| The same in a very long chat, where the summary has dropped most tasks (D) | 84% | **64%** |
-| A new task (A) | 99% | 97% |
-| A task in the recent chat (A) | 96% | 97% |
+| In the list and the chat | 96% | 96% |
+| Only in the chat | 76% | 83% |
+| Only in the list | 96% | **71%** |
+| In neither, so it can't know | 0% | 0% |
+
+Old tasks are in the same position as the third row: they are no longer in the chat, so Poke only has the list.
+
+### D. Does it also happen when the old task was in the same chat?
+
+**Yes, and more in a long chat.** In A, the old tasks were never in the chat. Here, Poke handled them
+earlier in the same chat, and OpenPoke has since shortened that part to a summary. Old tasks:
+
+| Chat | Workers | Every name (today) | LRU | LRU+BM25 (the fix) |
+|---|---:|---:|---:|---:|
+| Short: 60 tasks, 10 people | 10 | 95% | 96% | **97%** |
+| Short: 60 tasks, 10 people | 1,000 | 87% | 4% | **92%** |
+| Long: 1,250 tasks, 1 person | 10 | 84% | 89% | **89%** |
+| Long: 1,250 tasks, 1 person | 1,000 | 64% | 0% | **85%** |
+
+With 1,000 workers, the 5 extra points in the short chat could be chance. The long chat is one person, so it is only a first
+sign.
 
 ## How it works
 
@@ -20,106 +90,70 @@ made-up people, with OpenPoke as it was published.
 2. Later she writes: "On my late floor lamp order, can it go to the museum rather than home?"
 3. The right answer is that same worker. With 10 workers listed, Poke picks it. With 1,000, it makes a new one every time.
 
-In the main test the right worker is always on the list, and the message and the chat stay the same, so any drop comes from
-the longer list. Only the first handoff is judged. Workers are stand-ins, so no email is sent.
+Each person has 30 questions: 15 about old tasks, 10 new tasks and 5 follow-ups. Each is asked three times at every size. The
+message and the chat stay the same, so any change comes from the list. Only the first handoff is judged. Workers are stand-ins,
+so no email is sent.
 
-| The message | Questions per person | Right answer |
-|---|---:|---|
-| Returns to an old task | 15 | The worker that has it, and only that one |
-| Starts a new task | 10 | One new worker |
-| Follows up on the recent chat | 5 | The worker that has it, and only that one |
+## Details for each experiment
 
-## The four experiments
+### A
 
-| | What changes | What it answers | Result |
-|---|---|---|---|
-| **A. Size** | 10, 30, 100, 300 or 1,000 workers listed | Does a longer list hurt? | Yes, for old tasks |
-| **B. Length** | 10 workers, plus filler as long as the full list | Is it just a long prompt? | About half of the drop |
-| **C. Memory** | The right worker on the list or not, and its task in the chat or not | Does Poke use the list or the chat? | Both, but the list alone gets worse at 1,000 |
-| **D. Chronological memory** | Earlier tasks outside the recent chat | Does the summary help Poke find the worker? | Yes in the short chat, barely in the long one |
+- **Today, old tasks get 35 points worse** from 10 to 1,000 workers (95% interval 28 to 42). All 10 people got worse. Of the 150
+  questions, 73 got worse and none got better.
+- **Today, Poke mostly makes duplicates.** Of the 450 tries at 1,000 workers, 197 were right, 163 made a new worker for an old
+  task, 63 went to a wrong worker and 5 went to the right one plus another. In the other 22, Poke asked which task was meant,
+  which also counts as wrong.
+- **The fix adds 41 points at 1,000 workers** (95% interval 34 to 47). Of the 450 tries, 382 were right. In 36 of the 68 misses the
+  right worker wasn't on the short list. In the other 32 it was, and Haiku still got it wrong.
+- **The fix still slips by 9 points** from 10 to 1,000 workers (95% interval 4 to 14).
+- **Part of the gain comes from what the list says, not how short it is.** With 10 workers, every list shows the same 10. The short
+  lists still score 94% to 95% against 78%, so how each worker is shown, such as with its first request, matters too.
+- **LRU fails because old workers drop off its list.** Poke then makes a duplicate.
+- **Word search works because OpenPoke already has the answer.** Searching what each worker was told to do puts the right one
+  first for 77% of old tasks at 1,000 workers, and in the top 10 for 92%. Today, Poke never sees those requests.
+- **New tasks need watching.** With the fix, Haiku gave a new task to an existing worker in 13 of 300 tries, against 8 today. That
+  could be chance.
+- **The fix isn't cheaper.** Poke reads about half as much text, but most of the full list was cached, so a handoff costs about
+  the same.
+- **A weak name match predicts a larger drop today.** For 47 of the 150 old tasks, matching words against all 1,000 names finds
+  the right worker. There, Poke goes from 99% to 84%. For the other 103, it goes from 69% to 26%.
 
-### A and B: a longer list
+![Old tasks: share of right handoffs by number of workers, with every name, LRU and LRU+BM25](example/fix/a/lists.svg)
 
-How often the first handoff was right, for 10 people with 30 questions each, asked three times at every size:
+### C
 
-| Workers listed | Old tasks | New tasks | Follow-ups | Average of all questions |
-|---:|---:|---:|---:|---:|
-| 10 | 78% | 99% | 96% | **88%** |
-| 30 | 69% | 99% | 98% | **84%** |
-| 100 | 61% | 99% | 96% | **80%** |
-| 300 | 51% | 97% | 96% | **74%** |
-| 1,000 | 44% | 97% | 97% | **71%** |
-
-![Share of right handoffs at each list size, for old tasks, new tasks and follow-ups](example/test/curves.svg)
-
-- **Old tasks get 35 points worse** (95% interval 28 to 42). All 10 people got worse. Of the 150 questions, 73 got worse and none
-  got better.
-- **Poke mostly makes duplicates.** Of the 450 tries at 1,000 workers, 197 were right, 163 made a new worker for an old task, 63
-  went to a wrong worker and 5 went to the right one plus another. In the other 22, Poke asked which task was meant, which also
-  counts as wrong.
-- **A weak name match predicts a larger drop.** For 47 of the 150 old tasks, matching words against all 1,000 names finds the
-  right worker. There, Poke goes from 99% to 84%. For the other 103, it goes from 69% to 26%.
-- **About half of the drop is the length of the prompt (B).** Ten workers plus filler get 61% with one repeated word and 59% with
-  short sentences. Every page is within 1% of the full list's length.
-- **The answer is often in OpenPoke's own records.** Poke sees only names and the chat. A plain word search through what
-  each worker was told to do puts the right one first for 77% of old tasks at 1,000 workers, and in the top 10 for 92%.
-
-### C: the list or the chat
-
-Follow-ups only, with the list in random order and the right worker near the start, the middle and the end in turn.
-
-| Share right | 10 workers | 1,000 workers |
-|---|---:|---:|
-| Task in the chat, worker listed | 96% | 96% |
-| Task in the chat only | 76% | 83% |
-| Worker listed only | 96% | **71%** |
-| Neither (can't be solved) | 0% | 0% |
-| "That looks good, send it." after different drafts, always with the same list | 97% | 96% |
-
-- **The chat protects Poke from the long list.** With only the list to go on, it gets 25 points worse (95% interval 16 to 34).
+- The list is in random order, with the right worker near the start, the middle and the end in turn.
+- **With only the list to go on, Poke gets 25 points worse** (95% interval 16 to 34).
 - **Poke guesses instead of asking.** With neither source it still handed the work over in 250 of 252 tries. A new worker is fair
   there, but it picked a wrong one in 6 of 126 tries with 10 workers listed, and in 42 of 126 with 1,000.
+- **An extra check: "That looks good, send it."** after 56 different drafts. Poke picks the right draft 96% to 99% of the time with
+  every list, at both sizes. All lists start from the workers that existed when the draft was made: 10 of them, or all 991 to
+  1,000.
 
-### D: old tasks that Poke handled itself
+### D
 
-The short chat is the last 60 tasks of the 10 test people, with 150 questions. The long chat is all 1,250 tasks of one other
-person, with 45 questions.
-
-- **Poke gets worse in both.** By 7 points in the short chat (95% interval 4 to 10) and by 21 in the long one, which is one
+- The short chat is the last 60 tasks of the 10 test people, with 150 questions. The long one is all 1,250 tasks of one other
+  person, with 45 questions.
+- **Today, Poke gets worse in both.** By 7 points in the short chat (95% interval 4 to 10) and by 21 in the long one, which is one
   person and has no interval.
+- **At 1,000 workers the fix adds 5 points in the short chat** (95% interval -2 to 10) and 21 in the long one.
 - **The summary helps while it still mentions the task.** It did so for 141 of 150 tasks in the short chat. Without those lines, Poke
   drops from 87% to 53% with 1,000 workers. In the long chat it mentioned only 11 of 45.
 - **A long list does little harm when the original request is in view.** With the request and its worker's name put back, Poke
   gets 99% with 1,000 workers in both chats.
 
-[chronology.md](chronology.md) has every number and how D works.
+[chronology.md](chronology.md) explains how D works. The files behind every table are in [example](example), and those for the
+short lists in [example/fix](example/fix).
 
-## Testing a fix (not run yet)
+## Switch the fix on
 
-OpenPoke can now show Poke a short list of workers, each with its name, first request, latest result and when it was last used:
+It is off by default. Set `OPENPOKE_RECENT_AGENTS_LIMIT=10` and `OPENPOKE_MATCHING_AGENTS_LIMIT=10` in `.env`. With only the
+first, you get LRU.
 
-- **LRU** shows the 10 most recently used workers.
-- **LRU+BM25** adds the 10 best word matches to that list, with duplicates shown once. The newer worker wins a tie.
-
-Both are off by default, and none of the results above use them. `--list LRU LRU+BM25` repeats the same experiments with them:
-
-- **A**: OpenPoke still has 10 to 1,000 workers, but Poke only sees the 10 to 20 on the short list. Does it still get worse as
-  workers pile up?
-- **C** checks "send it" after a draft. For each draft, the control and both short lists start with the same pool of
-  workers active by then. The smaller pool replaces any future workers in the original draw to keep exactly 10. The
-  larger pool includes everyone available at the time (991 to 1,000 on the test profiles). The report calls it
-  **all available** and gives the actual counts in `lists.csv`. Running without `--list` retains C's original fixed list.
-- **D**, with the chat as it is: does it hold up when old tasks are only in the summary?
-
-Only the list changes within a pair, and OpenPoke's own code writes it. B and the rest of C have no shortlist conditions.
-In A and C, only tasks still in the chat have a result on their card.
-Short D also recovers reports from older exchanges by matching the worker and time of each handoff. Of 1,170 recorded
-reports, 1,168 can be attributed. Two replies went to multiple workers and the first recipient is unknown, so their
-results are omitted. Seven scripted replies had no handoff and never produced a report.
-
-To switch the fix on in OpenPoke itself, set `OPENPOKE_RECENT_AGENTS_LIMIT=10` and `OPENPOKE_MATCHING_AGENTS_LIMIT=10` in
-`.env`. New log filenames distinguish exact worker names, including case and punctuation. When it starts, OpenPoke copies
-each old file into its worker's new one, if only one worker can own it. Old files stay in place.
+- A worker that is both recent and a good match is shown once. If two match equally well, the newer one wins.
+- Poke is told how many workers are hidden, and can still reach any of them by exact name.
+- Each worker now has its own log file, even when two names differ only in case or punctuation. When it starts, OpenPoke copies
+  each old file into its worker's new one, if only one worker can own it. Old files stay in place.
 
 ## How A–C are made
 
@@ -131,7 +165,7 @@ each old file into its worker's new one, if only one worker can own it. Old file
    if both agree with the plan.
 
 The 25 people are split into three groups: 10 for the test, 5 for trying things out, and 10 that stay unused until a fix is
-finished. So no fix is tuned on the people it is scored on.
+finished, so that it can be checked on people nobody has looked at.
 
 ## What keeps it honest
 
@@ -147,6 +181,11 @@ finished. So no fix is tuned on the people it is scored on.
 
 ## Limits
 
+- **The fix hasn't had its final check.** We already knew that word search does well on these 10 people before building it. The 10
+  unused people are there to confirm it, and haven't been run.
+- The search matches words, not meaning, so it misses a message that describes a task in different words.
+- In A and C, the short lists show a latest result only for tasks still in the chat. In D they show one for old tasks too. In the
+  short chat, 2 of the 1,170 results are left out because it is unclear which worker sent them.
 - The people are made up, Claude writes their messages, and only one model is tested.
 - No person has reviewed the questions yet, only the two checkers.
 - Some hints can't be solved from a list of names. 21 of the 150 old-task questions were wrong in every try, even with
@@ -171,6 +210,9 @@ python -m evals.overload score --people test
 python -m evals.overload offline --people test
 python -m evals.overload score --experiment D --chat short
 python -m evals.overload score --experiment D --chat long --people ellen
+python -m evals.overload score --people test --experiment A C --list LRU LRU+BM25
+python -m evals.overload score --experiment D --chat short --list LRU LRU+BM25
+python -m evals.overload score --experiment D --chat long --people ellen --list LRU LRU+BM25
 python -m pytest -q tests
 ```
 
@@ -196,12 +238,13 @@ python -m evals.overload run --paid --people test --cap 35
 | A–C, test with 10 people | $13.90 | $10.85 | $24.75 |
 | D, short chat, 10 people | $4.59 | $3.10 | $7.69 |
 | D, long chat, 1 person | $15.93 | $3.17 | $19.10 |
+| Both short lists, in A, C and D | – | $9.29 | $9.29 |
 
 - `--people` takes `test`, `reserve`, `development`, `all` or single names. `--experiment A C` runs only those experiments, and
   `--tries` sets how often each question is asked (3 by default, which is also the most).
-- `--list LRU LRU+BM25` compares the short lists with every name, for `--experiment A C` or for D. Unchanged trials reuse
-  saved answers. For C on all ten test profiles, 255 of 336 draft controls change at the draft-time cutoff. A paid run
-  needs new answers for those controls as well as the short lists.
+- `--list LRU LRU+BM25` compares the short lists with every name, for `--experiment A C` or for D. In C it covers only the "send
+  it" check, and starts every list from the workers that existed when the draft was made. Without it, that check uses one fixed
+  list, which gives the same 97% and 96%.
 - `--cap` counts everything ever spent here, not only this run. Each request is written to `spending.jsonl` at its highest likely
   price before it is sent, and at its real price afterwards.
 - Only one run can use the spending record at a time. Before resuming, check `spending.jsonl` and the remaining budget.

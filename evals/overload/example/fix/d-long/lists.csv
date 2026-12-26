@@ -1,0 +1,11 @@
+kind,list,workers,listed,trials
+return,LRU,10,135,135
+return,LRU,30,47,135
+return,LRU,100,9,135
+return,LRU,300,0,135
+return,LRU,1000,0,135
+return,LRU+BM25,10,135,135
+return,LRU+BM25,30,135,135
+return,LRU+BM25,100,135,135
+return,LRU+BM25,300,135,135
+return,LRU+BM25,1000,135,135

@@ -28,7 +28,8 @@ How often the first handoff was right. [The conditions](#the-five-conditions) ar
 - **Noise.** In the short chat Matched needed no filler, so it is the same prompt asked again. It came out 1 to 2 points higher.
 - **This doesn't test chat length.** Matched adds only 181 to 3,571 tokens to a chat of 32,222. Experiment B covers prompt length.
 
-All the tables are in [example/d-short](example/d-short) and [example/d-long](example/d-long).
+All the tables are in [example/d-short](example/d-short) and [example/d-long](example/d-long). They use OpenPoke as published. The
+[README](README.md#d-does-it-also-happen-when-the-old-task-was-in-the-same-chat) shows the same chats with the short lists.
 
 ## The two chats
 
