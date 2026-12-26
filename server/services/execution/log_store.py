@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+import json
 import re
 import threading
+from functools import lru_cache
+from hashlib import sha256
 from html import escape, unescape
 from pathlib import Path
 from typing import Dict, Iterator, List, Tuple
+from unicodedata import normalize
 
 from ...logging_config import logger
 from ...utils.timezones import now_in_user_timezone
@@ -17,11 +21,35 @@ _EXECUTION_LOG_DIR = _DATA_DIR / "execution_agents"
 
 
 def _slugify(name: str) -> str:
-    """Convert agent name to filesystem-safe slug."""
+    """The legacy log filename, which can be shared by several exact names."""
     slug = "".join(ch.lower() if ch.isalnum() else "-" for ch in name.strip()).strip("-")
     while "--" in slug:
         slug = slug.replace("--", "-")
     return slug or "agent"
+
+
+def _stem(name: str) -> str:
+    # Slugs never contain a dot. Hash the original UTF-8 bytes, including punctuation and case.
+    return f"{_slugify(name)[:32]}.{sha256(name.encode()).hexdigest()}"
+
+
+def _file_key(stem: str) -> str:
+    """Treat names that can alias on a case-insensitive, normalizing filesystem as ambiguous."""
+    return normalize("NFD", stem).casefold()
+
+
+@lru_cache(maxsize=1)
+def _owners(roster_text: str) -> dict[str, str | None]:
+    """Index the complete roster once, even when looking up many old logs for a shortlist."""
+    names = json.loads(roster_text)
+    if not isinstance(names, list) or not all(isinstance(name, str) for name in names):
+        return {}
+    owners = {}
+    for name in set(names):
+        owners[_file_key(_stem(name))] = name
+        legacy = _file_key(_slugify(name))
+        owners[legacy] = None if legacy in owners else name
+    return owners
 
 
 def _encode_payload(payload: str) -> str:
@@ -56,15 +84,21 @@ class ExecutionAgentLogStore:
 
     def _lock_for(self, agent_name: str) -> threading.Lock:
         """Get or create a lock for an agent."""
-        slug = _slugify(agent_name)
         with self._global_lock:
-            if slug not in self._locks:
-                self._locks[slug] = threading.Lock()
-            return self._locks[slug]
+            if agent_name not in self._locks:
+                self._locks[agent_name] = threading.Lock()
+            return self._locks[agent_name]
 
     def _log_path(self, agent_name: str) -> Path:
         """Get log file path for an agent."""
-        return self._base_dir / f"{_slugify(agent_name)}.log"
+        return self._base_dir / f"{_stem(agent_name)}.log"
+
+    def _log_owners(self) -> dict[str, str | None]:
+        # An eval panel or a filtered shortlist need not include all registered agents.
+        try:
+            return _owners((self._base_dir / "roster.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {}
 
     def _append(self, agent_name: str, tag: str, payload: str) -> None:
         """Append an entry with the given tag."""
@@ -127,15 +161,21 @@ class ExecutionAgentLogStore:
 
     def iter_entries(self, agent_name: str) -> Iterator[Tuple[str, str, str]]:
         """Iterate over all log entries for an agent."""
-        path = self._log_path(agent_name)
+        legacy = self._base_dir / f"{_slugify(agent_name)}.log"
+        lines = []
         with self._lock_for(agent_name):
-            try:
-                lines = path.read_text(encoding="utf-8").splitlines()
-            except FileNotFoundError:
-                lines = []
-            except Exception as exc:
-                logger.error(f"Failed to read log: {exc}")
-                lines = []
+            for path in (legacy, self._log_path(agent_name)):
+                try:
+                    # Never append to or guess the owner of a legacy file.
+                    if path == legacy and (
+                        not path.is_file() or self._log_owners().get(_file_key(path.stem)) != agent_name
+                    ):
+                        continue
+                    lines.extend(path.read_text(encoding="utf-8").splitlines())
+                except FileNotFoundError:
+                    continue
+                except Exception as exc:
+                    logger.error(f"Failed to read log: {exc}")
 
         for line in lines:
             parsed = self._parse_line(line)
@@ -159,9 +199,11 @@ class ExecutionAgentLogStore:
         return entries[-limit:] if entries else []
 
     def list_agents(self) -> list[str]:
-        """List all agents with logs."""
+        """List agents once across both log formats. Preserve stems for unregistered files."""
         try:
-            return sorted(path.stem for path in self._base_dir.glob("*.log"))
+            owners = self._log_owners()
+            names = {owners.get(_file_key(path.stem), path.stem) for path in self._base_dir.glob("*.log")}
+            return sorted(names - {None})
         except Exception as exc:
             logger.error(f"Failed to list agents: {exc}")
             return []

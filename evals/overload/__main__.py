@@ -110,8 +110,12 @@ def cohort(home, ids):
 def run(args, home, data, paid):
     chosen = [arm for one in args.experiment or () for arm in EXPERIMENTS[one]]
     arms = list(dict.fromkeys(chosen or args.arms or panels.ARMS))
-    short = [label for label, (arm, name) in panels.SHORT.items() if arm in arms and name in args.list]
-    if args.list and (not short or args.experiment == ["B"]):
+    # B borrows A's 10 and 1000 as references, but that doesn't request A's short lists.
+    eligible = arms
+    if args.experiment:
+        eligible = [arm for one in args.experiment if one in ("A", "C") for arm in EXPERIMENTS[one]]
+    short = [label for label, (arm, name) in panels.SHORT.items() if arm in eligible and name in args.list]
+    if args.list and not short:
         raise ValueError("Short lists only work in A, in C after a draft, and in D")
     arms += short
     tasks = curve.tasks(data, arms, args.tries, MODEL)

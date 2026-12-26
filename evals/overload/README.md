@@ -98,21 +98,28 @@ person, with 45 questions.
 
 OpenPoke can now show Poke a short list of workers, each with its name, first request, latest result and when it was last used:
 
-- **LRU**: the 10 most recently used workers. This is the simple baseline.
-- **LRU+BM25**: the same 10, plus the 10 that best match the new message in a word search of what each worker was told.
+- **LRU** shows the 10 most recently used workers.
+- **LRU+BM25** adds the 10 best word matches to that list, with duplicates shown once. The newer worker wins a tie.
 
 Both are off by default, and none of the results above use them. `--list LRU LRU+BM25` repeats the same experiments with them:
 
 - **A**: OpenPoke still has 10 to 1,000 workers, but Poke only sees the 10 to 20 on the short list. Does it still get worse as
   workers pile up?
-- **C**, only for "send it" after a draft: does Poke still pick the right draft?
+- **C** checks "send it" after a draft. For each draft, the control and both short lists start with the same pool of
+  workers active by then. The smaller pool replaces any future workers in the original draw to keep exactly 10. The
+  larger pool includes everyone available at the time (991 to 1,000 on the test profiles). The report calls it
+  **all available** and gives the actual counts in `lists.csv`. Running without `--list` retains C's original fixed list.
 - **D**, with the chat as it is: does it hold up when old tasks are only in the summary?
 
-Only the list changes, and OpenPoke's own code writes it. B and the rest of C aren't repeated, because they change the full
-list itself to find out why it causes trouble. In A and C, only tasks still in the chat have a result on their card.
+Only the list changes within a pair, and OpenPoke's own code writes it. B and the rest of C have no shortlist conditions.
+In A and C, only tasks still in the chat have a result on their card.
+Short D also recovers reports from older exchanges by matching the worker and time of each handoff. Of 1,170 recorded
+reports, 1,168 can be attributed. Two replies went to multiple workers and the first recipient is unknown, so their
+results are omitted. Seven scripted replies had no handoff and never produced a report.
 
 To switch the fix on in OpenPoke itself, set `OPENPOKE_RECENT_AGENTS_LIMIT=10` and `OPENPOKE_MATCHING_AGENTS_LIMIT=10` in
-`.env`.
+`.env`. New log filenames distinguish exact worker names, including case and punctuation. Old files stay in place.
+OpenPoke reads an old file only while the full roster identifies one owner for it.
 
 ## How A–C are made
 
@@ -192,8 +199,9 @@ python -m evals.overload run --paid --people test --cap 35
 
 - `--people` takes `test`, `reserve`, `development`, `all` or single names. `--experiment A C` runs only those experiments, and
   `--tries` sets how often each question is asked (3 by default, which is also the most).
-- `--list LRU LRU+BM25` compares the short lists with every name, for `--experiment A C` or for D. Saved answers for every name
-  are used again, so only the short lists cost money.
+- `--list LRU LRU+BM25` compares the short lists with every name, for `--experiment A C` or for D. Unchanged trials reuse
+  saved answers. For C on all ten test profiles, 255 of 336 draft controls change at the draft-time cutoff. A paid run
+  needs new answers for those controls as well as the short lists.
 - `--cap` counts everything ever spent here, not only this run. Each request is written to `spending.jsonl` at its highest likely
   price before it is sent, and at its real price afterwards.
 - Only one run can use the spending record at a time. Before resuming, check `spending.jsonl` and the remaining budget.

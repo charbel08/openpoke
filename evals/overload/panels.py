@@ -98,6 +98,22 @@ def names(person: dict, q: dict, arm: str, attempt: int) -> list[str]:
     return [n for n in person["workers"] if n in kept]
 
 
+def at_draft(person: dict, q: dict, listed: list[str], attempt: int) -> list[str]:
+    """Use a single time-matched pool for the draft control and both short lists.
+
+    The published fixed list includes later drafters. Preserve its draw where possible, filling vacated
+    slots in the ten-worker draw from the same attempt's large draw. The large pool is everyone so far.
+    """
+    eligible = {n for n, requests in person["requests"].items() if any(at < q["moment"] for at, _ in requests)}
+    if not set(q["right"]) <= eligible or len(eligible) < SIZES[0]:
+        raise ValueError(f"Insufficient worker history at {q['id']}")
+    if len(listed) == SIZES[-1]:
+        return [n for n in listed if n in eligible]
+    substitutes = eligible.difference(listed)
+    replacements = (n for n in names(person, q, SAME[-1], attempt) if n in substitutes)
+    return [n if n in eligible else next(replacements) for n in listed]
+
+
 def _mixed(person: dict, q: dict, arm: str, attempt: int) -> list[str]:
     """The same workers as in A in a random order, with the right one near the start, the middle and then the end."""
     size, (right,) = arm.split(",")[0], q["right"]

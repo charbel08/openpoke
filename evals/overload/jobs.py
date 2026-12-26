@@ -19,15 +19,9 @@ from evals.overload import models
 SERVER = Path(__file__).parents[2] / "server"
 HISTORY_VERSION = 2  # follow report turns past notifications, even when the dispatch comes later
 
-# OpenPoke can now show a short list of workers. The files below hold that option, which stays off in the benchmark. While
-# the dry run sends the same as before and no other file changes, the answers bought from the original OpenPoke stay valid.
-OPTION = {
-    "config.py",
-    "agents/interaction_agent/agent.py",
-    "services/execution/__init__.py",
-    "services/execution/shortlist.py",
-}
-WITHOUT_OPTION = "674a3c7bf59a55bc5b6e770e76e8d90c48d9dbcc55e9c62fe146a815bca7746b"
+# Only this exact server tree and dry run have been checked against the published benchmark with shortlisting off.
+# Shortlist trials also fingerprint the rendered cards. Never exempt entire files from the compatibility check.
+VERIFIED_SERVER = "102020e0142b7214f21b22b44aecec2e24700449131183d4a0751a520e5d4ded"
 ORIGINAL = "15f0e0d95a398e80a78aeca5093c852f7605f7472a5295c6c55e6a05e7dc327a"
 
 FAILURES = 10  # give up after this many in a row
@@ -41,18 +35,16 @@ def read(path: Path) -> list[dict]:
 def openpoke() -> str:
     """A fingerprint of OpenPoke's own code and of what the benchmark sends and records with it, so that answers from
     another version are never mixed in. A comment or a new price here changes neither, so paid answers stay valid."""
-    everything, rest = hashlib.sha256(), hashlib.sha256()
+    everything = hashlib.sha256()
     for source in sorted([*SERVER.rglob("*.py"), *SERVER.rglob("*.md")]):
         name = str(source.relative_to(SERVER))
         if "venv" not in source.parts:
             everything.update(name.encode() + source.read_bytes())
-            if name not in OPTION:
-                rest.update(name.encode() + source.read_bytes())
     with ProcessPoolExecutor(1) as pool:  # it changes settings, so not in this process
         sent = pool.submit(_dry_run).result().encode()
     everything.update(sent)
-    rest.update(sent)
-    return ORIGINAL if rest.hexdigest() == WITHOUT_OPTION else everything.hexdigest()
+    version = everything.hexdigest()
+    return ORIGINAL if version == VERIFIED_SERVER else version
 
 
 def _dry_run() -> str:

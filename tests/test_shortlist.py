@@ -142,16 +142,27 @@ def test_off_lists_every_name_as_before(work, monkeypatch):
 
 
 @pytest.mark.parametrize(
-    "changed, valid",
-    [("services/execution/shortlist.py", True), ("agents/interaction_agent/system_prompt.md", False)],
+    "changed",
+    [
+        "config.py",
+        "agents/interaction_agent/agent.py",
+        "agents/interaction_agent/system_prompt.md",
+        "services/execution/__init__.py",
+        "services/execution/log_store.py",
+        "services/execution/shortlist.py",
+    ],
 )
-def test_published_answers_stay_valid_only_while_the_rest_is_unchanged(tmp_path, monkeypatch, changed, valid):
+def test_published_answers_only_match_the_verified_server(tmp_path, monkeypatch, changed):
     for source in [*jobs.SERVER.rglob("*.py"), *jobs.SERVER.rglob("*.md")]:
         copy = tmp_path / source.relative_to(jobs.SERVER)
         copy.parent.mkdir(parents=True, exist_ok=True)
         copy.write_bytes(source.read_bytes())
     monkeypatch.setattr(jobs, "SERVER", tmp_path)
     assert jobs.openpoke.__wrapped__() == jobs.ORIGINAL
-    with (tmp_path / changed).open("a") as file:
-        file.write("\n# changed\n")
-    assert (jobs.openpoke.__wrapped__() == jobs.ORIGINAL) is valid
+    path = tmp_path / changed
+    if changed == "agents/interaction_agent/agent.py":
+        # The dry run has no ampersand in the user message. This edit changes real prompts.
+        path.write_text(path.read_text().replace("body = latest_text.strip()", "body = escape(latest_text.strip())"))
+    else:
+        path.write_text(path.read_text() + "\n# changed\n")
+    assert jobs.openpoke.__wrapped__() != jobs.ORIGINAL

@@ -11,7 +11,7 @@ from collections import defaultdict
 from itertools import groupby
 from pathlib import Path
 
-from evals.overload import curve, memory, panels, poke
+from evals.overload import chronology, curve, memory, panels, plan, poke, short
 
 
 def _log(asked, reports) -> list[tuple]:
@@ -26,19 +26,48 @@ def saved(person: dict) -> list[tuple]:
     return _log(asked, memory.reports(person["conversation"]))
 
 
+def _short_reports(person: dict, asked: list[tuple]) -> list[tuple]:
+    """Keep the actual chat tail. Recover older reports only for user turns that Poke handed off."""
+    reports = []
+    _, tail = memory.turns(person["conversation"])
+    given = defaultdict(set)
+    for at, name, _ in asked:
+        given[at].add(name)
+    tasks = {t["id"]: t for t in person["tasks"] if t.get("reports")}
+    for topic in plan.plan(person["person"])["topics"]:
+        if topic["id"] not in tasks:
+            continue
+        task = tasks[topic["id"]]
+        handed = []
+        for turn in chronology.turns([topic], tasks):
+            names = [name for name in task["workers"] if name in given[turn["at"]]]
+            if names:
+                handed.append((turn, names))
+        if len(handed) != task["reports"]:
+            continue
+        for index, (turn, names) in enumerate(handed):
+            if tail and turn["back_at"] >= tail[0]["at"]:
+                break
+            # poke.play takes the first recipient. The task records workers in order of first
+            # appearance, which can't tell us who came first on a later multi-worker dispatch.
+            if index and len(names) > 1:
+                continue
+            reports.append((turn["back_at"], names[0], turn["report"].strip()))
+    return reports + memory.reports(person["conversation"])
+
+
 def replayed(person: dict) -> list[tuple]:
-    """For D. The long chat has every request and result. The short one has the results of the last 60 tasks."""
+    """For D. Only the long chat has a complete record of requests and results."""
     if "replay" in person:
         episodes = person["replay"]["episodes"].values()
         gave = [handoff for episode in episodes for handoff in episode["gave"]]
         asked = [(g["at"], name, text) for g in gave for name, text in zip(g["names"], g["instructions"], strict=True)]
-    else:
-        from evals.overload import short
+        return _log(asked, [report for episode in episodes for report in memory.reports(episode["raw"])])
 
-        source = json.loads((Path(__file__).parent / "people" / f"{person['person']}.json").read_text(encoding="utf-8"))
-        asked = [(at, name, text) for name, requests in source["requests"].items() for at, text in requests]
-        episodes = short.chat(short.source(person["person"]))["episodes"].values()
-    return _log(asked, [report for episode in episodes for report in memory.reports(episode["raw"])])
+    who = person["person"]
+    source = json.loads((short.SOURCE / "people" / f"{who}.json").read_text(encoding="utf-8"))
+    asked = [(at, name, text) for name, requests in source["requests"].items() for at, text in requests]
+    return _log(asked, _short_reports(person if "tasks" in person else short.source(who), asked))
 
 
 def shorten(workers: list[str], log: list[tuple], pages: list[tuple[dict, str]]) -> None:
@@ -53,7 +82,9 @@ def shorten(workers: list[str], log: list[tuple], pages: list[tuple[dict, str]])
         started = {name for _, name, _, _ in entries}
         with poke.workers(workers, entries):
             for given, kind in group:
-                there = started.intersection(given["names"])
+                there = set(given["names"])
+                if not there <= started:
+                    raise ValueError("Short list includes workers without prior activity in the matched pool")
                 body = poke.short_list([n for n in workers if n in there], given["text"], *panels.LISTS[kind])
                 given.update(names=poke.listed(body), body=body, same_list=False)
 
@@ -68,8 +99,9 @@ def on_the_list(owners: dict[str, tuple[str, str]], tasks: list[dict], folder: P
             size, name = arm.split(",")[0], panels.SHORT[arm][1]
         if question in owners and name in panels.LISTS:
             kind, owner = owners[question]
-            counts[kind, name, int(size)][0] += owner in task["input"]["names"]
-            counts[kind, name, int(size)][1] += 1
+            pool_size = task.get("pool_size", int(size))
+            counts[kind, name, pool_size][0] += owner in task["input"]["names"]
+            counts[kind, name, pool_size][1] += 1
     rows = [dict(kind=k, list=name, workers=size, listed=n, trials=of) for (k, name, size), (n, of) in counts.items()]
     rows.sort(key=lambda row: (curve.KINDS.index(row["kind"]), list(panels.LISTS).index(row["list"]), row["workers"]))
     curve.write_table(folder / "lists.csv", rows)

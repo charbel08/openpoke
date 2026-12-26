@@ -1,10 +1,12 @@
 """A and D with a short list. Only the list changes, and OpenPoke's own code writes it."""
 
 import csv
+from datetime import datetime, timedelta
 
 import pytest
 
 from evals.overload import __main__ as cli, chronicle, chronicle_report, curve, fix, jobs, memory, models, panels, poke
+from evals.overload import plan, short
 from server.services.execution import shortlist
 
 LRU, BOTH = panels.LISTS
@@ -80,13 +82,43 @@ def test_a_list_knows_nothing_from_after_the_question(data):
     assert "not shown here: 989." in first["body"] and "not shown here: 990." in second["body"]
 
 
+def test_draft_control_and_shortlists_use_the_same_available_workers(data, monkeypatch):
+    # The original control includes both drafters even before the second one starts.
+    frozen = _tasks(data, list(panels.SAME))
+    observed = []
+    render = poke.short_list
+
+    def record(names, *args):
+        observed.append(set(names))
+        return render(names, *args)
+
+    monkeypatch.setattr(poke, "short_list", record)
+    arms = [*panels.SAME, *(a for a, (base, _) in panels.SHORT.items() if base in panels.SAME)]
+    tasks = _tasks(data, arms)
+    for i, arm in enumerate(panels.SAME):
+        key = f"p-draft-1/{arm}/1"
+        control = tasks[key]
+        names = set(control["input"]["names"])
+        assert "Task 0999" in frozen[key]["input"]["names"] and "Task 0999" not in names
+        assert control["print"] != frozen[key]["print"]
+        assert len(names) == control["pool_size"] == (10, 999)[i]
+        assert observed.count(names) == 2
+        assert "Task 0998" in names
+        # The second draft has no future workers, so its paid control remains valid.
+        last = f"p-draft-2/{arm}/1"
+        assert tasks[last]["print"] == frozen[last]["print"]
+    assert set(tasks["p-draft-1/10, same message/1"]["input"]["names"]) < set(
+        tasks["p-draft-1/1000, same message/1"]["input"]["names"]
+    )
+
+
 def test_counts_the_right_worker_on_the_list(data, tmp_path):
     owners = {"p-1": ("return", "Task 0007"), "p-draft-1": ("draft", "Task 0998")}
     fix.on_the_list(owners, list(_tasks(data, ["1000", *panels.SHORT]).values()), tmp_path)
     with (tmp_path / "lists.csv").open() as file:
         found = {(r["kind"], r["list"], r["workers"]): (r["listed"], r["trials"]) for r in csv.DictReader(file)}
     assert found["return", LRU, "1000"] == ("0", "1") and found["return", BOTH, "1000"] == ("1", "1")
-    assert found["return", LRU, "10"] == found["draft", LRU, "1000"] == ("1", "1") and len(found) == 14
+    assert found["return", LRU, "10"] == found["draft", LRU, "999"] == ("1", "1") and len(found) == 14
 
 
 def test_a_changed_card_needs_new_answers(data, monkeypatch):
@@ -130,11 +162,21 @@ def test_the_report_compares_the_lists(data, tmp_path, capsys):
     assert effects["return", "1000 minus 10"] == effects["return", f"{LRU}: 1000 minus 10"] == -1
     assert effects["return", f"{BOTH}: 1000 minus 10"] == 0
     assert effects["return", f"1000, {BOTH} minus 1000"] == effects["return", f"1000, {BOTH} minus 1000, {LRU}"] == 1
-    assert effects["draft", f"1000, same message, {BOTH} minus 1000, same message"] == 0
+    assert effects["draft", f"all available, same message, {BOTH} minus all available, same message"] == 0
     shown = [line.split() for line in capsys.readouterr().out.splitlines()]
     assert ["average", "Every", "name", "100%", "100%", "100%", "100%", "50%"] in shown  # old and new tasks
     assert ["average", BOTH, *["100%"] * 5] in shown
     assert all(name in (tmp_path / "lists.svg").read_text() for name in ("Every name", *panels.LISTS))
+
+
+def test_drafts_alone_or_with_b_do_not_plot_an_unrequested_a_shortlist():
+    rows = [
+        dict(kind="draft", arm=arm, right=1, trials=1)
+        for arm in (*panels.SAME, *(f"{a}, {LRU}" for a in panels.SAME))
+    ]
+    assert curve._lists(rows, "C") is None
+    rows.extend(dict(kind="return", arm=arm, right=1, trials=1) for arm in ("10", "1000"))
+    assert curve._lists(rows, "B and C") is None
 
 
 @pytest.mark.parametrize("chosen", [["--experiment", "B"], ["--arms", panels.B[0]]])
@@ -163,10 +205,39 @@ def test_the_long_chat_logs_every_request_and_result(long_chat):
     assert {name for _, name, _, _ in log} <= set(person["workers"]) and log == sorted(log, key=lambda e: e[0])
 
 
-def test_the_short_chat_logs_results_that_left_the_chat():
-    log = fix.replayed({"person": "aisha"})
-    seen = memory.reports(curve.load(cli.HERE / "people")["aisha"]["conversation"])
-    assert len(seen) < sum(kind == "result" for _, _, kind, _ in log) == 119
+@pytest.mark.parametrize("who", plan.group("test"))
+def test_the_short_chat_only_logs_results_of_dispatched_turns(who):
+    person = short.source(who)
+    log = fix.replayed(person)
+    requests = {(datetime.fromisoformat(at), name) for at, name, kind, _ in log if kind == "request"}
+    reports = [(at, name, text) for at, name, kind, text in log if kind == "result"]
+    assert set(memory.reports(person["conversation"])) < set(reports)
+    assert all((datetime.fromisoformat(at) - timedelta(minutes=2), name) in requests for at, name, _ in reports)
+    # Aisha t1217 and Marcus t1204 each sent one reply to two workers. The log lost their dispatch order.
+    ambiguous = {"aisha": "2027-09-05T10:06", "marcus": "2027-08-31T18:33"}
+    assert ambiguous.get(who) not in {at for at, _, _ in reports}
+    assert len(reports) == sum(task.get("reports", 0) for task in person["tasks"]) - (who in ambiguous)
+
+
+def test_short_chat_results_follow_the_worker_asked_on_each_turn(monkeypatch):
+    first, draft, second, sent = (f"2027-01-01T09:0{minute}" for minute in (0, 2, 4, 6))
+    monkeypatch.setattr(plan, "plan", lambda who: {"topics": [{"id": "t", "at": first}]})
+    task = dict(id="t", text="Write", report="Draft", reply="Yes", second_report="Sent", workers=["A", "B"], reports=2)
+    person = dict(person="p", conversation="", tasks=[task])
+    asked = [(first, "A", "Write"), (draft, "A", "Check"), (second, "B", "Send")]
+    assert fix._short_reports(person, asked) == [(draft, "A", "Draft"), (sent, "B", "Sent")]
+    task["reports"] = 1
+    assert fix._short_reports(person, asked[:2]) == [(draft, "A", "Draft")]
+    assert fix._short_reports(person, asked[2:]) == [(sent, "B", "Sent")]
+    assert fix._short_reports(person, asked) == []  # conflicting records cannot identify the missing report
+
+    # If the report itself survives, it identifies the sender even on a multi-worker handoff.
+    task["reports"] = 2
+    person["conversation"] = _chat(("agent_message", "2027-01-01 09:06", "[SUCCESS] B: Sent to Anne"))
+    assert fix._short_reports(person, [*asked, (second, "A", "Review")]) == [
+        (draft, "A", "Draft"),
+        (sent, "B", "Sent to Anne"),
+    ]
 
 
 def test_d_compares_the_lists_on_the_untouched_chat(long_chat, tmp_path):

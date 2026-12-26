@@ -33,7 +33,9 @@ def shortlist_agents(names: list[str], message: str, recent: int, matching: int)
         cards[name], told[name] = _read(name)
     latest = sorted(cards, key=lambda name: cards[name].last_used, reverse=True)[: max(0, recent)]
     scores = _bm25(message, told) if matching > 0 else {}
-    best = sorted(scores, key=scores.get, reverse=True)[:matching]
+    # Keep the newest-first order for ties, regardless of which query word matched first.
+    matches = (name for name in cards if name in scores)
+    best = sorted(matches, key=scores.get, reverse=True)[:matching]
     return [cards[name] for name in dict.fromkeys(latest + best)]
 
 

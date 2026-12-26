@@ -35,6 +35,7 @@ def tasks(data: dict[str, dict], arms: list[str], tries: int, model: str) -> lis
     if tries < 1 or len(set(arms)) != len(arms) or not arms or set(arms) - {*ARMS, *SHORT}:
         raise ValueError("Choose distinct known arms and at least one try")
     code, found = openpoke(), []
+    match_drafts = any(arm in SHORT and SHORT[arm][0] in panels.SAME for arm in arms)
     for who, person in data.items():
         block, shorten = [], []
         for q in panels.questions(person):
@@ -45,9 +46,13 @@ def tasks(data: dict[str, dict], arms: list[str], tries: int, model: str) -> lis
                     given = panels.panel(person, q, SHORT.get(arm, (arm,))[0], n)
                     if given is None:
                         raise ValueError(f"Unexpected missing panel for {q['id']} {arm}")
+                    task = {"key": f"{q['id']}/{arm}/{n}", "group": who, "input": given}
+                    if match_drafts and q["kind"] == "draft":
+                        given["names"] = panels.at_draft(person, q, given["names"], n)
+                        task["pool_size"] = len(given["names"])
                     if arm in SHORT:
                         shorten.append((given, SHORT[arm][1]))
-                    block.append({"key": f"{q['id']}/{arm}/{n}", "group": who, "input": given})
+                    block.append(task)
         if shorten:
             from evals.overload import fix
 
@@ -193,7 +198,7 @@ def _curves(rows: list[dict], source: str) -> str | None:
     return chart.curves(source, subtitle, series, "See effects.csv for the paired changes.") if series else None
 
 
-def _lists(rows: list[dict], source: str) -> str:
+def _lists(rows: list[dict], source: str) -> str | None:
     """Compare the ways to list the workers. Prints a table, and draws the old tasks."""
     counts, names = defaultdict(lambda: defaultdict(lambda: [0, 0])), ("Every name", *LISTS)
     for r in rows:
@@ -209,16 +214,26 @@ def _lists(rows: list[dict], source: str) -> str:
         for name in names
         if (kind, name) in counts
     }
-    print_shares(shares)
-    series = [(n, chart.GREEN if n in LISTS else chart.BLUE, shares.get(("return", n), {})) for n in names]
+    print_shares({k: v for k, v in shares.items() if k[0] != "draft"})
+    print_shares({k: v for k, v in shares.items() if k[0] == "draft"}, all_drafts=True)
+    if not any(("return", name) in shares for name in LISTS):
+        return None  # C alone or with B has no old-task shortlist comparison.
+    series = [
+        (n, chart.GREEN if n in LISTS else chart.BLUE, shares["return", n])
+        for n in names
+        if ("return", n) in shares
+    ]
     note = "The short lists show 10 to 20 of these workers."
     return chart.curves(source, "Old tasks: correct first handoffs by number of workers", series, note)
 
 
-def print_shares(shares: dict[tuple[str, str], dict[int, float]]) -> None:
+def print_shares(shares: dict[tuple[str, str], dict[int, float]], *, all_drafts: bool = False) -> None:
     """(task, list) -> number of workers -> share."""
+    if not shares:
+        return
     sizes = sorted({size for row in shares.values() for size in row})
-    print(f"{'Task':<10} {'List':<11}" + "".join(f"{size:>8,}" for size in sizes))
+    labels = ["All" if all_drafts and size == panels.SIZES[-1] else f"{size:,}" for size in sizes]
+    print(f"{'Task':<10} {'List':<11}" + "".join(f"{label:>8}" for label in labels))
     for (kind, name), row in shares.items():
         print(f"{kind:<10} {name:<11}" + "".join(f"{row[s]:>8.0%}" if s in row else " " * 8 for s in sizes))
 
@@ -276,19 +291,28 @@ def report(found: dict, data: dict, folder: Path, source: str):
                 )
             )
     folder.mkdir(parents=True, exist_ok=True)
-    write_table(folder / "results.csv", rows)
-    write_table(folder / "effects.csv", effects)
     if splits := _splits(found, data, source):
         write_table(folder / "memory.csv", splits)
     if plot := _curves(rows, source):
         (folder / "curves.svg").write_text(plot, encoding="utf-8")
     print(source)
     if SHORT.keys() & found.keys():
-        (folder / "lists.svg").write_text(_lists(rows, source), encoding="utf-8")
+        if plot := _lists(rows, source):
+            (folder / "lists.svg").write_text(plot, encoding="utf-8")
+        # Keep the frozen trial keys for cache lookup. On matched drafts the large pool is everyone to date.
+        if any(SHORT[arm][0] in panels.SAME for arm in SHORT.keys() & found.keys()):
+            for row in rows:
+                if row["kind"] == "draft":
+                    row["arm"] = row["arm"].replace("1000", "all available")
+            for effect in effects:
+                if effect["kind"] == "draft":
+                    effect["contrast"] = effect["contrast"].replace("1000", "all available")
     else:
         print(f"{'Task':<12} {'Workers':<22} {'Correct':>8} {'Trials':>6}")
         for row in rows:
             print(f"{row['kind']:<12} {row['arm']:<22} {row['accuracy']:>8.1%} {row['trials']:>6}")
+    write_table(folder / "results.csv", rows)
+    write_table(folder / "effects.csv", effects)
     for effect in effects:
         if effect["primary"]:
             ci = (
