@@ -33,6 +33,7 @@ __pycache__/
 # Data folder
 server/data/
 data/
+!evals/data/
 
 # Python virtual environment
 server/venv/
@@ -44,3 +45,6 @@ server/venv/
 # Generated documentation / analysis artifacts
 server/repomix-output.txt
 server/plans/
+
+# Marks a paid evaluation run in progress
+evals/results/*.pending

@@ -77,6 +77,7 @@ The web app proxies API calls to the Python server using the values in `.env`, s
 - `server/` – FastAPI application and agents
 - `web/` – Next.js app
 - `server/data/` – runtime data (ignored by git)
+- `evals/` – tests how well Poke picks a worker as the list grows ([results](evals/README.md))
 
 ## License
 MIT — see [LICENSE](LICENSE).

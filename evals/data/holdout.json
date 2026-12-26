@@ -1,0 +1,220 @@
+{
+  "at": "2027-10-14 10:00:00",
+  "conversation": "<conversation_summary>Mara produces the Saturday show at Breakwater Community Radio in upstate New York. She keeps permission requests separate from production logistics, even for the same contributor. Draft replies in the original threads and wait for her approval before sending. This morning she was comparing two rolling cabinets offered by the surplus depot. The last message from the depot gave widths of 26 and 34 inches but left out the height with casters attached.</conversation_summary>",
+  "workers": [
+    {
+      "name": "Birch Pier Transfers",
+      "at": "2027-07-02 09:14:00",
+      "request": "Get a price from Gus at Birch Pier Audio to digitize the quarter-inch reels of the 1981 dock strike. Ask if he can deal with the flaking tape."
+    },
+    {
+      "name": "North Bank Loan",
+      "at": "2027-07-07 14:20:00",
+      "request": "Write to Dev at North Bank Archives about returning the original dock strike reels once the copies are made. Ask for a prepaid shipping label and their preferred packing method."
+    },
+    {
+      "name": "North Bank Portrait Rights",
+      "at": "2027-07-12 11:30:00",
+      "request": "Ask Dev at North Bank Archives for permission to put the portrait of the union treasurer on the station website."
+    },
+    {
+      "name": "West Lock Field Recording",
+      "at": "2027-07-20 08:12:00",
+      "request": "Ask lock keeper Sim if we can record the warning bells at West Lock from the walkway. Find out when maintenance is over."
+    },
+    {
+      "name": "Rina Vale Reading Rights",
+      "at": "2027-07-26 15:40:00",
+      "request": "Ask Rina Vale to license the essay she read for the flood special for one terrestrial broadcast. The recording belongs to her publisher."
+    },
+    {
+      "name": "Rina Vale Recording Rights",
+      "at": "2027-08-02 09:02:00",
+      "request": "Ask Rina Vale if we can use ten seconds of her own marsh sounds under the weather bulletin. This is the clip with the frogs and no voices."
+    },
+    {
+      "name": "Studio B Panel Quote",
+      "at": "2027-08-06 11:25:00",
+      "request": "Get a quote from Quiet Fold for six fabric panels to cut the echo in Studio B. We need flame ratings for the landlord."
+    },
+    {
+      "name": "Saturday Listeners Postcards",
+      "at": "2027-08-11 10:45:00",
+      "request": "Ask Ferntip Press about postcards for listeners to send us memories of their first radio. Include the prepaid postage option."
+    },
+    {
+      "name": "Crossing Giveaway",
+      "at": "2027-08-18 13:18:00",
+      "request": "Ask Niko at the ferry office to replace the prize voucher for our pledge draw. The serial number on the original is unreadable."
+    },
+    {
+      "name": "Crossing Sound Permissions",
+      "at": "2027-08-26 16:04:00",
+      "request": "Ask Niko at the ferry office if our engineer may record the diesel engines on the lower deck for the show's opening sequence."
+    },
+    {
+      "name": "Market Tent Saturday",
+      "at": "2027-09-02 12:15:00",
+      "request": "Ask Jo at Basin Market to reserve a corner pitch near the power outlet for our October 23 live broadcast."
+    },
+    {
+      "name": "Studio B Panel Repair",
+      "at": "2027-09-07 09:32:00",
+      "request": "Send the mixing desk fault report to Elm Switch. The left channel cuts out on fader four of the Studio B control panel."
+    },
+    {
+      "name": "Elm Switch Field Mixer",
+      "at": "2027-09-10 14:35:00",
+      "request": "Ask Elm Switch about borrowing a battery mixer for our broadcast at Basin Market. We need three microphone inputs."
+    },
+    {
+      "name": "Night Shift Induction",
+      "at": "2027-09-15 18:05:00",
+      "request": "Ask Oona to pair the two new overnight presenters with a mentor for their first three shifts. Get the training rota."
+    },
+    {
+      "name": "Night Shift Access",
+      "at": "2027-09-20 16:42:00",
+      "request": "Check with Oona about replacing the lost blue key fob for the overnight crew. The building office wants an incident number before issuing a new one."
+    },
+    {
+      "name": "Newsletter Braille Trial",
+      "at": "2027-09-23 09:10:00",
+      "request": "Ask Hawthorn Access about a trial run of the November programme in braille for the reading room."
+    },
+    {
+      "name": "Saturday Listener Survey",
+      "at": "2027-09-28 15:20:00",
+      "request": "Get the anonymous age breakdown from Uplands College for the audience survey. Ask them to combine groups with fewer than five responses."
+    },
+    {
+      "name": "Moor Street Pledge Night",
+      "at": "2027-10-01 13:35:00",
+      "request": "Ask Petra at Moor Street Taproom about donating the room for pledge night on November 4. Check the minimum bar spend."
+    },
+    {
+      "name": "Moor Street Glass Order",
+      "at": "2027-10-04 09:25:00",
+      "request": "Check the screen proof with Ivo at Clear Kiln for the souvenir pint glasses we're selling at the taproom. The lighthouse mark should be white."
+    },
+    {
+      "name": "Quiet Fold Curtain Samples",
+      "at": "2027-10-05 16:34:00",
+      "request": "Ask Quiet Fold to send colour samples of the blackout material for the video booth."
+    },
+    {
+      "name": "East Tower Inspection",
+      "at": "2027-10-06 11:52:00",
+      "request": "Ask Bluff Engineering to confirm their annual inspection slot for the aerial at East Tower and send their insurance certificate."
+    },
+    {
+      "name": "Press Passes West Lock",
+      "at": "2027-10-07 14:08:00",
+      "request": "Request press passes from the rowing league for the regatta at West Lock. Find out whether each photographer needs a separate form."
+    },
+    {
+      "name": "October Transcript Grant",
+      "at": "2027-10-08 10:30:00",
+      "request": "Ask the Holloway Foundation whether human correction of automatic transcripts qualifies for the accessibility grant."
+    },
+    {
+      "name": "Booth Furniture",
+      "at": "2027-10-11 12:27:00",
+      "request": "Get seat depths for the two folding chairs offered by the community theatre for the video booth."
+    },
+    {
+      "name": "Basin Market Notices",
+      "at": "2027-10-12 09:50:00",
+      "request": "Ask Jo at Basin Market about posting a notice at the entrance that shoppers near our stand may be recorded."
+    },
+    {
+      "name": "Moor Street Music",
+      "at": "2027-10-13 11:15:00",
+      "request": "Ask Petra at the taproom to send the music licence terms for the pledge night so we can check if the house band is covered."
+    },
+    {
+      "name": "East Tower Lift",
+      "at": "2027-10-13 15:45:00",
+      "request": "Ask the building manager when the freight elevator at East Tower will be back in service for the antenna inspection."
+    },
+    {
+      "name": "Surplus Depot Storage",
+      "at": "2027-10-14 08:36:00",
+      "request": "Email the county surplus depot for dimensions of the two rolling cabinets in lot 63. We want one for the archive alcove."
+    }
+  ],
+  "messages": [
+    {
+      "id": "h001",
+      "message": "Can you reply to Dev and ask if we're supposed to insure the parcel ourselves when we send the tapes back?",
+      "topic": "h001",
+      "right": ["North Bank Loan"]
+    },
+    {
+      "id": "h002",
+      "message": "Ask Rina on the permissions thread whether we can loop the bit with the frogs for a whole minute.",
+      "topic": "h002",
+      "right": ["Rina Vale Recording Rights"]
+    },
+    {
+      "id": "h003",
+      "message": "Has the ferry office emailed a fresh copy with a number we can actually read? Check that exchange please.",
+      "topic": "h003",
+      "right": ["Crossing Giveaway"]
+    },
+    {
+      "id": "h004",
+      "message": "Can you ask the panel people in the same thread to price eight instead of six? The landlord's happy with the fabric.",
+      "topic": "h004",
+      "right": ["Studio B Panel Quote"]
+    },
+    {
+      "id": "h005",
+      "message": "Write back to Oona with the building office reference, it's BK-418. Ask when the replacement can be collected.",
+      "topic": "h005",
+      "right": ["Night Shift Access"]
+    },
+    {
+      "id": "h006",
+      "message": "Check Jo's reply about where we'll be set up on the 23rd. Did we get the corner?",
+      "topic": "h006",
+      "right": ["Market Tent Saturday"]
+    },
+    {
+      "id": "h007",
+      "message": "Can you reply on the pint order and ask them to move the lighthouse down a touch before they print?",
+      "topic": "h007",
+      "right": ["Moor Street Glass Order"]
+    },
+    {
+      "id": "h008",
+      "message": "Reply to that last one and ask how tall the narrower one is with the wheels on.",
+      "topic": "h008",
+      "right": ["Surplus Depot Storage"]
+    },
+    {
+      "id": "h009",
+      "message": "Draft an email to Orchard Street Cycles asking what they'd charge to rebuild the rear wheel on my cargo bike.",
+      "topic": "h009",
+      "right": []
+    },
+    {
+      "id": "h010",
+      "message": "Remind me at 7 tomorrow morning to soak the beans for the neighbourhood potluck.",
+      "topic": "h010",
+      "right": []
+    },
+    {
+      "id": "h011",
+      "message": "Can you check my inbox for a shipping notification from Kestrel Seed Co and pull out the tracking number?",
+      "topic": "h011",
+      "right": []
+    },
+    {
+      "id": "h012",
+      "message": "Email the city clerk to ask how I can volunteer as a poll worker for the November election.",
+      "topic": "h012",
+      "right": []
+    }
+  ]
+}
