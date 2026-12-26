@@ -17,20 +17,17 @@ time, down from 78%. With the fix, it gets **85%** right at 1,000 workers.
 
 | The list | What Poke sees |
 |---|---|
-| **Every name** | The name of every worker in the pool. This is OpenPoke today. |
+| **Every name** | The name of every worker. This is OpenPoke today. |
 | **LRU** | Up to 10 workers, most recently used first. This is a simple baseline. |
 | **LRU+BM25** | Those workers plus up to 10 matches by name and past requests, counting each worker once. **This is the fix.** |
-
-The registry stays fixed for each person. Poke can reach any registered worker by exact name. The tables count workers
-in the candidate pool drawn from that registry. In A, each pool for an old task or follow-up includes the right worker.
-In D, groups of five questions share a pool that includes all five owners. Either short list can then leave the owner out.
 
 LRU shows at most 10 cards and LRU+BM25 at most 20. Each card gives the worker's name and last use, plus previews of its
 first request and latest result when available.
 
 ## Results
 
-The tables show how often Poke gave the message to the right worker and nobody else. Higher is better.
+The tables show how often Poke gave the message to the right worker and nobody else. Higher is better. "Workers" is how many
+there are to choose from, before a short list leaves any out.
 
 ### A. Does Poke get worse as workers pile up?
 
@@ -50,8 +47,8 @@ is 71% today, 49% with LRU and **90%** with the fix.
 
 ### B. Is it only because the prompt gets longer?
 
-**Filler reproduces about half the drop.** Here Poke sees 10 names plus filler, so its prompt is as long as with 1,000 names
-(within 1%). These scores cover old tasks for 10 people.
+**No. Filler of the same length causes about half the drop.** Here Poke sees 10 names plus filler, so its
+prompt is as long as with 1,000 names (within 1%). These scores cover old tasks for 10 people.
 
 | What Poke sees | Right worker |
 |---|---:|
@@ -102,6 +99,10 @@ every size. The message and chat stay the same as the list changes. Only the fir
 stand-ins, so no email is sent.
 
 ## Details for each experiment
+
+Each person has a fixed set of workers, and Poke can reach any of them by exact name. For each question, the benchmark picks
+10 to 1,000 of them for Poke to choose from. In A, they always include the right worker for an old task or a follow-up. In D,
+five questions share the same ones, which include the right worker for all five. A short list can still leave that worker out.
 
 ### A
 

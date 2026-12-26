@@ -3,10 +3,12 @@
 import json
 import multiprocessing
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import pytest
 
+from server import services
+from server.routes import chat as routes
 from server.services.execution import AgentRoster, ExecutionAgentLogStore, log_store
 
 
@@ -96,6 +98,44 @@ def test_clear_all_removes_transcript_drafts_from_earlier_failed_copies(tmp_path
     assert not draft.exists()
     assert not list(tmp_path.glob("*.log"))
     assert _start(tmp_path).load_recent(OWNER) == []
+
+
+def test_clear_history_finishes_and_reports_a_log_it_cannot_delete(tmp_path, roster, monkeypatch):
+    workers = AgentRoster(roster)
+    workers.add_agent("Flights")
+    store = _start(tmp_path)
+    store.record_request("Flights", "Book a seat")
+    stuck, unlink = store._log_path(OWNER), Path.unlink
+    chat, triggers = Mock(), Mock()
+    monkeypatch.setattr(routes, "get_conversation_log", lambda: chat)
+    monkeypatch.setattr(routes, "get_trigger_service", lambda: triggers)
+    monkeypatch.setattr(services, "get_execution_agent_logs", lambda: store)
+    monkeypatch.setattr(services, "get_agent_roster", lambda: workers)
+
+    def fail_once(path, missing_ok=False):
+        if path == stuck:
+            raise PermissionError("Cannot delete log")
+        unlink(path, missing_ok=missing_ok)
+
+    with monkeypatch.context() as patcher:
+        patcher.setattr(Path, "unlink", fail_once)
+        with pytest.raises(PermissionError):
+            routes.clear_history()
+    assert list(tmp_path.iterdir()) == [stuck]
+    assert workers.get_agents() == []
+    chat.clear.assert_called_once()
+    triggers.clear_all.assert_called_once()
+
+    routes.clear_history()
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_clear_all_works_after_the_folder_was_deleted(tmp_path):
+    store = ExecutionAgentLogStore(tmp_path / "logs")
+    (tmp_path / "logs").rmdir()
+    store.clear_all()
+    store.record_request(OWNER, "Check brakes")
+    assert _requests(store, OWNER) == ["Check brakes"]
 
 
 def test_normal_reads_and_appends_do_not_reread_the_roster_or_old_log(tmp_path, roster, monkeypatch):

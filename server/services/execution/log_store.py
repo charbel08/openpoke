@@ -332,16 +332,24 @@ class ExecutionAgentLogStore:
             return []
 
     def clear_all(self) -> None:
-        """Clear all execution agent logs."""
+        """Clear all execution agent logs. If one can't be deleted, clear the others before raising its error."""
+        self._ensure_directory()
+        failed = None
         with _directory_lock(self._base_dir, fcntl.LOCK_EX):
-            for log_file in self._base_dir.glob("*.log"):
-                log_file.unlink()
-            for draft in self._base_dir.glob("*.tmp"):
-                if re.search(r"\.[0-9a-f]{64}$", draft.stem) or draft.stem == Path(_PENDING).stem:
-                    draft.unlink()
-            (self._base_dir / _PENDING).unlink(missing_ok=True)
+            drafts = [
+                draft
+                for draft in self._base_dir.glob("*.tmp")
+                if re.search(r"\.[0-9a-f]{64}$", draft.stem) or draft.stem == Path(_PENDING).stem
+            ]
+            for path in [*self._base_dir.glob("*.log"), *drafts, self._base_dir / _PENDING]:
+                try:
+                    path.unlink(missing_ok=True)
+                except OSError as exc:
+                    failed = exc
             self._pending.clear()
-            logger.info("Cleared all execution agent logs")
+        if failed:
+            raise failed
+        logger.info("Cleared all execution agent logs")
 
 
 _execution_agent_logs = ExecutionAgentLogStore(_EXECUTION_LOG_DIR)
