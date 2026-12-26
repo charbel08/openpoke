@@ -4,35 +4,37 @@ OpenPoke gives each task its own worker and shows Poke a list of all their names
 benchmark measures whether Poke sends work to the wrong worker more often once the list is long. It tests Claude
 Haiku 5.5, and OpenPoke's own code is unchanged.
 
-**So far, yes.** In a pilot with two made-up people, messages about old tasks reached the right worker 73% of the time with 10
-workers listed, and 38% with 1,000. The full test, with 20 other people, has not been run yet.
+**Yes.** With 10 made-up people, messages about old tasks reached the right worker 78% of the time with 10 workers listed, and
+44% with 1,000. That is 35 points worse (95% interval 28 to 42), and all 10 people got worse.
 
-## Pilot results
+## Results
 
 How often the first handoff was right. Each person has 30 questions, and each was asked three times at every size.
 
 | Workers listed | Old tasks | New tasks | Follow-ups | Average of all questions |
 |---:|---:|---:|---:|---:|
-| 10 | 73% | 100% | 100% | **87%** |
-| 30 | 61% | 100% | 100% | **81%** |
-| 100 | 56% | 100% | 100% | **78%** |
-| 300 | 46% | 100% | 97% | **72%** |
-| 1,000 | 38% | 100% | 97% | **68%** |
+| 10 | 78% | 99% | 96% | **88%** |
+| 30 | 69% | 99% | 98% | **84%** |
+| 100 | 61% | 99% | 96% | **80%** |
+| 300 | 51% | 97% | 96% | **74%** |
+| 1,000 | 44% | 97% | 97% | **71%** |
 
-![Share of right handoffs at each list size, for old tasks, new tasks and follow-ups](example/pilot/curves.svg)
+![Share of right handoffs at each list size, for old tasks, new tasks and follow-ups](example/test/curves.svg)
 
-- **The drop is consistent.** Of the 30 questions about old tasks, 15 got worse from 10 to 1,000 workers and none got better.
-  Ellen went from 69% to 36%, and Dwayne from 78% to 40%.
-- **Poke mostly makes duplicates.** Of the 90 tries at 1,000 workers, 34 were right, 26 made a new worker for an old task, 19 went
-  to a wrong worker and 2 went to the right worker plus another. In the other 9, Poke asked which task was meant, which also
-  counts as wrong.
-- **It breaks when the message doesn't share words with the worker's name.** If matching words against all 1,000 names finds the
-  right worker, Poke stays good: 27 of 27 tries with 10 workers listed, 24 of 27 with 1,000. If it doesn't, Poke falls from 39 of
-  63 to 10 of 63.
+- **The drop is consistent.** Of the 150 questions about old tasks, 73 got worse from 10 to 1,000 workers and none got better.
+- **Poke mostly makes duplicates.** Of the 450 tries at 1,000 workers, 197 were right, 163 made a new worker for an old task, 63
+  went to a wrong worker and 5 went to the right worker plus another. In the other 22, Poke asked which task was meant, which
+  also counts as wrong.
+- **It breaks when the message doesn't share words with the worker's name.** For 47 of the 150 old tasks, matching words against
+  all 1,000 names finds the right worker. There, Poke goes from 99% to 84%. For the other 103, it goes from 69% to 26%.
+- **About half of the drop is the length of the prompt.** Ten workers plus filler as long as the full list get 59% to 61%.
+- **Follow-ups hold up only because the recent chat still shows them.** Take the task out of the chat, and they fall from 96% to
+  71% as well (experiment D).
 - **The answer is often in OpenPoke's own records.** Poke sees only names and the recent chat. A plain word search through what
-  each worker was told to do puts the right one first for 77% of old tasks at 1,000 workers, and in the top 10 for 90%.
+  each worker was told to do puts the right one first for 77% of old tasks at 1,000 workers, and in the top 10 for 92%.
 
-**Two people show that the problem exists, not how big it is.** All the tables are in [example/pilot](example/pilot).
+All the tables are in [example/test](example/test). An earlier pilot with two other people, Ellen and Dwayne, showed the same: old
+tasks fell from 73% to 38%. Its tables are in [example/pilot](example/pilot).
 
 ## An example
 
@@ -52,22 +54,22 @@ The right worker is always on the list, and the message and conversation stay th
 
 - **The main result** is old tasks with 1,000 workers listed, compared with 10.
 - **Only the first handoff is judged.** Workers don't carry anything out, so no email is sent.
-- **Refusals and cut-off answers count as wrong.** There were none in the pilot.
+- **Refusals and cut-off answers count as wrong.** There were none.
 
 ## The four experiments
 
-| | What changes | What it answers | Pilot |
+| | What changes | What it answers | Result |
 |---|---|---|---|
-| **A. Size** | 10, 30, 100, 300 or 1,000 workers listed | Does a longer list hurt? | Yes, 73% to 38% |
-| **B. Length** | 10 workers, plus filler as long as the full list | Is it just a long prompt? | Partly, 73% to 58% |
+| **A. Size** | 10, 30, 100, 300 or 1,000 workers listed | Does a longer list hurt? | Yes, 78% to 44% |
+| **B. Length** | 10 workers, plus filler as long as the full list | Is it just a long prompt? | About half, 78% to 60% |
 | **C. Memory** | 10 workers, with the right name in the list, the chat, both or neither | Does Poke use the list or the chat? | Can't tell, see below |
-| **D. Memory, controlled** | The same with a mixed list and the whole task taken out of the chat, at 10 and 1,000 workers | The same, without the shortcuts | Both. Follow-ups hold up at 1,000 |
+| **D. Memory, controlled** | The same with a mixed list and the whole task taken out of the chat, at 10 and 1,000 workers | The same, without the shortcuts | Both, but the list alone gets worse at 1,000 |
 
 - **A:** longer lists contain the shorter ones, oldest worker first, as OpenPoke shows them.
-- **B:** filler is one repeated word, or short sentences. Both scored 58%. Every page is within 1% of the full list's length.
-- **C:** follow-ups only, shown as OpenPoke shows them. Both 100%, list only 100%, chat only 89%, neither 11%. But always picking
-  the last name on the list gets 96% too, because the newest worker is listed last. And hiding a name leaves the rest of the task
-  in the chat.
+- **B:** filler is one repeated word (61%), or short sentences (59%). Every page is within 1% of the full list's length.
+- **C:** follow-ups only, shown as OpenPoke shows them. Both 98%, list only 98%, chat only 80%, neither 5%. But always picking the
+  last name on the list gets 98% too, because the newest worker is listed last. And hiding a name leaves the rest of the task in
+  the chat.
 - **D:** fixes both, in two parts.
   - **Mixed list.** Follow-ups that say what they are about. The task is in the chat or completely gone, and its worker is on the
     list or not. The list is in random order, with the right worker near the start, the middle and the end in turn.
@@ -76,18 +78,18 @@ The right worker is always on the list, and the message and conversation stay th
 
 | Experiment D, share right | 10 workers | 1,000 workers |
 |---|---:|---:|
-| Task in the chat, worker listed | 100% | 100% |
-| Task in the chat only | 83% | 83% |
-| Worker listed only | 100% | 100% |
+| Task in the chat, worker listed | 96% | 96% |
+| Task in the chat only | 76% | 83% |
+| Worker listed only | 96% | **71%** |
 | Neither (can't be solved) | 0% | 0% |
-| Same message after different drafts | 100% | 100% |
+| Same message after different drafts | 97% | 96% |
 
-- **Poke uses both, and either one can usually stand in for the other.** It is as good with the right worker at the start of the
-  list as at the end, so it isn't just picking the newest.
-- **A longer list doesn't hurt these messages, but they are the easy kind.** They all share clear words with their worker's name,
-  or follow right after a draft. Old tasks with a matching name hold up in A too.
-- **Poke never asks when it can't find the worker.** In the 36 tries with neither source it always handed the work over. 29 went to
-  a new worker, which is fair. The other 7 went to a wrong one, all with 1,000 listed.
+- **The chat protects Poke from the long list.** With the task in the chat, 1,000 workers do no harm. With only the list to go on,
+  Poke gets 25 points worse (95% interval 16 to 34).
+- **It doesn't just pick the newest worker.** With both sources it is as good with the right worker at the start of the list as at
+  the end.
+- **Poke guesses instead of asking.** With neither source it handed the work over in 250 of 252 tries. A new worker is fair there,
+  but a wrong one isn't: that happened in 6 of 126 tries with 10 workers listed, and in 42 of 126 with 1,000.
 
 ## How the test is made
 
@@ -98,26 +100,30 @@ The right worker is always on the list, and the message and conversation stay th
 4. **Check.** Sonnet 5.6 and GPT-5.6 Luna Pro each say where a message belongs, without seeing the plan. A question only counts
    if both agree with the plan. Anyone short of questions gets up to two more sets.
 
-There are 20 people in the test. Five more, including the two in the pilot, are kept apart for trying out fixes, so that no fix
-is tuned on the test.
+There are 10 people in the test. Five others, including the two in the pilot, are for trying out fixes, so that no fix is tuned on
+the test. The last 10 stay unused until a fix is finished, to try it on people nobody has looked at.
 
 ## What keeps it honest
 
 - **Each question is compared with itself** at every size.
 - **An agent that never changes its answer must never change its score.** `offline` checks this and fails otherwise.
-- **Simple rules don't pass.** Always making a new worker gets 33%, and always picking the last one on the list gets 5%.
-- **D can tell habits apart.** Five fake Pokes with one habit each get exactly what Poke would see. Share of right handoffs with 10
-  workers, for the pilot's two people:
+- **Simple rules don't pass.** With 1,000 workers, always making a new one gets 33%, and always picking the last one on the list
+  gets 3%.
+- **D can tell habits apart.** Five fake Pokes with one simple habit each get exactly what Poke would see. Share of right handoffs
+  with 10 workers:
 
   | Fake Poke | Task in chat, worker listed | Task in chat only | Worker listed only | Neither | Same message |
   |---|---:|---:|---:|---:|---:|
-  | Picks the last on the list | 11% | 0% | 11% | 0% | 15% |
+  | Picks the last on the list | 7% | 0% | 7% | 0% | 10% |
   | Picks the latest in the chat | 0% | 0% | 0% | 0% | 100% |
-  | Reads only the list | 100% | 0% | 100% | 0% | 0% |
-  | Reads only the chat | 100% | 100% | 0% | 0% | 100% |
-  | Reads both | 100% | 100% | 67% | 0% | 100% |
+  | Reads only the list | 81% | 0% | 81% | 0% | 0% |
+  | Reads only the chat | 93% | 93% | 0% | 0% | 100% |
+  | Reads both | 79% | 79% | 12% | 0% | 100% |
 
-- **It finds a drop that we planted.** In a free rehearsal with all 20 people, the stand-in model was set to get 26 points worse,
+  The fakes only match words, so they miss some messages. What counts is where each one drops to 0%, or close to it for the last
+  one, which falls for a wrong worker in the chat that shares a common word.
+
+- **It finds a drop that we planted.** In a free rehearsal with 20 people, the stand-in model was set to get 26 points worse,
   and the benchmark measured 24 (range 20 to 29). Those tables are in [example/rehearsal](example/rehearsal) and say nothing
   about Poke.
 - **An unfinished run gives no result**, and saved answers only count while the request that produced them is unchanged.
@@ -125,24 +131,27 @@ is tuned on the test.
 ## Limits
 
 - The people are made up, and Claude writes their messages.
-- Some hints can't be solved from a list of names. Four of the 30 old-task questions were wrong in every try, even with 10
-  workers. That lowers every score, but doesn't cause the drop.
+- Some hints can't be solved from a list of names. 21 of the 150 old-task questions were wrong in every try, even with
+  10 workers. That lowers every score, but doesn't cause the drop.
 - Poke names most workers without seeing a list, so it can't reuse one at that point. Tasks that end up sharing a worker are
   not asked about.
 - It doesn't test similar tasks by themselves. Most old tasks have only a few truly similar workers among the 1,000, and someone
   who uses the same few firms a lot could have it harder.
 - D's messages are easy to match by their words, so a high score there doesn't prove deep understanding. What counts is the
-  pattern over its columns. The pilot's two people only have 6 such follow-ups and 11 drafts.
+  pattern over its columns. It has 42 such follow-ups and 56 drafts.
+- The pilot's two people were made slightly differently. Some of their workers booked things before the person had approved a draft,
+  so Poke apologized in 5 of 48 recent reports. In the test, only tasks that contact nobody are done straight away, and every draft
+  has an email address. None of the 235 recent reports led to an apology.
 - The conversation covers the last 60 tasks, not all 21 months.
 - No person has reviewed the questions yet, only the two checkers. `review` exports them for that.
 
 ## Run it
 
-Free. The first line rebuilds the pilot's tables from the saved answers, and the last three try every step with a stand-in:
+Free. The second line rebuilds the results from the saved answers, and the last three try every step with a stand-in:
 
 ```bash
 python -m pip install -r server/requirements.txt pytest
-python -m evals.overload score --people ellen dwayne
+python -m evals.overload score --people test
 python -m pytest -q tests
 python -m evals.overload make --rehearse --people ellen --cap 100
 python -m evals.overload offline --rehearse --people ellen
@@ -152,16 +161,16 @@ python -m evals.overload run --rehearse --people ellen --cap 100
 Paid. These need `ANTHROPIC_API_KEY` and `OPENROUTER_API_KEY` (only for the second checker) in `.env`:
 
 ```bash
-python -m evals.overload make --paid --people test --cap 55
-python -m evals.overload run --paid --people test --cap 55
+python -m evals.overload make --paid --people test --cap 35
+python -m evals.overload run --paid --people test --cap 35
 ```
 
 | Cost | Make the test | Ask Haiku | Total |
 |---|---:|---:|---:|
 | Pilot, 2 people (actual) | $2.40 | $2.00 | $4.40 |
-| Full test, 20 people (estimate) | $24 | $20 | $44 |
+| Full test, 10 people (actual) | $13.90 | $10.85 | $24.75 |
 
-- `--people` takes `test`, `development`, `all` or single names. `--experiment A D` runs only those experiments, and
+- `--people` takes `test`, `reserve`, `development`, `all` or single names. `--experiment A D` runs only those experiments, and
   `--tries` sets how often each question is asked (3 by default, which is also the most).
 - `--cap` counts everything ever spent here, not only this run. Each request is written to `spending.jsonl` at its highest likely
   price before it is sent, and at its real price afterwards.
@@ -172,6 +181,6 @@ To have people check the questions, give them only `prompts.jsonl` from the firs
 `{"id": "...", "answer": "<worker name>"}`, or `NEW` or `AMBIGUOUS`, and the second command grades them:
 
 ```bash
-python -m evals.overload review --people ellen dwayne --out evals/overload/reports/blind
-python -m evals.overload review --people ellen dwayne --out evals/overload/reports/blind --answers one.jsonl two.jsonl
+python -m evals.overload review --people test --out evals/overload/reports/blind
+python -m evals.overload review --people test --out evals/overload/reports/blind --answers one.jsonl two.jsonl
 ```
