@@ -12,8 +12,9 @@ def plans(request):
 
 
 def test_groups_do_not_overlap():
-    test, development = plan.group("test"), plan.group("development")
-    assert (len(test), len(development)) == (20, 5) and not set(test) & set(development)
+    groups = [plan.group(name) for name in ("test", "reserve", "development")]
+    assert [len(ids) for ids in groups] == [10, 10, 5]
+    assert sorted(sum(groups, [])) == sorted(plan.group("all")) and len(set(sum(groups, []))) == 25
 
 
 def test_the_same_plan_every_time(plans):
@@ -26,6 +27,8 @@ def test_every_topic_is_a_different_job_and_in_order(plans):
         assert len({t["job"] for t in topics}) == len(topics) == plan.TOPICS
         assert [t["at"] for t in topics] == sorted({t["at"] for t in topics})
         assert topics[-1]["beat"] == "waiting" and topics[-1]["contact"]
+        # Poke promises a draft before it contacts anyone, so work for others is never simply done
+        assert all((t["beat"] == "done") == (t["who"] == "nobody") for t in topics if "beat" in t)
 
 
 def test_the_chat_never_goes_back_in_time():

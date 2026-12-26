@@ -113,9 +113,10 @@ def people() -> dict[str, dict]:
 
 
 def group(name: str) -> list[str]:
-    """20 people for the test, and 5 for trying things out, so that no fix is ever tuned on the test."""
+    """10 people for the test, 10 unused ones to try a finished fix on, and 5 for trying things out until then."""
     ids = list(people())
-    return {"test": ids[:-5], "development": ids[-5:], "all": ids}.get(name) or [people()[name]["id"]]
+    groups = {"test": ids[:10], "reserve": ids[10:20], "development": ids[20:], "all": ids}
+    return groups.get(name) or [people()[name]["id"]]
 
 
 @lru_cache(maxsize=1)
@@ -233,8 +234,10 @@ def plan(person_id: str) -> dict:
         earliest = datetime.fromisoformat(before["at"]) + timedelta(minutes=APART)
         topic["at"] = max(topic["at"], earliest.isoformat(timespec="minutes"))
 
-    for topic in live:  # how the worker answers, so that the conversation has drafts and questions in it
-        topic["beat"] = "done" if topic["who"] == "nobody" else rng.choice(["draft", "question", "done"])
+    # How the worker answers. Poke promises to show a draft before anyone is contacted, so only a task that contacts
+    # nobody can be done straight away. Otherwise Poke apologizes for work that nobody approved.
+    for topic in live:
+        topic["beat"] = "done" if topic["who"] == "nobody" else rng.choice(["draft", "question"])
     while live[-1]["who"] == "nobody":  # the conversation ends with a draft that is waiting for an answer
         live[-1].update(draw())
     live[-1]["beat"] = "waiting"

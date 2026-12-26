@@ -37,7 +37,7 @@ def parser() -> argparse.ArgumentParser:
     ):
         one = commands.add_parser(name, help=detail)
         one.add_argument(
-            "--people", nargs="+", default=["test"], help="test, development, all, or IDs from people.json"
+            "--people", nargs="+", default=["test"], help="test, reserve, development, all, or IDs from people.json"
         )
         if name in ("make", "run"):
             mode = one.add_mutually_exclusive_group(required=True)

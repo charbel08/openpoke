@@ -234,6 +234,40 @@ def test_a_task_that_two_workers_have_is_not_asked_about(tmp_path):
     assert data["workers"] == ["A", "B", "C", "D"]  # Poke made C too, so it is on the list
 
 
+def test_every_draft_has_an_address_that_belongs_to_nobody():
+    draft = "To: Harlow & Café Ltd\nSubject: roof\n\nHello, could you mend the roof? To: nobody else\n"
+    assert make.addressed(draft) == draft.replace("Ltd", "Ltd (hello@harlowcafeltd.example)")
+    assert make.addressed(make.addressed(draft)) == make.addressed(draft)
+    for other in ("They can come on Monday or Friday. Which one?", "To: Mia (mia@home.example)\nSubject: hi\n\nHi"):
+        assert make.addressed(other) == other
+
+
+def test_follow_ups_still_in_the_chat_come_first(tmp_path, monkeypatch):
+    """The checkers pass both, but part of the first task is only in the summary by now."""
+    monkeypatch.setattr(make, "NEED", {"return": 0, "new": 0, "follow-up": 1})
+    builder = make.Builder([], None, tmp_path, tmp_path / "out")
+    at = ["2026-01-01T09:00", "2026-01-01T12:00"]
+    topics = [{"id": str(n), "at": at[n], "beat": "draft"} for n in range(2)]
+    builder.asked["ellen"] = [
+        dict(id=f"q{n}", set=1, topic=str(n), kind="follow-up", hint="thing", similar=[]) for n in range(2)
+    ]
+    builder.text["ellen"] = {i: {"text": f"Text {i}"} for i in ("0", "1", "q0", "q1")}
+    for n in range(2):
+        builder.checked[f"q{n}"] = {m: dict(answer="same", earlier=str(n), id="x") for m in (SONNET, OTHER)}
+    chat = (
+        "<conversation_summary>Text 0 came up.</conversation_summary>\n"
+        '<agent_message timestamp="2026-01-01 09:02:00">[SUCCESS] A: Sent.</agent_message>\n'
+        '<user_message timestamp="2026-01-01 12:00:00">Text 1</user_message>\n'
+        '<agent_message timestamp="2026-01-01 12:02:00">[SUCCESS] B: Sent.</agent_message>'
+    )
+    gave = [dict(topic=str(n), names=["AB"[n]], instructions=["Do it"], at=at[n]) for n in range(2)]
+    builder.named, builder.chats = {}, {"ellen": {"gave": gave, "conversation": chat}}
+    builder.plans["ellen"] = {"topics": topics, "asks": builder.asked["ellen"]}
+    data = builder._select("ellen", builder.plans["ellen"])
+    assert [q["right"] for q in data["questions"]] == [["B"]]
+    assert [q["result"] for q in builder.asked["ellen"]] == ["spare", "kept"]
+
+
 def _builder(tmp_path, people):
     """People with this many workers each and no questions, without any model."""
     builder = make.Builder([], None, tmp_path, tmp_path / "out")
@@ -377,6 +411,18 @@ def test_it_gives_up_when_everything_fails(made, tmp_path):
     with pytest.raises(SystemExit, match="10 requests failed in a row"):
         jobs.run(tmp_path / "r.jsonl", tasks, poke.route, HAIKU, tmp_path / "s.jsonl", 5, 2, _broken)
     assert len(jobs.read(tmp_path / "r.jsonl")) < 16 and not jobs.answers(tmp_path / "r.jsonl", tasks)
+
+
+def _limited(body):
+    raise RuntimeError("over the limit (org: 1234abcd-12ab-34cd, model: x)")
+
+
+def test_a_saved_error_does_not_name_the_account(made, tmp_path):
+    home, _ = made
+    tasks = curve.tasks(curve.load(home / "people"), ["10"], 1, HAIKU)[:1]
+    jobs.run(tmp_path / "r.jsonl", tasks, poke.route, HAIKU, tmp_path / "s.jsonl", 5, 1, _limited)
+    (row,) = jobs.read(tmp_path / "r.jsonl")
+    assert "over the limit (org: (hidden), model: x)" in row["error"]
 
 
 def test_an_answer_to_an_older_question_does_not_count(tmp_path):

@@ -7,6 +7,7 @@ import hashlib
 import json
 import math
 import multiprocessing
+import re
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 from functools import lru_cache
 from itertools import groupby
@@ -72,7 +73,8 @@ def _work(work: Callable, task: dict) -> dict:
     try:
         row.update(work(**task["input"]))
     except Exception as exc:
-        row["error"] = models.Line.failed or f"{type(exc).__name__}: {exc}"
+        said = models.Line.failed or f"{type(exc).__name__}: {exc}"
+        row["error"] = re.sub(r"\borg: [\w-]+", "org: (hidden)", said)  # answers are published, account IDs are not
     return {**row, "used": models.Line.used}
 
 

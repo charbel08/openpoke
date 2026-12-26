@@ -9,7 +9,8 @@ import re
 from datetime import datetime, timedelta
 from html import unescape
 
-ENTRY = re.compile(r'<(user_message|agent_message|poke_reply) timestamp="([^"]*)">(.*?)</\1>\n*', re.S)
+# Everything OpenPoke writes in its log. "wait" is Poke's note to itself when it decides to say nothing.
+ENTRY = re.compile(r'<(user_message|agent_message|poke_reply|wait) timestamp="([^"]*)">(.*?)</\1>\n*', re.S)
 SEND = "That looks good, send it."  # names nothing, so only the chat can say what it is about
 DRAFTS = 6  # the most per person
 

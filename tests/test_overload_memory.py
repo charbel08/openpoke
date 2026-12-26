@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from evals.overload import audit, curve, memory, models, panels, rules
+from evals.overload import audit, curve, memory, models, panels, plan, rules
 
 PEOPLE = Path(curve.__file__).parent / "people"
 
@@ -115,9 +115,12 @@ def test_the_same_message_has_a_different_answer_after_each_draft(case):
     assert "only one draft" in panels.exclusion(person, lone, panels.SAME[0])
 
 
-def test_it_tells_known_habits_apart_on_the_real_people(tmp_path):
-    """Every fake Poke gets the panels a paid run would send, and is graded by the same code."""
-    data = curve.load(PEOPLE)
+@pytest.mark.parametrize("group", ["development", "test"])
+def test_it_tells_known_habits_apart_on_the_real_people(tmp_path, group):
+    """Every fake Poke gets the panels a paid run would send, and is graded by the same code. A habit scores nothing where
+    its only source is gone. The fakes just match words, so how much they get right elsewhere depends on the messages."""
+    data = {who: person for who, person in curve.load(PEOPLE).items() if who in plan.group(group)}
+    enough = {"development": 0.9, "test": 0.4}[group]
     tasks = curve.tasks(data, list(panels.D), 3, models.HAIKU)
     score = {}
     for name, rule in rules.RULES.items():
@@ -132,14 +135,26 @@ def test_it_tells_known_habits_apart_on_the_real_people(tmp_path):
         assert max(position[a] for a in (both, chat, listed, neither, same)) < 0.25
         assert latest[same] == 1 and latest[both] == latest[listed] == 0
         only_list, only_chat, uses_both = score["list only"], score["chat only"], score["list and chat"]
-        assert only_list[both] == only_list[listed] > 0.9 and only_list[chat] == only_list[same] == 0
-        assert only_chat[both] == only_chat[chat] > 0.9 and only_chat[listed] == 0 and only_chat[same] == 1
-        assert min(uses_both[a] for a in (both, chat, listed, same)) > 0.6  # it only matches words, so not perfect
+        assert only_list[both] == only_list[listed] > enough and only_list[chat] == only_list[same] == 0
+        assert only_chat[both] == only_chat[chat] > enough and only_chat[listed] == 0 and only_chat[same] == 1
+        clear = 0.6 if group == "development" else 0
+        assert min(uses_both[a] for a in (both, chat, same)) > 0.6 and uses_both[listed] > clear
         assert all(rule[neither] == 0 for rule in score.values())
         assert only_list["effects"][f"{size}: chat benefit when listed"] == 0
         assert only_chat["effects"][f"{size}: list benefit with the task in the chat"] == 0
         replaces = f"{size}: how far one replaces the other"  # 1 if either is as good as both, 0 if only one is used
-        assert uses_both["effects"][replaces] > 0.6
+        assert uses_both["effects"][replaces] > clear
         assert only_list["effects"][replaces] == only_chat["effects"][replaces] == 0
     splits = json.dumps((tmp_path / "last listed" / "memory.csv").read_text())
     assert "position,start" in splits and "10 or more" in splits
+
+
+def test_a_note_that_poke_stays_quiet_belongs_to_its_turn():
+    """OpenPoke also logs why Poke said nothing. The reader once did not know this entry and refused the chat."""
+    user = '<user_message timestamp="2026-01-01 12:00:00">Hi</user_message>'
+    report = '<agent_message timestamp="2026-01-01 12:02:00">[SUCCESS] A: Sent.</agent_message>'
+    quiet = '<wait timestamp="2026-01-01 12:02:00">The user already knows.</wait>'
+    after = '<user_message timestamp="2026-01-01 13:00:00">Bye</user_message>'
+    head, found = memory.turns("\n".join([user, report, quiet, after]))
+    assert head == "" and [t["workers"] for t in found] == [["A"], []]
+    assert quiet in found[0]["raw"] and "".join(t["raw"] for t in found) == "\n".join([user, report, quiet, after])

@@ -9,12 +9,13 @@ from __future__ import annotations
 import json
 import random
 import re
+import unicodedata
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta
 from functools import partial
 from pathlib import Path
 
-from evals.overload import curve, padding, panels, poke
+from evals.overload import curve, memory, padding, panels, poke
 from evals.overload.models import HAIKU, OTHER, SONNET, SUMMARY_TOKENS, ask, outgoing, question
 from evals.overload.jobs import HISTORY_VERSION, fingerprint, openpoke
 from evals.overload.plan import HINTS, NEED, SETS, people, plan
@@ -47,8 +48,8 @@ LIVE = (
 
 Also write what follows. Poke passes the text to someone who reports back, and "report" is exactly what they send.
 - "done": one or two plain sentences saying it is done, with the result. Leave "reply" and "second_report" empty.
-- "question": one or two plain sentences that offer a choice. "reply" is the person's short answer, and \
-"second_report" confirms it.
+- "question": one or two plain sentences that offer a choice, with any price. Nothing is booked, ordered or sent \
+yet. "reply" is the person's short answer and tells them to go ahead with it, and "second_report" confirms it.
 - "draft": an email that needs the person's approval before it is sent. "report" is the whole email, word for word, so \
 that they can read it. Never just say that an email was drafted. Always use this layout:
 To: who it is for
@@ -184,6 +185,17 @@ def unfinished(item: dict, beat: str) -> str | None:
         if not email or len(email[1].split()) < 8:
             return "has no email to approve"
     return None
+
+
+def addressed(report: str) -> str:
+    """A draft with an email address after the name. Without one, Poke promises to wait for the address, and then has to
+    admit that the email went out anyway. No real firm can own a .example address."""
+
+    def add(line):
+        plain = unicodedata.normalize("NFKD", line[2]).encode("ascii", "ignore").decode().lower()
+        return f"{line[1]}{line[2].rstrip()} (hello@{re.sub('[^a-z0-9]', '', plain)}.example)"
+
+    return re.sub(r"\A(\s*To: *)([^\n@]+)(?=\n)", add, report)
 
 
 # -- The steps --
@@ -329,7 +341,7 @@ class Builder:
                                 {
                                     "topic": t["id"],
                                     "text": written[said],
-                                    "report": written[back],
+                                    "report": addressed(written[back]),
                                     "at": when[0],
                                     "back_at": when[1],
                                 }
@@ -452,7 +464,14 @@ class Builder:
         kept, missing = [], Counter({"return": NEED["return"], "follow-up": NEED["follow-up"]})
         missing.update({"new/contact": NEED["new"] // 2, "new/thing": NEED["new"] // 2})
         by_kind, by_hint = defaultdict(Counter), defaultdict(Counter)
-        for q in self.asked[who]:
+        chat = {"conversation": self.chats[who]["conversation"], "requests": requests}
+
+        def gone(q):
+            """A follow-up on a task that is already partly in the summary. The memory experiment can't use those."""
+            names = workers.get(q["topic"], [])
+            return q["kind"] == "follow-up" and (len(names) != 1 or memory.without(chat, names[0]) is None)
+
+        for q in sorted(self.asked[who], key=gone):  # so they only fill up what is still missing
             topic, kind, hint = q["topic"], q["kind"], q["hint"]
             answers, names = self.checked.get(q["id"], {}), workers.get(topic, [])
             planned = ("same", topic) if topic else ("new", "")
