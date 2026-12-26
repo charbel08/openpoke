@@ -170,8 +170,9 @@ workers that match the message and proposed name. Poke can choose an existing wo
 doesn't fire when Poke picks the wrong existing worker.
 
 Parallel proposals use the same roster and history from before any handoff in that batch. Poke gets one round of
-suggestions per turn. If a choice is left unresolved, the chat shows a clarification or a failure notice. When scoring,
-a refusal or token limit after a handoff leaves that handoff in the score. With no handoff, the stop counts as a miss.
+suggestions per turn. Any work it sends after that counts as its answer. If it sends none, the chat shows what it said,
+or a failure notice if it said nothing. When scoring, a refusal or token limit after a handoff leaves that handoff in
+the score. With no handoff, the stop counts as a miss.
 
 **The original pilot doesn't establish a gain from the check.** Ellen and Dwayne each had 1,000 workers. The pilot
 asked 30 old-task questions three times each. These are the [saved attempts](results/haiku.jsonl) paired by question

@@ -274,6 +274,31 @@ def deferred(work, monkeypatch):
     return play
 
 
+@pytest.mark.parametrize(
+    "answer",
+    [
+        [_send("Lamp chase")],
+        [_send("Lamp")],
+        [_call("send_message_to_agent", agent_name="Lamp chase Oct", instructions="Ask where it is")],
+        [_call("send_message_to_agent", agent_name="Lamp", instructions="Chase it, and arrange the return")],
+    ],
+    ids=["repeats its call", "picks a suggestion", "creates it under another name", "gives both jobs to one worker"],
+)
+def test_any_work_sent_after_a_check_answers_it(deferred, answer):
+    result, replies, submitted = deferred(answer, "", proposals=("Lamp chase", "Lamp return"))
+    assert result.success and result.execution_agents_used == submitted == 1
+    assert replies == ["On it."]
+
+
+@pytest.mark.parametrize("answer", ["It arrives on Friday.", "Which lamp? Tell me and I'll chase it."])
+@pytest.mark.parametrize("by_tool", [False, True])
+def test_poke_can_answer_a_check_without_sending_work(deferred, answer, by_tool):
+    turns = [[_call("send_message_to_user", message=answer)], "I told the user."] if by_tool else [answer]
+    result, replies, submitted = deferred(*turns)
+    assert result.success and result.response == answer and submitted == 0
+    assert replies == ["On it.", answer]
+
+
 @pytest.mark.parametrize("from_worker", [False, True])
 def test_plain_clarification_after_check_reaches_the_user(deferred, from_worker):
     result, replies, submitted = deferred("Which lamp did you mean?", from_worker=from_worker)
@@ -281,11 +306,24 @@ def test_plain_clarification_after_check_reaches_the_user(deferred, from_worker)
     assert result.response == replies[-1] and submitted == 0
 
 
-@pytest.mark.parametrize("last", ["", "On it.", "I'll check now.", RuntimeError("model unavailable"), [None]])
+@pytest.mark.parametrize("last", ["", "On it.", RuntimeError("model unavailable"), [None]])
 def test_unresolved_check_cannot_silently_keep_an_ack(deferred, last):
     result, replies, submitted = deferred(last)
     assert not result.success and submitted == 0
     assert len(replies) == 2 and "couldn't start" in replies[-1]
+
+
+def test_repeating_the_ack_does_not_answer_a_check(deferred):
+    result, replies, submitted = deferred([_call("send_message_to_user", message="On it.")], "")
+    assert not result.success and submitted == 0
+    assert replies[:2] == ["On it.", "On it."] and "couldn't start" in replies[-1]
+
+
+def test_a_draft_answers_a_check(deferred):
+    draft = _call("send_draft", to="shop@example.com", subject="Lamp", body="Where is it?")
+    result, replies, submitted = deferred([draft], "")
+    assert result.success and submitted == 0
+    assert replies == ["On it.", "To: shop@example.com\nSubject: Lamp\n\nWhere is it?"]
 
 
 def test_clarification_tool_is_not_duplicated(deferred):
@@ -300,12 +338,6 @@ def test_another_ack_does_not_hide_a_later_clarification(deferred):
     assert result.response == replies[-1]
 
 
-def test_an_unrelated_dispatch_does_not_answer_a_check(deferred):
-    call = _call("send_message_to_agent", agent_name="Dentist", instructions="Book an appointment")
-    result, replies, submitted = deferred([call], "")
-    assert submitted == 1 and not result.success and "couldn't start" in replies[-1]
-
-
 def test_invalid_retry_cannot_resolve_a_check(deferred):
     call = _call("send_message_to_agent", agent_name="Lamp", instructions=None)
     result, replies, submitted = deferred([call], "")
@@ -316,32 +348,6 @@ def test_turn_limit_leaves_a_visible_failure(deferred):
     wait = [_call("wait", reason="Waiting")]
     result, replies, submitted = deferred(*[wait] * (runtime.InteractionAgentRuntime.MAX_TOOL_ITERATIONS - 1))
     assert not result.success and not submitted and "couldn't start" in replies[-1]
-
-
-def test_repeating_one_dispatch_does_not_resolve_two_checks(deferred):
-    result, replies, _ = deferred([_send("Lamp"), _send("Lamp")], "", proposals=("Lamp chase", "Lamp return"))
-    assert not result.success and "couldn't start" in replies[-1]
-
-
-@pytest.mark.parametrize("retry_first", [True, False])
-def test_shared_suggestion_leaves_the_exact_retry_available(deferred, retry_first):
-    retry = _send("Lamp chase")
-    reuse = _call("send_message_to_agent", agent_name="Lamp", instructions="Arrange the return")
-    batch = [retry, reuse] if retry_first else [reuse, retry]
-    result, replies, submitted = deferred(batch, "", proposals=("Lamp chase", "Lamp return"))
-    assert result.success and submitted == 2 and replies == ["On it."]
-
-
-def test_a_partial_dispatch_does_not_resolve_every_check(deferred):
-    result, replies, submitted = deferred([_send("Lamp")], "", proposals=("Lamp chase", "Lamp return"))
-    assert not result.success and result.execution_agents_used == submitted == 1
-    assert len(replies) == 2 and "couldn't start" in replies[-1]
-
-
-def test_confirmed_creation_after_check_needs_no_extra_reply(deferred):
-    result, replies, submitted = deferred([_send("Lamp chase")], "")
-    assert result.success and result.execution_agents_used == submitted == 1
-    assert replies == ["On it."]
 
 
 def test_off_lists_every_name_as_before(work, monkeypatch):

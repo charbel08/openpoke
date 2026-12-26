@@ -12,7 +12,7 @@ from ...openrouter_client import request_chat_completion
 from ...logging_config import logger
 
 
-UNRESOLVED_HANDOFF = "No dispatch decision after checking similar agents"
+UNRESOLVED_HANDOFF = "No work sent and nothing said after checking similar agents"
 
 
 @dataclass
@@ -35,16 +35,6 @@ class _ToolCall:
 
 
 @dataclass
-class _Deferred:
-    name: str
-    instructions: str
-    suggestions: Set[str]
-
-    def accepts(self, name: str, instructions: str) -> bool:
-        return name == self.name or name in self.suggestions or instructions == self.instructions
-
-
-@dataclass
 class _LoopSummary:
     """Aggregate information produced by the interaction loop."""
 
@@ -52,31 +42,10 @@ class _LoopSummary:
     user_messages: List[str] = field(default_factory=list)
     tool_names: List[str] = field(default_factory=list)
     execution_agents: Set[str] = field(default_factory=set)
-    deferred: List[_Deferred] = field(default_factory=list)
-    choices: Set[tuple[str, str]] = field(default_factory=set)
-    replies_at_check: int = 0
-
-    @property
-    def pending_handoffs(self) -> bool:
-        """True if any deferred proposal lacks a distinct subsequent submission."""
-        if not self.deferred:
-            return False
-        if len(self.choices) < len(self.deferred):
-            return True
-        assigned: Dict[tuple[str, str], _Deferred] = {}
-
-        def match(proposal: _Deferred, seen: Set[tuple[str, str]]) -> bool:
-            for choice in self.choices:
-                if choice in seen or not proposal.accepts(*choice):
-                    continue
-                seen.add(choice)
-                # A shared suggestion may be the only option for another proposal. Let a retry free it.
-                if choice not in assigned or match(assigned[choice], seen):
-                    assigned[choice] = proposal
-                    return True
-            return False
-
-        return not all(match(proposal, set()) for proposal in self.deferred)
+    checked: bool = False  # Poke was shown similar agents, which happens at most once per turn
+    choosing: bool = False  # and it hasn't sent any work since
+    said: bool = False  # it has told the user something new since
+    unanswered: bool = False  # it ended the turn with neither
 
 
 class InteractionAgentRuntime:
@@ -166,17 +135,17 @@ class InteractionAgentRuntime:
             try:
                 parsed_tool_calls = await self._next_tool_calls(system_prompt, messages, summary)
             except Exception:
-                if summary.pending_handoffs:
-                    self._report_pending(summary)
+                if summary.choosing:
+                    self._close_check(summary)
                 raise
 
             if not parsed_tool_calls:
-                if summary.pending_handoffs:
-                    self._report_pending(summary, summary.last_assistant_text)
+                if summary.choosing:
+                    self._close_check(summary, summary.last_assistant_text)
                 break
 
             # Decide the whole batch before any dispatch changes the roster or a worker's history.
-            checks = self._check_batch(parsed_tool_calls, latest_text) if not summary.deferred else {}
+            checks = self._check_batch(parsed_tool_calls, latest_text) if not summary.checked else {}
             for index, tool_call in enumerate(parsed_tool_calls):
                 summary.tool_names.append(tool_call.name)
 
@@ -186,9 +155,11 @@ class InteractionAgentRuntime:
                     agent_name = tool_call.arguments.get("agent_name")
                     if isinstance(agent_name, str) and agent_name:
                         summary.execution_agents.add(agent_name)
-                        if summary.deferred:
-                            summary.choices.add((agent_name, tool_call.arguments["instructions"]))
+                        summary.choosing = False
 
+                if result.success and tool_call.name in ("send_message_to_user", "send_draft"):
+                    # Repeating an acknowledgement isn't new.
+                    summary.said |= result.user_message not in summary.user_messages
                 if result.user_message:
                     summary.user_messages.append(result.user_message)
 
@@ -201,14 +172,11 @@ class InteractionAgentRuntime:
 
             if checks:
                 # Only a later round can answer a check. Sibling dispatches and acks don't count.
-                for index, result in checks.items():
-                    args = parsed_tool_calls[index].arguments
-                    suggestions = {card["name"] for card in result.payload["similar_agents"]}
-                    summary.deferred.append(_Deferred(args["agent_name"], args["instructions"], suggestions))
-                summary.replies_at_check = len(summary.user_messages)
+                summary.checked = summary.choosing = True
+                summary.said = False
         else:
-            if summary.pending_handoffs:
-                self._report_pending(summary)
+            if summary.choosing:
+                self._close_check(summary)
             raise RuntimeError("Reached tool iteration limit without final response")
 
         if not summary.user_messages and not summary.last_assistant_text:
@@ -223,7 +191,7 @@ class InteractionAgentRuntime:
         message = self._extract_assistant_message(response)
         content = message.get("content") or ""
         calls = message.get("tool_calls") or []
-        if content.strip() or summary.pending_handoffs:
+        if content.strip() or summary.choosing:
             # An empty follow-up must not carry forward an acknowledgement from before the check.
             summary.last_assistant_text = content.strip()
         entry = {"role": "assistant", "content": content}
@@ -461,13 +429,14 @@ class InteractionAgentRuntime:
         else:
             logger.debug(f"Tool '{tool_call.name}' {stage}")
 
-    def _report_pending(self, summary: _LoopSummary, text: str = "") -> None:
-        """Surface the clarification or failure in chat, where an earlier acknowledgement is already visible."""
-        followups = summary.user_messages[summary.replies_at_check:]
-        question_marks = ("?", "？", "؟")
-        if text in summary.user_messages or not text.endswith(question_marks):
-            if followups and followups[-1].rstrip().endswith(question_marks):
-                return  # The question was already delivered by send_message_to_user.
+    def _close_check(self, summary: _LoopSummary, text: str = "") -> None:
+        """Poke sent no work after seeing similar agents. Pass on what it said, or tell the user nothing was started."""
+        if text in summary.user_messages:
+            text = ""
+        if summary.said and not any(mark in text for mark in "?？؟"):
+            return  # The user already has its answer. Only a new question is worth adding.
+        if not text:
+            summary.unanswered = True
             text = (
                 "I couldn't start every part of your request. Could you clarify what's still needed?"
                 if summary.execution_agents else "I couldn't start that task. Could you clarify what you need?"
@@ -479,10 +448,9 @@ class InteractionAgentRuntime:
         response = summary.user_messages[-1] if summary.user_messages else summary.last_assistant_text
         if response and not summary.user_messages:
             self.conversation_log.record_reply(response)
-        pending = summary.pending_handoffs
         return InteractionResult(
-            success=not pending,
+            success=not summary.unanswered,
             response=response,
-            error=UNRESOLVED_HANDOFF if pending else None,
+            error=UNRESOLVED_HANDOFF if summary.unanswered else None,
             execution_agents_used=len(summary.execution_agents),
         )

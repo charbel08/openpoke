@@ -152,7 +152,7 @@ class _Poke(InteractionAgentRuntime):
 
     async def _next_tool_calls(self, system_prompt, messages, summary):
         await _settled()
-        if self.workers.given and not summary.pending_handoffs:
+        if self.workers.given and not summary.choosing:
             return []
         return await super()._next_tool_calls(system_prompt, messages, summary)
 
