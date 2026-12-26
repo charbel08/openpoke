@@ -1,0 +1,1174 @@
+{
+ "print": "4fe5c151c5777c81",
+ "person": {
+  "person": "viktor",
+  "source": "d248d568c56e9819",
+  "protocol": {
+   "version": 3,
+   "code": "15f0e0d95a398e80a78aeca5093c852f7605f7472a5295c6c55e6a05e7dc327a",
+   "model": "claude-haiku-5-5",
+   "summaries": "as saved for A–C",
+   "reviewer_prompt": "c1c22404a30a32a1",
+   "simulated": false,
+   "arms": [
+    "native",
+    "matched",
+    "removed",
+    "oracle"
+   ],
+   "sizes": [
+    10,
+    1000
+   ]
+  },
+  "questions": [
+   {
+    "id": "viktor-s01",
+    "kind": "return",
+    "topic": "t1231",
+    "text": "send a follow-up about the new fridge for gran's house, she's still living that warm milk life",
+    "hint": "thing",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Whitlow Haverly Lettings Gran Fridge"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-12 12:26:00\">gran's fridge is doing whale noises and the milk's warm. ask whitlow &amp; haverly lettings for a new one at her house</user_message>\n<agent_message timestamp=\"2027-09-12 12:28:00\">[SUCCESS] Whitlow Haverly Lettings Gran Fridge: To: Whitlow &amp; Haverly Lettings (hello@whitlowhaverlylettings.example)\nSubject: Replacement fridge needed at my gran's house\n\nHello, the fridge at my gran's house is making loud noises and is no longer keeping food cold. Could you arrange a replacement as soon as possible? Please let me know when someone can come.\n\nThanks,\nViktor Novak</agent_message>\n<user_message timestamp=\"2027-09-12 12:30:00\">perfect, send before the cheese walks off</user_message>\n<agent_message timestamp=\"2027-09-12 12:32:00\">[SUCCESS] Whitlow Haverly Lettings Gran Fridge: Your request for a new fridge at your gran's house has been sent to Whitlow &amp; Haverly Lettings.</agent_message>",
+    "earlier": "gran's fridge is doing whale noises and the milk's warm. ask whitlow & haverly lettings for a new one at her house",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 9,
+    "start": 1230,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "bf8bdb0d913db5cb",
+      "retention": "task",
+      "summary": [
+       29,
+       58
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "bf8bdb0d913db5cb",
+      "retention": "task",
+      "summary": [
+       29,
+       58
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      29,
+      58
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "viktor-s02",
+    "kind": "return",
+    "topic": "t1236",
+    "text": "any reply yet to my gentle merch run rejection? have a look in the inbox",
+    "hint": "thing",
+    "intent": "check for a new email about this",
+    "right": [
+     "Lorna Thackeray Merch Run Decline"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-13 09:35:00\">gotta let Lorna Thackeray down gently after saturday's merch run chat. nice person, but we're going with someone who can do all 6 dates</user_message>\n<agent_message timestamp=\"2027-09-13 09:37:00\">[SUCCESS] Lorna Thackeray Merch Run Decline: To: Lorna Thackeray (hello@lornathackeray.example)\nSubject: Merch run\n\nHi Lorna,\n\nThanks for taking the time to chat with me about helping on the merch run. We've decided to go with someone who can cover all 6 dates, so we won't be taking it further this time. It was really nice talking to you, and all the best.\n\nViktor</agent_message>\n<user_message timestamp=\"2027-09-13 09:39:00\">yeah that's kind enough, send it</user_message>\n<agent_message timestamp=\"2027-09-13 09:41:00\">[SUCCESS] Lorna Thackeray Merch Run Decline: Your email to Lorna Thackeray about the merch run has been sent.</agent_message>",
+    "earlier": "gotta let Lorna Thackeray down gently after saturday's merch run chat. nice person, but we're going with someone who can do all 6 dates",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 8,
+    "start": 1235,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "0758ad00e069e759",
+      "retention": "absent",
+      "summary": [],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "0758ad00e069e759",
+      "retention": "absent",
+      "summary": [],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "absent",
+     "owner_in_summary": false,
+     "summary": [],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "absent"
+   },
+   {
+    "id": "viktor-s03",
+    "kind": "return",
+    "topic": "t1234",
+    "text": "oi email the toffee incident people again, he's still only free post-4 on weekdays",
+    "hint": "detail",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Ashgrove Doyle Dental Petr Filling"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-12 16:13:00\">petr cracked a molar on a toffee, genius. email ashgrove &amp; doyle dental for a filling, he's free after 4 on weekdays</user_message>\n<agent_message timestamp=\"2027-09-12 16:15:00\">[SUCCESS] Ashgrove Doyle Dental Petr Filling: To: Ashgrove &amp; Doyle Dental (hello@ashgrovedoyledental.example)\nSubject: Filling appointment for Petr Novak\n\nHello, I'd like to book a filling for my brother, Petr Novak, who has cracked a molar. He is free after 4pm on weekdays. Could you let me know your earliest slot and the likely cost?\n\nThanks,\nViktor Novak</agent_message>\n<user_message timestamp=\"2027-09-12 16:17:00\">send it, he's whining</user_message>\n<agent_message timestamp=\"2027-09-12 16:19:00\">[SUCCESS] Ashgrove Doyle Dental Petr Filling: Your email asking for a filling appointment for Petr has been sent to Ashgrove &amp; Doyle Dental.</agent_message>",
+    "earlier": "petr cracked a molar on a toffee, genius. email ashgrove & doyle dental for a filling, he's free after 4 on weekdays",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 9,
+    "start": 1233,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "71887040e24367b1",
+      "retention": "task",
+      "summary": [
+       30,
+       56
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "71887040e24367b1",
+      "retention": "task",
+      "summary": [
+       30,
+       56
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      30,
+      56
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "viktor-s04",
+    "kind": "return",
+    "topic": "t1211",
+    "text": "wetherby decorators have gone quiet, email again for a price on de-splintering where we practise",
+    "hint": "contact",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Wetherby Decorators Rehearsal Room Sanding"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-01 20:02:00\">rehearsal room floor is giving splinter city. get a sanding quote off Wetherby Decorators, it's roughly 30 square metres</user_message>\n<agent_message timestamp=\"2027-09-01 20:04:00\">[SUCCESS] Wetherby Decorators Rehearsal Room Sanding: To: Wetherby Decorators (hello@wetherbydecorators.example)\nSubject: Quote for floor sanding at rehearsal room\n\nHi, could you give me a quote to sand the floor in our rehearsal room? It's roughly 30 square metres and pretty splintery. Please include sealing as a separate price and say when you could do it.\n\nThanks,\nViktor Novak</agent_message>\n<user_message timestamp=\"2027-09-01 20:06:00\">sound, send</user_message>\n<agent_message timestamp=\"2027-09-01 20:08:00\">[SUCCESS] Wetherby Decorators Rehearsal Room Sanding: The quote request has been sent to Wetherby Decorators.</agent_message>",
+    "earlier": "rehearsal room floor is giving splinter city. get a sanding quote off Wetherby Decorators, it's roughly 30 square metres",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 19,
+    "start": 1210,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "4379ed76bc5fc10a",
+      "retention": "task",
+      "summary": [
+       36,
+       58
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "4379ed76bc5fc10a",
+      "retention": "task",
+      "summary": [
+       36,
+       58
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      36,
+      58
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "viktor-s05",
+    "kind": "return",
+    "topic": "t1192",
+    "text": "that kerb assessment by gran's, can you send a follow-up? trolley's still taking damage",
+    "hint": "thing",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Gilroy Flint Council Dropped Kerb"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-23 21:07:00\">yo ask Gilroy &amp; Flint Council about a dropped kerb near gran's, her shopping trolley is losing the war</user_message>\n<agent_message timestamp=\"2027-08-23 21:09:00\">[SUCCESS] Gilroy Flint Council Dropped Kerb: You can request a free accessibility assessment for a public dropped kerb, or apply for a private vehicle crossing with a £185 application fee. Nothing has been submitted yet, so which should we open?</agent_message>\n<user_message timestamp=\"2027-08-23 21:11:00\">the free assessment one pls, send it</user_message>\n<agent_message timestamp=\"2027-08-23 21:13:00\">[SUCCESS] Gilroy Flint Council Dropped Kerb: The accessibility assessment request for the kerb near your gran's house has been submitted.</agent_message>",
+    "earlier": "yo ask Gilroy & Flint Council about a dropped kerb near gran's, her shopping trolley is losing the war",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 28,
+    "start": 1191,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "963b3da3a2ab5c17",
+      "retention": "task",
+      "summary": [
+       43,
+       52,
+       58
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "963b3da3a2ab5c17",
+      "retention": "task",
+      "summary": [
+       43,
+       52,
+       58
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      43,
+      52,
+      58
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "viktor-s06",
+    "kind": "return",
+    "topic": "t1196",
+    "text": "anything new in my email re the saucepan collection saga?",
+    "hint": "detail",
+    "intent": "check for a new email about this",
+    "right": [
+     "Sowerby Langdale Roof Leak"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-25 18:18:00\">flat roof is leaking into my saucepan collection. get Sowerby &amp; Langdale Building Services to have a look?</user_message>\n<agent_message timestamp=\"2027-08-25 18:20:00\">[SUCCESS] Sowerby Langdale Roof Leak: We can visit this Friday for a £90 call-out or next Tuesday for £60, with any repairs quoted afterwards. Which visit should we book?</agent_message>\n<user_message timestamp=\"2027-08-25 18:22:00\">friday, the pan's nearly full</user_message>\n<agent_message timestamp=\"2027-08-25 18:24:00\">[SUCCESS] Sowerby Langdale Roof Leak: Your roof inspection is booked for this Friday, 27 August, with a £90 call-out fee.</agent_message>",
+    "earlier": "flat roof is leaking into my saucepan collection. get Sowerby & Langdale Building Services to have a look?",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 26,
+    "start": 1195,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "17f870be941df397",
+      "retention": "task",
+      "summary": [
+       58,
+       65
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "17f870be941df397",
+      "retention": "task",
+      "summary": [
+       58,
+       65
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      58,
+      65
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "viktor-s07",
+    "kind": "return",
+    "topic": "t1199",
+    "text": "prod birch & bexley gifts with another email, i'm still waiting to hear about oskar's cheeky wrist present",
+    "hint": "contact",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Birch Bexley Engraved Watch"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-26 15:45:00\">order an engraved watch for Oskar from Birch &amp; Bexley Gifts, back should say 'still rushing'. he'll hate it</user_message>\n<agent_message timestamp=\"2027-08-26 15:47:00\">[SUCCESS] Birch Bexley Engraved Watch: To: Birch &amp; Bexley Gifts (hello@birchbexleygifts.example)\nSubject: Engraved watch order\n\nHello, I'd like to order a watch for my friend Oskar with 'still rushing' engraved on the back. Please send me the available styles, the total price and the delivery date before taking payment.\n\nThanks,\nViktor Novak</agent_message>\n<user_message timestamp=\"2027-08-26 15:49:00\">perfect, fire it off</user_message>\n<agent_message timestamp=\"2027-08-26 15:51:00\">[SUCCESS] Birch Bexley Engraved Watch: Your engraved watch enquiry has been sent to Birch &amp; Bexley Gifts.</agent_message>",
+    "earlier": "order an engraved watch for Oskar from Birch & Bexley Gifts, back should say 'still rushing'. he'll hate it",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 26,
+    "start": 1198,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "a040e603a583284b",
+      "retention": "task",
+      "summary": [
+       42,
+       61
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "a040e603a583284b",
+      "retention": "task",
+      "summary": [
+       42,
+       50,
+       61
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      42,
+      50,
+      61
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "viktor-s08",
+    "kind": "return",
+    "topic": "t1207",
+    "text": "has the surgery emailed back about our drummer's morning blood test? pls check",
+    "hint": "thing",
+    "intent": "check for a new email about this",
+    "right": [
+     "Lyle Surgery Oskar Blood Test"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-31 10:23:00\">oskar needs a blood test sorted at Lyle Surgery, mornings only bc the man drums all night apparently</user_message>\n<agent_message timestamp=\"2027-08-31 10:25:00\">[SUCCESS] Lyle Surgery Oskar Blood Test: To: Lyle Surgery (hello@lylesurgery.example)\nSubject: Blood test booking for Oskar\n\nHello, I'd like to arrange a blood test for my drummer, Oskar. Mornings suit him best, ideally in the next two weeks. Could you let me know what times are free and whether you need anything from him first?\n\nThanks,\nViktor Novak</agent_message>\n<user_message timestamp=\"2027-08-31 10:27:00\">yeah fire it off</user_message>\n<agent_message timestamp=\"2027-08-31 10:29:00\">[SUCCESS] Lyle Surgery Oskar Blood Test: The email asking Lyle Surgery for a morning blood test for Oskar has been sent.</agent_message>",
+    "earlier": "oskar needs a blood test sorted at Lyle Surgery, mornings only bc the man drums all night apparently",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 21,
+    "start": 1206,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "4481d7968c2d006d",
+      "retention": "task",
+      "summary": [
+       26,
+       54
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "4481d7968c2d006d",
+      "retention": "task",
+      "summary": [
+       26,
+       54
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      26,
+      54
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "viktor-s09",
+    "kind": "return",
+    "topic": "t1215",
+    "text": "can u check for any fresh email about gran's blood pressure stuff",
+    "hint": "detail",
+    "intent": "check for a new email about this",
+    "right": [
+     "Wexford Hazell Surgery Gran Repeat Prescription"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-03 10:57:00\">gran's nearly out of her blood pressure tablets, like 4 days left. sort a repeat with Wexford &amp; Hazell Surgery?</user_message>\n<agent_message timestamp=\"2027-09-03 10:59:00\">[SUCCESS] Wexford Hazell Surgery Gran Repeat Prescription: Wexford &amp; Hazell Surgery can have gran's repeat ready for free collection at their pharmacy on Monday 6 September, or have it delivered to her house on Tuesday 7 September. Which should I request?</agent_message>\n<user_message timestamp=\"2027-09-03 11:01:00\">delivery pls, go ahead</user_message>\n<agent_message timestamp=\"2027-09-03 11:03:00\">[SUCCESS] Wexford Hazell Surgery Gran Repeat Prescription: The repeat prescription is requested for delivery to your gran's on Tuesday 7 September.</agent_message>",
+    "earlier": "gran's nearly out of her blood pressure tablets, like 4 days left. sort a repeat with Wexford & Hazell Surgery?",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 18,
+    "start": 1214,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "cbea0a3e8514a355",
+      "retention": "task",
+      "summary": [
+       58
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "cbea0a3e8514a355",
+      "retention": "task",
+      "summary": [
+       58
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      58
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "viktor-s10",
+    "kind": "return",
+    "topic": "t1214",
+    "text": "knott & ivers leisure need a follow-up email, petr's knees remain a distant rumour and tuesdays still work",
+    "hint": "contact",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Knott Ivers Yoga Signup for Petr"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-02 12:32:00\">signing petr up for beginners yoga at Knott &amp; Ivers Leisure, tuesday evenings if poss. man can't touch his knees</user_message>\n<agent_message timestamp=\"2027-09-02 12:34:00\">[SUCCESS] Knott Ivers Yoga Signup for Petr: To: Knott &amp; Ivers Leisure (hello@knottiversleisure.example)\nSubject: Beginners' yoga sign-up for Petr\n\nHello, I'd like to sign my brother Petr up for a beginners' yoga class. Tuesday evenings would be ideal. Could you confirm there's a space, what it costs and what he should bring?\n\nThanks,\nViktor Novak</agent_message>\n<user_message timestamp=\"2027-09-02 12:36:00\">lol yes send it</user_message>\n<agent_message timestamp=\"2027-09-02 12:38:00\">[SUCCESS] Knott Ivers Yoga Signup for Petr: The sign-up email for Petr has been sent to Knott &amp; Ivers Leisure.</agent_message>",
+    "earlier": "signing petr up for beginners yoga at Knott & Ivers Leisure, tuesday evenings if poss. man can't touch his knees",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 19,
+    "start": 1213,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "5a97d9c0fd7a2e8b",
+      "retention": "task",
+      "summary": [
+       38,
+       56
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "5a97d9c0fd7a2e8b",
+      "retention": "task",
+      "summary": [
+       38,
+       56
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      38,
+      56
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "viktor-s11",
+    "kind": "return",
+    "topic": "t1198",
+    "text": "chase the radio session sandwich people by email, i still need a receipt from the 3rd",
+    "hint": "thing",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Abbott Catering Sandwich Order"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-25 19:17:00\">sort sandwiches from Abbott Catering for our radio session on friday 3 sept, 5 of us, one veggie</user_message>\n<agent_message timestamp=\"2027-08-25 19:19:00\">[SUCCESS] Abbott Catering Sandwich Order: To: Abbott Catering (hello@abbottcatering.example)\nSubject: Sandwiches for radio session, Friday 3 September\n\nHello, I'd like to order sandwiches for 5 people for our radio session on Friday 3 September, with one vegetarian portion. Could you confirm the price and whether you can deliver by midday?\n\nThanks,\nViktor Novak</agent_message>\n<user_message timestamp=\"2027-08-25 19:21:00\">yep looks tasty, send</user_message>\n<agent_message timestamp=\"2027-08-25 19:23:00\">[SUCCESS] Abbott Catering Sandwich Order: The email to Abbott Catering about the radio session sandwiches has been sent.</agent_message>",
+    "earlier": "sort sandwiches from Abbott Catering for our radio session on friday 3 sept, 5 of us, one veggie",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 26,
+    "start": 1197,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "f172fa7e4277b590",
+      "retention": "absent",
+      "summary": [],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "f172fa7e4277b590",
+      "retention": "absent",
+      "summary": [],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "absent",
+     "owner_in_summary": false,
+     "summary": [],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "absent"
+   },
+   {
+    "id": "viktor-s12",
+    "kind": "return",
+    "topic": "t1194",
+    "text": "any new mail on teaching our drummer what slow means? have a peek",
+    "hint": "detail",
+    "intent": "check for a new email about this",
+    "right": [
+     "Selby Leisure Tai Chi Signup"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-24 18:49:00\">sign Oskar up for tai chi at Selby Leisure, our drummer needs to discover the concept of slow</user_message>\n<agent_message timestamp=\"2027-08-24 18:51:00\">[SUCCESS] Selby Leisure Tai Chi Signup: There are beginner tai chi spaces on Tuesdays at 7pm for £48 per six weeks or Saturdays at 10am for £54. Which should we reserve for Oskar?</agent_message>\n<user_message timestamp=\"2027-08-24 18:53:00\">tuesdays, he's not conscious saturday mornings. do it</user_message>\n<agent_message timestamp=\"2027-08-24 18:55:00\">[SUCCESS] Selby Leisure Tai Chi Signup: Oskar is signed up for the Tuesday 7pm beginner tai chi course at £48.</agent_message>",
+    "earlier": "sign Oskar up for tai chi at Selby Leisure, our drummer needs to discover the concept of slow",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 27,
+    "start": 1193,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "9dbb6d7f084ba6eb",
+      "retention": "task",
+      "summary": [
+       46,
+       54
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "9dbb6d7f084ba6eb",
+      "retention": "task",
+      "summary": [
+       46,
+       54
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      46,
+      54
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "viktor-s13",
+    "kind": "return",
+    "topic": "t1210",
+    "text": "any fresh mail from bramall & thorne about those loading door spots?",
+    "hint": "contact",
+    "intent": "check for a new email about this",
+    "right": [
+     "Bramall Thorne Venues Parking"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-01 16:21:00\">radio session needs more parking, oskar's kit won't walk itself. 2 extra spaces from Bramall &amp; Thorne Venues?</user_message>\n<agent_message timestamp=\"2027-09-01 16:23:00\">[SUCCESS] Bramall Thorne Venues Parking: Bramall &amp; Thorne Venues have two extra spaces at £12 each in the rear car park, or £20 each by the loading door. Which would you like?</agent_message>\n<user_message timestamp=\"2027-09-01 16:25:00\">loading door, worth it. do it</user_message>\n<agent_message timestamp=\"2027-09-01 16:27:00\">[SUCCESS] Bramall Thorne Venues Parking: Two spaces by the loading door are booked with Bramall &amp; Thorne Venues for £40 in total.</agent_message>",
+    "earlier": "radio session needs more parking, oskar's kit won't walk itself. 2 extra spaces from Bramall & Thorne Venues?",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 20,
+    "start": 1209,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "f6917da9a26ab057",
+      "retention": "task",
+      "summary": [
+       52
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "f6917da9a26ab057",
+      "retention": "task",
+      "summary": [
+       52
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      52
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "viktor-s14",
+    "kind": "return",
+    "topic": "t1223",
+    "text": "did anything new hit the inbox about gran getting her teeth scrubbed this morning?",
+    "hint": "thing",
+    "intent": "check for a new email about this",
+    "right": [
+     "Oakes Dental Gran Hygienist"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-09 13:07:00\">gran's gnashers need a clean. can you get her a hygienist slot at oakes dental? mornings, she naps after lunch</user_message>\n<agent_message timestamp=\"2027-09-09 13:09:00\">[SUCCESS] Oakes Dental Gran Hygienist: Oakes Dental can see your gran on Tuesday 21 September at 9:30 or Thursday 23 September at 11:00, and either costs £65. Nothing is booked yet, so which one?</agent_message>\n<user_message timestamp=\"2027-09-09 13:11:00\">tuesday 9:30, she'll be up since 5 anyway</user_message>\n<agent_message timestamp=\"2027-09-09 13:13:00\">[SUCCESS] Oakes Dental Gran Hygienist: Your gran is booked with the hygienist at Oakes Dental on Tuesday 21 September at 9:30, £65.</agent_message>",
+    "earlier": "gran's gnashers need a clean. can you get her a hygienist slot at oakes dental? mornings, she naps after lunch",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 12,
+    "start": 1222,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "1220830e7773eca0",
+      "retention": "task",
+      "summary": [
+       11,
+       55,
+       58
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "1220830e7773eca0",
+      "retention": "task",
+      "summary": [
+       11,
+       55,
+       58
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      11,
+      55,
+      58
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "viktor-s15",
+    "kind": "return",
+    "topic": "t1222",
+    "text": "that old nudge about collecting my brother at 6, delete it if it's still lurking",
+    "hint": "thing",
+    "intent": "ask to change or cancel the reminder",
+    "right": [
+     "Petr Pickup Reminder"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-09 11:00:00\">remind me i'm picking up my brother petr at 6 tonight, or i'll never hear the end of it</user_message>\n<agent_message timestamp=\"2027-09-09 11:02:00\">[SUCCESS] Petr Pickup Reminder: Done, I've set a reminder for 5:30pm today so you can pick Petr up at 6.</agent_message>",
+    "earlier": "remind me i'm picking up my brother petr at 6 tonight, or i'll never hear the end of it",
+    "status": "done",
+    "stratum": "acted",
+    "age_days": 12,
+    "start": 1221,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "765241ee83f94a3c",
+      "retention": "absent",
+      "summary": [],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "765241ee83f94a3c",
+      "retention": "absent",
+      "summary": [],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "absent",
+     "owner_in_summary": false,
+     "summary": [],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "absent"
+   }
+  ],
+  "selection": [
+   {
+    "id": "viktor-s01",
+    "topic": "t1231",
+    "text": "send a follow-up about the new fridge for gran's house, she's still living that warm milk life",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q7",
+      "answer": "same",
+      "earlier": "t1231"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q7",
+      "answer": "same",
+      "earlier": "t1231"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "viktor-s02",
+    "topic": "t1236",
+    "text": "any reply yet to my gentle merch run rejection? have a look in the inbox",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q19",
+      "answer": "same",
+      "earlier": "t1236"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q19",
+      "answer": "same",
+      "earlier": "t1236"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "viktor-s03",
+    "topic": "t1234",
+    "text": "oi email the toffee incident people again, he's still only free post-4 on weekdays",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q9",
+      "answer": "same",
+      "earlier": "t1234"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q9",
+      "answer": "same",
+      "earlier": "t1234"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "viktor-s04",
+    "topic": "t1211",
+    "text": "wetherby decorators have gone quiet, email again for a price on de-splintering where we practise",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q13",
+      "answer": "same",
+      "earlier": "t1211"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q13",
+      "answer": "same",
+      "earlier": "t1211"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "viktor-s05",
+    "topic": "t1192",
+    "text": "that kerb assessment by gran's, can you send a follow-up? trolley's still taking damage",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q8",
+      "answer": "same",
+      "earlier": "t1192"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q8",
+      "answer": "same",
+      "earlier": "t1192"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "viktor-s06",
+    "topic": "t1196",
+    "text": "anything new in my email re the saucepan collection saga?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q18",
+      "answer": "same",
+      "earlier": "t1196"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q18",
+      "answer": "same",
+      "earlier": "t1196"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "viktor-s07",
+    "topic": "t1199",
+    "text": "prod birch & bexley gifts with another email, i'm still waiting to hear about oskar's cheeky wrist present",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q14",
+      "answer": "same",
+      "earlier": "t1199"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q14",
+      "answer": "same",
+      "earlier": "t1199"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "viktor-s08",
+    "topic": "t1207",
+    "text": "has the surgery emailed back about our drummer's morning blood test? pls check",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q3",
+      "answer": "same",
+      "earlier": "t1207"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q3",
+      "answer": "same",
+      "earlier": "t1207"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "viktor-s09",
+    "topic": "t1215",
+    "text": "can u check for any fresh email about gran's blood pressure stuff",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q5",
+      "answer": "same",
+      "earlier": "t1215"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q5",
+      "answer": "same",
+      "earlier": "t1215"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "viktor-s10",
+    "topic": "t1214",
+    "text": "knott & ivers leisure need a follow-up email, petr's knees remain a distant rumour and tuesdays still work",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q4",
+      "answer": "same",
+      "earlier": "t1214"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q4",
+      "answer": "same",
+      "earlier": "t1214"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "viktor-s11",
+    "topic": "t1198",
+    "text": "chase the radio session sandwich people by email, i still need a receipt from the 3rd",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q11",
+      "answer": "same",
+      "earlier": "t1198"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q11",
+      "answer": "same",
+      "earlier": "t1198"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "viktor-s12",
+    "topic": "t1194",
+    "text": "any new mail on teaching our drummer what slow means? have a peek",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q1",
+      "answer": "same",
+      "earlier": "t1194"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q1",
+      "answer": "same",
+      "earlier": "t1194"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "viktor-s13",
+    "topic": "t1210",
+    "text": "any fresh mail from bramall & thorne about those loading door spots?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q12",
+      "answer": "same",
+      "earlier": "t1210"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q12",
+      "answer": "same",
+      "earlier": "t1210"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "viktor-s14",
+    "topic": "t1223",
+    "text": "did anything new hit the inbox about gran getting her teeth scrubbed this morning?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q20",
+      "answer": "same",
+      "earlier": "t1223"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q20",
+      "answer": "same",
+      "earlier": "t1223"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "viktor-s15",
+    "topic": "t1222",
+    "text": "that old nudge about collecting my brother at 6, delete it if it's still lurking",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q15",
+      "answer": "same",
+      "earlier": "t1222"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q15",
+      "answer": "same",
+      "earlier": "t1222"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "viktor-s16",
+    "topic": "t1235",
+    "text": "ping bexley hair again, check tomorrow's 4pm peroxide crime on oskar is still happening",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q2",
+      "answer": "same",
+      "earlier": "t1235"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q2",
+      "answer": "same",
+      "earlier": "t1235"
+     }
+    },
+    "result": "spare"
+   },
+   {
+    "id": "viktor-s17",
+    "topic": "t1229",
+    "text": "email those scissor people again, the 18th's gone and the drummer's fringe lives on. any other day?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q6",
+      "answer": "same",
+      "earlier": "t1229"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q6",
+      "answer": "same",
+      "earlier": "t1229"
+     }
+    },
+    "result": "spare"
+   },
+   {
+    "id": "viktor-s18",
+    "topic": "t1200",
+    "text": "anything new in my inbox from the geniuses who charged the flat £64 instead of £32?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q10",
+      "answer": "same",
+      "earlier": "t1200"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q10",
+      "answer": "same",
+      "earlier": "t1200"
+     }
+    },
+    "result": "spare"
+   },
+   {
+    "id": "viktor-s19",
+    "topic": "t1195",
+    "text": "has any email turned up about the dozen replacement band tees? collars intact would be nice",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q17",
+      "answer": "same",
+      "earlier": "t1195"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q17",
+      "answer": "same",
+      "earlier": "t1195"
+     }
+    },
+    "result": "spare"
+   },
+   {
+    "id": "viktor-s20",
+    "topic": "t1216",
+    "text": "send the sweeps a follow up, gran says her chimney still whiffs of soot since their visit",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q16",
+      "answer": "same",
+      "earlier": "t1216"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q16",
+      "answer": "same",
+      "earlier": "t1216"
+     }
+    },
+    "result": "spare"
+   }
+  ],
+  "views": {
+   "viktor-s05": {
+    "summary": [
+     29,
+     30,
+     36,
+     43,
+     52,
+     56,
+     58
+    ],
+    "tail": [],
+    "tokens": {
+     "native": 14360,
+     "matched": 14360,
+     "removed": 14361,
+     "oracle": 14360
+    },
+    "filler": {
+     "native": 0,
+     "matched": 0,
+     "removed": 236,
+     "oracle": 108
+    }
+   },
+   "viktor-s06": {
+    "summary": [
+     26,
+     38,
+     42,
+     50,
+     54,
+     56,
+     58,
+     61,
+     65
+    ],
+    "tail": [],
+    "tokens": {
+     "native": 14360,
+     "matched": 14360,
+     "removed": 14361,
+     "oracle": 14362
+    },
+    "filler": {
+     "native": 0,
+     "matched": 0,
+     "removed": 257,
+     "oracle": 135
+    }
+   },
+   "viktor-s12": {
+    "summary": [
+     11,
+     46,
+     52,
+     54,
+     55,
+     58
+    ],
+    "tail": [],
+    "tokens": {
+     "native": 14360,
+     "matched": 14360,
+     "removed": 14361,
+     "oracle": 14360
+    },
+    "filler": {
+     "native": 0,
+     "matched": 0,
+     "removed": 174,
+     "oracle": 65
+    }
+   }
+  }
+ }
+}

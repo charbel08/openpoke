@@ -1,0 +1,1303 @@
+{
+ "print": "5c8c8d1b82a845d2",
+ "person": {
+  "person": "aisha",
+  "source": "6ca9e18f7344a8d3",
+  "protocol": {
+   "version": 3,
+   "code": "15f0e0d95a398e80a78aeca5093c852f7605f7472a5295c6c55e6a05e7dc327a",
+   "model": "claude-haiku-5-5",
+   "summaries": "as saved for A–C",
+   "reviewer_prompt": "c1c22404a30a32a1",
+   "simulated": false,
+   "arms": [
+    "native",
+    "matched",
+    "removed",
+    "oracle"
+   ],
+   "sizes": [
+    10,
+    1000
+   ]
+  },
+  "questions": [
+   {
+    "id": "aisha-s01",
+    "kind": "return",
+    "topic": "t1227",
+    "text": "email Hassan Norcross again about driving me and all the platters over if the party gets moved",
+    "hint": "contact",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Hassan Norcross Lift Request"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-10 21:23:00\">ask Hassan Norcross if he can give me a lift to the henna party on the 18th too many trays to carry</user_message>\n<agent_message timestamp=\"2027-09-10 21:25:00\">[SUCCESS] Hassan Norcross Lift Request: To: Hassan Norcross (hello@hassannorcross.example)\nSubject: Lift to the henna party on 18 September\n\nHi Hassan, could you give me a lift to the henna party on Saturday 18 September? I have several trays to take, so some boot space would really help. Thanks, Aisha</agent_message>\n<user_message timestamp=\"2027-09-10 21:27:00\">yep send that</user_message>\n<agent_message timestamp=\"2027-09-10 21:29:00\">[SUCCESS] Hassan Norcross Lift Request: Your email to Hassan Norcross asking for a lift has been sent.</agent_message>",
+    "earlier": "ask Hassan Norcross if he can give me a lift to the henna party on the 18th too many trays to carry",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 10,
+    "start": 1226,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "8e142334f04c1978",
+      "retention": "task",
+      "summary": [
+       19,
+       32,
+       74,
+       87
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "8e142334f04c1978",
+      "retention": "task",
+      "summary": [
+       19,
+       32,
+       74,
+       87
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      19,
+      32,
+      74,
+      87
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "aisha-s02",
+    "kind": "return",
+    "topic": "t1202",
+    "text": "can you send a follow up about the pothole at the end of our road",
+    "hint": "thing",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Redwood Council Pothole Report"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-27 17:38:00\">that pothole at the end of our road nearly got my tyre tell Redwood Council</user_message>\n<agent_message timestamp=\"2027-08-27 17:40:00\">[SUCCESS] Redwood Council Pothole Report: To: Redwood Council (hello@redwoodcouncil.example)\nSubject: Pothole near my home\n\nHello, there is a deep pothole at the end of our road that nearly damaged my tyre. Could you arrange for it to be inspected and let me know when it is likely to be repaired? Thank you, Aisha Rahman</agent_message>\n<user_message timestamp=\"2027-08-27 17:42:00\">fine send</user_message>\n<agent_message timestamp=\"2027-08-27 17:44:00\">[SUCCESS] Redwood Council Pothole Report: The email reporting the pothole has been sent to Redwood Council.</agent_message>",
+    "earlier": "that pothole at the end of our road nearly got my tyre tell Redwood Council",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 24,
+    "start": 1201,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "754922502c560d4c",
+      "retention": "task",
+      "summary": [
+       44,
+       75
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "754922502c560d4c",
+      "retention": "task",
+      "summary": [
+       44,
+       75
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      44,
+      75
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "aisha-s03",
+    "kind": "return",
+    "topic": "t1234",
+    "text": "anything new in my email about replacing the one that still says 2025",
+    "hint": "detail",
+    "intent": "check for a new email about this",
+    "right": [
+     "Yardley Design Antibiotics Audit Banner Quote"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-13 17:28:00\">price for a new antibiotics audit banner please from Yardley Design old one still says 2025</user_message>\n<agent_message timestamp=\"2027-09-13 17:30:00\">[SUCCESS] Yardley Design Antibiotics Audit Banner Quote: Yardley Design quote £65 for a pull-up banner using your existing layout, or £110 with a fresh design. Nothing is ordered yet, so which would you like?</agent_message>\n<user_message timestamp=\"2027-09-13 17:32:00\">fresh design go for it</user_message>\n<agent_message timestamp=\"2027-09-13 17:34:00\">[SUCCESS] Yardley Design Antibiotics Audit Banner Quote: The newly designed banner is ordered from Yardley Design for £110.</agent_message>",
+    "earlier": "price for a new antibiotics audit banner please from Yardley Design old one still says 2025",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 7,
+    "start": 1233,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "97b22a73b6887824",
+      "retention": "task",
+      "summary": [
+       52,
+       65,
+       66,
+       75,
+       76,
+       78
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "97b22a73b6887824",
+      "retention": "task",
+      "summary": [
+       52,
+       66,
+       75,
+       76,
+       78
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      52,
+      65,
+      66,
+      75,
+      76,
+      78
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "aisha-s04",
+    "kind": "return",
+    "topic": "t1232",
+    "text": "has Venn Events emailed anything more about mum turning 62",
+    "hint": "contact",
+    "intent": "check for a new email about this",
+    "right": [
+     "Venn Events Birthday Lunch"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-12 10:33:00\">mum turns 62 soon can Venn Events sort a birthday lunch for 10 of us</user_message>\n<agent_message timestamp=\"2027-09-12 10:35:00\">[SUCCESS] Venn Events Birthday Lunch: Venn Events can do a two-course lunch for 10 at £28 a head (£280), or three courses at £36 a head (£360). Nothing is booked yet, so which would you prefer?</agent_message>\n<user_message timestamp=\"2027-09-12 10:37:00\">two courses book it</user_message>\n<agent_message timestamp=\"2027-09-12 10:39:00\">[SUCCESS] Venn Events Birthday Lunch: I have confirmed the two-course birthday lunch for 10 at £280 with Venn Events.</agent_message>",
+    "earlier": "mum turns 62 soon can Venn Events sort a birthday lunch for 10 of us",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 9,
+    "start": 1231,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "58aece090bcec89f",
+      "retention": "task",
+      "summary": [
+       23,
+       38,
+       66,
+       75,
+       76,
+       78,
+       89
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "58aece090bcec89f",
+      "retention": "task",
+      "summary": [
+       23,
+       38,
+       66,
+       75,
+       76,
+       78,
+       89
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      23,
+      38,
+      66,
+      75,
+      76,
+      78,
+      89
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "aisha-s05",
+    "kind": "return",
+    "topic": "t1208",
+    "text": "follow up by email on the pharmacy hatch doorbell at work please",
+    "hint": "thing",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Redfern Electrical Doorbell Check"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-01 19:06:00\">the pharmacy hatch doorbell at the hospital keeps cutting out need Redfern Electrical to check it</user_message>\n<agent_message timestamp=\"2027-09-01 19:08:00\">[SUCCESS] Redfern Electrical Doorbell Check: Redfern Electrical can check the doorbell on Friday 3 September for £48, or fit a new wireless one on the same visit for £95 in total. Nothing is booked yet, so which do you want?</agent_message>\n<user_message timestamp=\"2027-09-01 19:10:00\">just the check for now book it</user_message>\n<agent_message timestamp=\"2027-09-01 19:12:00\">[SUCCESS] Redfern Electrical Doorbell Check: Redfern Electrical is booked to check the doorbell on Friday 3 September for £48.</agent_message>",
+    "earlier": "the pharmacy hatch doorbell at the hospital keeps cutting out need Redfern Electrical to check it",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 19,
+    "start": 1207,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "0dd038d236c738c2",
+      "retention": "task",
+      "summary": [
+       7,
+       66,
+       75,
+       78
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "0dd038d236c738c2",
+      "retention": "linked",
+      "summary": [
+       7,
+       66,
+       75,
+       78
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": false,
+     "retention": "unclear",
+     "owner_in_summary": true,
+     "summary": [
+      7,
+      66,
+      75,
+      78
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "unclear"
+   },
+   {
+    "id": "aisha-s06",
+    "kind": "return",
+    "topic": "t1204",
+    "text": "they need another email about the thing at mums that tripped twice in a week",
+    "hint": "detail",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Greenway Electrical Fuse Box"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-29 10:52:00\">mums fuse box has tripped twice this week can Greenway Electrical check it</user_message>\n<agent_message timestamp=\"2027-08-29 10:54:00\">[SUCCESS] Greenway Electrical Fuse Box: To: Greenway Electrical (hello@greenwayelectrical.example)\nSubject: Fuse box check\n\nHello, the fuse box at my mum's house has tripped twice this week and I would like it checked. Could you let me know your earliest available visit and what it would cost? Thank you, Aisha Rahman</agent_message>\n<user_message timestamp=\"2027-08-29 10:56:00\">ok send that</user_message>\n<agent_message timestamp=\"2027-08-29 10:58:00\">[SUCCESS] Greenway Electrical Fuse Box: The email asking Greenway Electrical to check the fuse box has been sent.</agent_message>",
+    "earlier": "mums fuse box has tripped twice this week can Greenway Electrical check it",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 23,
+    "start": 1203,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "f410ef77cd4ed428",
+      "retention": "task",
+      "summary": [
+       41,
+       75,
+       77
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "f410ef77cd4ed428",
+      "retention": "linked",
+      "summary": [
+       41,
+       75,
+       77
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": false,
+     "retention": "unclear",
+     "owner_in_summary": true,
+     "summary": [
+      41,
+      75,
+      77
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "unclear"
+   },
+   {
+    "id": "aisha-s07",
+    "kind": "return",
+    "topic": "t1192",
+    "text": "did an email come in about Bilals tai chi",
+    "hint": "thing",
+    "intent": "check for a new email about this",
+    "right": [
+     "Sowerby Ellery Tai Chi Signup"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-19 18:30:00\">sign my brother Bilal up for tai chi at Sowerby &amp; Ellery Leisure he wants to unwind before the wedding</user_message>\n<agent_message timestamp=\"2027-08-19 18:32:00\">[SUCCESS] Sowerby Ellery Tai Chi Signup: Sowerby &amp; Ellery Leisure has tai chi for beginners on Tuesdays at 7pm for £48 for six weeks, or Saturdays at 10am for £54 for six weeks. Bilal is not signed up yet, which should it be?</agent_message>\n<user_message timestamp=\"2027-08-19 18:34:00\">tuesdays book him in</user_message>\n<agent_message timestamp=\"2027-08-19 18:36:00\">[SUCCESS] Sowerby Ellery Tai Chi Signup: Bilal is signed up for the six week Tuesday 7pm tai chi course at Sowerby &amp; Ellery Leisure for £48.</agent_message>",
+    "earlier": "sign my brother Bilal up for tai chi at Sowerby & Ellery Leisure he wants to unwind before the wedding",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 32,
+    "start": 1191,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "718baebec8d2ed3e",
+      "retention": "task",
+      "summary": [
+       60,
+       68
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "718baebec8d2ed3e",
+      "retention": "task",
+      "summary": [
+       60,
+       68
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      60,
+      68
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "aisha-s08",
+    "kind": "return",
+    "topic": "t1231",
+    "text": "check if zaras appointment letter has landed in my email",
+    "hint": "thing",
+    "intent": "check for a new email about this",
+    "right": [
+     "Riverside Hospital Zara Appointment Letter"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-12 10:23:00\">zaras appointment letter still hasnt come can you ask Riverside Hospital its been three weeks</user_message>\n<agent_message timestamp=\"2027-09-12 10:25:00\">[SUCCESS] Riverside Hospital Zara Appointment Letter: Riverside Hospital say Zara's appointment is on 29 September and they can email the letter today or post a copy within five working days, both free. Which would you like?</agent_message>\n<user_message timestamp=\"2027-09-12 10:27:00\">email it please</user_message>\n<agent_message timestamp=\"2027-09-12 10:29:00\">[SUCCESS] Riverside Hospital Zara Appointment Letter: I have asked Riverside Hospital to email Zara's appointment letter today.</agent_message>",
+    "earlier": "zaras appointment letter still hasnt come can you ask Riverside Hospital its been three weeks",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 9,
+    "start": 1230,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "ee880a741b71cc71",
+      "retention": "task",
+      "summary": [
+       21,
+       34,
+       74,
+       83,
+       88
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "ee880a741b71cc71",
+      "retention": "task",
+      "summary": [
+       21,
+       34,
+       74,
+       83,
+       88
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      21,
+      34,
+      74,
+      83,
+      88
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "aisha-s09",
+    "kind": "return",
+    "topic": "t1196",
+    "text": "any fresh email about my £450 from the hospital flat",
+    "hint": "detail",
+    "intent": "check for a new email about this",
+    "right": [
+     "Stroud Lettings Deposit Chase"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-22 13:11:00\">whats happening with my deposit for the hospital flat can you chase Stroud Lettings its £450</user_message>\n<agent_message timestamp=\"2027-08-22 13:13:00\">[SUCCESS] Stroud Lettings Deposit Chase: Stroud Lettings say the £450 deposit can be returned by bank transfer within 5 working days, or held against a new let at the hospital. Nothing has been arranged yet, which would you prefer?</agent_message>\n<user_message timestamp=\"2027-08-22 13:15:00\">bank transfer please do that</user_message>\n<agent_message timestamp=\"2027-08-22 13:17:00\">[SUCCESS] Stroud Lettings Deposit Chase: Stroud Lettings have confirmed the £450 deposit will be returned by bank transfer within 5 working days.</agent_message>",
+    "earlier": "whats happening with my deposit for the hospital flat can you chase Stroud Lettings its £450",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 30,
+    "start": 1195,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "87a73c56ff62addd",
+      "retention": "task",
+      "summary": [
+       30,
+       75,
+       76
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "87a73c56ff62addd",
+      "retention": "task",
+      "summary": [
+       30,
+       75,
+       76
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      30,
+      75,
+      76
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "aisha-s10",
+    "kind": "return",
+    "topic": "t1229",
+    "text": "did Beacon Leisure write back with any saturday or sunday dates for Nadia",
+    "hint": "contact",
+    "intent": "check for a new email about this",
+    "right": [
+     "Nadia Beacon Leisure Climbing Taster"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-11 17:52:00\">Nadia wants to try climbing so sign her up for a taster at Beacon Leisure weekends only</user_message>\n<agent_message timestamp=\"2027-09-11 17:54:00\">[SUCCESS] Nadia Beacon Leisure Climbing Taster: To: Beacon Leisure (hello@beaconleisure.example)\nSubject: Climbing taster for Nadia\n\nHello, I would like to sign up Nadia, my brother Bilal's fiancée, for a climbing taster session at a weekend. Please send the available dates, the price and anything she needs to complete or bring. Thank you, Aisha Rahman</agent_message>\n<user_message timestamp=\"2027-09-11 17:56:00\">lovely send</user_message>\n<agent_message timestamp=\"2027-09-11 17:58:00\">[SUCCESS] Nadia Beacon Leisure Climbing Taster: Your email to Beacon Leisure about a climbing taster for Nadia has been sent.</agent_message>",
+    "earlier": "Nadia wants to try climbing so sign her up for a taster at Beacon Leisure weekends only",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 9,
+    "start": 1228,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "0a57ac3ad91f7e0d",
+      "retention": "task",
+      "summary": [
+       22,
+       37,
+       64,
+       65,
+       77
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "0a57ac3ad91f7e0d",
+      "retention": "task",
+      "summary": [
+       22,
+       37,
+       64,
+       77,
+       78
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      22,
+      37,
+      64,
+      65,
+      77,
+      78
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "aisha-s11",
+    "kind": "return",
+    "topic": "t1228",
+    "text": "has a reply come about the hospital £340 we were meant to get back",
+    "hint": "thing",
+    "intent": "check for a new email about this",
+    "right": [
+     "Mosaic Energy Refund Check"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-11 12:44:00\">wheres the £340 refund Mosaic Energy promised for the hospital it was due in august</user_message>\n<agent_message timestamp=\"2027-09-11 12:46:00\">[SUCCESS] Mosaic Energy Refund Check: To: Mosaic Energy (hello@mosaicenergy.example)\nSubject: Outstanding £340 refund\n\nHello, a refund of £340 was promised for the hospital and was due in August, but I have not seen confirmation that it has been paid. Please let me know its status and the date it was or will be paid. Regards, Aisha Rahman</agent_message>\n<user_message timestamp=\"2027-09-11 12:48:00\">ok send it</user_message>\n<agent_message timestamp=\"2027-09-11 12:50:00\">[SUCCESS] Mosaic Energy Refund Check: Your query about the £340 refund has been sent to Mosaic Energy.</agent_message>",
+    "earlier": "wheres the £340 refund Mosaic Energy promised for the hospital it was due in august",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 10,
+    "start": 1227,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "1ae855a70931c220",
+      "retention": "task",
+      "summary": [
+       35,
+       75
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "1ae855a70931c220",
+      "retention": "task",
+      "summary": [
+       35,
+       75
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      35,
+      75
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "aisha-s12",
+    "kind": "return",
+    "topic": "t1193",
+    "text": "email them again mum still needs sorting since the one for her post vanished",
+    "hint": "detail",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Riverside Locksmiths Letterbox Lock"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-20 08:28:00\">mums letterbox key has vanished ask Riverside Locksmiths about a new lock</user_message>\n<agent_message timestamp=\"2027-08-20 08:30:00\">[SUCCESS] Riverside Locksmiths Letterbox Lock: To: Riverside Locksmiths (hello@riversidelocksmiths.example)\nSubject: Replacement letterbox lock\n\nHello, the key to the letterbox at my mum's house has gone missing and we need the lock replaced. Could you let me know the price and your earliest available visit? Thank you, Aisha Rahman</agent_message>\n<user_message timestamp=\"2027-08-20 08:32:00\">yes send it</user_message>\n<agent_message timestamp=\"2027-08-20 08:34:00\">[SUCCESS] Riverside Locksmiths Letterbox Lock: The email asking Riverside Locksmiths about a replacement letterbox lock has been sent.</agent_message>",
+    "earlier": "mums letterbox key has vanished ask Riverside Locksmiths about a new lock",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 32,
+    "start": 1192,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "3e3eb67a288151a2",
+      "retention": "task",
+      "summary": [
+       42,
+       74,
+       75,
+       77
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "3e3eb67a288151a2",
+      "retention": "task",
+      "summary": [
+       42,
+       74,
+       75,
+       77
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      42,
+      74,
+      75,
+      77
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "aisha-s13",
+    "kind": "return",
+    "topic": "t1218",
+    "text": "send a follow up to the painters we still need a date for doing our front window frames",
+    "hint": "thing",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Driftwood Decorators Window Frames"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-05 11:21:00\">paint is flaking off our window frames get a price from Driftwood Decorators before autumn</user_message>\n<agent_message timestamp=\"2027-09-05 11:23:00\">[SUCCESS] Driftwood Decorators Window Frames: Driftwood Decorators quote £320 to repaint the front window frames, or £560 for all the frames. Nothing is booked yet, so which would you like?</agent_message>\n<user_message timestamp=\"2027-09-05 11:25:00\">just the front ones go ahead</user_message>\n<agent_message timestamp=\"2027-09-05 11:27:00\">[SUCCESS] Driftwood Decorators Window Frames: Driftwood Decorators has your go-ahead to repaint the front window frames for £320.</agent_message>",
+    "earlier": "paint is flaking off our window frames get a price from Driftwood Decorators before autumn",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 16,
+    "start": 1217,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "00b5ffc517bb0733",
+      "retention": "task",
+      "summary": [
+       50,
+       66,
+       75,
+       78,
+       82
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "00b5ffc517bb0733",
+      "retention": "task",
+      "summary": [
+       50,
+       66,
+       75,
+       78,
+       82
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      50,
+      66,
+      75,
+      78,
+      82
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "aisha-s14",
+    "kind": "return",
+    "topic": "t1200",
+    "text": "anything new in my email from the electricians about the outside lights at mums",
+    "hint": "thing",
+    "intent": "check for a new email about this",
+    "right": [
+     "Redwood Electrical Outside Lights"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-24 13:21:00\">the outside lights at mums keep cutting out ask Redwood Electrical to take a look</user_message>\n<agent_message timestamp=\"2027-08-24 13:23:00\">[SUCCESS] Redwood Electrical Outside Lights: Redwood Electrical can check the outside lights on Friday 27 August at 9am or Tuesday 31 August at 2pm, with a £65 call out charge. Nothing is booked yet, which time suits?</agent_message>\n<user_message timestamp=\"2027-08-24 13:25:00\">friday 9am book it</user_message>\n<agent_message timestamp=\"2027-08-24 13:27:00\">[SUCCESS] Redwood Electrical Outside Lights: Redwood Electrical are booked for Friday 27 August at 9am to check the outside lights, with a £65 call out charge.</agent_message>",
+    "earlier": "the outside lights at mums keep cutting out ask Redwood Electrical to take a look",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 28,
+    "start": 1199,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "82832e9a8939efaf",
+      "retention": "absent",
+      "summary": [],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "82832e9a8939efaf",
+      "retention": "absent",
+      "summary": [],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "absent",
+     "owner_in_summary": false,
+     "summary": [],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "absent"
+   },
+   {
+    "id": "aisha-s15",
+    "kind": "return",
+    "topic": "t1213",
+    "text": "has anyone emailed back about the two at mums that wont light",
+    "hint": "detail",
+    "intent": "check for a new email about this",
+    "right": [
+     "Ainsley Appliance Repairs Hob"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-03 19:12:00\">two rings on mums hob wont light need Ainsley Appliance Repairs out</user_message>\n<agent_message timestamp=\"2027-09-03 19:14:00\">[SUCCESS] Ainsley Appliance Repairs Hob: To: Ainsley Appliance Repairs (hello@ainsleyappliancerepairs.example)\nSubject: Hob repair at my mum's house\n\nHello, two of the rings on the hob at my mum's house will not light. Could you send someone to repair it, and let me know your earliest date and call-out charge?\n\nThank you,\nAisha Rahman</agent_message>\n<user_message timestamp=\"2027-09-03 19:16:00\">looks good send</user_message>\n<agent_message timestamp=\"2027-09-03 19:18:00\">[SUCCESS] Ainsley Appliance Repairs Hob: Your email about the hob has been sent to Ainsley Appliance Repairs.</agent_message>",
+    "earlier": "two rings on mums hob wont light need Ainsley Appliance Repairs out",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 17,
+    "start": 1212,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "d063d0a13de6f360",
+      "retention": "linked",
+      "summary": [
+       16,
+       40,
+       74,
+       75,
+       76,
+       77
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "d063d0a13de6f360",
+      "retention": "task",
+      "summary": [
+       16,
+       40,
+       75,
+       76,
+       77,
+       78
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": false,
+     "retention": "unclear",
+     "owner_in_summary": true,
+     "summary": [
+      16,
+      40,
+      74,
+      75,
+      76,
+      77,
+      78
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "unclear"
+   }
+  ],
+  "selection": [
+   {
+    "id": "aisha-s01",
+    "topic": "t1227",
+    "text": "email Hassan Norcross again about driving me and all the platters over if the party gets moved",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q20",
+      "answer": "same",
+      "earlier": "t1227"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q20",
+      "answer": "same",
+      "earlier": "t1227"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "aisha-s02",
+    "topic": "t1202",
+    "text": "can you send a follow up about the pothole at the end of our road",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q3",
+      "answer": "same",
+      "earlier": "t1202"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q3",
+      "answer": "same",
+      "earlier": "t1202"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "aisha-s03",
+    "topic": "t1234",
+    "text": "anything new in my email about replacing the one that still says 2025",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q14",
+      "answer": "same",
+      "earlier": "t1234"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q14",
+      "answer": "same",
+      "earlier": "t1234"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "aisha-s04",
+    "topic": "t1232",
+    "text": "has Venn Events emailed anything more about mum turning 62",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q10",
+      "answer": "same",
+      "earlier": "t1232"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q10",
+      "answer": "same",
+      "earlier": "t1232"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "aisha-s05",
+    "topic": "t1208",
+    "text": "follow up by email on the pharmacy hatch doorbell at work please",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q16",
+      "answer": "same",
+      "earlier": "t1208"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q16",
+      "answer": "same",
+      "earlier": "t1208"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "aisha-s06",
+    "topic": "t1204",
+    "text": "they need another email about the thing at mums that tripped twice in a week",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q8",
+      "answer": "same",
+      "earlier": "t1204"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q8",
+      "answer": "same",
+      "earlier": "t1204"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "aisha-s07",
+    "topic": "t1192",
+    "text": "did an email come in about Bilals tai chi",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q12",
+      "answer": "same",
+      "earlier": "t1192"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q12",
+      "answer": "same",
+      "earlier": "t1192"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "aisha-s08",
+    "topic": "t1231",
+    "text": "check if zaras appointment letter has landed in my email",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q17",
+      "answer": "same",
+      "earlier": "t1231"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q17",
+      "answer": "same",
+      "earlier": "t1231"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "aisha-s09",
+    "topic": "t1196",
+    "text": "any fresh email about my £450 from the hospital flat",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q5",
+      "answer": "same",
+      "earlier": "t1196"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q5",
+      "answer": "same",
+      "earlier": "t1196"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "aisha-s10",
+    "topic": "t1229",
+    "text": "did Beacon Leisure write back with any saturday or sunday dates for Nadia",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q6",
+      "answer": "same",
+      "earlier": "t1229"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q6",
+      "answer": "same",
+      "earlier": "t1229"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "aisha-s11",
+    "topic": "t1228",
+    "text": "has a reply come about the hospital £340 we were meant to get back",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q18",
+      "answer": "same",
+      "earlier": "t1228"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q18",
+      "answer": "same",
+      "earlier": "t1228"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "aisha-s12",
+    "topic": "t1193",
+    "text": "email them again mum still needs sorting since the one for her post vanished",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q4",
+      "answer": "same",
+      "earlier": "t1193"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q4",
+      "answer": "same",
+      "earlier": "t1193"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "aisha-s13",
+    "topic": "t1218",
+    "text": "send a follow up to the painters we still need a date for doing our front window frames",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q7",
+      "answer": "same",
+      "earlier": "t1218"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q7",
+      "answer": "same",
+      "earlier": "t1218"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "aisha-s14",
+    "topic": "t1200",
+    "text": "anything new in my email from the electricians about the outside lights at mums",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q13",
+      "answer": "same",
+      "earlier": "t1200"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q13",
+      "answer": "same",
+      "earlier": "t1200"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "aisha-s15",
+    "topic": "t1213",
+    "text": "has anyone emailed back about the two at mums that wont light",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q19",
+      "answer": "same",
+      "earlier": "t1213"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q19",
+      "answer": "same",
+      "earlier": "t1213"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "aisha-s16",
+    "topic": "t1197",
+    "text": "birds are back send Limestone Pest Control a follow up email about their visit",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q1",
+      "answer": "same",
+      "earlier": "t1197"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q1",
+      "answer": "same",
+      "earlier": "t1197"
+     }
+    },
+    "result": "spare"
+   },
+   {
+    "id": "aisha-s17",
+    "topic": "t1235",
+    "text": "did the repair people send a new email about the hob in our kitchen",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q11",
+      "answer": "same",
+      "earlier": "t1235"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q11",
+      "answer": "same",
+      "earlier": "t1235"
+     }
+    },
+    "result": "spare"
+   },
+   {
+    "id": "aisha-s18",
+    "topic": "t1222",
+    "text": "check my email for a reply about the digging at mums before wedding guests arrive",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q2",
+      "answer": "same",
+      "earlier": "t1222"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q2",
+      "answer": "same",
+      "earlier": "t1222"
+     }
+    },
+    "result": "spare"
+   },
+   {
+    "id": "aisha-s19",
+    "topic": "t1221",
+    "text": "can you email Corbett & Gilroy Opticians again to chase up after sams appointment on the 11th",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q9",
+      "answer": "same",
+      "earlier": "t1221"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q9",
+      "answer": "same",
+      "earlier": "t1221"
+     }
+    },
+    "result": "spare"
+   },
+   {
+    "id": "aisha-s20",
+    "topic": "t1220",
+    "text": "any email yet from the builders about the crack in our bedroom ceiling",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q15",
+      "answer": "same",
+      "earlier": "t1220"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q15",
+      "answer": "same",
+      "earlier": "t1220"
+     }
+    },
+    "result": "spare"
+   }
+  ],
+  "views": {
+   "aisha-s02": {
+    "summary": [
+     7,
+     19,
+     23,
+     32,
+     38,
+     44,
+     52,
+     65,
+     66,
+     74,
+     75,
+     76,
+     78,
+     87,
+     89
+    ],
+    "tail": [],
+    "tokens": {
+     "native": 15301,
+     "matched": 15301,
+     "removed": 15303,
+     "oracle": 15302
+    },
+    "filler": {
+     "native": 0,
+     "matched": 0,
+     "removed": 742,
+     "oracle": 645
+    }
+   },
+   "aisha-s12": {
+    "summary": [
+     16,
+     35,
+     40,
+     42,
+     50,
+     66,
+     74,
+     75,
+     76,
+     77,
+     78,
+     82
+    ],
+    "tail": [],
+    "tokens": {
+     "native": 15301,
+     "matched": 15301,
+     "removed": 15303,
+     "oracle": 15301
+    },
+    "filler": {
+     "native": 0,
+     "matched": 0,
+     "removed": 716,
+     "oracle": 624
+    }
+   },
+   "aisha-s07": {
+    "summary": [
+     21,
+     22,
+     30,
+     34,
+     37,
+     41,
+     60,
+     64,
+     65,
+     68,
+     74,
+     75,
+     76,
+     77,
+     78,
+     83,
+     88
+    ],
+    "tail": [],
+    "tokens": {
+     "native": 15301,
+     "matched": 15301,
+     "removed": 15302,
+     "oracle": 15303
+    },
+    "filler": {
+     "native": 0,
+     "matched": 0,
+     "removed": 751,
+     "oracle": 648
+    }
+   }
+  }
+ }
+}

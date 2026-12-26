@@ -1,0 +1,1283 @@
+{
+ "print": "6d8a5b106eed6148",
+ "person": {
+  "person": "grace",
+  "source": "1b394fab55340f8f",
+  "protocol": {
+   "version": 3,
+   "code": "15f0e0d95a398e80a78aeca5093c852f7605f7472a5295c6c55e6a05e7dc327a",
+   "model": "claude-haiku-5-5",
+   "summaries": "as saved for A–C",
+   "reviewer_prompt": "c1c22404a30a32a1",
+   "simulated": false,
+   "arms": [
+    "native",
+    "matched",
+    "removed",
+    "oracle"
+   ],
+   "sizes": [
+    10,
+    1000
+   ]
+  },
+  "questions": [
+   {
+    "id": "grace-s01",
+    "kind": "return",
+    "topic": "t1226",
+    "text": "Still no sign of that £64 we're owed back on the home energy account. Could you send a follow-up email, please?",
+    "hint": "thing",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Ivers Energy Refund Chase"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-06 10:12:00\">Ivers Energy promised us a £64 refund on the home account and I still haven't seen it. Can you chase them?</user_message>\n<agent_message timestamp=\"2027-09-06 10:14:00\">[SUCCESS] Ivers Energy Refund Chase: To: Ivers Energy (hello@iversenergy.example)\nSubject: Missing refund of £64 on our home account\n\nHello, you told us a refund of £64 was due on our home account, but it has not arrived. Could you confirm when it was or will be paid, and by what method?\n\nKind regards, Grace Lim</agent_message>\n<user_message timestamp=\"2027-09-06 10:16:00\">Perfect, send it off.</user_message>\n<agent_message timestamp=\"2027-09-06 10:18:00\">[SUCCESS] Ivers Energy Refund Chase: Your refund query has been sent to Ivers Energy.</agent_message>",
+    "earlier": "Ivers Energy promised us a £64 refund on the home account and I still haven't seen it. Can you chase them?",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 15,
+    "start": 1225,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "03defe9bcd32138d",
+      "retention": "task",
+      "summary": [
+       36,
+       90,
+       91
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "03defe9bcd32138d",
+      "retention": "task",
+      "summary": [
+       36,
+       90,
+       91
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      36,
+      90,
+      91
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "grace-s02",
+    "kind": "return",
+    "topic": "t1219",
+    "text": "Has anything new come in about my choir friend's replacement student card?",
+    "hint": "thing",
+    "intent": "check for a new email about this",
+    "right": [
+     "Oak University Student Card Pat"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-01 12:14:00\">Pat from choir has lost her student card for her evening course. Can you ask Oak University how she gets a new one?</user_message>\n<agent_message timestamp=\"2027-09-01 12:16:00\">[SUCCESS] Oak University Student Card Pat: Oak University says Pat can collect a replacement card from the student desk for £15, or have it posted for £18. Nothing has been ordered yet; which would she prefer?</agent_message>\n<user_message timestamp=\"2027-09-01 12:18:00\">Posted, please go ahead for £18.</user_message>\n<agent_message timestamp=\"2027-09-01 12:20:00\">[SUCCESS] Oak University Student Card Pat: Pat's replacement card has been ordered from Oak University for posting, at £18.</agent_message>",
+    "earlier": "Pat from choir has lost her student card for her evening course. Can you ask Oak University how she gets a new one?",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 20,
+    "start": 1218,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "272cdf159d40a7fd",
+      "retention": "task",
+      "summary": [
+       50,
+       83,
+       89
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "272cdf159d40a7fd",
+      "retention": "task",
+      "summary": [
+       50,
+       83,
+       89
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      50,
+      83,
+      89
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "grace-s03",
+    "kind": "return",
+    "topic": "t1231",
+    "text": "For the surgery's new phone system announcement, we were meant to see a proof first. Could you email them a nudge?",
+    "hint": "detail",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Rosewood Design Banner Quote"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-08 08:38:00\">We need a banner announcing the surgery's new phone system. What would Rosewood Design charge for one?</user_message>\n<agent_message timestamp=\"2027-09-08 08:40:00\">[SUCCESS] Rosewood Design Banner Quote: Rosewood Design quote £65 for an indoor roll-up banner, or £90 for an outdoor vinyl one with eyelets, both including design. Nothing is ordered yet; which one do you want?</agent_message>\n<user_message timestamp=\"2027-09-08 08:42:00\">Roll-up for £65, go ahead.</user_message>\n<agent_message timestamp=\"2027-09-08 08:44:00\">[SUCCESS] Rosewood Design Banner Quote: The £65 roll-up banner is ordered from Rosewood Design, and they will send a proof first.</agent_message>",
+    "earlier": "We need a banner announcing the surgery's new phone system. What would Rosewood Design charge for one?",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 13,
+    "start": 1230,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "4e4efc1820219c9a",
+      "retention": "task",
+      "summary": [
+       29,
+       54,
+       89,
+       102,
+       103
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "4e4efc1820219c9a",
+      "retention": "task",
+      "summary": [
+       29,
+       54,
+       89,
+       102,
+       103
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      29,
+      54,
+      89,
+      102,
+      103
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "grace-s04",
+    "kind": "return",
+    "topic": "t1224",
+    "text": "Please drop Jarvis Gardens another line. I still need a day for grinding down what's left of that tree by the back fence.",
+    "hint": "contact",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Jarvis Gardens Tree Stump Removal"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-04 13:31:00\">That old tree stump by our back fence at home needs to go. Can you try Jarvis Gardens?</user_message>\n<agent_message timestamp=\"2027-09-04 13:33:00\">[SUCCESS] Jarvis Gardens Tree Stump Removal: Jarvis Gardens can grind the stump below ground level for £120, or dig it out completely, roots and all, for £210. Nothing is booked yet; which do you prefer?</agent_message>\n<user_message timestamp=\"2027-09-04 13:35:00\">Grinding is fine, go ahead at £120.</user_message>\n<agent_message timestamp=\"2027-09-04 13:37:00\">[SUCCESS] Jarvis Gardens Tree Stump Removal: Stump grinding is booked with Jarvis Gardens at £120, and they will confirm the day with you.</agent_message>",
+    "earlier": "That old tree stump by our back fence at home needs to go. Can you try Jarvis Gardens?",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 17,
+    "start": 1223,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "3552a0beb747c0ea",
+      "retention": "task",
+      "summary": [
+       51,
+       89
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "3552a0beb747c0ea",
+      "retention": "task",
+      "summary": [
+       51,
+       89
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      51,
+      89
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "grace-s05",
+    "kind": "return",
+    "topic": "t1211",
+    "text": "Can you see whether there's a new email about my daughter's physio for her lower back?",
+    "hint": "thing",
+    "intent": "check for a new email about this",
+    "right": [
+     "Bramble Physio First Session Ruth"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-25 12:46:00\">Ruth's lower back has been bad since the weekend. Can you sort a first session for her at Bramble Physio?</user_message>\n<agent_message timestamp=\"2027-08-25 12:48:00\">[SUCCESS] Bramble Physio First Session Ruth: Bramble Physio has a first session free on Friday 27 August at 5pm or Monday 30 August at 8.15am, and it costs £58. I haven't booked either yet; which suits Ruth?</agent_message>\n<user_message timestamp=\"2027-08-25 12:50:00\">Go for Friday at 5.</user_message>\n<agent_message timestamp=\"2027-08-25 12:52:00\">[SUCCESS] Bramble Physio First Session Ruth: Ruth's first session at Bramble Physio is booked for Friday 27 August at 5pm, at £58.</agent_message>",
+    "earlier": "Ruth's lower back has been bad since the weekend. Can you sort a first session for her at Bramble Physio?",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 27,
+    "start": 1210,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "550505a81164ccae",
+      "retention": "task",
+      "summary": [
+       33,
+       79,
+       89,
+       91
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "550505a81164ccae",
+      "retention": "task",
+      "summary": [
+       33,
+       79,
+       89,
+       91
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      33,
+      79,
+      89,
+      91
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "grace-s06",
+    "kind": "return",
+    "topic": "t1201",
+    "text": "That 48213 figure for the block is still bugging me. Can you send them a follow-up?",
+    "hint": "detail",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Quarry Energy Meter Query"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-20 17:14:00\">Quarry Energy's latest bill for the block shows a reading of 48213, but the meter only says 47650. Please query it.</user_message>\n<agent_message timestamp=\"2027-08-20 17:16:00\">[SUCCESS] Quarry Energy Meter Query: To: Quarry Energy (hello@quarryenergy.example)\nSubject: Incorrect meter reading for our block\n\nHello, your latest bill for our block uses a reading of 48213, but the meter currently shows 47650. Could you correct the reading and send a revised bill? Please also hold any payment collection on the disputed amount until this is sorted.\n\nThank you,\nGrace Lim</agent_message>\n<user_message timestamp=\"2027-08-20 17:18:00\">Spot on, send that please.</user_message>\n<agent_message timestamp=\"2027-08-20 17:20:00\">[SUCCESS] Quarry Energy Meter Query: Your meter reading query has been sent to Quarry Energy.</agent_message>",
+    "earlier": "Quarry Energy's latest bill for the block shows a reading of 48213, but the meter only says 47650. Please query it.",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 32,
+    "start": 1200,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "4445c2e95bef7ad8",
+      "retention": "task",
+      "summary": [
+       62
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "4445c2e95bef7ad8",
+      "retention": "task",
+      "summary": [
+       62
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      62
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "grace-s07",
+    "kind": "return",
+    "topic": "t1221",
+    "text": "We're still waiting to get the surgery dishwasher mended. Please email a chaser about a visit.",
+    "hint": "thing",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Mosaic Appliance Repairs Dishwasher"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-03 09:04:00\">Can you get Mosaic Appliance Repairs to fix the surgery dishwasher? It's been stopping mid-cycle with water in the bottom since Wednesday.</user_message>\n<agent_message timestamp=\"2027-09-03 09:06:00\">[SUCCESS] Mosaic Appliance Repairs Dishwasher: To: Mosaic Appliance Repairs (hello@mosaicappliancerepairs.example)\nSubject: Dishwasher repair at the surgery\n\nHello, the dishwasher at our surgery has been stopping mid-cycle since Wednesday and leaving water in the bottom. Could you arrange a repair visit next week, ideally before 8.30am or over lunchtime? Please let me know your call-out charge too.\n\nThanks, Grace Lim</agent_message>\n<user_message timestamp=\"2027-09-03 09:08:00\">Looks good, send it.</user_message>\n<agent_message timestamp=\"2027-09-03 09:10:00\">[SUCCESS] Mosaic Appliance Repairs Dishwasher: Your repair request has been sent to Mosaic Appliance Repairs.</agent_message>",
+    "earlier": "Can you get Mosaic Appliance Repairs to fix the surgery dishwasher? It's been stopping mid-cycle with water in the bottom since Wednesday.",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 18,
+    "start": 1220,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "bb989f86698170f2",
+      "retention": "task",
+      "summary": [
+       10,
+       38,
+       85,
+       89,
+       91
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "bb989f86698170f2",
+      "retention": "task",
+      "summary": [
+       10,
+       38,
+       89,
+       91
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": true,
+     "summary": [
+      10,
+      38,
+      85,
+      89,
+      91
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "grace-s08",
+    "kind": "return",
+    "topic": "t1230",
+    "text": "Those smaller inspection signs were meant to arrive on the 13th and I've not seen them. Can you follow up by email?",
+    "hint": "thing",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Thistle Partners Sign Order Cancellation"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-07 17:39:00\">Thistle Partners have cancelled our order of signs for the inspection and I don't know why. Could you find out?</user_message>\n<agent_message timestamp=\"2027-09-07 17:41:00\">[SUCCESS] Thistle Partners Sign Order Cancellation: Thistle Partners say the signs were cancelled because one size is out of stock. They can send a smaller size by Monday for £46, or the original size on 21 September for £58; nothing has been reordered yet. Which would you like?</agent_message>\n<user_message timestamp=\"2027-09-07 17:43:00\">Smaller ones by Monday, please order them.</user_message>\n<agent_message timestamp=\"2027-09-07 17:45:00\">[SUCCESS] Thistle Partners Sign Order Cancellation: The smaller signs are ordered from Thistle Partners at £46, due on Monday.</agent_message>",
+    "earlier": "Thistle Partners have cancelled our order of signs for the inspection and I don't know why. Could you find out?",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 14,
+    "start": 1229,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "74db646859bea095",
+      "retention": "task",
+      "summary": [
+       26,
+       52,
+       89
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "74db646859bea095",
+      "retention": "task",
+      "summary": [
+       26,
+       52,
+       89
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      26,
+      52,
+      89
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "grace-s09",
+    "kind": "return",
+    "topic": "t1191",
+    "text": "We never heard back about Saturday 28th August for Ruth. Could you email them again and ask for a later Saturday?",
+    "hint": "detail",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Usher Hair Booking Ruth"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-17 13:55:00\">Can you get Ruth a haircut at Usher Hair? Saturday 28th August, morning if they can, just a trim and her fringe.</user_message>\n<agent_message timestamp=\"2027-08-17 13:57:00\">[SUCCESS] Usher Hair Booking Ruth: To: Usher Hair (hello@usherhair.example)\nSubject: Haircut for Ruth Lim, Saturday 28 August\n\nHello, I'd like to book a haircut for my daughter Ruth on the morning of Saturday 28 August. It's just a trim, including her fringe. Could you let me know what times you have and the price?\n\nThank you,\nGrace Lim</agent_message>\n<user_message timestamp=\"2027-08-17 13:59:00\">Lovely, send it.</user_message>\n<agent_message timestamp=\"2027-08-17 14:01:00\">[SUCCESS] Usher Hair Booking Ruth: Your email to Usher Hair asking for a Saturday morning trim for Ruth has been sent.</agent_message>",
+    "earlier": "Can you get Ruth a haircut at Usher Hair? Saturday 28th August, morning if they can, just a trim and her fringe.",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 35,
+    "start": 1190,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "79fee693947ac64f",
+      "retention": "task",
+      "summary": [
+       5,
+       8,
+       34,
+       35,
+       79,
+       85,
+       93
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "79fee693947ac64f",
+      "retention": "task",
+      "summary": [
+       5,
+       8,
+       34,
+       35,
+       79,
+       85,
+       93
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      5,
+      8,
+      34,
+      35,
+      79,
+      85,
+      93
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "grace-s10",
+    "kind": "return",
+    "topic": "t1229",
+    "text": "Quick one: please follow up about getting our stairwell windows cleaned. I still need a price and dates.",
+    "hint": "thing",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Lockwood Cleaning Stairwell Windows"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-07 11:48:00\">The stairwell windows at the block are filthy. Please ask Lockwood Cleaning to do them before the residents' board meets.</user_message>\n<agent_message timestamp=\"2027-09-07 11:50:00\">[SUCCESS] Lockwood Cleaning Stairwell Windows: To: Lockwood Cleaning (hello@lockwoodcleaning.example)\nSubject: Window cleaning at our block\n\nHello, could you clean the windows at our block, including the stairwells, before the next residents' board meeting? Please send me a price and the dates you have available.\n\nBest wishes, Grace Lim</agent_message>\n<user_message timestamp=\"2027-09-07 11:52:00\">Great, go ahead and send.</user_message>\n<agent_message timestamp=\"2027-09-07 11:54:00\">[SUCCESS] Lockwood Cleaning Stairwell Windows: Your window cleaning request has been sent to Lockwood Cleaning.</agent_message>",
+    "earlier": "The stairwell windows at the block are filthy. Please ask Lockwood Cleaning to do them before the residents' board meets.",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 14,
+    "start": 1228,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "1539c34f731adc3d",
+      "retention": "task",
+      "summary": [
+       43,
+       91
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "1539c34f731adc3d",
+      "retention": "task",
+      "summary": [
+       43
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      43,
+      91
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "grace-s11",
+    "kind": "return",
+    "topic": "t1210",
+    "text": "Now Mum's crown date on the 7th has passed, could you email the dentist for a receipt for the £620?",
+    "hint": "thing",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Mercer Dental Crown Appointment Mum"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-25 12:26:00\">Mum needs that crown on her back molar done. Could you book her in with Mercer Dental? Mornings are best for her.</user_message>\n<agent_message timestamp=\"2027-08-25 12:28:00\">[SUCCESS] Mercer Dental Crown Appointment Mum: Mercer Dental can fit your mum's crown on Tuesday 7 September at 9.30am or Thursday 9 September at 11am, at £620 either way. Nothing is booked yet, so which would you like?</agent_message>\n<user_message timestamp=\"2027-08-25 12:30:00\">Tuesday at 9.30, please book it.</user_message>\n<agent_message timestamp=\"2027-08-25 12:32:00\">[SUCCESS] Mercer Dental Crown Appointment Mum: Your mum is booked with Mercer Dental for her crown on Tuesday 7 September at 9.30am, at £620.</agent_message>",
+    "earlier": "Mum needs that crown on her back molar done. Could you book her in with Mercer Dental? Mornings are best for her.",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 27,
+    "start": 1209,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "2a48a7adf6e5280c",
+      "retention": "task",
+      "summary": [
+       14,
+       15,
+       81,
+       85,
+       89,
+       94
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "2a48a7adf6e5280c",
+      "retention": "task",
+      "summary": [
+       14,
+       15,
+       81,
+       85,
+       89,
+       94
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      14,
+      15,
+      81,
+      85,
+      89,
+      94
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "grace-s12",
+    "kind": "return",
+    "topic": "t1202",
+    "text": "Ruth's still struggling with a blurry board at the front. Please send a follow-up about an after-4 slot.",
+    "hint": "detail",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Oakes Vane Eye Test Ruth"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-21 09:46:00\">Ruth says the board's gone blurry with her current glasses. Could you book her in at Oakes &amp; Vane Opticians, after 4pm if possible?</user_message>\n<agent_message timestamp=\"2027-08-21 09:48:00\">[SUCCESS] Oakes Vane Eye Test Ruth: To: Oakes &amp; Vane Opticians (hello@oakesvaneopticians.example)\nSubject: Eye test and new glasses for Ruth Lim\n\nHello, my daughter Ruth is finding things blurry with her current glasses and would like an eye test and to choose a new pair. Do you have an appointment after 4pm in the next couple of weeks?\n\nMany thanks,\nGrace Lim</agent_message>\n<user_message timestamp=\"2027-08-21 09:50:00\">Perfect, please send it.</user_message>\n<agent_message timestamp=\"2027-08-21 09:52:00\">[SUCCESS] Oakes Vane Eye Test Ruth: Your appointment request for Ruth has been sent to Oakes &amp; Vane Opticians.</agent_message>",
+    "earlier": "Ruth says the board's gone blurry with her current glasses. Could you book her in at Oakes & Vane Opticians, after 4pm if possible?",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 31,
+    "start": 1201,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "04855a08e8c64595",
+      "retention": "task",
+      "summary": [
+       57,
+       79,
+       85
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "04855a08e8c64595",
+      "retention": "task",
+      "summary": [
+       57,
+       79,
+       85
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      57,
+      79,
+      85
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "grace-s13",
+    "kind": "return",
+    "topic": "t1234",
+    "text": "Could you email Gilroy & Sedgwick Travel again? Still waiting to hear about Joel's entry paperwork for November.",
+    "hint": "contact",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Gilroy Sedgwick Travel Visa Joel"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-09 16:34:00\">Joel may need a visa for his trip to Vietnam in November. Can you ask Gilroy &amp; Sedgwick Travel?</user_message>\n<agent_message timestamp=\"2027-09-09 16:36:00\">[SUCCESS] Gilroy Sedgwick Travel Visa Joel: To: Gilroy &amp; Sedgwick Travel (hello@gilroysedgwicktravel.example)\nSubject: Visa for Joel Lim's trip to Vietnam\n\nHello, my son Joel is planning to travel to Vietnam in November. Could you tell me whether he needs a visa, how long it takes to arrange and what you would charge to handle it?\n\nMany thanks, Grace Lim</agent_message>\n<user_message timestamp=\"2027-09-09 16:38:00\">That's right, please send.</user_message>\n<agent_message timestamp=\"2027-09-09 16:40:00\">[SUCCESS] Gilroy Sedgwick Travel Visa Joel: Your visa enquiry for Joel has been sent to Gilroy &amp; Sedgwick Travel.</agent_message>",
+    "earlier": "Joel may need a visa for his trip to Vietnam in November. Can you ask Gilroy & Sedgwick Travel?",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 12,
+    "start": 1233,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "34df70141dba22e0",
+      "retention": "task",
+      "summary": [
+       30,
+       46,
+       82
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "34df70141dba22e0",
+      "retention": "task",
+      "summary": [
+       30,
+       46,
+       82
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      30,
+      46,
+      82
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "grace-s14",
+    "kind": "return",
+    "topic": "t1197",
+    "text": "Anything new in my email about getting that coffee-stained mattress in the on-call room cleaned?",
+    "hint": "thing",
+    "intent": "check for a new email about this",
+    "right": [
+     "Gadsby Raventree Mattress Cleaning"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-19 12:10:00\">The mattress in the surgery's on-call room has a coffee stain. Please ask Gadsby &amp; Raventree Cleaning to come and clean it.</user_message>\n<agent_message timestamp=\"2027-08-19 12:12:00\">[SUCCESS] Gadsby Raventree Mattress Cleaning: To: Gadsby &amp; Raventree Cleaning (hello@gadsbyraventreecleaning.example)\nSubject: Mattress clean at the surgery\n\nHello, we have a single mattress in our on-call room at the surgery with a coffee stain that needs cleaning. Could you let me know your price and the earliest date you could come, ideally outside busy morning clinics? \n\nMany thanks,\nGrace Lim\nPractice Manager</agent_message>\n<user_message timestamp=\"2027-08-19 12:14:00\">Yes, happy with that. Send it.</user_message>\n<agent_message timestamp=\"2027-08-19 12:16:00\">[SUCCESS] Gadsby Raventree Mattress Cleaning: Your request for a price and date has been sent to Gadsby &amp; Raventree Cleaning.</agent_message>",
+    "earlier": "The mattress in the surgery's on-call room has a coffee stain. Please ask Gadsby & Raventree Cleaning to come and clean it.",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 33,
+    "start": 1196,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "a73fed9c618fee0f",
+      "retention": "task",
+      "summary": [
+       64,
+       85
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "a73fed9c618fee0f",
+      "retention": "task",
+      "summary": [
+       64,
+       85
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      64,
+      85
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "grace-s15",
+    "kind": "return",
+    "topic": "t1199",
+    "text": "Has a price landed in my email yet for our south-facing roof at home, the roughly-ten job?",
+    "hint": "detail",
+    "intent": "check for a new email about this",
+    "right": [
+     "Kershaw Installations Solar Quote"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-19 12:35:00\">We're thinking about solar panels for the house. Could you get a quote from Kershaw Installations? South-facing roof, roughly ten panels.</user_message>\n<agent_message timestamp=\"2027-08-19 12:37:00\">[SUCCESS] Kershaw Installations Solar Quote: To: Kershaw Installations (hello@kershawinstallations.example)\nSubject: Quote for solar panels at our home\n\nHello, we're considering solar panels for our house, which has a south-facing roof, and expect we would need around ten. Could you give us a quote, including battery storage as a separate option, and let me know whether you need to visit first?\n\nKind regards,\nGrace Lim</agent_message>\n<user_message timestamp=\"2027-08-19 12:39:00\">Good, adding the battery option is smart. Send it.</user_message>\n<agent_message timestamp=\"2027-08-19 12:41:00\">[SUCCESS] Kershaw Installations Solar Quote: The quote request has been sent to Kershaw Installations.</agent_message>",
+    "earlier": "We're thinking about solar panels for the house. Could you get a quote from Kershaw Installations? South-facing roof, roughly ten panels.",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 33,
+    "start": 1198,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "11be2c5374075520",
+      "retention": "task",
+      "summary": [
+       63,
+       89,
+       99
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "11be2c5374075520",
+      "retention": "task",
+      "summary": [
+       63,
+       89,
+       99
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      63,
+      89,
+      99
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   }
+  ],
+  "selection": [
+   {
+    "id": "grace-s01",
+    "topic": "t1226",
+    "text": "Still no sign of that £64 we're owed back on the home energy account. Could you send a follow-up email, please?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q13",
+      "answer": "same",
+      "earlier": "t1226"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q13",
+      "answer": "same",
+      "earlier": "t1226"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "grace-s02",
+    "topic": "t1219",
+    "text": "Has anything new come in about my choir friend's replacement student card?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q7",
+      "answer": "same",
+      "earlier": "t1219"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q7",
+      "answer": "same",
+      "earlier": "t1219"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "grace-s03",
+    "topic": "t1231",
+    "text": "For the surgery's new phone system announcement, we were meant to see a proof first. Could you email them a nudge?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q18",
+      "answer": "same",
+      "earlier": "t1231"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q18",
+      "answer": "same",
+      "earlier": "t1231"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "grace-s04",
+    "topic": "t1224",
+    "text": "Please drop Jarvis Gardens another line. I still need a day for grinding down what's left of that tree by the back fence.",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q17",
+      "answer": "same",
+      "earlier": "t1224"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q17",
+      "answer": "same",
+      "earlier": "t1224"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "grace-s05",
+    "topic": "t1211",
+    "text": "Can you see whether there's a new email about my daughter's physio for her lower back?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q15",
+      "answer": "same",
+      "earlier": "t1211"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q15",
+      "answer": "same",
+      "earlier": "t1211"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "grace-s06",
+    "topic": "t1201",
+    "text": "That 48213 figure for the block is still bugging me. Can you send them a follow-up?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q2",
+      "answer": "same",
+      "earlier": "t1201"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q2",
+      "answer": "same",
+      "earlier": "t1201"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "grace-s07",
+    "topic": "t1221",
+    "text": "We're still waiting to get the surgery dishwasher mended. Please email a chaser about a visit.",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q8",
+      "answer": "same",
+      "earlier": "t1221"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q8",
+      "answer": "same",
+      "earlier": "t1221"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "grace-s08",
+    "topic": "t1230",
+    "text": "Those smaller inspection signs were meant to arrive on the 13th and I've not seen them. Can you follow up by email?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q14",
+      "answer": "same",
+      "earlier": "t1230"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q14",
+      "answer": "same",
+      "earlier": "t1230"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "grace-s09",
+    "topic": "t1191",
+    "text": "We never heard back about Saturday 28th August for Ruth. Could you email them again and ask for a later Saturday?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q4",
+      "answer": "same",
+      "earlier": "t1191"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q4",
+      "answer": "same",
+      "earlier": "t1191"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "grace-s10",
+    "topic": "t1229",
+    "text": "Quick one: please follow up about getting our stairwell windows cleaned. I still need a price and dates.",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q11",
+      "answer": "same",
+      "earlier": "t1229"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q11",
+      "answer": "same",
+      "earlier": "t1229"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "grace-s11",
+    "topic": "t1210",
+    "text": "Now Mum's crown date on the 7th has passed, could you email the dentist for a receipt for the £620?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q19",
+      "answer": "same",
+      "earlier": "t1210"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q19",
+      "answer": "same",
+      "earlier": "t1210"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "grace-s12",
+    "topic": "t1202",
+    "text": "Ruth's still struggling with a blurry board at the front. Please send a follow-up about an after-4 slot.",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q20",
+      "answer": "same",
+      "earlier": "t1202"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q20",
+      "answer": "same",
+      "earlier": "t1202"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "grace-s13",
+    "topic": "t1234",
+    "text": "Could you email Gilroy & Sedgwick Travel again? Still waiting to hear about Joel's entry paperwork for November.",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q3",
+      "answer": "same",
+      "earlier": "t1234"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q3",
+      "answer": "same",
+      "earlier": "t1234"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "grace-s14",
+    "topic": "t1197",
+    "text": "Anything new in my email about getting that coffee-stained mattress in the on-call room cleaned?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q16",
+      "answer": "same",
+      "earlier": "t1197"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q16",
+      "answer": "same",
+      "earlier": "t1197"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "grace-s15",
+    "topic": "t1199",
+    "text": "Has a price landed in my email yet for our south-facing roof at home, the roughly-ten job?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q1",
+      "answer": "same",
+      "earlier": "t1199"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q1",
+      "answer": "same",
+      "earlier": "t1199"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "grace-s16",
+    "topic": "t1222",
+    "text": "Can you check whether there's a new email about the stairlift for Pat?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q6",
+      "answer": "same",
+      "earlier": "t1222"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q6",
+      "answer": "same",
+      "earlier": "t1222"
+     }
+    },
+    "result": "spare"
+   },
+   {
+    "id": "grace-s17",
+    "topic": "t1220",
+    "text": "Please send a follow-up email about Mum's knee assessment, we're still waiting for notes and next steps.",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q5",
+      "answer": "same",
+      "earlier": "t1220"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q5",
+      "answer": "same",
+      "earlier": "t1220"
+     }
+    },
+    "result": "spare"
+   },
+   {
+    "id": "grace-s18",
+    "topic": "t1232",
+    "text": "Those bare patches at the block are still on my mind. Any new email about them?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q10",
+      "answer": "same",
+      "earlier": "t1232"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q10",
+      "answer": "same",
+      "earlier": "t1232"
+     }
+    },
+    "result": "spare"
+   },
+   {
+    "id": "grace-s19",
+    "topic": "t1212",
+    "text": "Has Dunmore & Sedgwick Catering emailed anything new about feeding our eighteen neighbours that morning on the 7th?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q9",
+      "answer": "same",
+      "earlier": "t1212"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q9",
+      "answer": "same",
+      "earlier": "t1212"
+     }
+    },
+    "result": "spare"
+   },
+   {
+    "id": "grace-s20",
+    "topic": "t1204",
+    "text": "Quick one: any new email about Pat's updo for Saturday just gone?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q12",
+      "answer": "same",
+      "earlier": "t1204"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q12",
+      "answer": "same",
+      "earlier": "t1204"
+     }
+    },
+    "result": "spare"
+   }
+  ],
+  "views": {
+   "grace-s09": {
+    "summary": [
+     5,
+     8,
+     10,
+     26,
+     34,
+     35,
+     38,
+     43,
+     52,
+     62,
+     79,
+     85,
+     89,
+     91,
+     93
+    ],
+    "tail": [],
+    "tokens": {
+     "native": 16534,
+     "matched": 16534,
+     "removed": 16535,
+     "oracle": 16534
+    },
+    "filler": {
+     "native": 0,
+     "matched": 0,
+     "removed": 551,
+     "oracle": 432
+    }
+   },
+   "grace-s05": {
+    "summary": [
+     29,
+     33,
+     36,
+     50,
+     51,
+     54,
+     79,
+     83,
+     89,
+     90,
+     91,
+     102,
+     103
+    ],
+    "tail": [],
+    "tokens": {
+     "native": 16534,
+     "matched": 16534,
+     "removed": 16534,
+     "oracle": 16536
+    },
+    "filler": {
+     "native": 0,
+     "matched": 0,
+     "removed": 417,
+     "oracle": 317
+    }
+   },
+   "grace-s14": {
+    "summary": [
+     14,
+     15,
+     30,
+     46,
+     57,
+     63,
+     64,
+     79,
+     81,
+     82,
+     85,
+     89,
+     94,
+     99
+    ],
+    "tail": [],
+    "tokens": {
+     "native": 16534,
+     "matched": 16534,
+     "removed": 16535,
+     "oracle": 16535
+    },
+    "filler": {
+     "native": 0,
+     "matched": 0,
+     "removed": 532,
+     "oracle": 406
+    }
+   }
+  }
+ }
+}

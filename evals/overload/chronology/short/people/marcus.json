@@ -1,0 +1,1343 @@
+{
+ "print": "32a7598b4004619e",
+ "person": {
+  "person": "marcus",
+  "source": "fc664b8498c5ec29",
+  "protocol": {
+   "version": 3,
+   "code": "15f0e0d95a398e80a78aeca5093c852f7605f7472a5295c6c55e6a05e7dc327a",
+   "model": "claude-haiku-5-5",
+   "summaries": "as saved for A–C",
+   "reviewer_prompt": "c1c22404a30a32a1",
+   "simulated": false,
+   "arms": [
+    "native",
+    "matched",
+    "removed",
+    "oracle"
+   ],
+   "sizes": [
+    10,
+    1000
+   ]
+  },
+  "questions": [
+   {
+    "id": "marcus-s01",
+    "kind": "return",
+    "topic": "t1226",
+    "text": "Could you email Alder Partners again? Their timing for dropping off the junior league order still has me stuck in a classroom.",
+    "hint": "contact",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Alder Partners League Delivery Slot"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-09 16:08:00\">Alder Partners have our under-13s league delivery down for a school morning when I'm teaching. Can you query the slot?</user_message>\n<agent_message timestamp=\"2027-09-09 16:10:00\">[SUCCESS] Alder Partners League Delivery Slot: To: Alder Partners (hello@alderpartners.example)\nSubject: Delivery slot for the under-13s league\n\nHello, the current delivery slot for our under-13s league order falls on a school morning while I am teaching. Could you move it to after 4pm on a weekday, or confirm which other times are available? Kind regards, Marcus Oyelaran</agent_message>\n<user_message timestamp=\"2027-09-09 16:12:00\">Yes, send it, thank you.</user_message>\n<agent_message timestamp=\"2027-09-09 16:14:00\">[SUCCESS] Alder Partners League Delivery Slot: Your query about the delivery slot has been sent to Alder Partners.</agent_message>",
+    "earlier": "Alder Partners have our under-13s league delivery down for a school morning when I'm teaching. Can you query the slot?",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 12,
+    "start": 1225,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "d989073566921afb",
+      "retention": "task",
+      "summary": [
+       46,
+       106
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "d989073566921afb",
+      "retention": "task",
+      "summary": [
+       46,
+       106
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      46,
+      106
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "marcus-s02",
+    "kind": "return",
+    "topic": "t1210",
+    "text": "Anything new in my email about the replacement fence by the football pitch? It's meant to go up this week.",
+    "hint": "thing",
+    "intent": "check for a new email about this",
+    "right": [
+     "Abbott Gardens School Fence"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-05 11:02:00\">Please arrange with Abbott Gardens to replace the school fence by the football pitch before it falls on a Year 7.</user_message>\n<agent_message timestamp=\"2027-09-05 11:04:00\">[SUCCESS] Abbott Gardens School Fence: Abbott Gardens can replace it with timber panels for £640 or metal railings for £980, with either fitted the week of 20 September. Nothing is booked yet.</agent_message>\n<user_message timestamp=\"2027-09-05 11:06:00\">Timber at £640, please. Go ahead and book it.</user_message>\n<agent_message timestamp=\"2027-09-05 11:08:00\">[SUCCESS] Abbott Gardens School Fence: Abbott Gardens are booked to fit the timber fence in the week of 20 September for £640.</agent_message>",
+    "earlier": "Please arrange with Abbott Gardens to replace the school fence by the football pitch before it falls on a Year 7.",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 16,
+    "start": 1209,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "c3584dfe7e91f0a8",
+      "retention": "task",
+      "summary": [
+       16,
+       66,
+       68,
+       86,
+       99,
+       117
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "c3584dfe7e91f0a8",
+      "retention": "task",
+      "summary": [
+       16,
+       68,
+       86,
+       99,
+       117
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      16,
+      66,
+      68,
+      86,
+      99,
+      117
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "marcus-s03",
+    "kind": "return",
+    "topic": "t1196",
+    "text": "Please send them a follow-up email about the work I wanted done over October half-term.",
+    "hint": "detail",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Barlow & Holloway Decorators Quote"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-30 13:47:00\">I need a quote from Barlow &amp; Holloway Decorators for sanding the school floors, ideally with the work done over October half-term.</user_message>\n<agent_message timestamp=\"2027-08-30 13:49:00\">[SUCCESS] Barlow &amp; Holloway Decorators Quote: Barlow &amp; Holloway Decorators quote £1,250 to sand and seal over half-term, or £850 to sand only. Would you like me to accept either one, subject to the school's approval?</agent_message>\n<user_message timestamp=\"2027-08-30 13:51:00\">Go with sand and seal at £1,250, subject to the school agreeing. Bare wood and teenagers will not end well.</user_message>\n<agent_message timestamp=\"2027-08-30 13:53:00\">[SUCCESS] Barlow &amp; Holloway Decorators Quote: I have told Barlow &amp; Holloway Decorators you accept the £1,250 sand and seal quote for half-term, subject to the school's approval.</agent_message>",
+    "earlier": "I need a quote from Barlow & Holloway Decorators for sanding the school floors, ideally with the work done over October half-term.",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 22,
+    "start": 1195,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "85d1aa9b62b76326",
+      "retention": "task",
+      "summary": [
+       21,
+       28,
+       66,
+       82,
+       102
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "85d1aa9b62b76326",
+      "retention": "task",
+      "summary": [
+       21,
+       28,
+       82,
+       102
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      21,
+      28,
+      66,
+      82,
+      102
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "marcus-s04",
+    "kind": "return",
+    "topic": "t1197",
+    "text": "Has Norcross Lettings written back? I'd like to know how long my plot remains mine before the garlic goes in.",
+    "hint": "contact",
+    "intent": "check for a new email about this",
+    "right": [
+     "Norcross Lettings Allotment Agreement"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-30 15:11:00\">When does our allotment agreement actually end? Please ask Norcross Lettings, as I am hesitant to plant garlic for someone else.</user_message>\n<agent_message timestamp=\"2027-08-30 15:13:00\">[SUCCESS] Norcross Lettings Allotment Agreement: To: Norcross Lettings (hello@norcrosslettings.example)\nSubject: End date of allotment agreement\n\nHello, could you please confirm the end date of my current allotment agreement? I would also like to know how and by when I can renew it, as I am about to plan my autumn planting.\n\nKind regards,\nMarcus Oyelaran</agent_message>\n<user_message timestamp=\"2027-08-30 15:15:00\">Perfectly put. Send it.</user_message>\n<agent_message timestamp=\"2027-08-30 15:17:00\">[SUCCESS] Norcross Lettings Allotment Agreement: The email to Norcross Lettings asking about the end date and renewal has been sent.</agent_message>",
+    "earlier": "When does our allotment agreement actually end? Please ask Norcross Lettings, as I am hesitant to plant garlic for someone else.",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 22,
+    "start": 1196,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "96fe6101f02cf3ac",
+      "retention": "task",
+      "summary": [
+       57
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "96fe6101f02cf3ac",
+      "retention": "task",
+      "summary": [
+       57
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      57
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "marcus-s05",
+    "kind": "return",
+    "topic": "t1208",
+    "text": "Have any new emails arrived about Tola's Saturday cookery course?",
+    "hint": "thing",
+    "intent": "check for a new email about this",
+    "right": [
+     "Sutcliffe College Cookery Enrolment"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-04 16:45:00\">Tola fancies a cookery course at Sutcliffe College, preferably on Saturdays. Could you get her signed up?</user_message>\n<agent_message timestamp=\"2027-09-04 16:47:00\">[SUCCESS] Sutcliffe College Cookery Enrolment: Sutcliffe College has a six-week Saturday course for £145 starting 18 September, or an eight-week Wednesday evening course for £170 starting 22 September. Neither is booked yet.</agent_message>\n<user_message timestamp=\"2027-09-04 16:49:00\">Saturdays it is. Please book the £145 course for her.</user_message>\n<agent_message timestamp=\"2027-09-04 16:51:00\">[SUCCESS] Sutcliffe College Cookery Enrolment: Tola is booked on the Saturday cookery course at Sutcliffe College, starting 18 September, for £145.</agent_message>",
+    "earlier": "Tola fancies a cookery course at Sutcliffe College, preferably on Saturdays. Could you get her signed up?",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 17,
+    "start": 1207,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "2acda9ee4ef5f0f2",
+      "retention": "task",
+      "summary": [
+       14,
+       68,
+       70,
+       97,
+       116
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "2acda9ee4ef5f0f2",
+      "retention": "task",
+      "summary": [
+       14,
+       68,
+       70,
+       97,
+       116
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      14,
+      68,
+      70,
+      97,
+      116
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "marcus-s06",
+    "kind": "return",
+    "topic": "t1227",
+    "text": "Have they emailed back yet about the sixty or so guests staying on after the Remembrance assembly?",
+    "hint": "detail",
+    "intent": "check for a new email about this",
+    "right": [
+     "Usher Catering Remembrance Drinks"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-10 10:00:00\">For the Remembrance assembly on 11 November, could you ask Usher Catering about a drinks reception afterwards for about 60 guests?</user_message>\n<agent_message timestamp=\"2027-09-10 10:02:00\">[SUCCESS] Usher Catering Remembrance Drinks: To: Usher Catering (hello@ushercatering.example)\nSubject: Drinks reception on 11 November\n\nHello, we would like to hold a drinks reception for about 60 guests after our school's Remembrance assembly on 11 November. Could you send me your options for hot and soft drinks, with prices? Kind regards, Marcus Oyelaran</agent_message>\n<user_message timestamp=\"2027-09-10 10:04:00\">Looks fine to me, off it goes.</user_message>\n<agent_message timestamp=\"2027-09-10 10:06:00\">[SUCCESS] Usher Catering Remembrance Drinks: The enquiry about the drinks reception has been sent to Usher Catering.</agent_message>",
+    "earlier": "For the Remembrance assembly on 11 November, could you ask Usher Catering about a drinks reception afterwards for about 60 guests?",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 11,
+    "start": 1226,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "3d0b06024cbb8422",
+      "retention": "task",
+      "summary": [
+       19,
+       48,
+       106
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "3d0b06024cbb8422",
+      "retention": "task",
+      "summary": [
+       19,
+       48,
+       106
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      19,
+      48,
+      106
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "marcus-s07",
+    "kind": "return",
+    "topic": "t1228",
+    "text": "Please send a follow-up email about the towel rail repair in the allotment shed. My gloves would appreciate it.",
+    "hint": "thing",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Tate Heating Shed Towel Rail"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-10 11:45:00\">The towel rail in the allotment shed has stopped heating, and my gloves are still wet from Tuesday. Can Tate Heating repair it?</user_message>\n<agent_message timestamp=\"2027-09-10 11:47:00\">[SUCCESS] Tate Heating Shed Towel Rail: Tate Heating can visit on Tuesday 14 September to repair the towel rail for £65 plus parts, or replace it for £140 fitted. Nothing is booked yet; which do you prefer?</agent_message>\n<user_message timestamp=\"2027-09-10 11:49:00\">Repair it, please. Book the Tuesday visit.</user_message>\n<agent_message timestamp=\"2027-09-10 11:51:00\">[SUCCESS] Tate Heating Shed Towel Rail: Tate Heating are booked to repair the towel rail on Tuesday 14 September at £65 plus parts.</agent_message>",
+    "earlier": "The towel rail in the allotment shed has stopped heating, and my gloves are still wet from Tuesday. Can Tate Heating repair it?",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 11,
+    "start": 1227,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "dd02da0680b6f4a6",
+      "retention": "task",
+      "summary": [
+       9,
+       29,
+       68,
+       84,
+       91,
+       114
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "dd02da0680b6f4a6",
+      "retention": "task",
+      "summary": [
+       9,
+       29,
+       68,
+       84,
+       91,
+       114
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      9,
+      29,
+      68,
+      84,
+      91,
+      114
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "marcus-s08",
+    "kind": "return",
+    "topic": "t1222",
+    "text": "Is there any new email about the buffet on Saturday for Dayo's year at the athletics club?",
+    "hint": "thing",
+    "intent": "check for a new email about this",
+    "right": [
+     "Lantern Events Dayo Anniversary Dinner"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-08 18:40:00\">Dayo's one year at the athletics club is coming up. Could Lantern Events sort an anniversary dinner for him, around eight people?</user_message>\n<agent_message timestamp=\"2027-09-08 18:42:00\">[SUCCESS] Lantern Events Dayo Anniversary Dinner: Lantern Events can offer a three-course private room dinner for eight at £280, or a relaxed buffet for eight at £180, both on Saturday 25 September. Nothing is booked yet; which would you like?</agent_message>\n<user_message timestamp=\"2027-09-08 18:44:00\">The buffet, please. Dayo values quantity over ceremony, so go ahead and book it.</user_message>\n<agent_message timestamp=\"2027-09-08 18:46:00\">[SUCCESS] Lantern Events Dayo Anniversary Dinner: The buffet for eight is booked with Lantern Events for Saturday 25 September at £180.</agent_message>",
+    "earlier": "Dayo's one year at the athletics club is coming up. Could Lantern Events sort an anniversary dinner for him, around eight people?",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 13,
+    "start": 1221,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "4a3949881080143d",
+      "retention": "task",
+      "summary": [
+       18,
+       68,
+       72,
+       79,
+       101,
+       118
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "4a3949881080143d",
+      "retention": "task",
+      "summary": [
+       18,
+       68,
+       72,
+       101,
+       118
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      18,
+      68,
+      72,
+      79,
+      101,
+      118
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "marcus-s09",
+    "kind": "return",
+    "topic": "t1195",
+    "text": "Any new email from the people coming to see the damage in the hut that deserved its own postcode?",
+    "hint": "detail",
+    "intent": "check for a new email about this",
+    "right": [
+     "Wainwright Building Services Inspection"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-29 08:18:00\">There is a crack in the allotment hut ceiling long enough to have its own postcode. Could Wainwright Building Services come and look?</user_message>\n<agent_message timestamp=\"2027-08-29 08:20:00\">[SUCCESS] Wainwright Building Services Inspection: Wainwright Building Services can visit on Wednesday 1 September for a £45 call-out, or on Monday 6 September free as part of their rounds. Which should I book?</agent_message>\n<user_message timestamp=\"2027-08-29 08:22:00\">Book Monday the 6th, please. The ceiling and I can wait for free.</user_message>\n<agent_message timestamp=\"2027-08-29 08:24:00\">[SUCCESS] Wainwright Building Services Inspection: Wainwright Building Services is booked to look at the ceiling on Monday 6 September at no charge.</agent_message>",
+    "earlier": "There is a crack in the allotment hut ceiling long enough to have its own postcode. Could Wainwright Building Services come and look?",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 23,
+    "start": 1194,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "9ae9cf9b63ab0232",
+      "retention": "task",
+      "summary": [
+       7,
+       68,
+       105,
+       119
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "9ae9cf9b63ab0232",
+      "retention": "task",
+      "summary": [
+       7,
+       68,
+       105,
+       119
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      7,
+      68,
+      105,
+      119
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "marcus-s10",
+    "kind": "return",
+    "topic": "t1192",
+    "text": "Could you send a follow-up email about the hot lunch for the local history project, planned for last Friday?",
+    "hint": "thing",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Evergreen Catering Lunch"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-27 16:08:00\">Could you ask Evergreen Catering about a hot lunch for the local history project on 17 September? About 25 people, all hungrier than historians ought to be.</user_message>\n<agent_message timestamp=\"2027-08-27 16:10:00\">[SUCCESS] Evergreen Catering Lunch: To: Evergreen Catering (hello@evergreencatering.example)\nSubject: Hot lunch for local history project, 17 September\n\nHello, I would like to arrange a hot lunch for about 25 people for our local history project on Friday 17 September. Could you send me menu options, including a vegetarian choice, with a price per head? Please also let me know your latest date for confirming numbers.\n\nKind regards,\nMarcus Oyelaran</agent_message>\n<user_message timestamp=\"2027-08-27 16:12:00\">That reads well. Please send it.</user_message>\n<agent_message timestamp=\"2027-08-27 16:14:00\">[SUCCESS] Evergreen Catering Lunch: The email to Evergreen Catering about the 17 September lunch has been sent.</agent_message>",
+    "earlier": "Could you ask Evergreen Catering about a hot lunch for the local history project on 17 September? About 25 people, all hungrier than historians ought to be.",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 25,
+    "start": 1191,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "9a46ebbebc0a7580",
+      "retention": "task",
+      "summary": [
+       13,
+       26,
+       85,
+       106,
+       115
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "9a46ebbebc0a7580",
+      "retention": "linked",
+      "summary": [
+       13,
+       26,
+       85,
+       106,
+       115
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": false,
+     "retention": "unclear",
+     "owner_in_summary": true,
+     "summary": [
+      13,
+      26,
+      85,
+      106,
+      115
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "unclear"
+   },
+   {
+    "id": "marcus-s11",
+    "kind": "return",
+    "topic": "t1229",
+    "text": "Has anything come in by email with the final summer tournament numbers? My report remains poetically vague.",
+    "hint": "thing",
+    "intent": "check for a new email about this",
+    "right": [
+     "Leila Wexford Tournament Numbers"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-10 13:34:00\">I need the final numbers for the summer tournament from Leila Wexford, as my report still says \"lots of children\". Could you ask her?</user_message>\n<agent_message timestamp=\"2027-09-10 13:36:00\">[SUCCESS] Leila Wexford Tournament Numbers: To: Leila Wexford (hello@leilawexford.example)\nSubject: Final numbers for the summer tournament\n\nHello Leila, could you send me the final numbers for the summer tournament, including how many teams and players took part? I need them to finish my report, which is currently rather vague on the matter. Many thanks, Marcus</agent_message>\n<user_message timestamp=\"2027-09-10 13:38:00\">Yes, that sounds like me. Send it.</user_message>\n<agent_message timestamp=\"2027-09-10 13:40:00\">[SUCCESS] Leila Wexford Tournament Numbers: Your email to Leila Wexford asking for the final tournament numbers has been sent.</agent_message>",
+    "earlier": "I need the final numbers for the summer tournament from Leila Wexford, as my report still says \"lots of children\". Could you ask her?",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 11,
+    "start": 1228,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "e3667a54eba09141",
+      "retention": "task",
+      "summary": [
+       49,
+       66,
+       75,
+       106
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "e3667a54eba09141",
+      "retention": "task",
+      "summary": [
+       49,
+       66,
+       75,
+       106
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      49,
+      66,
+      75,
+      106
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "marcus-s12",
+    "kind": "return",
+    "topic": "t1198",
+    "text": "Could you check for any new email about the 60 pupils on Tudor unit day this Friday?",
+    "hint": "detail",
+    "intent": "check for a new email about this",
+    "right": [
+     "Anchor Catering Lunch"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-30 21:20:00\">For the Tudor unit day on 24 September, please see whether Anchor Catering can do a hot lunch for 60 pupils.</user_message>\n<agent_message timestamp=\"2027-08-30 21:22:00\">[SUCCESS] Anchor Catering Lunch: Anchor Catering can do a Tudor-style pottage and bread at £5.50 a head, or pasta bake at £4.80 a head, for 60 on 24 September. Which shall I book?</agent_message>\n<user_message timestamp=\"2027-08-30 21:24:00\">Book the pottage, please. If they are studying the Tudors, they can suffer a little like them.</user_message>\n<agent_message timestamp=\"2027-08-30 21:26:00\">[SUCCESS] Anchor Catering Lunch: Anchor Catering is booked for pottage and bread for 60 on 24 September, at £330 in total.</agent_message>",
+    "earlier": "For the Tudor unit day on 24 September, please see whether Anchor Catering can do a hot lunch for 60 pupils.",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 22,
+    "start": 1197,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "136af36a2b3c7042",
+      "retention": "task",
+      "summary": [
+       17,
+       27,
+       68,
+       80,
+       100
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "136af36a2b3c7042",
+      "retention": "task",
+      "summary": [
+       17,
+       27,
+       68,
+       80,
+       100
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      17,
+      27,
+      68,
+      80,
+      100
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "marcus-s13",
+    "kind": "return",
+    "topic": "t1199",
+    "text": "Has Sandpiper Leisure emailed anything new? I'd like to know whether Tola gets her Thursday evenings of twirling.",
+    "hint": "contact",
+    "intent": "check for a new email about this",
+    "right": [
+     "Sandpiper Leisure Dance Classes"
+    ],
+    "episode": "<user_message timestamp=\"2027-08-31 08:21:00\">Please sign Tola up for the Thursday evening dance classes at Sandpiper Leisure. She wants to start in September.</user_message>\n<agent_message timestamp=\"2027-08-31 08:23:00\">[SUCCESS] Sandpiper Leisure Dance Classes: To: Sandpiper Leisure (hello@sandpiperleisure.example)\nSubject: Dance classes for Tola Oyelaran\n\nHello, I would like to sign up my wife, Tola Oyelaran, for your Thursday evening dance classes starting in September. Could you confirm that there is a place, and tell me the fee and how to pay?\n\nKind regards,\nMarcus Oyelaran</agent_message>\n<user_message timestamp=\"2027-08-31 08:25:00\">Good, send it before she changes her mind.</user_message>\n<agent_message timestamp=\"2027-08-31 08:27:00\">[SUCCESS] Sandpiper Leisure Dance Classes: The email to Sandpiper Leisure signing Tola up for Thursday classes has been sent.</agent_message>",
+    "earlier": "Please sign Tola up for the Thursday evening dance classes at Sandpiper Leisure. She wants to start in September.",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 21,
+    "start": 1198,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "1c298d2f14990673",
+      "retention": "task",
+      "summary": [
+       58,
+       59,
+       106,
+       119
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "1c298d2f14990673",
+      "retention": "task",
+      "summary": [
+       58,
+       59,
+       106,
+       119
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      58,
+      59,
+      106,
+      119
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   },
+   {
+    "id": "marcus-s14",
+    "kind": "return",
+    "topic": "t1232",
+    "text": "Could you send a follow-up email about the get-well box for Dayo's ankle? He's hobbling in hope.",
+    "hint": "thing",
+    "intent": "chase the same thread with a follow-up email",
+    "right": [
+     "Kessler Gifts Dayo Get-Well Box"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-12 18:40:00\">Dayo is laid up with a sprained ankle. Please order him a get-well box from Kessler Gifts, something under £30.</user_message>\n<agent_message timestamp=\"2027-09-12 18:42:00\">[SUCCESS] Kessler Gifts Dayo Get-Well Box: To: Kessler Gifts (hello@kesslergifts.example)\nSubject: Get-well box for Dayo\n\nHello, I would like to order a get-well box under £30 for my son Dayo, who has sprained his ankle. Could you tell me what you have in that range and how soon it could be delivered? Kind regards, Marcus Oyelaran</agent_message>\n<user_message timestamp=\"2027-09-12 18:44:00\">Yes, send that please.</user_message>\n<agent_message timestamp=\"2027-09-12 18:46:00\">[SUCCESS] Kessler Gifts Dayo Get-Well Box: Your get-well box enquiry has been sent to Kessler Gifts.</agent_message>",
+    "earlier": "Dayo is laid up with a sprained ankle. Please order him a get-well box from Kessler Gifts, something under £30.",
+    "status": "draft",
+    "stratum": "acted",
+    "age_days": 9,
+    "start": 1231,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "a07735bc14af94b6",
+      "retention": "task",
+      "summary": [
+       50,
+       72,
+       106
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "a07735bc14af94b6",
+      "retention": "task",
+      "summary": [
+       50,
+       72,
+       106
+      ],
+      "tail": [
+       1
+      ]
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      50,
+      72,
+      106
+     ],
+     "owner_in_tail": false,
+     "tail": [
+      1
+     ]
+    },
+    "retention": "task"
+   },
+   {
+    "id": "marcus-s15",
+    "kind": "return",
+    "topic": "t1234",
+    "text": "Is there any new email on that matter for Tola, the one already three weeks overdue when I had you chase it?",
+    "hint": "detail",
+    "intent": "check for a new email about this",
+    "right": [
+     "Kershaw Hospital Referral Chase"
+    ],
+    "episode": "<user_message timestamp=\"2027-09-13 18:34:00\">Tola's referral to Kershaw Hospital was due three weeks ago and we've heard nothing. Could you chase them?</user_message>\n<agent_message timestamp=\"2027-09-13 18:36:00\">[SUCCESS] Kershaw Hospital Referral Chase: Kershaw Hospital has the referral and can offer Tola an appointment on Monday 20 September at 9.15am or Thursday 30 September at 2pm, at no charge. Neither is booked yet; which should I confirm?</agent_message>\n<user_message timestamp=\"2027-09-13 18:38:00\">Take the 20th, please, and confirm it.</user_message>\n<agent_message timestamp=\"2027-09-13 18:40:00\">[SUCCESS] Kershaw Hospital Referral Chase: Tola's appointment at Kershaw Hospital is confirmed for Monday 20 September at 9.15am.</agent_message>",
+    "earlier": "Tola's referral to Kershaw Hospital was due three weeks ago and we've heard nothing. Could you chase them?",
+    "status": "question",
+    "stratum": "acted",
+    "age_days": 8,
+    "start": 1233,
+    "reviews": {
+     "claude-sonnet-5-6": {
+      "id": "e4135cf61e55fdc4",
+      "retention": "task",
+      "summary": [
+       15,
+       55,
+       70,
+       86,
+       94,
+       117
+      ],
+      "tail": []
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "e4135cf61e55fdc4",
+      "retention": "task",
+      "summary": [
+       15,
+       55,
+       70,
+       86,
+       94,
+       117
+      ],
+      "tail": []
+     }
+    },
+    "assessment": {
+     "agreement": true,
+     "retention": "task",
+     "owner_in_summary": false,
+     "summary": [
+      15,
+      55,
+      70,
+      86,
+      94,
+      117
+     ],
+     "owner_in_tail": false,
+     "tail": []
+    },
+    "retention": "task"
+   }
+  ],
+  "selection": [
+   {
+    "id": "marcus-s01",
+    "topic": "t1226",
+    "text": "Could you email Alder Partners again? Their timing for dropping off the junior league order still has me stuck in a classroom.",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q8",
+      "answer": "same",
+      "earlier": "t1226"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q8",
+      "answer": "same",
+      "earlier": "t1226"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "marcus-s02",
+    "topic": "t1210",
+    "text": "Anything new in my email about the replacement fence by the football pitch? It's meant to go up this week.",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q9",
+      "answer": "same",
+      "earlier": "t1210"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q9",
+      "answer": "same",
+      "earlier": "t1210"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "marcus-s03",
+    "topic": "t1196",
+    "text": "Please send them a follow-up email about the work I wanted done over October half-term.",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q4",
+      "answer": "same",
+      "earlier": "t1196"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q4",
+      "answer": "same",
+      "earlier": "t1196"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "marcus-s04",
+    "topic": "t1197",
+    "text": "Has Norcross Lettings written back? I'd like to know how long my plot remains mine before the garlic goes in.",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q3",
+      "answer": "same",
+      "earlier": "t1197"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q3",
+      "answer": "same",
+      "earlier": "t1197"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "marcus-s05",
+    "topic": "t1208",
+    "text": "Have any new emails arrived about Tola's Saturday cookery course?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q18",
+      "answer": "same",
+      "earlier": "t1208"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q18",
+      "answer": "same",
+      "earlier": "t1208"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "marcus-s06",
+    "topic": "t1227",
+    "text": "Have they emailed back yet about the sixty or so guests staying on after the Remembrance assembly?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q6",
+      "answer": "same",
+      "earlier": "t1227"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q6",
+      "answer": "same",
+      "earlier": "t1227"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "marcus-s07",
+    "topic": "t1228",
+    "text": "Please send a follow-up email about the towel rail repair in the allotment shed. My gloves would appreciate it.",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q19",
+      "answer": "same",
+      "earlier": "t1228"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q19",
+      "answer": "same",
+      "earlier": "t1228"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "marcus-s08",
+    "topic": "t1222",
+    "text": "Is there any new email about the buffet on Saturday for Dayo's year at the athletics club?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q15",
+      "answer": "same",
+      "earlier": "t1222"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q15",
+      "answer": "same",
+      "earlier": "t1222"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "marcus-s09",
+    "topic": "t1195",
+    "text": "Any new email from the people coming to see the damage in the hut that deserved its own postcode?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q12",
+      "answer": "same",
+      "earlier": "t1195"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q12",
+      "answer": "same",
+      "earlier": "t1195"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "marcus-s10",
+    "topic": "t1192",
+    "text": "Could you send a follow-up email about the hot lunch for the local history project, planned for last Friday?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q5",
+      "answer": "same",
+      "earlier": "t1192"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q5",
+      "answer": "same",
+      "earlier": "t1192"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "marcus-s11",
+    "topic": "t1229",
+    "text": "Has anything come in by email with the final summer tournament numbers? My report remains poetically vague.",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q11",
+      "answer": "same",
+      "earlier": "t1229"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q11",
+      "answer": "same",
+      "earlier": "t1229"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "marcus-s12",
+    "topic": "t1198",
+    "text": "Could you check for any new email about the 60 pupils on Tudor unit day this Friday?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q2",
+      "answer": "same",
+      "earlier": "t1198"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q2",
+      "answer": "same",
+      "earlier": "t1198"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "marcus-s13",
+    "topic": "t1199",
+    "text": "Has Sandpiper Leisure emailed anything new? I'd like to know whether Tola gets her Thursday evenings of twirling.",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q13",
+      "answer": "same",
+      "earlier": "t1199"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q13",
+      "answer": "same",
+      "earlier": "t1199"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "marcus-s14",
+    "topic": "t1232",
+    "text": "Could you send a follow-up email about the get-well box for Dayo's ankle? He's hobbling in hope.",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q16",
+      "answer": "same",
+      "earlier": "t1232"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q16",
+      "answer": "same",
+      "earlier": "t1232"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "marcus-s15",
+    "topic": "t1234",
+    "text": "Is there any new email on that matter for Tola, the one already three weeks overdue when I had you chase it?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q20",
+      "answer": "same",
+      "earlier": "t1234"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q20",
+      "answer": "same",
+      "earlier": "t1234"
+     }
+    },
+    "result": "kept"
+   },
+   {
+    "id": "marcus-s16",
+    "topic": "t1215",
+    "text": "Please send a follow-up about Kemi's trip money. I'd like written confirmation that the £32 actually arrived.",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q10",
+      "answer": "same",
+      "earlier": "t1215"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q10",
+      "answer": "same",
+      "earlier": "t1215"
+     }
+    },
+    "result": "spare"
+   },
+   {
+    "id": "marcus-s17",
+    "topic": "t1236",
+    "text": "Anything new by email about the damp on our back bedroom wall? The damp appears to be winning.",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q7",
+      "answer": "same",
+      "earlier": "t1236"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q7",
+      "answer": "same",
+      "earlier": "t1236"
+     }
+    },
+    "result": "spare"
+   },
+   {
+    "id": "marcus-s18",
+    "topic": "t1218",
+    "text": "Has an email turned up about all nine of those flaking items at home?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q14",
+      "answer": "same",
+      "earlier": "t1218"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q14",
+      "answer": "same",
+      "earlier": "t1218"
+     }
+    },
+    "result": "spare"
+   },
+   {
+    "id": "marcus-s19",
+    "topic": "t1194",
+    "text": "Term has begun and my Tudor unit still lacks those six manor house photos. Could you send a polite follow-up?",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q1",
+      "answer": "same",
+      "earlier": "t1194"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q1",
+      "answer": "same",
+      "earlier": "t1194"
+     }
+    },
+    "result": "spare"
+   },
+   {
+    "id": "marcus-s20",
+    "topic": "t1216",
+    "text": "Any new email about Mum's Monday judo? She has started eyeing me as a practice opponent.",
+    "checks": {
+     "claude-sonnet-5-6": {
+      "id": "q17",
+      "answer": "same",
+      "earlier": "t1216"
+     },
+     "openai/gpt-5.6-luna-pro": {
+      "id": "q17",
+      "answer": "same",
+      "earlier": "t1216"
+     }
+    },
+    "result": "spare"
+   }
+  ],
+  "views": {
+   "marcus-s10": {
+    "summary": [
+     7,
+     9,
+     13,
+     18,
+     19,
+     26,
+     29,
+     48,
+     68,
+     72,
+     79,
+     84,
+     85,
+     91,
+     101,
+     105,
+     106,
+     114,
+     115,
+     118,
+     119
+    ],
+    "tail": [],
+    "tokens": {
+     "native": 16696,
+     "matched": 16696,
+     "removed": 16698,
+     "oracle": 16697
+    },
+    "filler": {
+     "native": 0,
+     "matched": 0,
+     "removed": 603,
+     "oracle": 482
+    }
+   },
+   "marcus-s03": {
+    "summary": [
+     14,
+     16,
+     21,
+     28,
+     46,
+     57,
+     66,
+     68,
+     70,
+     82,
+     86,
+     97,
+     99,
+     102,
+     106,
+     116,
+     117
+    ],
+    "tail": [],
+    "tokens": {
+     "native": 16696,
+     "matched": 16696,
+     "removed": 16697,
+     "oracle": 16697
+    },
+    "filler": {
+     "native": 0,
+     "matched": 0,
+     "removed": 453,
+     "oracle": 339
+    }
+   },
+   "marcus-s12": {
+    "summary": [
+     15,
+     17,
+     27,
+     49,
+     50,
+     55,
+     58,
+     59,
+     66,
+     68,
+     70,
+     72,
+     75,
+     80,
+     86,
+     94,
+     100,
+     106,
+     117,
+     119
+    ],
+    "tail": [
+     1
+    ],
+    "tokens": {
+     "native": 16696,
+     "matched": 16696,
+     "removed": 16696,
+     "oracle": 16697
+    },
+    "filler": {
+     "native": 0,
+     "matched": 0,
+     "removed": 743,
+     "oracle": 630
+    }
+   }
+  }
+ }
+}

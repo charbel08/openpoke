@@ -7,12 +7,12 @@ Haiku 5.5, and OpenPoke's own code is unchanged.
 **Yes.** With 10 made-up people, messages about old tasks reached the right worker 78% of the time with 10 workers listed, and
 44% with 1,000. That is 35 points worse (95% interval 28 to 42), and all 10 people got worse.
 
-**Scope of that result.** In A and B the original old tasks were handled in isolated calls. The shared chat contains
-only the last 60 tasks. None of the 150 old tasks ever reached that chat's summarizer. This measures routing with
-the original exchange missing. [Experiment D](chronology.md) tests returns after continuous replay and repeated
-summarization. There are no paid D results yet.
+**It depends on what Poke still remembers.** In that test the chat held only the last 60 tasks, so the old ones were never in it.
+Experiment D asks about tasks that Poke handled earlier in the same chat. While its summary still mentioned most of them, it went
+from 95% to 87%. After 1,250 tasks the summary had dropped most of them, and it went from 84% to 64%. With the original request
+and the worker's name put back, it got 99% with 1,000 workers in both.
 
-## Results
+## Results for A
 
 How often the first handoff was right. Each person has 30 questions, and each was asked three times at every size.
 
@@ -41,6 +41,32 @@ How often the first handoff was right. Each person has 30 questions, and each wa
 All the tables are in [example/test](example/test). An earlier pilot with two other people, Ellen and Dwayne, showed the same: old
 tasks fell from 73% to 38%. Its tables are in [example/pilot](example/pilot).
 
+## Results for D
+
+Here Poke handled every task itself, but the recent chat no longer shows it. All that can be left is a line in OpenPoke's summary.
+
+| What Poke sees | Short chat, 10 workers | Short chat, 1,000 | Long chat, 10 workers | Long chat, 1,000 |
+|---|---:|---:|---:|---:|
+| The chat as it is | 95% | 87% | 84% | **64%** |
+| The task cut from the summary | 80% | 53% | 82% | 61% |
+| The original request and its worker's name added | 99% | 99% | 100% | **99%** |
+| The original messages put back | not run | not run | 99% | 96% |
+
+The short chat is the last 60 tasks of the 10 test people, with 150 questions. The long chat is all 1,250 tasks of one other
+person, with 45 questions. OpenPoke rewrote its summary about 4 times in the first and 94 times in the second.
+
+- **Poke gets worse in both.** By 7 points in the short chat (95% interval 4 to 10) and by 21 in the long one. That is one
+  person, so there is no interval, but it fell at every step: 84%, 79%, 76%, 71% and 64%.
+- **The summary helps while it still mentions the task.** In the short chat it did for 141 of 150 tasks. Without those lines, Poke
+  drops from 87% to 53% with 1,000 workers.
+- **In a long chat it forgets.** It mentioned only 11 of the 45 tasks. In neither chat did it clearly say which worker had a task.
+- **In the long chat, Poke makes duplicates.** With 1,000 workers, 49 of 135 tries were wrong. In 44, Poke made a new worker for a
+  task that already had one. In the other 5 it used nobody.
+- **A long list does little harm when the original request is in view.** Poke then loses 0 to 3 points from 10 to 1,000 workers.
+
+[chronology.md](chronology.md) has every list size and how D works. The tables are in [example/d-short](example/d-short) and
+[example/d-long](example/d-long).
+
 ## An example
 
 1. Ellen's floor lamp is late, so she asks Poke to chase the shop. Poke creates the worker `Ellery Home Order Chase`.
@@ -68,7 +94,7 @@ The right worker is always on the list, and the message and conversation stay th
 | **A. Size** | 10, 30, 100, 300 or 1,000 workers listed | Does a longer list hurt? | Yes, 78% to 44% |
 | **B. Length** | 10 workers, plus filler as long as the full list | Is it just a long prompt? | About half, 78% to 60% |
 | **C. Memory** | The right worker on the list or not, and its task in the chat or not, at 10 and 1,000 workers | Does Poke use the list or the chat? | Both, but the list alone gets worse at 1,000 |
-| **[D. Chronological memory](chronology.md)** | Tasks that Poke handled and now sees only in its summary, with and without that memory. A short chat for 10 people, a long one for 1 | Does the summary protect old tasks? | Rehearsal only |
+| **[D. Chronological memory](chronology.md)** | Tasks that Poke handled and now sees only in its summary, with and without that memory. A short chat for 10 people, a long one for 1 | Does the summary protect old tasks? | Yes, until it forgets them |
 
 - **A:** longer lists contain the shorter ones, oldest worker first, as OpenPoke shows them.
 - **B:** filler is one repeated word (61%), or short sentences (59%). Every page is within 1% of the full list's length.
@@ -149,18 +175,24 @@ the test. The last 10 stay unused until a fix is finished, to try it on people n
   has an email address. None of the 235 recent reports led to an apology.
 - A–C use the last 60 tasks as conversation history. D asks about the summarized part of those chats, and separately
   replays all 21 months for one person.
+- D's long chat is one person with 45 questions. The two chats also have different people and questions, so compare 10 with 1,000
+  workers inside each chat, not one chat with the other.
+- Adding the original request and the worker's name nearly gives the answer away. 99% is a ceiling, not what a fix would score.
+- D only asks about tasks whose worker has no other task. In the long chat, 138 of the 1,038 workers had several.
 - No person has reviewed the questions yet, only the two checkers. `review` exports them for that.
 
 ## Run A–C
 
-These commands keep their original scope. [Run D separately](chronology.md#run-a-free-rehearsal) with `--experiment D`
-and `--chat short` or `--chat long`.
+[D has its own commands](chronology.md#run-a-free-rehearsal), with `--experiment D` and `--chat short` or `--chat long`.
 
-Free. The second line rebuilds the results from the saved answers, and the last three try every step with a stand-in:
+Free. The second line rebuilds the results of A–C from the saved answers, the next two those of D, and the last three try every
+step of A–C with a stand-in:
 
 ```bash
 python -m pip install -r server/requirements.txt pytest
 python -m evals.overload score --people test
+python -m evals.overload score --experiment D --chat short
+python -m evals.overload score --experiment D --chat long --people ellen
 python -m pytest -q tests
 python -m evals.overload make --rehearse --people ellen --cap 100
 python -m evals.overload offline --rehearse --people ellen
@@ -178,6 +210,8 @@ python -m evals.overload run --paid --people test --cap 35
 |---|---:|---:|---:|
 | Pilot, 2 people (actual) | $2.40 | $2.00 | $4.40 |
 | Full test, 10 people (actual) | $13.90 | $10.85 | $24.75 |
+| D, short chat, 10 people (actual) | $4.59 | $3.10 | $7.69 |
+| D, long chat, 1 person (actual) | $15.93 | $3.17 | $19.10 |
 
 - `--people` takes `test`, `reserve`, `development`, `all` or single names. `--experiment A C` runs only those experiments, and
   `--tries` sets how often each question is asked (3 by default, which is also the most).

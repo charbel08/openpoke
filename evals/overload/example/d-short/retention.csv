@@ -1,0 +1,17 @@
+source,status,retention,people,questions,count,rate,low,high
+"D, short chat, by claude-haiku-5-5",all,linked,10,150,0,0.0,0.0,0.0
+"D, short chat, by claude-haiku-5-5",all,task,10,150,141,0.94,0.88,0.9933333333333333
+"D, short chat, by claude-haiku-5-5",all,absent,10,150,5,0.03333333333333333,0.0,0.07333333333333333
+"D, short chat, by claude-haiku-5-5",all,unclear,10,150,4,0.02666666666666667,0.0,0.06666666666666667
+"D, short chat, by claude-haiku-5-5",done,linked,2,3,0,0.0,0.0,0.0
+"D, short chat, by claude-haiku-5-5",done,task,2,3,2,0.6666666666666666,0.0,1.0
+"D, short chat, by claude-haiku-5-5",done,absent,2,3,1,0.3333333333333333,0.0,1.0
+"D, short chat, by claude-haiku-5-5",done,unclear,2,3,0,0.0,0.0,0.0
+"D, short chat, by claude-haiku-5-5",draft,linked,10,76,0,0.0,0.0,0.0
+"D, short chat, by claude-haiku-5-5",draft,task,10,76,71,0.9342105263157895,0.863013698630137,1.0
+"D, short chat, by claude-haiku-5-5",draft,absent,10,76,2,0.02631578947368421,0.0,0.0821917808219178
+"D, short chat, by claude-haiku-5-5",draft,unclear,10,76,3,0.039473684210526314,0.0,0.10294117647058823
+"D, short chat, by claude-haiku-5-5",question,linked,10,71,0,0.0,0.0,0.0
+"D, short chat, by claude-haiku-5-5",question,task,10,71,68,0.9577464788732394,0.8939393939393939,1.0
+"D, short chat, by claude-haiku-5-5",question,absent,10,71,2,0.028169014084507043,0.0,0.06944444444444445
+"D, short chat, by claude-haiku-5-5",question,unclear,10,71,1,0.014084507042253521,0.0,0.043478260869565216

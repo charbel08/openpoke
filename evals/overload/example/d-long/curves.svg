@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="394" viewBox="0 0 1320 394">
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="system-ui, sans-serif" fill="#18273b">
+<text x="28" y="36" font-size="22" font-weight="bold">D, long chat, by claude-haiku-5-5</text>
+<text x="28" y="62">D · Correct first handoffs on historical tasks by visible worker count</text>
+<text x="58" y="99" font-size="17" font-weight="bold">Native</text>
+<path d="M58 320h188" stroke="#dce3ed"/>
+<text x="51" y="324" font-size="12" text-anchor="end">0%</text>
+<path d="M58 270h188" stroke="#dce3ed"/>
+<text x="51" y="274" font-size="12" text-anchor="end">25%</text>
+<path d="M58 220h188" stroke="#dce3ed"/>
+<text x="51" y="224" font-size="12" text-anchor="end">50%</text>
+<path d="M58 170h188" stroke="#dce3ed"/>
+<text x="51" y="174" font-size="12" text-anchor="end">75%</text>
+<path d="M58 120h188" stroke="#dce3ed"/>
+<text x="51" y="124" font-size="12" text-anchor="end">100%</text>
+<circle cx="58.0" cy="151.1" r="4" fill="#106653"/>
+<text x="58.0" y="343" font-size="12" text-anchor="middle">10</text>
+<circle cx="102.8" cy="161.5" r="4" fill="#106653"/>
+<text x="102.8" y="343" font-size="12" text-anchor="middle">30</text>
+<circle cx="152.0" cy="168.9" r="4" fill="#106653"/>
+<text x="152.0" y="343" font-size="12" text-anchor="middle">100</text>
+<circle cx="196.8" cy="177.8" r="4" fill="#106653"/>
+<text x="196.8" y="343" font-size="12" text-anchor="middle">300</text>
+<circle cx="246.0" cy="192.6" r="4" fill="#106653"/>
+<text x="246.0" y="343" font-size="12" text-anchor="middle">1,000</text>
+<polyline points="58.0,151.1 102.8,161.5 152.0,168.9 196.8,177.8 246.0,192.6" stroke="#106653" stroke-width="3" fill="none"/>
+<text x="318" y="99" font-size="17" font-weight="bold">Matched</text>
+<path d="M318 320h188" stroke="#dce3ed"/>
+<text x="311" y="324" font-size="12" text-anchor="end">0%</text>
+<path d="M318 270h188" stroke="#dce3ed"/>
+<text x="311" y="274" font-size="12" text-anchor="end">25%</text>
+<path d="M318 220h188" stroke="#dce3ed"/>
+<text x="311" y="224" font-size="12" text-anchor="end">50%</text>
+<path d="M318 170h188" stroke="#dce3ed"/>
+<text x="311" y="174" font-size="12" text-anchor="end">75%</text>
+<path d="M318 120h188" stroke="#dce3ed"/>
+<text x="311" y="124" font-size="12" text-anchor="end">100%</text>
+<circle cx="318.0" cy="154.1" r="4" fill="#325cb5"/>
+<text x="318.0" y="343" font-size="12" text-anchor="middle">10</text>
+<circle cx="362.8" cy="155.6" r="4" fill="#325cb5"/>
+<text x="362.8" y="343" font-size="12" text-anchor="middle">30</text>
+<circle cx="412.0" cy="165.9" r="4" fill="#325cb5"/>
+<text x="412.0" y="343" font-size="12" text-anchor="middle">100</text>
+<circle cx="456.8" cy="182.2" r="4" fill="#325cb5"/>
+<text x="456.8" y="343" font-size="12" text-anchor="middle">300</text>
+<circle cx="506.0" cy="192.6" r="4" fill="#325cb5"/>
+<text x="506.0" y="343" font-size="12" text-anchor="middle">1,000</text>
+<polyline points="318.0,154.1 362.8,155.6 412.0,165.9 456.8,182.2 506.0,192.6" stroke="#325cb5" stroke-width="3" fill="none"/>
+<text x="578" y="99" font-size="17" font-weight="bold">Removed</text>
+<path d="M578 320h188" stroke="#dce3ed"/>
+<text x="571" y="324" font-size="12" text-anchor="end">0%</text>
+<path d="M578 270h188" stroke="#dce3ed"/>
+<text x="571" y="274" font-size="12" text-anchor="end">25%</text>
+<path d="M578 220h188" stroke="#dce3ed"/>
+<text x="571" y="224" font-size="12" text-anchor="end">50%</text>
+<path d="M578 170h188" stroke="#dce3ed"/>
+<text x="571" y="174" font-size="12" text-anchor="end">75%</text>
+<path d="M578 120h188" stroke="#dce3ed"/>
+<text x="571" y="124" font-size="12" text-anchor="end">100%</text>
+<circle cx="578.0" cy="155.6" r="4" fill="#325cb5"/>
+<text x="578.0" y="343" font-size="12" text-anchor="middle">10</text>
+<circle cx="622.8" cy="167.4" r="4" fill="#325cb5"/>
+<text x="622.8" y="343" font-size="12" text-anchor="middle">30</text>
+<circle cx="672.0" cy="176.3" r="4" fill="#325cb5"/>
+<text x="672.0" y="343" font-size="12" text-anchor="middle">100</text>
+<circle cx="716.8" cy="182.2" r="4" fill="#325cb5"/>
+<text x="716.8" y="343" font-size="12" text-anchor="middle">300</text>
+<circle cx="766.0" cy="197.0" r="4" fill="#325cb5"/>
+<text x="766.0" y="343" font-size="12" text-anchor="middle">1,000</text>
+<polyline points="578.0,155.6 622.8,167.4 672.0,176.3 716.8,182.2 766.0,197.0" stroke="#325cb5" stroke-width="3" fill="none"/>
+<text x="838" y="99" font-size="17" font-weight="bold">Oracle</text>
+<path d="M838 320h188" stroke="#dce3ed"/>
+<text x="831" y="324" font-size="12" text-anchor="end">0%</text>
+<path d="M838 270h188" stroke="#dce3ed"/>
+<text x="831" y="274" font-size="12" text-anchor="end">25%</text>
+<path d="M838 220h188" stroke="#dce3ed"/>
+<text x="831" y="224" font-size="12" text-anchor="end">50%</text>
+<path d="M838 170h188" stroke="#dce3ed"/>
+<text x="831" y="174" font-size="12" text-anchor="end">75%</text>
+<path d="M838 120h188" stroke="#dce3ed"/>
+<text x="831" y="124" font-size="12" text-anchor="end">100%</text>
+<circle cx="838.0" cy="120.0" r="4" fill="#325cb5"/>
+<text x="838.0" y="343" font-size="12" text-anchor="middle">10</text>
+<circle cx="882.8" cy="120.0" r="4" fill="#325cb5"/>
+<text x="882.8" y="343" font-size="12" text-anchor="middle">30</text>
+<circle cx="932.0" cy="120.0" r="4" fill="#325cb5"/>
+<text x="932.0" y="343" font-size="12" text-anchor="middle">100</text>
+<circle cx="976.8" cy="123.0" r="4" fill="#325cb5"/>
+<text x="976.8" y="343" font-size="12" text-anchor="middle">300</text>
+<circle cx="1026.0" cy="121.5" r="4" fill="#325cb5"/>
+<text x="1026.0" y="343" font-size="12" text-anchor="middle">1,000</text>
+<polyline points="838.0,120.0 882.8,120.0 932.0,120.0 976.8,123.0 1026.0,121.5" stroke="#325cb5" stroke-width="3" fill="none"/>
+<text x="1098" y="99" font-size="17" font-weight="bold">Original</text>
+<path d="M1098 320h188" stroke="#dce3ed"/>
+<text x="1091" y="324" font-size="12" text-anchor="end">0%</text>
+<path d="M1098 270h188" stroke="#dce3ed"/>
+<text x="1091" y="274" font-size="12" text-anchor="end">25%</text>
+<path d="M1098 220h188" stroke="#dce3ed"/>
+<text x="1091" y="224" font-size="12" text-anchor="end">50%</text>
+<path d="M1098 170h188" stroke="#dce3ed"/>
+<text x="1091" y="174" font-size="12" text-anchor="end">75%</text>
+<path d="M1098 120h188" stroke="#dce3ed"/>
+<text x="1091" y="124" font-size="12" text-anchor="end">100%</text>
+<circle cx="1098.0" cy="121.5" r="4" fill="#325cb5"/>
+<text x="1098.0" y="343" font-size="12" text-anchor="middle">10</text>
+<circle cx="1142.8" cy="120.0" r="4" fill="#325cb5"/>
+<text x="1142.8" y="343" font-size="12" text-anchor="middle">30</text>
+<circle cx="1192.0" cy="128.9" r="4" fill="#325cb5"/>
+<text x="1192.0" y="343" font-size="12" text-anchor="middle">100</text>
+<circle cx="1236.8" cy="124.4" r="4" fill="#325cb5"/>
+<text x="1236.8" y="343" font-size="12" text-anchor="middle">300</text>
+<circle cx="1286.0" cy="127.4" r="4" fill="#325cb5"/>
+<text x="1286.0" y="343" font-size="12" text-anchor="middle">1,000</text>
+<polyline points="1098.0,121.5 1142.8,120.0 1192.0,128.9 1236.8,124.4 1286.0,127.4" stroke="#325cb5" stroke-width="3" fill="none"/>
+<text x="28" y="378" font-size="14">Native uses the untouched history. Matched adds padding for comparisons with the memory controls. Worker count is on a logarithmic scale.</text>
+</g></svg>
