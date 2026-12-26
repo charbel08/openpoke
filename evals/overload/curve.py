@@ -6,6 +6,7 @@ import csv
 import json
 import random
 from collections import Counter, defaultdict
+from itertools import combinations
 from pathlib import Path
 from statistics import fmean
 
@@ -154,12 +155,12 @@ def comparisons(kind):
             yield "C", f"{many} minus 10", (few, many), (-1, 1)
     if kind == "draft":
         yield "C", "same message, 1000 minus 10", panels.SAME, (-1, 1)
-    arms, (lru, both) = panels.SAME if kind == "draft" else panels.A, LISTS
+    arms = panels.SAME if kind == "draft" else panels.A
     for name in LISTS:
         ends = f"{arms[0]}, {name}", f"{arms[-1]}, {name}"
         yield "C" if kind == "draft" else "A", f"{name}: 1000 minus 10", ends, (-1, 1)
     for arm in arms:
-        for left, right in ((arm, f"{arm}, {lru}"), (arm, f"{arm}, {both}"), (f"{arm}, {lru}", f"{arm}, {both}")):
+        for left, right in combinations((arm, *(f"{arm}, {name}" for name in LISTS)), 2):
             yield "C" if kind == "draft" else "A", f"{right} minus {left}", (left, right), (-1, 1)
 
 
@@ -224,6 +225,8 @@ def _lists(rows: list[dict], source: str) -> str | None:
         if ("return", n) in shares
     ]
     note = "The short lists show 10 to 20 of these workers."
+    if ("return", "LRU+BM25+check") in shares:
+        note += " The check shows up to 5 before Poke creates a new one."
     return chart.curves(source, "Old tasks: correct first handoffs by number of workers", series, note)
 
 
@@ -233,9 +236,9 @@ def print_shares(shares: dict[tuple[str, str], dict[int, float]], *, all_drafts:
         return
     sizes = sorted({size for row in shares.values() for size in row})
     labels = ["All" if all_drafts and size == panels.SIZES[-1] else f"{size:,}" for size in sizes]
-    print(f"{'Task':<10} {'List':<11}" + "".join(f"{label:>8}" for label in labels))
+    print(f"{'Task':<10} {'List':<15}" + "".join(f"{label:>8}" for label in labels))
     for (kind, name), row in shares.items():
-        print(f"{kind:<10} {name:<11}" + "".join(f"{row[s]:>8.0%}" if s in row else " " * 8 for s in sizes))
+        print(f"{kind:<10} {name:<15}" + "".join(f"{row[s]:>8.0%}" if s in row else " " * 8 for s in sizes))
 
 
 def report(found: dict, data: dict, folder: Path, source: str):

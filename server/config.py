@@ -75,6 +75,8 @@ class Settings(BaseModel):
     # message. If both are 0, Poke sees the name of every agent instead.
     recent_agents_limit: int = Field(default=_env_int("OPENPOKE_RECENT_AGENTS_LIMIT", 0))
     matching_agents_limit: int = Field(default=_env_int("OPENPOKE_MATCHING_AGENTS_LIMIT", 0))
+    # Before Poke creates an agent, show it this many existing ones that may already have the matter. 0 turns this off.
+    similar_agents_limit: int = Field(default=_env_int("OPENPOKE_SIMILAR_AGENTS_LIMIT", 0))
 
     @property
     def cors_allow_origins(self) -> List[str]:

@@ -1,13 +1,14 @@
 """The short list that Poke can see instead of every name: recently used agents, and the best matches for the message."""
 
 import asyncio
+import json
 import re
 from unittest.mock import AsyncMock, Mock
 
 import pytest
 
 from evals.overload import jobs, ranking
-from server.agents.interaction_agent import tools
+from server.agents.interaction_agent import runtime, tools
 from server.agents.interaction_agent.agent import prepare_message_with_history
 from server.config import get_settings
 from server.services.execution import get_agent_roster, get_execution_agent_logs, log_store
@@ -134,6 +135,81 @@ def test_a_hidden_agent_is_reached_by_its_exact_name(work, monkeypatch):
     assert get_agent_roster().get_agents() == ["Old", "New"]
 
 
+@pytest.fixture
+def turn(monkeypatch):
+    """Play one turn of Poke's real loop with these replies. Returns the runtime's result, and what Poke read last."""
+    monkeypatch.setattr(get_settings(), "openrouter_api_key", "not used")
+    given, seen = [], []
+
+    async def work_for(name, instructions):
+        given.append(name)
+        return Mock(success=True)
+
+    monkeypatch.setattr(tools, "_EXECUTION_BATCH_MANAGER", Mock(execute_agent=work_for))
+
+    def play(similar, *rounds):
+        monkeypatch.setattr(get_settings(), "similar_agents_limit", similar)
+        poke, replies = runtime.InteractionAgentRuntime(), iter(rounds)
+
+        async def reply(system_prompt, messages):
+            seen[:] = [json.loads(m["content"]) for m in messages if m["role"] == "tool"]
+            calls = [
+                {"id": name, "function": {"name": "send_message_to_agent", "arguments": arguments}}
+                for name in next(replies, ())
+                for arguments in [{"agent_name": name, "instructions": "Find the order, then ask about it"}]
+            ]
+            return {"choices": [{"message": {"content": "On it", "tool_calls": calls}}]}
+
+        monkeypatch.setattr(poke, "_make_llm_call", reply)
+
+        async def go():
+            message = "where is my floor lamp?"
+            summary = await poke._run_interaction_loop("", [{"role": "user", "content": message}], message)
+            await asyncio.sleep(0)
+            return summary
+
+        given.clear()
+        return asyncio.run(go()).execution_agents, list(given), list(seen)
+
+    return play
+
+
+def test_checks_similar_agents_before_creating_one(work, turn):
+    work("Ellery Home Order", "2026-01-01 09:00:00", request="Chase the floor lamp")
+    work("Boiler", "2027-01-01 09:00:00", request="Book a boiler service")
+    used, given, seen = turn(5, ["Lamp Chase"], ["Ellery Home Order"])
+    assert used == {"Ellery Home Order"} and given == ["Ellery Home Order"]
+    assert get_agent_roster().get_agents() == ["Ellery Home Order", "Boiler"]
+    assert seen[0]["result"]["status"] == "not_sent" and "new_agent_created" in seen[1]["result"]
+    (card,) = seen[0]["result"]["similar_agents"]
+    assert card["name"] == "Ellery Home Order" and card["first_request"] == "Chase the floor lamp"
+
+
+def test_poke_can_still_create_an_agent_after_the_check(work, turn):
+    """Even under another name, because Poke is only asked once per turn."""
+    work("Ellery Home Order", "2026-01-01 09:00:00", request="Chase the floor lamp")
+    for name in ("Lamp Chase", "Floor Lamp Order"):
+        used, given, _ = turn(5, ["Lamp Chase"], [name])
+        assert used == {name} and given == [name] and name in get_agent_roster().get_agents()
+        get_agent_roster()._agents.remove(name)
+        get_agent_roster().save()
+
+
+def test_several_new_agents_are_all_checked_and_existing_ones_start_at_once(work, turn):
+    work("Ellery Home Order", "2026-01-01 09:00:00", request="Chase the floor lamp")
+    names = ["Ellery Home Order", "Lamp Chase", "Lamp Refund"]
+    _, given, seen = turn(5, names)
+    assert given == names[:1] and [r["result"]["status"] for r in seen] == ["submitted", "not_sent", "not_sent"]
+    _, given, _ = turn(5, names, names[1:])
+    assert given == names
+
+
+def test_nothing_similar_or_the_check_off_creates_at_once(work, turn):
+    work("Boiler", "2026-01-01 09:00:00", request="Book a service")
+    assert turn(5, ["Lamp Chase"])[1] == ["Lamp Chase"]
+    assert turn(0, ["Floor Lamp"])[1] == ["Floor Lamp"]
+
+
 def test_off_lists_every_name_as_before(work, monkeypatch):
     assert page(0, monkeypatch) == page(10, monkeypatch) == "None"
     for name in ("B", "A"):
@@ -146,7 +222,9 @@ def test_off_lists_every_name_as_before(work, monkeypatch):
     [
         "config.py",
         "agents/interaction_agent/agent.py",
+        "agents/interaction_agent/runtime.py",
         "agents/interaction_agent/system_prompt.md",
+        "agents/interaction_agent/tools.py",
         "services/execution/__init__.py",
         "services/execution/log_store.py",
         "services/execution/shortlist.py",

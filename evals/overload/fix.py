@@ -86,8 +86,11 @@ def shorten(workers: list[str], log: list[tuple], pages: list[tuple[dict, str]])
                 there = set(given["names"])
                 if not there <= started:
                     raise ValueError("Short list includes workers without prior activity in the matched pool")
-                body = poke.short_list([n for n in workers if n in there], given["text"], *panels.LISTS[kind])
+                names, (recent, matching, similar) = [n for n in workers if n in there], panels.LISTS[kind]
+                body = poke.short_list(names, given["text"], recent, matching)
                 given.update(names=poke.listed(body), body=body, same_list=False)
+                if similar:
+                    given["check"] = poke.check(names, given["text"], similar, entries)
 
 
 def _order(key: tuple[str, str]) -> tuple[int, int]:

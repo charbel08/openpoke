@@ -51,7 +51,8 @@ def use(model: str) -> None:
     logger.setLevel(logging.CRITICAL)
     settings = get_settings()
     settings.openrouter_api_key = "not used"  # OpenPoke will not start without one
-    settings.recent_agents_limit = settings.matching_agents_limit = 0  # list every worker, as in the published answers
+    # List every worker and create new ones at once, as in the published answers
+    settings.recent_agents_limit = settings.matching_agents_limit = settings.similar_agents_limit = 0
     for name in type(settings).model_fields:
         if name.endswith("_model"):
             setattr(settings, name, model)
@@ -127,22 +128,35 @@ class _Workers:
 
 
 class _Poke(InteractionAgentRuntime):
-    """Stop at the first dispatch. A user notification can precede it in a separate tool round."""
+    """Stop at the first dispatch. A user notification can precede it in a separate tool round.
+
+    If OpenPoke shows similar workers first, let Poke answer that before stopping, so its final choice counts.
+    """
 
     def __init__(self, conversation: str | None = None, *, scored: bool = False) -> None:
         super().__init__()
         self.conversation, self.shown = conversation, None
         self.scored, self.stop_reason = scored, None
+        self.checked, self.choosing = [], False
         self.workers = tools._EXECUTION_BATCH_MANAGER = _Workers()
 
     def _load_conversation_transcript(self) -> str:
         return super()._load_conversation_transcript() if self.conversation is None else self.conversation
 
+    def _find_similar_agents(self, tool_call: Any, latest_text: str) -> Any:
+        found = super()._find_similar_agents(tool_call, latest_text)
+        if found:
+            shown = [card["name"] for card in found.payload["similar_agents"]]
+            self.checked.append({"name": tool_call.arguments["agent_name"], "shown": shown})
+            self.choosing = True
+        return found
+
     async def _make_llm_call(self, system_prompt: str, messages: list[dict[str, Any]]) -> dict[str, Any]:
         await _settled()
         page = messages[0]["content"]
-        if self.workers.given:
+        if self.workers.given and not self.choosing:
             return {"choices": [{"message": {"content": ""}}]}
+        self.choosing = False
         if self.shown is None:
             self.shown = listed(page.rpartition("</conversation_history>")[2].partition("</active_agents>")[0])
         for left in reversed(range(CHAT_TRIES if self.conversation is None else 1)):
@@ -200,6 +214,30 @@ def short_list(names: list[str], text: str, recent: int, matching: int) -> str:
         return agent._render_active_agents(text)
 
 
+def check(names: list[str], text: str, limit: int, entries: list[tuple]) -> dict:
+    """What route() needs to let OpenPoke check these workers before it creates one. Use it inside workers().
+
+    The example is only there for the fingerprint: another wording or other cards need new answers.
+    """
+    with _checking(names, limit), patch.object(tools, "logger"):
+        example = tools.find_similar_agents("New worker", text)
+    known = set(names)
+    log = [entry for entry in entries if entry[1] in known]
+    return dict(names=names, limit=limit, entries=log, example=example.payload if example else None)
+
+
+@contextmanager
+def _checking(names: list[str], limit: int):
+    """Poke can reach every registered worker, but the check only knows the ones that could be on the list."""
+    known, search = set(names), tools.shortlist_agents
+
+    def among(registry, *args, **kwargs):
+        return search([name for name in registry if name in known], *args, **kwargs)
+
+    with patch.object(get_settings(), "similar_agents_limit", limit), patch.object(tools, "shortlist_agents", among):
+        yield
+
+
 def listed(body: str) -> list[str]:
     return [unescape(name) for name in re.findall(r'<agent name="([^"]*)"', body)]
 
@@ -233,12 +271,14 @@ def route(
     same_list: bool = False,
     registry: list[str] | None = None,
     body: str | None = None,
+    check: dict | None = None,
     *,
     scored: bool = True,
 ) -> dict:
     """Give Poke one message and see which workers it hands the work to."""
     names, Line.same_list = list(names), same_list
-    with _world(names if registry is None else registry, summaries=False):
+    check = check or dict(names=[], limit=0, entries=[])
+    with workers(names if registry is None else registry, check["entries"]), _checking(check["names"], check["limit"]):
         if registry is None and body is None:
             poke, result = _turn(text, moment, conversation, scored=scored)
         else:
@@ -253,6 +293,7 @@ def route(
         "gave_to": [g["name"] for g in given],
         "instructions": [g["instructions"] for g in given],
         "reply": result.response,
+        **({"checked": poke.checked} if poke.checked else {}),
         **({"stop_reason": poke.stop_reason} if poke.stop_reason else {}),
     }
 

@@ -20,8 +20,8 @@ SERVER = Path(__file__).parents[2] / "server"
 HISTORY_VERSION = 2  # follow report turns past notifications, even when the dispatch comes later
 
 # Only this exact server tree and dry run have been checked against the published benchmark with shortlisting off.
-# Shortlist trials also fingerprint the rendered cards. Never exempt entire files from the compatibility check.
-VERIFIED_SERVER = "1bf40c116ef3302957c8c9b9def62c49daf840fad135b502b4b993b3f273ad66"
+# Shortlist trials also fingerprint the rendered cards, and an example of the check. Never exempt entire files from the compatibility check.
+VERIFIED_SERVER = "469c5a1cb663cbbac9448bfc35b2d41faedb1d384366ea861ec4b569f4fb0807"
 ORIGINAL = "15f0e0d95a398e80a78aeca5093c852f7605f7472a5295c6c55e6a05e7dc327a"
 
 FAILURES = 10  # give up after this many in a row

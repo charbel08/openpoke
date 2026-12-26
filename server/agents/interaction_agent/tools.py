@@ -2,12 +2,13 @@
 
 import asyncio
 import json
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from typing import Any, Optional
 
+from ...config import get_settings
 from ...logging_config import logger
 from ...services.conversation import get_conversation_log
-from ...services.execution import get_agent_roster, get_execution_agent_logs
+from ...services.execution import get_agent_roster, get_execution_agent_logs, shortlist_agents
 from ..execution_agent.batch_manager import ExecutionBatchManager
 
 
@@ -106,6 +107,39 @@ TOOL_SCHEMAS = [
 ]
 
 _EXECUTION_BATCH_MANAGER = ExecutionBatchManager()
+
+
+# Before a new agent is created, look for existing ones that may already have the matter
+def find_similar_agents(agent_name: str, message: str) -> Optional[ToolResult]:
+    """Return the closest existing agents for Poke to choose from, or None if it can go ahead.
+
+    The search uses the message and the new name. Poke's instructions are long and general, and hide those few words.
+    """
+    limit = get_settings().similar_agents_limit
+    if limit <= 0:
+        return None
+    roster = get_agent_roster()
+    roster.load()
+    existing_agents = roster.get_agents()
+    if agent_name in existing_agents:
+        return None
+    similar = shortlist_agents(existing_agents, f"{agent_name} {message}", recent=0, matching=limit)
+    if not similar:
+        return None
+
+    logger.info(f"Checking similar agents before creating: {agent_name}")
+    return ToolResult(
+        success=True,
+        payload={
+            "status": "not_sent",
+            "reason": (
+                "No agent has this name, so nothing was sent yet. If one of these existing agents already handled this "
+                "matter, send it the instructions, using its exact name. If none did, repeat your call to create the "
+                "new agent."
+            ),
+            "similar_agents": [asdict(agent) for agent in similar],
+        },
+    )
 
 
 # Create or reuse execution agent and dispatch instructions asynchronously

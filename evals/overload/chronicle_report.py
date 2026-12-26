@@ -1,6 +1,7 @@
 """Experiment D. Compare the same return, draw and owner position in every arm."""
 
 from collections import Counter, defaultdict
+from itertools import combinations
 from pathlib import Path
 
 from evals.overload import chart, curve, panels, recall
@@ -57,8 +58,7 @@ def _contrasts(arms, sizes):
         ("original", "matched"),
         ("oracle", "removed"),
         ("original", "removed"),
-        *((name, "native") for name in panels.LISTS),
-        tuple(reversed(panels.LISTS)),
+        *((name, other) for other, name in combinations(("native", *panels.LISTS), 2)),
     ):
         if not {arm, reference} <= set(arms):
             continue

@@ -18,7 +18,8 @@ MIXED = {size: tuple(f"{size}, mixed, {cell}" for cell in CELLS) for size in ("1
 SAME = ("10, same message", "1000, same message")
 C = (*MIXED["10"], *MIXED["1000"], *SAME)
 ARMS = A + B + C
-LISTS = {"LRU": (10, 0), "LRU+BM25": (10, 10)}  # short lists: how many recently used workers, and how many matches
+# Short lists: how many recently used workers, how many matches, and how many to check before Poke creates a new one.
+LISTS = {"LRU": (10, 0, 0), "BM25": (0, 10, 0), "LRU+BM25": (10, 10, 0), "LRU+BM25+check": (10, 10, 5)}
 SHORT = {f"{arm}, {name}": (arm, name) for name in LISTS for arm in (*A, *SAME)}  # the same pages, for fix.py to shorten
 FILLER = dict(zip(B, ("neutral", "prose")))
 TRIES = 3  # the most often a question can be asked, because make measures the filler for this many

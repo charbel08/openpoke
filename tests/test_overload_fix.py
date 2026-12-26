@@ -1,15 +1,17 @@
 """A and D with a short list. Only the list changes, and OpenPoke's own code writes it."""
 
 import csv
+import json
 from datetime import datetime, timedelta
 
 import pytest
 
 from evals.overload import __main__ as cli, chronicle, chronicle_report, curve, fix, jobs, memory, models, panels, poke
 from evals.overload import plan, short
+from server.agents.interaction_agent import tools
 from server.services.execution import shortlist
 
-LRU, BOTH = panels.LISTS
+LRU, WORDS, BOTH, CHECK = panels.LISTS
 
 
 def _chat(*entries):
@@ -61,15 +63,17 @@ def test_only_the_list_differs_from_every_name(data):
         same = ("text", "moment", "conversation", "registry")
         assert {k: short[k] for k in same} == {k: every[k] for k in same}
         checked += 1
-    assert checked == 2 * 2 * (2 * 5 + 2 * 2)  # tries, lists, and two questions at five sizes or two drafts at two
+    assert checked == 2 * 4 * (2 * 5 + 2 * 2)  # tries, lists, and two questions at five sizes or two drafts at two
     assert len(tasks["p-1/10, LRU/1"]["input"]["names"]) == 10
 
 
 def test_the_word_search_finds_an_old_worker_that_was_not_used_recently(data):
     tasks = _tasks(data, ["1000", *panels.SHORT])
-    lru, both = (tasks[f"p-1/1000, {name}/1"]["input"] for name in panels.LISTS)
+    lru, words, both, check = (tasks[f"p-1/1000, {name}/1"]["input"] for name in panels.LISTS)
     assert lru["names"][:2] == ["Task 0999", "Task 0998"] and "Task 0007" not in lru["names"]
     assert both["names"][:10] == lru["names"] and "Task 0007" in both["names"]
+    assert check["body"] == both["body"] and "check" not in both
+    assert words["names"][0] == "Task 0007" and set(both["names"]) == {*lru["names"], *words["names"]}
     assert "Latest result: To: Bob &amp; Co" in lru["body"] and "not shown here: 990." in lru["body"]
 
 
@@ -102,7 +106,7 @@ def test_draft_control_and_shortlists_use_the_same_available_workers(data, monke
         assert "Task 0999" in frozen[key]["input"]["names"] and "Task 0999" not in names
         assert control["print"] != frozen[key]["print"]
         assert len(names) == control["pool_size"] == (10, 999)[i]
-        assert observed.count(names) == 2
+        assert observed.count(names) == len(panels.LISTS)
         assert "Task 0998" in names
         # The second draft has no future workers, so its paid control remains valid.
         last = f"p-draft-2/{arm}/1"
@@ -118,7 +122,8 @@ def test_counts_the_right_worker_on_the_list(data, tmp_path):
     with (tmp_path / "lists.csv").open() as file:
         found = {(r["kind"], r["list"], r["workers"]): (r["listed"], r["trials"]) for r in csv.DictReader(file)}
     assert found["return", LRU, "1000"] == ("0", "1") and found["return", BOTH, "1000"] == ("1", "1")
-    assert found["return", LRU, "10"] == found["draft", LRU, "999"] == ("1", "1") and len(found) == 14
+    assert found["return", WORDS, "1000"] == ("1", "1") and found["draft", WORDS, "999"] == ("0", "1")
+    assert found["return", LRU, "10"] == found["draft", LRU, "999"] == ("1", "1") and len(found) == 28
 
 
 def test_a_changed_card_needs_new_answers(data, monkeypatch):
@@ -149,6 +154,64 @@ def test_poke_gets_this_list_and_can_still_reach_a_hidden_worker(data, tmp_path)
     assert curve.table(data, rows)[arm] == {"p": {("p-1", 1): "right"}}
 
 
+def _checks_first(body, choose):
+    """Poke wants a new worker, sees similar ones, and then chooses."""
+    name, reply = "Lamp chaser", body["messages"][-1]["content"][0]
+    if reply["type"] == "tool_result":
+        result = json.loads(reply["content"])["result"]
+        assert result["status"] == "not_sent" and len(result["similar_agents"]) <= 5
+        name = choose([card["name"] for card in result["similar_agents"]]) or name
+    call = dict(type="tool_use", id="1", name="send_message_to_agent")
+    call["input"] = {"agent_name": name, "instructions": "Chase it"}
+    return dict(stop_reason="tool_use", content=[call], usage={"input_tokens": 1, "output_tokens": 1})
+
+
+def _reuses(body):
+    return _checks_first(body, lambda shown: shown[0])
+
+
+def _creates(body):
+    return _checks_first(body, lambda shown: None)
+
+
+@pytest.mark.parametrize("answer, outcome", [(_reuses, "right"), (_creates, "duplicate")])
+def test_the_choice_after_the_check_counts(data, tmp_path, answer, outcome):
+    """Through OpenPoke's real loop. Without the check, the first choice counts, and that is always a duplicate here."""
+    arms = [f"1000, {BOTH}", f"1000, {CHECK}"]
+    tasks = [_tasks(data, arms)[f"p-1/{arm}/1"] for arm in arms]
+    log, ledger = tmp_path / "answers.jsonl", tmp_path / "ledger.jsonl"
+    rows = jobs.run(log, tasks, poke.route, models.HAIKU, ledger, 1, 1, rehearse=answer)
+    found = curve.table(data, rows)
+    assert found[arms[0]] == {"p": {("p-1", 1): "duplicate"}} and found[arms[1]] == {"p": {("p-1", 1): outcome}}
+    before, after = (rows[f"p-1/{arm}/1"] for arm in arms)
+    assert "checked" not in before and after["checked"][0]["name"] == "Lamp chaser"
+    assert after["checked"][0]["shown"][0] == "Task 0007"
+    assert (before["used"]["calls"], after["used"]["calls"]) == (1, 2)
+
+
+def test_the_check_only_knows_the_workers_in_the_matched_pool(data):
+    """At 10 workers, the other 990 are registered but the list and the check leave them out."""
+    tasks = _tasks(data, [f"10, {CHECK}", "10"])
+    pool, check = set(tasks["p-1/10/1"]["input"]["names"]), tasks[f"p-1/10, {CHECK}/1"]["input"]["check"]
+    assert set(check["names"]) == pool and {name for _, name, _, _ in check["entries"]} <= pool
+    assert {card["name"] for card in check["example"]["similar_agents"]} <= pool
+
+
+def test_another_wording_of_the_check_needs_new_answers(data, monkeypatch):
+    def prints():
+        return {key: t["print"] for key, t in _tasks(data, [f"1000, {BOTH}", f"1000, {CHECK}"]).items()}
+
+    before, find = prints(), poke.tools.find_similar_agents
+
+    def reworded(*args):
+        found = find(*args)
+        return found and tools.ToolResult(True, {**found.payload, "reason": "Are you sure?"})
+
+    monkeypatch.setattr(poke.tools, "find_similar_agents", reworded)
+    changed = {key for key, value in prints().items() if value != before[key]}
+    assert changed == {f"p-1/1000, {CHECK}/1"}
+
+
 def test_the_report_compares_the_lists(data, tmp_path, capsys):
     """Every name and LRU lose the old task when there are 1,000 workers."""
     rows = {}
@@ -162,6 +225,8 @@ def test_the_report_compares_the_lists(data, tmp_path, capsys):
     assert effects["return", "1000 minus 10"] == effects["return", f"{LRU}: 1000 minus 10"] == -1
     assert effects["return", f"{BOTH}: 1000 minus 10"] == 0
     assert effects["return", f"1000, {BOTH} minus 1000"] == effects["return", f"1000, {BOTH} minus 1000, {LRU}"] == 1
+    assert effects["return", f"1000, {WORDS} minus 1000, {LRU}"] == 1
+    assert effects["return", f"1000, {BOTH} minus 1000, {WORDS}"] == 0
     assert effects["draft", f"all available, same message, {BOTH} minus all available, same message"] == 0
     shown = [line.split() for line in capsys.readouterr().out.splitlines()]
     assert ["average", "Every", "name", "100%", "100%", "100%", "100%", "50%"] in shown  # old and new tasks
@@ -245,7 +310,7 @@ def test_d_compares_the_lists_on_the_untouched_chat(long_chat, tmp_path):
     person = {**whole, "arms": ("native", *panels.LISTS), "sizes": (10, 1000)}
     tasks = {t["key"]: t for t in chronicle.tasks({"ellen": person})}
     before = {t["key"]: t["print"] for t in chronicle.tasks({"ellen": {**whole, "sizes": (10, 1000)}})}
-    assert len(tasks) == 45 * 3 * 2 * 3 and all(before[k] == t["print"] for k, t in tasks.items() if "/native-" in k)
+    assert len(tasks) == 45 * 3 * 2 * 5 and all(before[k] == t["print"] for k, t in tasks.items() if "/native-" in k)
     for key, task in tasks.items():
         q, arm, n = key.split("/")
         name, _, size = arm.partition("-")
@@ -262,4 +327,5 @@ def test_d_compares_the_lists_on_the_untouched_chat(long_chat, tmp_path):
     with (tmp_path / "effects.csv").open() as file:
         effects = {r["contrast"]: float(r["change"]) for r in csv.DictReader(file)}
     assert effects[f"{LRU} minus native at 1000"] == -1 and effects[f"{BOTH} minus {LRU} at 1000"] == 1
+    assert effects[f"{WORDS} minus {LRU} at 1000"] == 1 and effects[f"{BOTH} minus {WORDS} at 1000"] == 0
     assert "short list" in (tmp_path / "curves.svg").read_text()

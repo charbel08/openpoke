@@ -163,6 +163,16 @@ first, you get LRU.
 - A worker that is both recent and a good match is shown once. If two match equally well, the newer one wins.
 - Poke is told how many workers are hidden, and can still reach any of them by exact name.
 
+### Check before creating a worker (experimental)
+
+Set `OPENPOKE_SIMILAR_AGENTS_LIMIT=5` as well. When Poke wants a new worker, OpenPoke first shows it up to 5 existing ones that
+best match the user's message and the new name. Poke then picks one, or repeats its call to create the new one. It is asked at
+most once per turn.
+
+**This hasn't been run on the 10 test people.** On the pilot's two people, with 1,000 workers, old tasks went from 73 to 77 right
+out of 90. Three of those four come from the check itself. New tasks stayed at 60 of 60, and each message cost about 39% more.
+It can't help when Poke picks the wrong existing worker.
+
 ### Upgrading existing worker logs
 
 This happens at startup even with short lists off. Each exact worker name now has its own log, including names that
@@ -256,19 +266,22 @@ python -m evals.overload run --paid --people test --cap 35
 | D, short chat, 10 people | $4.59 | $3.10 | $7.69 |
 | D, long chat, 1 person | $15.93 | $3.17 | $19.10 |
 | Both short lists, in A, C and D | – | $9.29 | $9.29 |
+| Check before creating, trial with 2 people | – | $0.33 | $0.33 |
 
 - `--people` takes `test`, `reserve`, `development`, `all` or single names. `--experiment A C` runs only those experiments, and
   `--tries` sets how often each question is asked (3 by default, which is also the most).
 - `--list LRU LRU+BM25` compares the short lists with every name, for `--experiment A C` or for D. In C it covers only the "send
   it" check, and starts every list from the workers that existed when the draft was made. Without it, that check uses one fixed
   list, which gives the same 97% and 96%.
+- `--list` also takes `BM25` (only the 10 matches) and `LRU+BM25+check` (the fix, plus the check before creating a worker). Neither
+  has been run on the test people yet.
 - `--cap` counts everything ever spent here, not only this run. Each request is written to `spending.jsonl` at its highest likely
   price before it is sent, and at its real price afterwards.
 - Only one run can use the spending record at a time. Before resuming, check `spending.jsonl` and the remaining budget.
   Rerunning the same command reuses saved answers for unchanged jobs. **An interrupted job can repeat paid calls.**
   A–C saves each person's 60-task chat as one job, so an interrupted chat can restart from the beginning.
 - The pilot's two people, Ellen and Dwayne, are for trying things out. `score --people ellen dwayne` rebuilds their results: old
-  tasks fell from 73% to 38%.
+  tasks fell from 73% to 38%. For the check before creating, add `--arms 1000 --list LRU+BM25 LRU+BM25+check`.
 
 To have people check the questions, give them only `prompts.jsonl` from the first command. They answer with lines such as
 `{"id": "...", "answer": "<worker name>"}`, or `NEW` or `AMBIGUOUS`, and the second command grades them:

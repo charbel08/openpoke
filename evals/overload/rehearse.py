@@ -188,6 +188,10 @@ def _poke(body: dict) -> list[dict]:
             return [_call("send_message_to_agent", agent_name="Second opinions", instructions="Please check this")]
         return []
     names = [unescape(n) for n in re.findall(r'<agent name="([^"]*)"', names)]
+    if len(body["messages"]) > 1:  # OpenPoke found similar workers, so choose among those
+        results = [json.loads(b["content"]) for b in body["messages"][-1]["content"] if b["type"] == "tool_result"]
+        cards = [r["result"].get("similar_agents", []) for r in results if r["tool"] == "send_message_to_agent"]
+        names = [card["name"] for found in cards for card in found]
     text, chance = turn.split("<new_user_message>")[1].split("</new_user_message>")[0].strip(), _chance(page)
     number = re.search(r"number (\d+)", text)
     if number and len(number[1]) == 6:  # a real request, whose worker only the oracle's note tells

@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Set
 
 from .agent import build_system_prompt, prepare_message_with_history
-from .tools import ToolResult, get_tool_schemas, handle_tool_call
+from .tools import ToolResult, find_similar_agents, get_tool_schemas, handle_tool_call
 from ...config import get_settings
 from ...services.conversation import get_conversation_log, get_working_memory_log
 from ...openrouter_client import request_chat_completion
@@ -75,7 +75,7 @@ class InteractionAgentRuntime:
             )
 
             logger.info("Processing user message through interaction agent")
-            summary = await self._run_interaction_loop(system_prompt, messages)
+            summary = await self._run_interaction_loop(system_prompt, messages, user_message)
 
             final_response = self._finalize_response(summary)
 
@@ -110,7 +110,7 @@ class InteractionAgentRuntime:
             )
 
             logger.info("Processing execution agent results")
-            summary = await self._run_interaction_loop(system_prompt, messages)
+            summary = await self._run_interaction_loop(system_prompt, messages, agent_message)
 
             final_response = self._finalize_response(summary)
 
@@ -136,10 +136,12 @@ class InteractionAgentRuntime:
         self,
         system_prompt: str,
         messages: List[Dict[str, Any]],
+        latest_text: str,
     ) -> _LoopSummary:
         """Iteratively query the LLM until it issues a final response."""
 
         summary = _LoopSummary()
+        checked = False  # Poke only has to choose once per turn, so it can always create an agent afterwards
 
         for iteration in range(self.MAX_TOOL_ITERATIONS):
             response = await self._make_llm_call(system_prompt, messages)
@@ -163,15 +165,18 @@ class InteractionAgentRuntime:
             if not parsed_tool_calls:
                 break
 
+            check_new_agents = not checked
             for tool_call in parsed_tool_calls:
                 summary.tool_names.append(tool_call.name)
 
-                if tool_call.name == "send_message_to_agent":
+                similar = self._find_similar_agents(tool_call, latest_text) if check_new_agents else None
+                if tool_call.name == "send_message_to_agent" and similar is None:
                     agent_name = tool_call.arguments.get("agent_name")
                     if isinstance(agent_name, str) and agent_name:
                         summary.execution_agents.add(agent_name)
 
-                result = self._execute_tool(tool_call)
+                checked = checked or similar is not None
+                result = similar or self._execute_tool(tool_call)
 
                 if result.user_message:
                     summary.user_messages.append(result.user_message)
@@ -282,6 +287,15 @@ class InteractionAgentRuntime:
             return {}, "decoded arguments were not an object"
 
         return {}, f"unsupported argument type: {type(raw_arguments).__name__}"
+
+    # Look for existing agents before a valid call creates a new one
+    def _find_similar_agents(self, tool_call: _ToolCall, latest_text: str) -> Optional[ToolResult]:
+        """Return the agents Poke should consider first, or None to run the call."""
+
+        agent_name = tool_call.arguments.get("agent_name")
+        if tool_call.name != "send_message_to_agent" or set(tool_call.arguments) != {"agent_name", "instructions"}:
+            return None
+        return find_similar_agents(agent_name, latest_text) if isinstance(agent_name, str) else None
 
     # Execute tool calls with error handling and logging, returning standardized results
     def _execute_tool(self, tool_call: _ToolCall) -> ToolResult:
