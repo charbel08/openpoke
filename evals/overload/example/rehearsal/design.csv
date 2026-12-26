@@ -20,10 +20,6 @@ rehearsal,follow-up,300,100,300,300,1.0,
 rehearsal,follow-up,1000,100,300,1000,1.0,
 rehearsal,follow-up,"10, long prompt",100,300,10,1.0,0.007060855430255031
 rehearsal,follow-up,"10, prose",100,300,10,1.0,0.007060855430255031
-rehearsal,follow-up,"10, history+ list+",93,279,10,1.0,
-rehearsal,follow-up,"10, history+ list-",93,279,10,0.0,
-rehearsal,follow-up,"10, history- list+",93,279,10,1.0,
-rehearsal,follow-up,"10, history- list-",93,279,10,0.0,
 rehearsal,follow-up,"10, mixed, task+ list+",54,162,10,1.0,
 rehearsal,follow-up,"10, mixed, task+ list-",54,162,10,0.0,
 rehearsal,follow-up,"10, mixed, task- list+",54,162,10,1.0,

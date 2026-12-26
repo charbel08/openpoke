@@ -20,10 +20,6 @@ frozen,follow-up,300,50,150,300,1.0,
 frozen,follow-up,1000,50,150,1000,1.0,
 frozen,follow-up,"10, long prompt",50,150,10,1.0,0.002203856749311228
 frozen,follow-up,"10, prose",50,150,10,1.0,0.0031221303948576473
-frozen,follow-up,"10, history+ list+",49,147,10,1.0,
-frozen,follow-up,"10, history+ list-",49,147,10,0.0,
-frozen,follow-up,"10, history- list+",49,147,10,1.0,
-frozen,follow-up,"10, history- list-",49,147,10,0.0,
 frozen,follow-up,"10, mixed, task+ list+",42,126,10,1.0,
 frozen,follow-up,"10, mixed, task+ list-",42,126,10,0.0,
 frozen,follow-up,"10, mixed, task- list+",42,126,10,1.0,

@@ -13,23 +13,22 @@ from evals.overload.padding import CLOSE, gap, pad
 SIZES = (10, 30, 100, 300, 1000)
 A = tuple(map(str, SIZES))
 B = ("10, long prompt", "10, prose")
-C = ("10, history+ list+", "10, history+ list-", "10, history- list+", "10, history- list-")
 CELLS = ("task+ list+", "task+ list-", "task- list+", "task- list-")
 MIXED = {size: tuple(f"{size}, mixed, {cell}" for cell in CELLS) for size in ("10", "1000")}
 SAME = ("10, same message", "1000, same message")
-D = (*MIXED["10"], *MIXED["1000"], *SAME)
-ARMS = A + B + C + D
+C = (*MIXED["10"], *MIXED["1000"], *SAME)
+ARMS = A + B + C
 FILLER = dict(zip(B, ("neutral", "prose")))
 TRIES = 3  # the most often a question can be asked, because make measures the filler for this many
 
 
-def _masked(history: str, owner: str) -> str:
+def mentions(text: str, owner: str) -> bool:
     """The log may escape a name once when storing it, and again when rendering history."""
     forms = {owner}
     for _ in range(2):
         forms |= {escape(s, quote=quoted) for s in forms for quoted in (False, True)}
     pattern = "|".join(re.escape(s) for s in sorted(forms, key=len, reverse=True))
-    return re.sub(rf"(?<!\w)(?:{pattern})(?!\w)", "[worker]", history, flags=re.IGNORECASE)
+    return bool(re.search(rf"(?<!\w)(?:{pattern})(?!\w)", text, re.IGNORECASE))
 
 
 def questions(person: dict) -> list[dict]:
@@ -54,24 +53,30 @@ def exclusion(person: dict, q: dict, arm: str) -> str | None:
         return "filler not as long as the full list"
     if arm in SAME and len(q["drafters"]) < 2:
         return "only one draft in the chat"
-    if arm in C or (arm in D and arm not in SAME):
+    if arm in C and arm not in SAME:
         if q["kind"] != "follow-up":
             return "not a follow-up"
-        if arm in D and q["hint"] == "short":
+        if q["hint"] == "short":
             return "means nothing without the chat"
-        if _masked(q["text"], q["right"][0]) != q["text"]:
+        if mentions(q["text"], q["right"][0]):
             return "owner named in current request"
-        if _masked(person["conversation"], q["right"][0]) == person["conversation"]:
+        if not mentions(person["conversation"], q["right"][0]):
             return "owner absent from history"
         if len(workers - set(q["similar"]) - right) < 10:
             return "too few dissimilar workers"
-        if arm in D:
-            rest = memory.without(person, q["right"][0])
-            if rest is None:
-                return "part of the task is only in the summary"
-            if _masked(rest, q["right"][0]) != rest:
-                return "owner named in another task"
+        rest = memory.without(person, q["right"][0])
+        if rest is None:
+            return "part of the task is only in the summary"
+        if mentions(rest, q["right"][0]):
+            return "owner named in another task"
     return None
+
+
+def _others(person: dict, q: dict, attempt: int) -> list[str]:
+    """Every worker but the right one, in the order in which they get a place on the list."""
+    others = [n for n in person["workers"] if n not in q["right"]]
+    random.Random(f"{q['id']}/{attempt}").shuffle(others)
+    return others
 
 
 def names(person: dict, q: dict, arm: str, attempt: int) -> list[str]:
@@ -84,17 +89,10 @@ def names(person: dict, q: dict, arm: str, attempt: int) -> list[str]:
         listed = q["drafters"] + rng.sample(others, size - len(q["drafters"]))
         rng.shuffle(listed)
         return listed
-    if arm in D:
+    if arm in C:
         return _mixed(person, q, arm, attempt)
-    others = [n for n in person["workers"] if n not in right]
-    rng = random.Random(f"{q['id']}/{attempt}")
-    rng.shuffle(others)
-    kept = right | set(others[: size - len(right)])
-    visible = [n for n in person["workers"] if n in kept]
-    if arm in (C[1], C[3]):
-        excluded = kept | set(q["similar"])
-        visible[visible.index(q["right"][0])] = next(n for n in others if n not in excluded)
-    return visible
+    kept = right | set(_others(person, q, attempt)[: size - len(right)])
+    return [n for n in person["workers"] if n in kept]
 
 
 def _mixed(person: dict, q: dict, arm: str, attempt: int) -> list[str]:
@@ -106,8 +104,9 @@ def _mixed(person: dict, q: dict, arm: str, attempt: int) -> list[str]:
     others = [n for n in listed if n != right]
     rng.shuffle(others)
     slot = [right]
-    if arm.endswith("list-"):  # with all 1,000 listed there is nobody left to put there
-        slot = list(set(names(person, q, C[1], attempt)) - set(listed)) if size == "10" else []
+    if arm.endswith("list-"):  # someone unlike it instead. With all 1,000 listed there is nobody left.
+        taken = {*listed, *q["similar"]}
+        slot = [n for n in _others(person, q, attempt) if n not in taken][:1] if size == "10" else []
     return others[:place] + slot + others[place:]
 
 
@@ -122,9 +121,7 @@ def panel(person: dict, q: dict, arm: str, attempt: int) -> dict | None:
         return None
     visible = names(person, q, arm, attempt)
     history = q.get("conversation", person["conversation"])
-    if arm in (C[2], C[3]):
-        history = _masked(history, q["right"][0])
-    if arm in D and "task-" in arm:
+    if "task-" in arm:
         history = memory.without(person, q["right"][0])
     given = {
         "text": q["text"],

@@ -21,7 +21,6 @@ EXPERIMENTS = {
     "A": panels.A,
     "B": ("10", *panels.B, "1000"),
     "C": panels.C,
-    "D": panels.D,
 }
 
 

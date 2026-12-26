@@ -67,6 +67,17 @@ def test_only_messages_that_mean_something_without_the_chat(case):
     assert "another task" in panels.exclusion(person, q, panels.MIXED["10"][0])
 
 
+def test_only_follow_ups_that_leave_the_worker_unnamed(case):
+    person, q = case
+    for arm in (arm for arms in panels.MIXED.values() for arm in arms):
+        assert panels.panel(person, q, arm, 1)
+        assert panels.exclusion(person, {**q, "kind": "return"}, arm) == "not a follow-up"
+        named = {**q, "text": "ask Bell &amp; Co Boiler again"}
+        assert panels.exclusion(person, named, arm) == "owner named in current request"
+        quiet = {**person, "conversation": "Some other worker"}
+        assert panels.exclusion(quiet, q, arm) == "owner absent from history"
+
+
 def test_text_outside_the_messages_is_refused(case):
     person, _ = case
     with pytest.raises(ValueError, match="outside"):
@@ -85,6 +96,7 @@ def test_the_four_cells_change_one_thing_each_and_the_right_worker_moves(case):
             assert listed["conversation"] == neither["conversation"] == memory.without(person, right)
             assert set(both["names"]) == set(panels.names(person, q, size, n))
             assert right not in chat["names"] and not set(chat["names"]) - set(person["workers"])
+            assert not (set(chat["names"]) - set(both["names"])) & set(q["similar"])  # the stand-in is unlike it
             assert len(both["names"]) == int(size) and len(chat["names"]) == (10 if size == "10" else 999)
             assert both["names"] != sorted(both["names"], key=person["workers"].index)  # no longer by age
             places.append(both["names"].index(right) * 3 // int(size))
@@ -121,14 +133,14 @@ def test_it_tells_known_habits_apart_on_the_real_people(tmp_path, group):
     its only source is gone. The fakes just match words, so how much they get right elsewhere depends on the messages."""
     data = {who: person for who, person in curve.load(PEOPLE).items() if who in plan.group(group)}
     enough = {"development": 0.9, "test": 0.4}[group]
-    tasks = curve.tasks(data, list(panels.D), 3, models.HAIKU)
+    tasks = curve.tasks(data, list(panels.C), 3, models.HAIKU)
     score = {}
     for name, rule in rules.RULES.items():
         rows = {t["key"]: {"gave_to": [rule(t["input"])]} for t in tasks}
         found = curve.table(data, rows)
-        score[name] = {arm: curve.share(found[arm]) for arm in panels.D}
+        score[name] = {arm: curve.share(found[arm]) for arm in panels.C}
         _, effects = curve.report(found, data, tmp_path / name, "test")
-        score[name]["effects"] = {e["contrast"]: e["change"] for e in effects if e["experiment"] == "D"}
+        score[name]["effects"] = {e["contrast"]: e["change"] for e in effects if e["experiment"] == "C"}
     for size, (both, chat, listed, neither) in panels.MIXED.items():
         same = f"{size}, same message"
         position, latest = score["last listed"], score["latest report"]

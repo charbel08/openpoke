@@ -73,19 +73,6 @@ def _check(person, q, variants):
         same = {n for n, (a, b) in enumerate(zip(rows, body, strict=True)) if a == b}
         if variants[arm]["names"] != short or same != {full.index(name) for name in short}:
             raise ValueError("Padding moved or changed a retained worker")
-    if panels.C[0] in variants:
-        shown, hidden, masked, both = (variants[a] for a in panels.C)
-        if (
-            shown["names"] != masked["names"]
-            or shown["names"] != short
-            or hidden["names"] != both["names"]
-            or shown["conversation"] != hidden["conversation"]
-            or masked["conversation"] != both["conversation"]
-            or shown["conversation"] == masked["conversation"]
-            or q["right"][0] in hidden["names"]
-            or sum(a != b for a, b in zip(short, hidden["names"], strict=True)) != 1
-        ):
-            raise ValueError("History and visibility do not vary independently")
 
 
 def _check_memory(person, q, attempt, variants):
@@ -110,7 +97,7 @@ def _check_memory(person, q, attempt, variants):
             or both["conversation"] != full
             or chat["conversation"] != full
             or listed["conversation"] != neither["conversation"]
-            or panels._masked(listed["conversation"], right) != listed["conversation"]
+            or panels.mentions(listed["conversation"], right)
             or len(memory.turns(listed["conversation"])[1]) >= len(memory.turns(full)[1])
         ):
             raise ValueError(f"The memory cells of {q['id']} differ in more than the task and the worker")
@@ -167,12 +154,12 @@ def offline(data, folder, tries, rehearsal):
                         gaps[kind, arm].append(padding.gap(person["filler"][panels.FILLER[arm]], f"{q['id']}/{n}"))
                     if arm in panels.A:
                         ranked[kind, arm].append(_baselines(person, q, names))
-                    if arm in panels.C + panels.D:
+                    if arm in panels.C:
                         ruled[arm].append(_rules(person, q, given))
                     if arm in panels.SAME:
                         same[arm, n].append((q, given))
                 if kind != "draft":
-                    _check(person, q, {a: v for a, v in variants.items() if a not in panels.D})
+                    _check(person, q, {a: v for a, v in variants.items() if a not in panels.C})
                     _check_memory(person, q, n, variants)
         _check_same(person, same)
         print(f"Checked {who}", flush=True)

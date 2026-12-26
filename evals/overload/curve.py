@@ -140,20 +140,16 @@ def comparisons(kind):
         yield "B", f"{padded} minus short", ("10", padded), (-1, 1)
         yield "B", f"full minus {padded}", (padded, "1000"), (-1, 1)
     if kind == "follow-up":
-        shown, hidden, masked_shown, masked_hidden = panels.C
-        yield "C", "history benefit when shown", (shown, masked_shown), (1, -1)
-        yield "C", "history benefit when hidden", (hidden, masked_hidden), (1, -1)
-        yield "C", "history benefit when hidden minus shown", panels.C, (-1, 1, 1, -1)
         for size, (both, chat, listed, neither) in panels.MIXED.items():
-            yield "D", f"{size}: chat benefit when listed", (listed, both), (-1, 1)
-            yield "D", f"{size}: chat benefit when not listed", (neither, chat), (-1, 1)
-            yield "D", f"{size}: list benefit with the task in the chat", (chat, both), (-1, 1)
-            yield "D", f"{size}: list benefit without it", (neither, listed), (-1, 1)
-            yield "D", f"{size}: how far one replaces the other", (both, chat, listed, neither), (-1, 1, 1, -1)
+            yield "C", f"{size}: chat benefit when listed", (listed, both), (-1, 1)
+            yield "C", f"{size}: chat benefit when not listed", (neither, chat), (-1, 1)
+            yield "C", f"{size}: list benefit with the task in the chat", (chat, both), (-1, 1)
+            yield "C", f"{size}: list benefit without it", (neither, listed), (-1, 1)
+            yield "C", f"{size}: how far one replaces the other", (both, chat, listed, neither), (-1, 1, 1, -1)
         for few, many in zip(*panels.MIXED.values()):
-            yield "D", f"{many} minus 10", (few, many), (-1, 1)
+            yield "C", f"{many} minus 10", (few, many), (-1, 1)
     if kind == "draft":
-        yield "D", "same message, 1000 minus 10", panels.SAME, (-1, 1)
+        yield "C", "same message, 1000 minus 10", panels.SAME, (-1, 1)
 
 
 def _splits(found: dict, data: dict, source: str) -> list[dict]:

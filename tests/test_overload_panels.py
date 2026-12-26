@@ -28,9 +28,9 @@ def case(monkeypatch):
     return person, q
 
 
-def test_registry_and_query_constant_across_all_arms(case):
+def test_registry_and_query_constant_across_sizes_and_filler(case):
     person, q = case
-    for arm in panels.A + panels.B + panels.C:
+    for arm in panels.A + panels.B:
         shown = panels.panel(person, q, arm, 2)
         assert shown["registry"] is person["workers"]
         assert len(set(shown["names"])) == len(shown["names"]) == int(arm.partition(",")[0])
@@ -89,29 +89,12 @@ def test_other_filler_than_was_measured_is_refused(case, monkeypatch):
         panels.panel(person, q, panels.B[1], 1)
 
 
-def test_history_and_display_cross_independently(case):
+def test_a_name_is_found_however_often_it_was_escaped(case):
     person, q = case
-    both, history, display, neither = [panels.panel(person, q, arm, 3) for arm in panels.C]
-    assert both == panels.panel(person, q, "10", 3)
-    assert both["conversation"] == history["conversation"] == person["conversation"]
-    assert (
-        display["conversation"]
-        == neither["conversation"]
-        == "Earlier [worker]. [SUCCESS] [worker]: Done. [worker] replied."
-    )
-    assert both["names"] == display["names"] and history["names"] == neither["names"]
-    changed = [(a, b) for a, b in zip(both["names"], history["names"], strict=True) if a != b]
-    assert len(changed) == 1 and changed[0][0] == q["right"][0]
-    assert changed[0][1] not in q["similar"]
-
-
-def test_absent_owner_and_non_followups_exclude_all_four_cells(case):
-    person, q = case
-    for arm in panels.C:
-        assert panels.panel(person, {**q, "kind": "return"}, arm, 1) is None
-        assert panels.panel({**person, "conversation": "Some other worker"}, q, arm, 1) is None
-        named = {**q, "text": f"ask {escape(q['right'][0])} again"}
-        assert panels.panel(person, named, arm, 1) is None
+    (owner,) = q["right"]
+    for written in (owner, escape(owner), escape(escape(owner)), owner.lower()):
+        assert panels.mentions(f"ask {written} again", owner)
+    assert not panels.mentions("ask Lee & Company again", owner) and not panels.mentions("ask Lee again", owner)
 
 
 def test_never_call_a_short_registry_one_thousand(case):

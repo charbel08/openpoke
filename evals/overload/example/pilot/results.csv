@@ -20,10 +20,6 @@ First handoffs by claude-haiku-5-5,follow-up,300,2,10,30,0.9666666666666667,29,0
 First handoffs by claude-haiku-5-5,follow-up,1000,2,10,30,0.9666666666666667,29,0,0,0,1,0,0
 First handoffs by claude-haiku-5-5,follow-up,"10, long prompt",2,10,30,1.0,30,0,0,0,0,0,0
 First handoffs by claude-haiku-5-5,follow-up,"10, prose",2,10,30,0.9666666666666667,29,0,0,0,1,0,0
-First handoffs by claude-haiku-5-5,follow-up,"10, history+ list+",2,9,27,1.0,27,0,0,0,0,0,0
-First handoffs by claude-haiku-5-5,follow-up,"10, history+ list-",2,9,27,0.8888888888888888,24,2,0,0,1,0,0
-First handoffs by claude-haiku-5-5,follow-up,"10, history- list+",2,9,27,1.0,27,0,0,0,0,0,0
-First handoffs by claude-haiku-5-5,follow-up,"10, history- list-",2,9,27,0.1111111111111111,3,21,1,0,2,0,0
 First handoffs by claude-haiku-5-5,follow-up,"10, mixed, task+ list+",2,6,18,1.0,18,0,0,0,0,0,0
 First handoffs by claude-haiku-5-5,follow-up,"10, mixed, task+ list-",2,6,18,0.8333333333333334,15,3,0,0,0,0,0
 First handoffs by claude-haiku-5-5,follow-up,"10, mixed, task- list+",2,6,18,1.0,18,0,0,0,0,0,0

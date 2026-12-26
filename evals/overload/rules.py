@@ -56,7 +56,7 @@ def both(given):
     chat = {worker: set(ranking._tokens(text)) for worker, text in _chat(given).items()}
     listed = {name: set(ranking._tokens(name)) for name in given["names"]}
     fits = dict.fromkeys([*listed, *chat], 0.0)
-    for word in set(ranking._tokens(given["text"])):
+    for word in sorted(set(ranking._tokens(given["text"]))):  # in a fixed order, or rounding can flip a tie
         shares = [sum(word in words for words in source.values()) / len(source) for source in (listed, chat) if source]
         for worker in fits:
             if word in listed.get(worker, ()) or word in chat.get(worker, ()):

@@ -160,15 +160,12 @@ def test_attempts_are_paired_by_id(data):
         curve.change(found["10"], found["1000"])
 
 
-def test_effects_are_separate_and_history_is_a_four_cell_contrast(tmp_path, data):
-    q = dict(data["p"]["questions"][0], id="p-03", kind="follow-up", hint="thing")
-    data["p"]["questions"].append(q)
-    rows = {f"p-03/{arm}/1": {"gave_to": [] if arm == panels.C[3] else q["right"]} for arm in panels.C}
+def test_effects_are_separate_for_old_and_new_tasks(tmp_path, data):
+    q, rows = data["p"]["questions"][0], {}
     for arm in ("10", "1000"):
         rows[f"p-01/{arm}/1"] = {"gave_to": [] if arm == "1000" else q["right"]}
         rows[f"p-02/{arm}/1"] = {"gave_to": ["Fresh"] if arm == "1000" else []}
     _, effects = curve.report(curve.table(data, rows), data, tmp_path, "test")
     (primary,) = [r for r in effects if r["primary"]]
     assert (primary["kind"], primary["change"], primary["pairs"]) == ("return", -1, 1)
-    assert [r["change"] for r in effects if r["experiment"] == "C"] == [0, 1, 1]
     assert [r["change"] for r in effects if r["kind"] == "new"] == [1]

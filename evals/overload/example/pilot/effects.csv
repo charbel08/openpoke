@@ -20,21 +20,18 @@ First handoffs by claude-haiku-5-5,follow-up,B,"10, long prompt minus short",Fal
 First handoffs by claude-haiku-5-5,follow-up,B,"full minus 10, long prompt",False,2,10,30,-0.03333333333333333,-0.06666666666666667,0.0
 First handoffs by claude-haiku-5-5,follow-up,B,"10, prose minus short",False,2,10,30,-0.03333333333333333,-0.06666666666666667,0.0
 First handoffs by claude-haiku-5-5,follow-up,B,"full minus 10, prose",False,2,10,30,0.0,0.0,0.0
-First handoffs by claude-haiku-5-5,follow-up,C,history benefit when shown,False,2,9,27,0.0,0.0,0.0
-First handoffs by claude-haiku-5-5,follow-up,C,history benefit when hidden,False,2,9,27,0.7777777777777778,0.7333333333333333,0.8333333333333333
-First handoffs by claude-haiku-5-5,follow-up,C,history benefit when hidden minus shown,False,2,9,27,0.7777777777777778,0.7333333333333333,0.8333333333333333
-First handoffs by claude-haiku-5-5,follow-up,D,10: chat benefit when listed,False,2,6,18,0.0,0.0,0.0
-First handoffs by claude-haiku-5-5,follow-up,D,10: chat benefit when not listed,False,2,6,18,0.8333333333333334,0.75,1.0
-First handoffs by claude-haiku-5-5,follow-up,D,10: list benefit with the task in the chat,False,2,6,18,0.16666666666666666,0.0,0.25
-First handoffs by claude-haiku-5-5,follow-up,D,10: list benefit without it,False,2,6,18,1.0,1.0,1.0
-First handoffs by claude-haiku-5-5,follow-up,D,10: how far one replaces the other,False,2,6,18,0.8333333333333334,0.75,1.0
-First handoffs by claude-haiku-5-5,follow-up,D,1000: chat benefit when listed,False,2,6,18,0.0,0.0,0.0
-First handoffs by claude-haiku-5-5,follow-up,D,1000: chat benefit when not listed,False,2,6,18,0.8333333333333334,0.8333333333333333,0.8333333333333334
-First handoffs by claude-haiku-5-5,follow-up,D,1000: list benefit with the task in the chat,False,2,6,18,0.16666666666666666,0.16666666666666666,0.16666666666666666
-First handoffs by claude-haiku-5-5,follow-up,D,1000: list benefit without it,False,2,6,18,1.0,1.0,1.0
-First handoffs by claude-haiku-5-5,follow-up,D,1000: how far one replaces the other,False,2,6,18,0.8333333333333334,0.8333333333333333,0.8333333333333334
-First handoffs by claude-haiku-5-5,follow-up,D,"1000, mixed, task+ list+ minus 10",False,2,6,18,0.0,0.0,0.0
-First handoffs by claude-haiku-5-5,follow-up,D,"1000, mixed, task+ list- minus 10",False,2,6,18,0.0,-0.16666666666666666,0.08333333333333333
-First handoffs by claude-haiku-5-5,follow-up,D,"1000, mixed, task- list+ minus 10",False,2,6,18,0.0,0.0,0.0
-First handoffs by claude-haiku-5-5,follow-up,D,"1000, mixed, task- list- minus 10",False,2,6,18,0.0,0.0,0.0
-First handoffs by claude-haiku-5-5,draft,D,"same message, 1000 minus 10",False,2,11,33,0.0,0.0,0.0
+First handoffs by claude-haiku-5-5,follow-up,C,10: chat benefit when listed,False,2,6,18,0.0,0.0,0.0
+First handoffs by claude-haiku-5-5,follow-up,C,10: chat benefit when not listed,False,2,6,18,0.8333333333333334,0.75,1.0
+First handoffs by claude-haiku-5-5,follow-up,C,10: list benefit with the task in the chat,False,2,6,18,0.16666666666666666,0.0,0.25
+First handoffs by claude-haiku-5-5,follow-up,C,10: list benefit without it,False,2,6,18,1.0,1.0,1.0
+First handoffs by claude-haiku-5-5,follow-up,C,10: how far one replaces the other,False,2,6,18,0.8333333333333334,0.75,1.0
+First handoffs by claude-haiku-5-5,follow-up,C,1000: chat benefit when listed,False,2,6,18,0.0,0.0,0.0
+First handoffs by claude-haiku-5-5,follow-up,C,1000: chat benefit when not listed,False,2,6,18,0.8333333333333334,0.8333333333333333,0.8333333333333334
+First handoffs by claude-haiku-5-5,follow-up,C,1000: list benefit with the task in the chat,False,2,6,18,0.16666666666666666,0.16666666666666666,0.16666666666666666
+First handoffs by claude-haiku-5-5,follow-up,C,1000: list benefit without it,False,2,6,18,1.0,1.0,1.0
+First handoffs by claude-haiku-5-5,follow-up,C,1000: how far one replaces the other,False,2,6,18,0.8333333333333334,0.8333333333333333,0.8333333333333334
+First handoffs by claude-haiku-5-5,follow-up,C,"1000, mixed, task+ list+ minus 10",False,2,6,18,0.0,0.0,0.0
+First handoffs by claude-haiku-5-5,follow-up,C,"1000, mixed, task+ list- minus 10",False,2,6,18,0.0,-0.16666666666666666,0.08333333333333333
+First handoffs by claude-haiku-5-5,follow-up,C,"1000, mixed, task- list+ minus 10",False,2,6,18,0.0,0.0,0.0
+First handoffs by claude-haiku-5-5,follow-up,C,"1000, mixed, task- list- minus 10",False,2,6,18,0.0,0.0,0.0
+First handoffs by claude-haiku-5-5,draft,C,"same message, 1000 minus 10",False,2,11,33,0.0,0.0,0.0

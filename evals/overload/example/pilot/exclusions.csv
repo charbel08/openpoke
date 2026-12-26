@@ -1,8 +1,4 @@
 kind,arm,reason,questions
-follow-up,"10, history+ list+",owner absent from history,1
-follow-up,"10, history+ list-",owner absent from history,1
-follow-up,"10, history- list+",owner absent from history,1
-follow-up,"10, history- list-",owner absent from history,1
 follow-up,"10, mixed, task+ list+",means nothing without the chat,3
 follow-up,"10, mixed, task+ list+",owner absent from history,1
 follow-up,"10, mixed, task+ list-",means nothing without the chat,3
@@ -19,10 +15,6 @@ follow-up,"1000, mixed, task- list+",means nothing without the chat,3
 follow-up,"1000, mixed, task- list+",owner absent from history,1
 follow-up,"1000, mixed, task- list-",means nothing without the chat,3
 follow-up,"1000, mixed, task- list-",owner absent from history,1
-new,"10, history+ list+",not a follow-up,20
-new,"10, history+ list-",not a follow-up,20
-new,"10, history- list+",not a follow-up,20
-new,"10, history- list-",not a follow-up,20
 new,"10, mixed, task+ list+",not a follow-up,20
 new,"10, mixed, task+ list-",not a follow-up,20
 new,"10, mixed, task- list+",not a follow-up,20
@@ -31,10 +23,6 @@ new,"1000, mixed, task+ list+",not a follow-up,20
 new,"1000, mixed, task+ list-",not a follow-up,20
 new,"1000, mixed, task- list+",not a follow-up,20
 new,"1000, mixed, task- list-",not a follow-up,20
-return,"10, history+ list+",not a follow-up,30
-return,"10, history+ list-",not a follow-up,30
-return,"10, history- list+",not a follow-up,30
-return,"10, history- list-",not a follow-up,30
 return,"10, mixed, task+ list+",not a follow-up,30
 return,"10, mixed, task+ list-",not a follow-up,30
 return,"10, mixed, task- list+",not a follow-up,30
