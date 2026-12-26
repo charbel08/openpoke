@@ -1,11 +1,11 @@
 # Does Poke get worse as its list of workers grows?
 
-OpenPoke gives each task its own worker and never removes one. For every message, Poke reads the names of all its workers and
-picks who gets it. This benchmark measures how often it picks the right one as the list grows from 10 to 1,000 workers, and
-whether a shorter list helps. It tests Claude Haiku 5.5 on made-up people.
+OpenPoke keeps workers around so Poke can return to them later. By default, Poke sees every worker's name when deciding
+where to send a message. This benchmark measures how often it picks the right worker as the pool grows from 10 to 1,000,
+and whether a shorter list helps. It tests Claude Haiku 5.5 on made-up people.
 
-**Yes, Poke gets worse, but only when a message is about an old task.** With 1,000 workers it picks the right one 44% of the
-time. With the fix, it picks the right one **85%** of the time.
+**The biggest drop is on old tasks.** When the list grows from 10 to 1,000 names, Poke picks the right worker 44% of the
+time, down from 78%. With the fix, it gets **85%** right at 1,000 workers.
 
 ## Words used below
 
@@ -17,15 +17,20 @@ time. With the fix, it picks the right one **85%** of the time.
 
 | The list | What Poke sees |
 |---|---|
-| **Every name** | The name of every worker. This is OpenPoke today. |
-| **LRU** | Only the 10 most recently used workers. This is a simple baseline. |
-| **LRU+BM25** | Those 10, plus the 10 whose names and past requests share the most words with the message. **This is the fix.** |
+| **Every name** | The name of every worker in the pool. This is OpenPoke today. |
+| **LRU** | Up to 10 workers, most recently used first. This is a simple baseline. |
+| **LRU+BM25** | Those workers plus up to 10 matches by name and past requests, counting each worker once. **This is the fix.** |
 
-Both short lists also show each worker's first request, latest result and when it was last used.
+The registry stays fixed for each person. Poke can reach any registered worker by exact name. The tables count workers
+in the candidate pool drawn from that registry. In A, each pool for an old task or follow-up includes the right worker.
+In D, groups of five questions share a pool that includes all five owners. Either short list can then leave the owner out.
+
+LRU shows at most 10 cards and LRU+BM25 at most 20. Each card gives the worker's name and last use, plus previews of its
+first request and latest result when available.
 
 ## Results
 
-Every percentage is how often Poke gave the message to the right worker and nobody else. Higher is better.
+The tables show how often Poke gave the message to the right worker and nobody else. Higher is better.
 
 ### A. Does Poke get worse as workers pile up?
 
@@ -39,13 +44,14 @@ Every percentage is how often Poke gave the message to the right worker and nobo
 | 300 | 51% | 0% | **88%** |
 | 1,000 | 44% | 0% | **85%** |
 
-New tasks and follow-ups were never the problem: they score 94% or more with every list, at every size. Counting all three kinds
-of message, the average with 1,000 workers is 71% today, 49% with LRU and **90%** with the fix.
+From 10 to 1,000 workers, new tasks slip from 99.3% to 97.3% with every name and from 99.3% to 95.7% with the fix.
+Follow-ups score at least 94% with every list at every size. Across all three kinds of message, the average at 1,000 workers
+is 71% today, 49% with LRU and **90%** with the fix.
 
 ### B. Is it only because the prompt gets longer?
 
-**No, that explains about half of it.** Here Poke sees 10 names plus filler, so its prompt is as long as with 1,000 names (within
-1%). Old tasks, 10 people:
+**Filler reproduces about half the drop.** Here Poke sees 10 names plus filler, so its prompt is as long as with 1,000 names
+(within 1%). These scores cover old tasks for 10 people.
 
 | What Poke sees | Right worker |
 |---|---:|
@@ -67,12 +73,13 @@ The short lists aren't tested here, because B is about why the full list causes 
 | Only in the list | 96% | **71%** |
 | In neither, so it can't know | 0% | 0% |
 
-Old tasks are in the same position as the third row: they are no longer in the chat, so Poke only has the list.
+When the right worker is hidden, another takes its place at 10. At 1,000 there is no spare, so Poke sees 999 names.
+Old tasks in A are like the third row. They never appeared in the chat, so Poke only has the list.
 
 ### D. Does it also happen when the old task was in the same chat?
 
-**Yes, and more in a long chat.** In A, the old tasks were never in the chat. Here, Poke handled them
-earlier in the same chat, and OpenPoke has since shortened that part to a summary. Old tasks:
+**Yes, accuracy drops in both chats.** In A, the old tasks were never in the chat. Here, Poke handled them
+earlier in the same chat, and OpenPoke has since shortened that part to a summary.
 
 | Chat | Workers | Every name (today) | LRU | LRU+BM25 (the fix) |
 |---|---:|---:|---:|---:|
@@ -81,8 +88,8 @@ earlier in the same chat, and OpenPoke has since shortened that part to a summar
 | Long: 1,250 tasks, 1 person | 10 | 84% | 89% | **89%** |
 | Long: 1,250 tasks, 1 person | 1,000 | 64% | 0% | **85%** |
 
-With 1,000 workers, the 5 extra points in the short chat could be chance. The long chat is one person, so it is only a first
-sign.
+At 1,000 workers, the 5 extra points in the short chat could be chance. The long chat covers one different person and
+different questions. Comparing the two drops can't tell us how much repeated summarization hurts.
 
 ## How it works
 
@@ -90,9 +97,9 @@ sign.
 2. Later she writes: "On my late floor lamp order, can it go to the museum rather than home?"
 3. The right answer is that same worker. With 10 workers listed, Poke picks it. With 1,000, it makes a new one every time.
 
-Each person has 30 questions: 15 about old tasks, 10 new tasks and 5 follow-ups. Each is asked three times at every size. The
-message and the chat stay the same, so any change comes from the list. Only the first handoff is judged. Workers are stand-ins,
-so no email is sent.
+In A, each person has 30 questions covering 15 old tasks, 10 new tasks and 5 follow-ups. Each is asked three times at
+every size. The message and chat stay the same as the list changes. Only the first handoff is judged. Workers are
+stand-ins, so no email is sent.
 
 ## Details for each experiment
 
@@ -106,15 +113,17 @@ so no email is sent.
 - **The fix adds 41 points at 1,000 workers** (95% interval 34 to 47). Of the 450 tries, 382 were right. In 36 of the 68 misses the
   right worker wasn't on the short list. In the other 32 it was, and Haiku still got it wrong.
 - **The fix still slips by 9 points** from 10 to 1,000 workers (95% interval 4 to 14).
-- **Part of the gain comes from what the list says, not how short it is.** With 10 workers, every list shows the same 10. The short
-  lists still score 94% to 95% against 78%, so how each worker is shown, such as with its first request, matters too.
-- **LRU fails because old workers drop off its list.** Poke then makes a duplicate.
-- **Word search works because OpenPoke already has the answer.** Searching what each worker was told to do puts the right one
-  first for 77% of old tasks at 1,000 workers, and in the top 10 for 92%. Today, Poke never sees those requests.
-- **New tasks need watching.** With the fix, Haiku gave a new task to an existing worker in 13 of 300 tries, against 8 today. That
-  could be chance.
-- **The fix isn't cheaper.** Poke reads about half as much text, but most of the full list was cached, so a handoff costs about
-  the same.
+- **The gain starts even at 10 workers.** All three lists show the same 10 workers. The short lists score 94% to 95%
+  against 78%. The cards add detail and reorder the workers, so this comparison can't separate those effects.
+- **LRU leaves out the right worker in all 450 tries at 1,000 workers.** Poke makes a duplicate in 379, picks another worker
+  in 29 and picks nobody in 42.
+- **Past requests help identify the worker.** Searching what each worker was told to do puts the right one first for
+  77% of old tasks at 1,000 workers and in the top 10 for 92%. The full list shows names alone.
+- **New tasks need watching.** At 1,000 workers, Haiku gave a new task to an existing worker in 13 of 300 tries with the fix
+  and 8 of 300 with every name. The accuracy gap between lists was 1.7 points in favour of every name (95% interval -1.3 to 5).
+- **Cost depends on caching.** In [this run](results/haiku.jsonl) with a warm cache, the fix used 46.2% fewer input tokens
+  and cost 1.3% less at 1,000 workers. With every name, 98.8% of input tokens came from the cache. Across all five sizes
+  in A, the fix used 17.1% fewer input tokens and cost 7.3% less.
 - **A weak name match predicts a larger drop today.** For 47 of the 150 old tasks, matching words against all 1,000 names finds
   the right worker. There, Poke goes from 99% to 84%. For the other 103, it goes from 69% to 26%.
 
@@ -122,10 +131,10 @@ so no email is sent.
 
 ### C
 
-- The list is in random order, with the right worker near the start, the middle and the end in turn.
+- When listed, the right worker appears near the start, the middle and the end in turn. The other names are shuffled.
 - **With only the list to go on, Poke gets 25 points worse** (95% interval 16 to 34).
 - **Poke guesses instead of asking.** With neither source it still handed the work over in 250 of 252 tries. A new worker is fair
-  there, but it picked a wrong one in 6 of 126 tries with 10 workers listed, and in 42 of 126 with 1,000.
+  there, but it picked a wrong one in 6 of 126 tries with 10 names shown and in 42 of 126 with 999.
 - **An extra check: "That looks good, send it."** after 56 different drafts. Poke picks the right draft 96% to 99% of the time with
   every list, at both sizes. All lists start from the workers that existed when the draft was made: 10 of them, or all 991 to
   1,000.
@@ -152,8 +161,16 @@ first, you get LRU.
 
 - A worker that is both recent and a good match is shown once. If two match equally well, the newer one wins.
 - Poke is told how many workers are hidden, and can still reach any of them by exact name.
-- Each worker now has its own log file, even when two names differ only in case or punctuation. When it starts, OpenPoke copies
-  each old file into its worker's new one, if only one worker can own it. Old files stay in place.
+
+### Upgrading existing worker logs
+
+This happens at startup even with short lists off. Each exact worker name now has its own log, including names that
+differ only in case or punctuation. OpenPoke copies an old log only if exactly one worker in the roster at upgrade
+matches it. Logs with no match or multiple matches stay unassigned, even if the roster changes later.
+
+If a copy fails, the original worker can still read the old file alongside new entries. OpenPoke retries at the next
+startup. Stop older servers before upgrading. The old files stay on disk, but later appends to them are outside the
+migration. Clearing history removes both versions and any temporary copies.
 
 ## How A–C are made
 
@@ -188,8 +205,7 @@ finished, so that it can be checked on people nobody has looked at.
   short chat, 2 of the 1,170 results are left out because it is unclear which worker sent them.
 - The people are made up, Claude writes their messages, and only one model is tested.
 - No person has reviewed the questions yet, only the two checkers.
-- Some hints can't be solved from a list of names. 21 of the 150 old-task questions were wrong in every try, even with
-  10 workers. That lowers every score, but doesn't cause the drop.
+- With names alone in A, Poke missed 21 of the 150 old-task questions on every try at every size, even with just 10 names.
 - Poke names most workers without seeing a list, so it can't reuse one at that point. Tasks that end up sharing a worker are
   not asked about. In D's long chat, 138 of the 1,038 workers had several tasks.
 - Most old tasks have only a few truly similar workers among the 1,000. Someone who uses the same few firms a lot could have it

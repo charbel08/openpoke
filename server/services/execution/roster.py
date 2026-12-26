@@ -6,6 +6,7 @@ import time
 from pathlib import Path
 
 from ...logging_config import logger
+from .log_store import before_registration
 
 
 class AgentRoster:
@@ -63,6 +64,7 @@ class AgentRoster:
     def add_agent(self, agent_name: str) -> None:
         """Add an agent to the roster if not already present."""
         if agent_name not in self._agents:
+            before_registration(self._roster_path.parent)
             self._agents.append(agent_name)
             self.save()
 

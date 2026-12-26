@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import fcntl
 import json
+import os
 import re
 import threading
+from contextlib import contextmanager
 from functools import lru_cache
 from hashlib import sha256
 from html import escape, unescape
@@ -18,6 +21,7 @@ from ...utils.timezones import now_in_user_timezone
 
 _DATA_DIR = Path(__file__).resolve().parent.parent.parent / "data"
 _EXECUTION_LOG_DIR = _DATA_DIR / "execution_agents"
+_PENDING = ".legacy-pending.json"
 
 
 def _slugify(name: str) -> str:
@@ -40,7 +44,7 @@ def _file_key(stem: str) -> str:
 
 @lru_cache(maxsize=1)
 def _owners(roster_text: str) -> dict[str, str | None]:
-    """Index the complete roster once, even when looking up many old logs for a shortlist."""
+    """Map exact filenames and unambiguous legacy filenames using the complete roster."""
     names = json.loads(roster_text)
     if not isinstance(names, list) or not all(isinstance(name, str) for name in names):
         return {}
@@ -50,6 +54,69 @@ def _owners(roster_text: str) -> dict[str, str | None]:
         legacy = _file_key(_slugify(name))
         owners[legacy] = None if legacy in owners else name
     return owners
+
+
+@contextmanager
+def _directory_lock(directory: Path, mode: int):
+    """Lock a stable inode across processes, including while replacing a log or clearing the store."""
+    fd = os.open(directory, os.O_RDONLY)
+    try:
+        fcntl.flock(fd, mode)
+        yield
+    finally:
+        os.close(fd)
+
+
+def _atomic_write(path: Path, text: str) -> None:
+    """The caller holds the exclusive directory lock."""
+    draft = path.with_suffix(".tmp")
+    try:
+        draft.write_text(text, encoding="utf-8")
+        draft.replace(path)
+    finally:
+        draft.unlink(missing_ok=True)
+
+
+def _legacy_path(directory: Path, name: str) -> Path:
+    return directory / f"{_slugify(name)}.log"
+
+
+def _read_if_present(path: Path) -> str:
+    try:
+        return path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return ""
+
+
+def _snapshot(directory: Path) -> dict[str, int]:
+    """Freeze each unique owner and byte count so retries can't import later legacy appends."""
+    legacy = [p for p in directory.glob("*.log") if "." not in p.stem]
+    if not legacy:
+        return {}
+    try:
+        owners = _owners(_read_if_present(directory / "roster.json") or "[]")
+    except ValueError as exc:
+        logger.error(f"Cannot identify old logs from the roster: {exc}")
+        return {}
+    pending = {}
+    for path in legacy:
+        name = owners.get(_file_key(path.stem))
+        if name is not None:
+            # On a case-sensitive disk a normalized match alone need not be the worker's file.
+            try:
+                pending[name] = _legacy_path(directory, name).stat().st_size
+            except FileNotFoundError:
+                continue
+    return pending
+
+
+def before_registration(directory: Path) -> None:
+    """Protect ownership if startup couldn't write the snapshot, or a roster is used without startup."""
+    state = directory / _PENDING
+    if not state.exists():
+        with _directory_lock(directory, fcntl.LOCK_EX):
+            if not state.exists():
+                _atomic_write(state, json.dumps(_snapshot(directory)))
 
 
 def _encode_payload(payload: str) -> str:
@@ -72,6 +139,8 @@ class ExecutionAgentLogStore:
 
     def __init__(self, base_dir: Path):
         self._base_dir = base_dir
+        self._initialized_dir: Path | None = None
+        self._pending: dict[str, int] = {}
         self._locks: dict[str, threading.Lock] = {}
         self._global_lock = threading.Lock()
         self._ensure_directory()
@@ -100,28 +169,57 @@ class ExecutionAgentLogStore:
         except (OSError, ValueError):
             return {}
 
-    def _claim(self, agent_name: str) -> Path:
-        """Get an agent's log file. Copy its old log in first, if the full roster has only one possible owner for it."""
-        path, old = self._log_path(agent_name), self._base_dir / f"{_slugify(agent_name)}.log"
-        try:
-            if old.is_file() and self._log_owners().get(_file_key(old.stem)) == agent_name:
-                before = old.read_text(encoding="utf-8")
-                if before and not before.endswith("\n"):
-                    before += "\n"
-                own = path.read_text(encoding="utf-8") if path.is_file() else ""
-                if not own.startswith(before):
-                    draft = path.with_suffix(".tmp")
-                    draft.write_text(before + own, encoding="utf-8")
-                    draft.replace(path)
-        except Exception as exc:
-            logger.error(f"Failed to copy an old log: {exc}")
-        return path
+    def _with_legacy(self, agent_name: str, size: int, own: str) -> str:
+        """A retry can find a copy that finished before the migration state was updated."""
+        data = _legacy_path(self._base_dir, agent_name).read_bytes()[:size]
+        before = data.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
+        if before and not before.endswith("\n"):
+            before += "\n"
+        return own if own.startswith(before) else before + own
 
     def claim_old_logs(self) -> None:
-        """Give each old log to its agent, before a new agent with a similar name can make the owner unclear."""
-        for agent_name in set(self._log_owners().values()) - {None}:
-            with self._lock_for(agent_name):
-                self._claim(agent_name)
+        """Save the initial owners before copying. An empty record means migration is complete."""
+        try:
+            with _directory_lock(self._base_dir, fcntl.LOCK_EX):
+                self._pending = self._migrate()
+        except (OSError, ValueError) as exc:
+            # Never rebuild a damaged record from a roster that may have changed since upgrade.
+            logger.error(f"Cannot load legacy log ownership, leaving old logs untouched: {exc}")
+            self._pending = {}
+        self._initialized_dir = self._base_dir
+
+    def _migrate(self) -> dict[str, int]:
+        state = self._base_dir / _PENDING
+        if state.exists():
+            pending = json.loads(state.read_text(encoding="utf-8"))
+            if not isinstance(pending, dict) or any(type(n) is not int or n < 0 for n in pending.values()):
+                raise ValueError("Invalid legacy log ownership record")
+        else:
+            pending = _snapshot(self._base_dir)
+            try:
+                _atomic_write(state, json.dumps(pending))
+            except OSError as exc:
+                # Original logs stay readable. Registration must persist the snapshot before adding names.
+                logger.error(f"Failed to save legacy log ownership: {exc}")
+                return pending
+
+        failed = {}
+        for name, size in pending.items():
+            try:
+                path = self._log_path(name)
+                own = _read_if_present(path)
+                combined = self._with_legacy(name, size, own)
+                if combined != own:
+                    _atomic_write(path, combined)
+            except (OSError, UnicodeError) as exc:
+                logger.error(f"Failed to migrate an old log: {exc}")
+                failed[name] = size
+        if failed != pending:
+            try:
+                _atomic_write(state, json.dumps(failed))
+            except OSError as exc:
+                logger.error(f"Failed to record migration progress: {exc}")
+        return failed
 
     def _append(self, agent_name: str, tag: str, payload: str) -> None:
         """Append an entry with the given tag."""
@@ -129,12 +227,12 @@ class ExecutionAgentLogStore:
         timestamp = now_in_user_timezone("%Y-%m-%d %H:%M:%S")
         entry = f"<{tag} timestamp=\"{timestamp}\">{encoded}</{tag}>\n"
 
-        with self._lock_for(agent_name):
-            try:
-                with self._claim(agent_name).open("a", encoding="utf-8") as handle:
+        try:
+            with self._lock_for(agent_name), _directory_lock(self._base_dir, fcntl.LOCK_SH):
+                with self._log_path(agent_name).open("a", encoding="utf-8") as handle:
                     handle.write(entry)
-            except Exception as exc:
-                logger.error(f"Failed to append to log: {exc}")
+        except Exception as exc:
+            logger.error(f"Failed to append to log: {exc}")
 
     def _parse_line(self, line: str) -> Optional[Tuple[str, str, str]]:
         """Parse a single log line."""
@@ -185,15 +283,17 @@ class ExecutionAgentLogStore:
     def iter_entries(self, agent_name: str) -> Iterator[Tuple[str, str, str]]:
         """Iterate over all log entries for an agent."""
         with self._lock_for(agent_name):
+            text = ""
             try:
-                lines = self._claim(agent_name).read_text(encoding="utf-8").splitlines()
-            except FileNotFoundError:
-                lines = []
+                if self._initialized_dir != self._base_dir:
+                    self.claim_old_logs()  # Standalone stores don't get the server startup hook.
+                text = _read_if_present(self._log_path(agent_name))
+                if agent_name in self._pending:
+                    text = self._with_legacy(agent_name, self._pending[agent_name], text)
             except Exception as exc:
                 logger.error(f"Failed to read log: {exc}")
-                lines = []
 
-        for line in lines:
+        for line in text.splitlines():
             parsed = self._parse_line(line)
             if parsed is not None:
                 yield parsed
@@ -215,10 +315,17 @@ class ExecutionAgentLogStore:
         return entries[-limit:] if entries else []
 
     def list_agents(self) -> list[str]:
-        """List agents once across both log formats. Preserve stems for unregistered files."""
+        """List exact logs and pending owners. An unclaimed legacy stem is never an agent name."""
         try:
+            if self._initialized_dir != self._base_dir:
+                self.claim_old_logs()
             owners = self._log_owners()
-            names = {owners.get(_file_key(path.stem), path.stem) for path in self._base_dir.glob("*.log")}
+            names = {
+                owners.get(_file_key(path.stem), path.stem)
+                for path in self._base_dir.glob("*.log")
+                if "." in path.stem
+            }
+            names.update(name for name in self._pending if _legacy_path(self._base_dir, name).is_file())
             return sorted(names - {None})
         except Exception as exc:
             logger.error(f"Failed to list agents: {exc}")
@@ -226,12 +333,15 @@ class ExecutionAgentLogStore:
 
     def clear_all(self) -> None:
         """Clear all execution agent logs."""
-        try:
+        with _directory_lock(self._base_dir, fcntl.LOCK_EX):
             for log_file in self._base_dir.glob("*.log"):
                 log_file.unlink()
+            for draft in self._base_dir.glob("*.tmp"):
+                if re.search(r"\.[0-9a-f]{64}$", draft.stem) or draft.stem == Path(_PENDING).stem:
+                    draft.unlink()
+            (self._base_dir / _PENDING).unlink(missing_ok=True)
+            self._pending.clear()
             logger.info("Cleared all execution agent logs")
-        except Exception as exc:
-            logger.error(f"Failed to clear execution logs: {exc}")
 
 
 _execution_agent_logs = ExecutionAgentLogStore(_EXECUTION_LOG_DIR)
