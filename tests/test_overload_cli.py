@@ -159,6 +159,18 @@ def test_frozen_history_from_before_delayed_dispatches_is_refused(data, tmp_path
         cli.cohort(tmp_path / "rehearsal", [who])
 
 
+@pytest.mark.parametrize("command", [["score", "--experiment", "B"], ["offline"]])
+def test_missing_filler_pages_gives_rebuild_guidance(data, tmp_path, capsys, command):
+    who = next(iter(data))
+    data[who]["filler"]["prose"] = {"ratio": 1.5, "tokens": 100, "list_tokens": 100}
+    (tmp_path / "rehearsal/people" / f"{who}.json").write_text(json.dumps(data[who]))
+    with pytest.raises(SystemExit) as stopped:
+        cli.main([*command, "--people", who, "--rehearse"])
+    assert stopped.value.code == 2
+    error = capsys.readouterr().err
+    assert who in error and "rebuild" in error
+
+
 def _two_calls():
     ledger = models.Line.ledger
     token = ledger.reserve(0.01, models.HAIKU)

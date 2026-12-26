@@ -42,8 +42,8 @@ All the tables are in [example/d-short](example/d-short) and [example/d-long](ex
 | Lists | 10 and 1,000 workers | 10, 30, 100, 300 and 1,000 |
 | First handoffs | 3,600 | 3,375 |
 
-The short chat carries the result, because its 10 people give an interval. The long one checks on one person whether it still
-holds after many more rewrites.
+The short chat gives an interval across 10 people. The long chat is a stress test on one person's history.
+Within each chat, the comparison holds history fixed as the list grows.
 
 **The short chat** needs no new conversation. It asks about tasks among the last 60 that are now only in the summary. It starts
 from two published files per person: `people/` has the chat and the workers, and `history/` has every task. A build records a
@@ -58,6 +58,25 @@ can't be rebuilt.
 3. OpenPoke's own code summarizes the chat after every 100 log entries and keeps the last 10 or more as they are. Haiku 5.5 writes
    the summaries as well, while OpenPoke's default is Sonnet 4. A summary may be up to 64,000 tokens here, twice as many as in A–C.
 4. The chat, the summaries and the workers are frozen. Every question is asked at that same moment, and none enters the chat.
+
+### Unresolved drafts in the long chat
+
+In task `t1247` of the [saved replay](chronology/people/ellen.json), Ellen replied “Yes, that reads well. Send it.”
+Poke asked which of several waiting drafts she meant. The script moved on to the next task without answering.
+Unresolved drafts accumulated, and Poke rarely handed off approvals in the second half.
+
+| Tasks | Planned draft approvals | Approvals shown to Poke | No handoff after approval | Second worker report |
+|---|---:|---:|---:|---:|
+| 1–625 | 260 | 258 | 17 | 241 |
+| 626–1,250 | 268 | 266 | 255 | 11 |
+
+Two approvals in each half were skipped because the first worker report never arrived. These counts exclude drafts
+deliberately left waiting for approval. A second report means a worker received the handoff, regardless of whether
+it was the right worker.
+
+Only 6 of 28 candidate tasks with scripted draft approvals qualified for scoring, all from the first half.
+The backlog and the exclusion of incomplete exchanges limit what this replay can tell us about ordinary use.
+The difference between the short and long chats cannot be attributed to the number of summary rewrites alone.
 
 ## Which tasks are asked about
 
@@ -108,7 +127,9 @@ For the long chat, use `--chat long --people ellen` in all four, and `--cap 1000
 
 - `make` buys the chat and the questions, and `run` the answers. The long chat took about 7 hours, and $11.72 of its $19.10 went
   into playing the chat. Without the provider's cache that part alone would cost about $45.
-- After a stop, run the same command again. Every finished exchange is saved, and one that was cut off may be bought again.
+- Check `spending.jsonl` before resuming. The long replay saves each completed user turn and its report, if any.
+  Rerunning the same command resumes from the last saved turn. You may pay again for calls made during an interrupted
+  turn or another unfinished job. The short chat reuses the saved A–C conversation.
 - Paid files go to `chronology/`, and rehearsals to `rehearsal/chronology/`. Only `people/` and `results/` are published.
 
 ## The files in a report

@@ -36,7 +36,7 @@ the longer list. Only the first handoff is judged. Workers are stand-ins, so no 
 | **A. Size** | 10, 30, 100, 300 or 1,000 workers listed | Does a longer list hurt? | Yes, for old tasks |
 | **B. Length** | 10 workers, plus filler as long as the full list | Is it just a long prompt? | About half of the drop |
 | **C. Memory** | The right worker on the list or not, and its task in the chat or not | Does Poke use the list or the chat? | Both, but the list alone gets worse at 1,000 |
-| **D. Chronological memory** | Tasks that Poke handled and now sees only in its summary | Does the summary protect old tasks? | Yes, until it forgets them |
+| **D. Chronological memory** | Earlier tasks outside the recent chat | Does the summary help Poke find the worker? | Removing evidence hurt more in the short chat |
 
 ### A and B: a longer list
 
@@ -129,7 +129,9 @@ finished. So no fix is tuned on the people it is scored on.
 - Most old tasks have only a few truly similar workers among the 1,000. Someone who uses the same few firms a lot could have it
   harder.
 - C has 42 follow-ups that are easy to match by their words, and 56 drafts. What counts is the pattern over its rows.
-- D's two chats have different people and questions, so compare 10 with 1,000 workers inside each chat.
+- In D's long chat, [unresolved drafts piled up](chronology.md#unresolved-drafts-in-the-long-chat) as the scripted user
+  moved on without answering clarification requests. Compare list sizes within each chat. The two chats also differ in
+  people and questions, so their results can't isolate the effect of repeated summarization.
 - Putting back the request and the worker's name nearly gives the answer away. 99% is a ceiling, not what a fix would score.
 
 ## Run it
@@ -171,8 +173,9 @@ python -m evals.overload run --paid --people test --cap 35
   `--tries` sets how often each question is asked (3 by default, which is also the most).
 - `--cap` counts everything ever spent here, not only this run. Each request is written to `spending.jsonl` at its highest likely
   price before it is sent, and at its real price afterwards.
-- Run the same command again to continue after a stop. Only one run can use the spending record at a time, so nothing is bought
-  twice.
+- Only one run can use the spending record at a time. Before resuming, check `spending.jsonl` and the remaining budget.
+  Rerunning the same command reuses saved answers for unchanged jobs. **An interrupted job can repeat paid calls.**
+  A–C saves each person's 60-task chat as one job, so an interrupted chat can restart from the beginning.
 - The pilot's two people, Ellen and Dwayne, are for trying things out. `score --people ellen dwayne` rebuilds their results: old
   tasks fell from 73% to 38%.
 

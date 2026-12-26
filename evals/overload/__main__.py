@@ -78,13 +78,21 @@ def cohort(home, ids):
             raise ValueError(f"Missing {who}. Run make for this cohort first.")
         person = json.loads(path.read_text(encoding="utf-8"))
         questions = person["questions"]
+        filler = person.get("filler")
+        if (
+            not isinstance(filler, dict)
+            or set(filler) != set(padding.FILLERS)
+            or any(not isinstance(item, dict) or not isinstance(item.get("pages"), dict) for item in filler.values())
+        ):
+            raise ValueError(
+                f"Missing or outdated per-page padding for {who}. Restore the saved files or rebuild the cohort."
+            )
         if (
             person["person"] != who
             or person.get("history_version") != jobs.HISTORY_VERSION
             or Counter(q["kind"] for q in questions) != plan.NEED
             or len({q["id"] for q in questions}) != len(questions)
             or set(person.get("requests", {})) != set(person["workers"])
-            or set(person.get("filler", {})) != set(padding.FILLERS)
             or any("similar" not in q or panels.exclusion(person, q, "10") for q in questions)
         ):
             raise ValueError(f"Incomplete or outdated cohort for {who}. Check selection counts and rebuild.")
