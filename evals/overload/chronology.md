@@ -132,13 +132,45 @@ Review never filters the study.
 python -m evals.overload review --experiment D --rehearse --people ellen dwayne --size 1000 --out /tmp/d-review
 ```
 
+## Estimated provider cost
+
+Expect **about $21.50 for one person or $215 for ten** at the rehearsal's cache reuse rate. Budget
+**$25 per person ($250 for ten)** and check the first person's actual spend before scaling.
+These are USD estimates. No paid D run has been made.
+
+| Stage | One person | Ten people |
+|---|---:|---:|
+| Write 1,250 scripted exchanges | $6.01 | $60.10 |
+| Replay the timeline and summarize it | $13.00 | $129.96 |
+| Write and check the return questions | $0.42 | $4.19 |
+| Review retention with two models | $0.80 | $7.97 |
+| Run 1,125 new first handoffs per person | $1.23 | $12.33 |
+| **Total from scratch, approximately** | **$21.50** | **$215** |
+
+With the history already frozen, only the last row applies to a fresh set of routing calls. Reusing identical
+saved answers with `score` is free. The ten-person column projects the two-profile mean, excluding a separate
+development pilot. Amounts are rounded independently.
+
+The estimate averages Ellen and Dwayne's stand-in usage at the [benchmark rates](models.py), checked against
+[Anthropic](https://platform.claude.com/docs/en/about-claude/pricing) and
+[OpenRouter](https://openrouter.ai/openai/gpt-5.6-luna-pro). Count one build including writer retries,
+94–95 summary cycles, one set of questions and the trials matching the final manifest. The stand-in bypasses
+retention review. For that row, price 15 packets per person to each reviewer, averaging about 8,900 input
+tokens and assuming 3,000 output tokens including reasoning per call, without a cache discount.
+
+**Cache sensitivity.** Repricing the same token counts with no reuse (Claude cache hits priced as five-minute
+writes and GPT hits as fresh input) gives roughly **$34 per person or $340 for ten**. Actual costs could
+exceed this. The fake summary is about 1,300 tokens. Longer summaries, extra question sets and retries
+can raise the bill. Haiku's rates increase fivefold on individual prompts over 100,000 input tokens.
+
 ## Later provider runs
 
 Only `make` and `run` can contact providers. They require explicit mode and a finite cumulative cap.
 Keep `--experiment D` on every command. For a paid study replace `--rehearse` with `--paid` only on those two
 commands, choose a fresh budget appropriate to the study, and omit `--rehearse` on the offline commands.
-The example cap above is simulated. A–C's published costs do not estimate D's cost. Pilot one development
-person before scaling. Every replay turn can read a growing list and every summary rewrites the briefing.
+The example cap above is simulated. `--cap` is cumulative across both stages and prior paid runs. For a
+pilot with $35 of headroom, add $35 to the existing paid ledger total and use that same cap for both stages.
+The runner reserves funds before each call and can stop short of the cap.
 
 D stores builds, checkpoints, frozen people and trials under `evals/overload/chronology/` or
 `evals/overload/rehearsal/chronology/`. The cumulative ledger is shared with A–C in the same mode. Rerun
