@@ -613,10 +613,31 @@ class Builder:
             "selection": selection,
         }
 
+    def tasks(self, who: str) -> list[dict]:
+        """Every task with its texts and workers, and how many of its messages were handed over in the recent chat. The
+        short D starts from this, so that nobody needs the build folder."""
+        rows, topics = [], self.plans[who]["topics"]
+        workers, _, _, blank = self._history(who, topics)
+        for topic in topics:
+            ident = topic["id"]
+            written = self.text[who].get(ident, {})  # a task without a text was never sent, and has no worker
+            texts = {k: written[k] for k in ("text", "report", "reply", "second_report") if k in written}
+            row = dict(id=ident, **texts, workers=workers[ident] + [""] * (ident in blank))
+            if "beat" in topic and written:
+                row["reports"] = sum(
+                    turn["topic"] == ident
+                    and turn["text"] in (written["text"], written["reply"])
+                    and any(name.strip() for name in turn["names"])
+                    for turn in self.chats[who]["gave"]
+                )
+            rows.append(row)
+        return rows
+
     def freeze(self) -> None:
         """Save every finished person, even if somebody else is still short, and say who is."""
         self.folder.mkdir(parents=True, exist_ok=True)
         self.ready.mkdir(parents=True, exist_ok=True)
+        (self.ready.parent / "history").mkdir(exist_ok=True)
         short = []
         for who, p in self.plans.items():
             data = self._select(who, p)
@@ -644,6 +665,9 @@ class Builder:
                 continue
             (self.ready / f"{who}.json").write_text(
                 json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
+            )
+            (self.ready.parent / "history" / f"{who}.jsonl").write_text(
+                "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in self.tasks(who)), encoding="utf-8"
             )
         self.review()
         if short:
@@ -686,6 +710,7 @@ class Builder:
 def build(ids: list[str], paid: partial, folder: Path, ready: Path) -> None:
     for who in ids:  # an older version of a person must not be used if this stops halfway
         (ready / f"{who}.json").unlink(missing_ok=True)
+        (ready.parent / "history" / f"{who}.jsonl").unlink(missing_ok=True)
     builder = Builder(ids, paid, folder, ready)
     for step in (builder.write, builder.name, builder.ask, builder.measure, builder.freeze):
         step()

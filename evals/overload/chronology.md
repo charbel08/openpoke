@@ -29,8 +29,10 @@ The short chat buys no new conversation. It asks about tasks among the last 60 t
 correct worker must have handled only that task, be on the A–C list of 1,000 and appear nowhere in the recent part of
 the chat. A–C did not keep Poke's own replies to summarized messages, so Original can't be rebuilt. Reviewers and the
 oracle use the user's messages and the workers' reports, which were kept. All 150 tasks were already acted on, because
-the only pending draft in those chats is still in the recent part. Building needs the local A–C build folder. Reading a
-finished build needs only the published `people/`.
+the only pending draft in those chats is still in the recent part. It starts from two published files per person:
+`people/` has the chat and the workers, and `history/` has every task with its texts and worker, one per line. So it can
+be built and rehearsed from a fresh checkout. A build records a fingerprint of both files and refuses to load if the
+chat, workers, tasks or date have changed since.
 
 Everything below describes the long chat. Selection, conditions and reports work the same way in the short one.
 

@@ -1,46 +1,33 @@
 """The small D. Asks about tasks that the finished A–C chats now hold only in their summary.
 
-Nothing is replayed, so only the questions, their checks and the answers cost money. Two things differ from the long D.
+It starts from two published files per person: people/ has the chat and the workers, and history/ has every task. Nothing
+is replayed, so only the questions, their checks and the answers cost money. Two things differ from the long D.
 The summary was rewritten about 4 times instead of about 94. Poke's own replies about those tasks were not kept, so the
 whole exchange can't be put back.
 """
 
 from __future__ import annotations
 
-import io
 import json
 import random
-from contextlib import redirect_stdout
-from datetime import datetime, timedelta
+from datetime import datetime
 from html import escape
 from pathlib import Path
 
 from evals.overload import chronology, jobs, make, memory, panels, plan, recall
 
-SOURCE = Path(__file__).parent  # the finished people of A–C, and what was saved while making them
+SOURCE = Path(__file__).parent
 ARMS, SIZES, QUOTA = recall.ARMS[:4], (10, 1000), {"acted": 15}
 SETS = (20, 10)  # how many questions to write at first, and for anyone still short. The third set is all the rest.
 
 
-def _saved(path: Path, tasks: list[dict], *_, **__) -> dict:
-    """Takes the place of jobs.run, so that reading the old build can never buy anything."""
-    return jobs.answers(path, tasks)
-
-
-def finished(ids: list[str]) -> make.Builder:
-    """Every text and chat behind the A–C people, exactly as they were saved."""
-    builder = make.Builder(ids, _saved, SOURCE / "build", SOURCE / "people")
-    with redirect_stdout(io.StringIO()):
-        builder.write()
-        if any(len(builder.text[who]) < plan.TOPICS * 0.95 for who in ids):
-            raise ValueError("The small D is built from the saved A–C build, which only the computer that made it has.")
-        builder.name()
-    return builder
-
-
 def source(who: str) -> dict:
+    """The finished A–C person, with every task they ever sent."""
+    path = SOURCE / "history" / f"{who}.jsonl"
+    if not path.is_file():
+        raise ValueError(f"Missing {path.name} in history/. The small D needs a person that make finished for A–C.")
     person = json.loads((SOURCE / "people" / f"{who}.json").read_text(encoding="utf-8"))
-    return {key: person[key] for key in ("person", "today", "workers", "conversation", "requests")}
+    return {**{key: person[key] for key in ("person", "today", "workers", "conversation")}, "tasks": jobs.read(path)}
 
 
 def _recent(person: dict) -> str:
@@ -51,27 +38,28 @@ def _entry(kind: str, at: str, text: str) -> str:
     return f'<{kind} timestamp="{datetime.fromisoformat(at)}">{escape(text, quote=False)}</{kind}>'
 
 
-def chat(builder: make.Builder, who: str, person: dict) -> dict:
+def chat(person: dict) -> dict:
     """The saved chat in the form of a replay. Places count tasks, because the log itself was not kept."""
-    topics, recent_from = builder.plans[who]["topics"], memory.turns(person["conversation"])[1][0]["at"]
-    if builder.chats[who]["conversation"] != person["conversation"]:
-        raise ValueError(f"The saved chat of {who} is not the one in the test")
-    workers, _, _, blank = builder._history(who, topics)
-    episodes, last = {}, -1
+    topics, tasks = plan.plan(person["person"])["topics"], {task["id"]: task for task in person["tasks"]}
+    working = {name for task in tasks.values() for name in task["workers"]}
+    if [task["id"] for task in person["tasks"]] != [t["id"] for t in topics] or not set(person["workers"]) <= working:
+        raise ValueError(f"The tasks of {person['person']} are incomplete, or not from the same build as the chat")
+    recent_from, episodes, last = memory.turns(person["conversation"])[1][0]["at"], {}, -1
     for place, topic in enumerate(topics):
-        names, ident = workers[topic["id"]] + [""] * (topic["id"] in blank), topic["id"]
-        episode = episodes[ident] = dict(gave=[{"names": names}], start=place, end=place, reports=0, raw="")
-        if "beat" not in topic or ident not in builder.text[who]:
+        task = tasks[topic["id"]]
+        episode = dict(
+            gave=[{"names": task["workers"]}], start=place, end=place, reports=task.get("reports", 0), raw=""
+        )
+        episodes[topic["id"]] = episode
+        if "reports" not in task:
             continue
-        script = chronology.turns([topic], builder.text[who])
-        said = {(g["at"], g["text"]) for g in builder.chats[who]["gave"] if any(n.strip() for n in g["names"])}
-        episode["reports"] = sum((t["at"], t["text"]) in said for t in script)
+        script, name = chronology.turns([topic], tasks), next(iter(task["workers"]), "")
         episode["raw"] = "\n".join(
             entry
             for t in script
             for entry in (
                 _entry("user_message", t["at"], t["text"]),
-                _entry("agent_message", t["back_at"], f"[SUCCESS] {next(iter(names), '')}: {t['report']}"),
+                _entry("agent_message", t["back_at"], f"[SUCCESS] {name}: {t['report']}"),
             )
         )
         if script[-1]["back_at"] < recent_from:
@@ -84,18 +72,26 @@ def chat(builder: make.Builder, who: str, person: dict) -> dict:
     )
 
 
-def questions(who: str, topics: list[dict], chat: dict, texts: dict, recent: str) -> list[dict]:
-    """One question about every task that is now only in the summary, in a random order."""
-    rng, owners, usable = random.Random(f"short/{who}"), chronology.owners(chat), []
-    for topic in topics:
-        owner, episode = owners.get(topic["id"]), chat["episodes"][topic["id"]]
-        summarized = episode["end"] <= chat["summaries"][0]["cutoff"]
-        if owner and episode["raw"] and summarized and not panels.mentions(recent, owner):
-            if episode["reports"] == 1 + bool(texts[topic["id"]]["reply"].strip()):
-                usable.append(topic)
-    rng.shuffle(usable)
-    asks = []
-    for n, topic in enumerate(usable):
+def summarized(person: dict, chat: dict) -> dict[str, str]:
+    """The tasks that can be asked about, with their worker: carried out in the chat, now only in the summary, and by a
+    worker who did nothing else and isn't named in the recent part."""
+    recent, found = _recent(person), chronology.owners(chat)
+    return {
+        task["id"]: found[task["id"]]
+        for task in person["tasks"]
+        if task["id"] in found
+        and task.get("reports", 0) == 1 + bool(task.get("reply", "").strip())
+        and chat["episodes"][task["id"]]["end"] <= chat["summaries"][0]["cutoff"]
+        and not panels.mentions(recent, found[task["id"]])
+    }
+
+
+def questions(who: str, topics: list[dict], usable: dict[str, str]) -> list[dict]:
+    """One question about each of these tasks, in a random order."""
+    rng, asks = random.Random(f"short/{who}"), []
+    chosen = [topic for topic in topics if topic["id"] in usable]
+    rng.shuffle(chosen)
+    for n, topic in enumerate(chosen):
         hint = list(plan.HINTS)[n % len(plan.HINTS)]
         alone = topic["contact"] and sum(t["contact"] == topic["contact"] for t in topics) == 1
         asks.append(
@@ -117,14 +113,14 @@ def protocol(simulated: bool) -> dict:
 
 
 def build(ids: list[str], paid, home: Path, simulated: bool) -> None:
-    old = finished(ids)
     builder = make.Builder(ids, paid, home / "build", home / "people", pin_writes=True)
-    builder.text = old.text
-    chats = {}
+    chats, prints = {}, {}
     for who, p in builder.plans.items():
         person = source(who)
-        chats[who] = chat(old, who, person)
-        p["asks"] = questions(who, p["topics"], chats[who], old.text[who], _recent(person))
+        prints[who] = jobs.fingerprint(person)  # now, so that a change during the build is noticed too
+        builder.text[who] = {task["id"]: task for task in person["tasks"] if "text" in task}
+        chats[who] = chat(person)
+        p["asks"] = questions(who, p["topics"], summarized(person, chats[who]))
     selected = chronology.candidates(builder, chats, QUOTA)
     chronology.prepare_memories(builder, selected, simulated, ARMS)
     builder.ready.mkdir(parents=True, exist_ok=True)
@@ -135,6 +131,7 @@ def build(ids: list[str], paid, home: Path, simulated: bool) -> None:
         views = {key: {k: v for k, v in view.items() if k != "histories"} for key, view in person["views"].items()}
         saved = dict(
             person=who,
+            source=prints[who],
             protocol=protocol(simulated),
             questions=person["questions"],
             selection=person["selection"],
@@ -150,22 +147,23 @@ def load(saved: dict, who: str, simulated: bool) -> dict:
     """Check a saved person against the A–C test, and put the edited chats back together. Free."""
     if saved["person"] != who or saved["protocol"] != protocol(simulated):
         raise ValueError(f"Incompatible small D for {who}. Check the model, code and mode.")
-    person, topics = source(who), {t["id"]: t for t in plan.plan(who)["topics"]}
-    recent, kept = _recent(person), {r["id"]: r for r in saved["selection"] if r["result"] == "kept"}
-    asked = saved["questions"]
+    person, asked = source(who), saved["questions"]
+    if saved.get("source") != jobs.fingerprint(person):
+        raise ValueError(
+            f"The A–C person behind the small D of {who} has changed. Restore it or build the small D again."
+        )
+    kept = {r["id"]: r for r in saved["selection"] if r["result"] == "kept"}
     if len(asked) != sum(QUOTA.values()) or {q["id"] for q in asked} != set(kept) or len(kept) != len(asked):
         raise ValueError(f"Incomplete small D for {who}")
     if len({q["topic"] for q in asked}) != len(asked):
         raise ValueError("Two questions about one task")
+    whole = chat(person)
+    owners = summarized(person, whole)
     for q in asked:
         (owner,), checks = q["right"], kept[q["id"]]["checks"]
-        at = datetime.fromisoformat(topics[q["topic"]]["at"])
-        times = [datetime.fromisoformat(when[:16]) for when, _ in person["requests"].get(owner, [])]
         if (
-            not times
-            or any(not at <= when <= at + timedelta(minutes=plan.APART) for when in times)  # it did nothing else
-            or max(times).isoformat(timespec="minutes") >= memory.turns(person["conversation"])[1][0]["at"]
-            or panels.mentions(recent, owner)
+            owners.get(q["topic"]) != owner
+            or q["episode"] != whole["episodes"][q["topic"]]["raw"]
             or panels.mentions(q["text"], owner)
             or any(checks[j]["answer"] != "same" or checks[j]["earlier"] != q["topic"] for j in chronology.JUDGES)
             or q["assessment"] != recall.assess(person["conversation"], **chronology.member(q))

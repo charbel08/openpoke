@@ -127,14 +127,16 @@ def test_a_whole_person(made):
 
 
 def test_the_small_d_asks_about_summarized_tasks_of_a_finished_person(made, monkeypatch, tmp_path, capsys):
-    """Nothing about the chat is bought again, and a saved person can't be moved to another worker or chat."""
+    """It needs only the two published files, buys nothing about the chat again, and can't be moved to another one."""
     home, _ = made
-    monkeypatch.setattr(short, "SOURCE", home)
+    for name in ("people", "history"):  # without the build folder, as in a fresh checkout
+        shutil.copytree(home / name, tmp_path / name)
+    monkeypatch.setattr(short, "SOURCE", tmp_path)
     monkeypatch.setattr(cli, "HERE", tmp_path)
-    before = {path: path.read_bytes() for path in home.rglob("*.json*")}
+    before = {path: path.read_bytes() for path in tmp_path.rglob("*.json*")}
     common = ["--experiment", "D", "--chat", "short", "--people", "ellen", "--rehearse"]
     cli.main(["make", *common, "--cap", "100", "--at-once", "6"])
-    assert {path: path.read_bytes() for path in home.rglob("*.json*")} == before
+    assert {path: path.read_bytes() for path in before} == before
     folder = tmp_path / "rehearsal" / "chronology" / "short"
     assert not any((folder / "build" / f"{step}.jsonl").exists() for step in ("first", "live", "names", "chats"))
     person, old = chronicle.cohort(["ellen"], folder, True, "short")["ellen"], curve.load(home / "people")["ellen"]
@@ -163,6 +165,7 @@ def test_the_small_d_asks_about_summarized_tasks_of_a_finished_person(made, monk
     for change in (
         lambda p: p["questions"][0].update(right=p["questions"][1]["right"]),
         lambda p: p["questions"][0].update(topic=p["questions"][1]["topic"]),
+        lambda p: p["questions"][0].update(episode=p["questions"][0]["episode"].replace("number", "nr")),
         lambda p: next(iter(p["views"].values())).update(summary=[1]),
         lambda p: p["questions"].pop(),
         lambda p: p.update(protocol={}),
@@ -171,6 +174,44 @@ def test_the_small_d_asks_about_summarized_tasks_of_a_finished_person(made, monk
         change(changed)
         with pytest.raises(ValueError):
             short.load(changed, "ellen", True)
+
+    # The chat, workers and date are read from the A–C person, so a change there must be refused as well.
+    real = short.source
+    other = next(w for w in old["workers"] if all(w not in q["right"] for q in saved["questions"]))
+    for change in (
+        lambda p: p["workers"].__setitem__(p["workers"].index(other), "Somebody Else"),
+        lambda p: p["workers"].reverse(),
+        lambda p: p.update(today="2028" + p["today"][4:]),
+        lambda p: p["tasks"][0].update(workers=["Somebody Else"]),
+        lambda p: p.update(conversation=p["conversation"] + " "),
+    ):
+        moved = real("ellen")
+        change(moved)
+        monkeypatch.setattr(short, "source", lambda who, moved=moved: moved)
+        with pytest.raises(ValueError, match="has changed"):
+            short.load(saved, "ellen", True)
+    monkeypatch.setattr(short, "source", real)
+    short.load(saved, "ellen", True)
+    (tmp_path / "history" / "ellen.jsonl").unlink()
+    with pytest.raises(ValueError, match="Missing ellen.jsonl"):
+        short.load(saved, "ellen", True)
+
+
+def test_the_published_tasks_belong_to_the_published_people():
+    """Anyone can build the small D from a fresh checkout."""
+    for who in plan.group("test"):
+        person, frozen = short.source(who), curve.load(short.SOURCE / "people")[who]
+        assert [task["id"] for task in person["tasks"]] == [t["id"] for t in plan.plan(who)["topics"]]
+        assert sum("reports" in task for task in person["tasks"]) == plan.LIVE
+        doing = {name: task for task in person["tasks"] for name in task["workers"]}
+        for q in frozen["questions"]:
+            if q["kind"] == "return":
+                assert doing[q["right"][0]]["text"] == q["earlier"]
+        assert len(short.summarized(person, short.chat(person))) >= 2 * short.QUOTA["acted"]
+        other = short.source("imani" if who != "imani" else "marcus")
+        for tasks in (person["tasks"][:-1], other["tasks"]):
+            with pytest.raises(ValueError, match="incomplete, or not from the same build"):
+                short.chat({**person, "tasks": tasks})
 
 
 def test_only_questions_that_both_checkers_agree_on(made):
