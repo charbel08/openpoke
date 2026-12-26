@@ -7,7 +7,7 @@ import json
 import os
 import re
 import threading
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from functools import lru_cache
 from hashlib import sha256
 from html import escape, unescape
@@ -234,15 +234,24 @@ class ExecutionAgentLogStore:
                 logger.error(f"Failed to record migration progress: {exc}")
         return failed
 
-    def _append(self, agent_name: str, tag: str, payload: str) -> None:
+    def _append(self, agent_name: str, tag: str, payload: str, snapshot: os.stat_result | None = None) -> None:
         """Append an entry with the given tag."""
         encoded = _encode_payload(str(payload))
         timestamp = now_in_user_timezone("%Y-%m-%d %H:%M:%S")
         entry = f"<{tag} timestamp=\"{timestamp}\">{encoded}</{tag}>\n"
 
         try:
-            with self._lock_for(agent_name), _directory_lock(self._base_dir, fcntl.LOCK_SH):
-                with self._log_path(agent_name).open("a", encoding="utf-8") as handle:
+            mode = fcntl.LOCK_EX if snapshot is not None else fcntl.LOCK_SH
+            with self._lock_for(agent_name), _directory_lock(self._base_dir, mode):
+                path = self._log_path(agent_name)
+                if snapshot is not None:
+                    try:
+                        current = path.stat()
+                    except FileNotFoundError:
+                        return  # History was cleared during the model call.
+                    if not os.path.samestat(snapshot, current) or snapshot.st_size != current.st_size:
+                        return  # Replaced log, newer card, or new work to include on the next refresh.
+                with path.open("a", encoding="utf-8") as handle:
                     handle.write(entry)
         except Exception as exc:
             logger.error(f"Failed to append to log: {exc}")
@@ -293,9 +302,29 @@ class ExecutionAgentLogStore:
         """Record the agent's final response."""
         self._append(agent_name, "agent_response", response)
 
-    def record_matter_card(self, agent_name: str, card: str, covered: int) -> None:
-        """Record the agent's new card, and how many requests and responses it covers."""
-        self._append(agent_name, "matter_card", f"{covered}\n{card}")
+    @contextmanager
+    def card_snapshot(self, agent_name: str) -> Iterator[os.stat_result | None]:
+        """Pin the log's inode until the writer returns, even if history is cleared and the name reused.
+
+        The journal is append-only, so its size distinguishes revisions of the same inode. No lock
+        is held during the model call. A pending legacy owner may not yet have an exact log.
+        """
+        if self._initialized_dir != self._base_dir:
+            self.claim_old_logs()
+        path = self._log_path(agent_name)
+        with ExitStack() as files:
+            snapshot = None
+            with _directory_lock(self._base_dir, fcntl.LOCK_EX):
+                if path.exists() or (
+                    agent_name in self._pending_owners() and _legacy_path(self._base_dir, agent_name).is_file()
+                ):
+                    held = files.enter_context(path.open("ab"))
+                    snapshot = os.fstat(held.fileno())
+            yield snapshot
+
+    def record_matter_card(self, agent_name: str, card: str, covered: int, snapshot: os.stat_result) -> None:
+        """Advance coverage only if the journal still matches the one we summarized."""
+        self._append(agent_name, "matter_card", f"{covered}\n{card}", snapshot)
 
     def iter_entries(self, agent_name: str) -> Iterator[Tuple[str, str, str]]:
         """Iterate over all log entries for an agent."""

@@ -19,6 +19,7 @@ from zoneinfo import ZoneInfo
 
 import httpx
 
+from evals.overload import jobs
 from evals.overload.models import (
     ANTHROPIC,
     HAIKU,
@@ -215,6 +216,16 @@ def short_list(names: list[str], text: str, recent: int, matching: int) -> str:
         return agent._render_active_agents(text)
 
 
+@cache
+def check_protocol() -> str:
+    """The default server compatibility pin says nothing about dispatch after a check.
+
+    Include both sides of the stopping rule even when the initial page and suggestions are identical.
+    """
+    runtime = jobs.SERVER / "agents/interaction_agent/runtime.py"
+    return jobs.fingerprint("batch-v3", runtime.read_text(encoding="utf-8"), Path(__file__).read_text(encoding="utf-8"))
+
+
 def check(names: list[str], text: str, limit: int, entries: list[tuple]) -> dict:
     """What route() needs to let OpenPoke check these workers before it creates one. Use it inside workers().
 
@@ -226,7 +237,7 @@ def check(names: list[str], text: str, limit: int, entries: list[tuple]) -> dict
     log = [entry for entry in entries if entry[1] in known]
     # The pilot checked proposals one at a time. A sibling dispatch could change the next card.
     return dict(
-        names=names, limit=limit, entries=log, example=example.payload if example else None, protocol="batch-v2"
+        names=names, limit=limit, entries=log, example=example.payload if example else None, protocol=check_protocol()
     )
 
 

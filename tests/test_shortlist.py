@@ -293,7 +293,7 @@ def test_any_work_sent_after_a_check_answers_it(deferred, answer):
 @pytest.mark.parametrize("answer", ["It arrives on Friday.", "Which lamp? Tell me and I'll chase it."])
 @pytest.mark.parametrize("by_tool", [False, True])
 def test_poke_can_answer_a_check_without_sending_work(deferred, answer, by_tool):
-    turns = [[_call("send_message_to_user", message=answer)], "I told the user."] if by_tool else [answer]
+    turns = [[_call("send_message_to_user", message=answer)], answer.replace(" ", "  ")] if by_tool else [answer]
     result, replies, submitted = deferred(*turns)
     assert result.success and result.response == answer and submitted == 0
     assert replies == ["On it.", answer]
@@ -306,17 +306,25 @@ def test_plain_clarification_after_check_reaches_the_user(deferred, from_worker)
     assert result.response == replies[-1] and submitted == 0
 
 
-@pytest.mark.parametrize("last", ["", "On it.", RuntimeError("model unavailable"), [None]])
+@pytest.mark.parametrize("last", ["", "On it.", " On  it. ", RuntimeError("model unavailable"), [None]])
 def test_unresolved_check_cannot_silently_keep_an_ack(deferred, last):
     result, replies, submitted = deferred(last)
     assert not result.success and submitted == 0
     assert len(replies) == 2 and "couldn't start" in replies[-1]
 
 
-def test_repeating_the_ack_does_not_answer_a_check(deferred):
-    result, replies, submitted = deferred([_call("send_message_to_user", message="On it.")], "")
+@pytest.mark.parametrize("message", ["On it.", " On it. ", "On\nit."])
+def test_repeating_the_ack_does_not_answer_a_check(deferred, message):
+    result, replies, submitted = deferred([_call("send_message_to_user", message=message)], "")
     assert not result.success and submitted == 0
-    assert replies[:2] == ["On it.", "On it."] and "couldn't start" in replies[-1]
+    assert replies[:2] == ["On it.", message] and "couldn't start" in replies[-1]
+
+
+@pytest.mark.parametrize("message", ["", " \n\t", None, 123])
+def test_empty_or_invalid_reply_cannot_answer_a_check(deferred, message):
+    result, replies, submitted = deferred([_call("send_message_to_user", message=message)], "")
+    assert not result.success and result.error == runtime.UNRESOLVED_HANDOFF and submitted == 0
+    assert len(replies) == 2 and replies[0] == "On it." and "couldn't start" in replies[-1]
 
 
 def test_a_draft_answers_a_check(deferred):
@@ -332,9 +340,10 @@ def test_clarification_tool_is_not_duplicated(deferred):
     assert result.response == replies[-1]
 
 
-def test_another_ack_does_not_hide_a_later_clarification(deferred):
-    result, replies, submitted = deferred([_call("send_message_to_user", message="Checking.")], "Which lamp?")
-    assert replies == ["On it.", "Checking.", "Which lamp?"] and submitted == 0
+@pytest.mark.parametrize("text", ["Which lamp?", "Please supply a tracking number."])
+def test_another_ack_does_not_hide_a_later_clarification(deferred, text):
+    result, replies, submitted = deferred([_call("send_message_to_user", message="Checking.")], text)
+    assert replies == ["On it.", "Checking.", text] and submitted == 0
     assert result.response == replies[-1]
 
 
@@ -342,6 +351,15 @@ def test_invalid_retry_cannot_resolve_a_check(deferred):
     call = _call("send_message_to_agent", agent_name="Lamp", instructions=None)
     result, replies, submitted = deferred([call], "")
     assert not submitted and not result.success and "couldn't start" in replies[-1]
+
+
+def test_failed_retry_preserves_a_clarification_after_an_update(deferred):
+    update = _call("send_message_to_user", message="Checking.")
+    invalid = _call("send_message_to_agent", agent_name="Lamp", instructions=None)
+    text = "I couldn't find that order. Please send the invoice."
+    result, replies, submitted = deferred([update, invalid], text)
+    assert not submitted and result.response == text
+    assert replies == ["On it.", "Checking.", text]
 
 
 def test_turn_limit_leaves_a_visible_failure(deferred):

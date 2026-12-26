@@ -50,9 +50,14 @@ def parser() -> argparse.ArgumentParser:
             one.add_argument("--out", type=Path, help="directory for derived tables or review prompts")
         if name in ("run", "score"):
             if name == "score":
-                one.add_argument(
+                archive = one.add_mutually_exclusive_group()
+                archive.add_argument(
                     "--historical-check", action="store_true",
                     help="score the original two-person creation-check pilot before parallel dispatch was fixed",
+                )
+                archive.add_argument(
+                    "--published-check", action="store_true",
+                    help="score the complete archived creation-check results from commit 4558255 for A+C or D",
                 )
             design = one.add_mutually_exclusive_group()
             design.add_argument("--arms", nargs="+", choices=panels.ARMS)
@@ -124,7 +129,8 @@ def run(args, home, data, paid):
         raise ValueError("Short lists only work in A, in C after a draft, and in D")
     arms += short
     historical = getattr(args, "historical_check", False)
-    tasks = curve.tasks(data, arms, args.tries, MODEL, historical_check=historical)
+    published = getattr(args, "published_check", False)
+    tasks = curve.tasks(data, arms, args.tries, MODEL, historical_check=historical, published_check=published)
     source = "Rehearsal with planted errors" if args.rehearse else f"First handoffs by {MODEL}"
     if historical:
         source += " (historical check pilot)"
@@ -154,6 +160,8 @@ def run(args, home, data, paid):
         from evals.overload import poke
 
         rows = paid(results, tasks, poke.route, MODEL)
+    elif published:
+        rows = fix.published_answers(results, tasks, "A+C")
     else:
         rows = jobs.answers(results, tasks)
     if len(rows) != len(tasks):
@@ -168,6 +176,10 @@ def execute(args):
     if not 1 <= getattr(args, "tries", 1) <= panels.TRIES:
         raise ValueError(f"Choose 1 to {panels.TRIES} tries")
     ids = sorted({i for name in args.people for i in plan.group(name)})
+    if getattr(args, "published_check", False) and (
+        args.command != "score" or args.rehearse or "LRU+BM25+check" not in args.list
+    ):
+        raise ValueError("--published-check requires score with the saved LRU+BM25+check trials")
     if getattr(args, "historical_check", False) and (
         args.command != "score" or args.rehearse or args.arms != ["1000"] or ids != ["dwayne", "ellen"]
         or set(args.list) != {"LRU+BM25", "LRU+BM25+check"} or args.tries != panels.TRIES

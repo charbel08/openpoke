@@ -55,7 +55,7 @@ def _third(size: int, third: int) -> range:
     return range((third * size + 2) // 3, ((third + 1) * size + 2) // 3)
 
 
-def tasks(data: dict) -> list[dict]:
+def tasks(data: dict, *, published_check: bool = False) -> list[dict]:
     """The five possible requests differ only in their final user message. A random one of them goes first, so that the
     other four can reuse the chat and the list at a tenth of the price."""
     output = []
@@ -88,7 +88,7 @@ def tasks(data: dict) -> list[dict]:
         if shorten:
             from evals.overload import fix
 
-            fix.shorten(person["workers"], fix.replayed(person), shorten)
+            fix.shorten(person["workers"], fix.replayed(person), shorten, published_check=published_check)
         for task in output[start:]:
             task["print"] = jobs.fingerprint(task["input"], person["protocol"])
     if not output or len(output) != len({t["key"] for t in output}):
@@ -216,7 +216,8 @@ def execute(args, ids: list[str], home: Path, paid) -> None:
     lists = [name for name in panels.LISTS if name in getattr(args, "list", ())]
     if lists:  # the other conditions change the chat, to explain why every name is hard
         data = {who: {**p, "arms": ("native", *lists)} for who, p in data.items()}
-    trials = tasks(data)
+    published = getattr(args, "published_check", False)
+    trials = tasks(data, published_check=published)
     if args.command == "review":
         from evals.overload import audit as checks
 
@@ -266,7 +267,12 @@ def execute(args, ids: list[str], home: Path, paid) -> None:
     if args.command == "offline":
         return
     log = home / "results" / "haiku.jsonl"
-    rows = paid(log, trials, poke.route, models.HAIKU) if args.command == "run" else jobs.answers(log, trials)
+    if args.command == "run":
+        rows = paid(log, trials, poke.route, models.HAIKU)
+    elif published:
+        rows = fix.published_answers(log, trials, f"D-{args.chat}")
+    else:
+        rows = jobs.answers(log, trials)
     if len(rows) != len(trials):
         raise ValueError(f"Incomplete D study ({len(rows)}/{len(trials)}). No estimate. Resume the same run.")
     chronicle_report.report(data, rows, folder, source)

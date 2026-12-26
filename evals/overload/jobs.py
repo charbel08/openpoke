@@ -21,7 +21,7 @@ HISTORY_VERSION = 2  # follow report turns past notifications, even when the dis
 
 # Only this exact server tree and dry run have been checked against the published benchmark with shortlisting off.
 # Shortlist trials also fingerprint the rendered cards, and an example of the check. Never exempt entire files from the compatibility check.
-VERIFIED_SERVER = "0d3c747166b93e4dfb006aa2850969a5a895b951ac9f240a84f16245a7f643a3"
+VERIFIED_SERVER = "ca4984b0518c1127589df060a43eb355527ddfa273c8cc436793e65ca6425c8e"
 ORIGINAL = "15f0e0d95a398e80a78aeca5093c852f7605f7472a5295c6c55e6a05e7dc327a"
 
 FAILURES = 10  # give up after this many in a row
@@ -104,6 +104,13 @@ def run(
         raise ValueError("Use a finite, positive cap and at least one process")
     if len({t["key"] for t in tasks}) != len(tasks):
         raise ValueError("Duplicate job keys")
+    # Also protect Python callers that pass a score-only trial set directly to the runner.
+    from evals.overload import poke
+
+    if work is poke.route and any(
+        "check" in t["input"] and t["input"]["check"].get("protocol") != poke.check_protocol() for t in tasks
+    ):
+        raise ValueError("Archived or incompatible creation check. Only current trials can be run or resumed.")
     path.parent.mkdir(parents=True, exist_ok=True)
     ledger.parent.mkdir(parents=True, exist_ok=True)
     with ledger.with_suffix(".lock").open("w") as lock:

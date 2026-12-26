@@ -6,13 +6,33 @@ message, chat and time.
 
 from __future__ import annotations
 
+import hashlib
 import json
 from collections import defaultdict
 from itertools import groupby
 from pathlib import Path
 from statistics import fmean
 
-from evals.overload import chronology, curve, memory, panels, plan, poke, short
+from evals.overload import chronology, curve, jobs, memory, panels, plan, poke, short
+
+
+# Two different stopping rules shared "batch-v2". Only these complete sets of answers from 4558255
+# can be attributed to the published run. Keep them read-only and outside the resume path.
+_PUBLISHED = {
+    "A+C": "116105561e57348efb189aab14d10769440dcfd737e02195146b732d623742e3",
+    "D-short": "45af64f33bc64e83cde8953e91d3deedd89e2938654ce09c57552368e640517f",
+    "D-long": "03d3f51f022208cfcc0bcbe16f79a69a39328ce5f86725d80f39293b3f4fbb8f",
+}
+
+
+def published_answers(path: Path, tasks: list[dict], study: str) -> dict[str, dict]:
+    """Require both the reconstructed input fingerprints and the published answers themselves."""
+    rows = jobs.answers(path, tasks)
+    checked = {t["key"]: rows.get(t["key"]) for t in tasks if "check" in t["input"]}
+    encoded = json.dumps(checked, sort_keys=True, ensure_ascii=False).encode()
+    if hashlib.sha256(encoded).hexdigest() != _PUBLISHED[study]:
+        raise ValueError(f"Expected the complete published {study} check. See the --published-check commands in README.")
+    return rows
 
 
 def _log(asked, reports) -> list[tuple]:
@@ -71,7 +91,9 @@ def replayed(person: dict) -> list[tuple]:
     return _log(asked, _short_reports(person if "tasks" in person else short.source(who), asked))
 
 
-def shorten(workers: list[str], log: list[tuple], pages: list[tuple[dict, str]]) -> None:
+def shorten(
+    workers: list[str], log: list[tuple], pages: list[tuple[dict, str]], *, published_check: bool = False
+) -> None:
     """Replace the names on each page by a short list, which knows only what had happened by then."""
 
     def moment(page):
@@ -91,6 +113,8 @@ def shorten(workers: list[str], log: list[tuple], pages: list[tuple[dict, str]])
                 given.update(names=poke.listed(body), body=body, same_list=False)
                 if similar:
                     given["check"] = poke.check(names, given["text"], similar, entries)
+                    if published_check:
+                        given["check"]["protocol"] = "batch-v2"
 
 
 def _order(key: tuple[str, str]) -> tuple[int, int]:

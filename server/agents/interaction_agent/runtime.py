@@ -47,6 +47,11 @@ class _LoopSummary:
     said: bool = False  # it has told the user something new since
     unanswered: bool = False  # it ended the turn with neither
 
+    def new_reply(self, text: Optional[str]) -> bool:
+        """Whitespace changes alone don't make a repeated acknowledgement an answer."""
+        words = (text or "").split()
+        return bool(words) and all(words != sent.split() for sent in self.user_messages)
+
 
 class InteractionAgentRuntime:
     """Manages the interaction agent's request processing."""
@@ -157,9 +162,11 @@ class InteractionAgentRuntime:
                         summary.execution_agents.add(agent_name)
                         summary.choosing = False
 
-                if result.success and tool_call.name in ("send_message_to_user", "send_draft"):
-                    # Repeating an acknowledgement isn't new.
-                    summary.said |= result.user_message not in summary.user_messages
+                if summary.choosing and result.success:
+                    if tool_call.name == "send_draft":
+                        summary.said = True  # The draft was recorded directly, without a user_message.
+                    elif tool_call.name == "send_message_to_user":
+                        summary.said |= summary.new_reply(result.user_message)
                 if result.user_message:
                     summary.user_messages.append(result.user_message)
 
@@ -251,10 +258,15 @@ class InteractionAgentRuntime:
                 continue
 
             arguments, error = self._parse_tool_arguments(function_block.get("arguments"))
-            if not error and name == "send_message_to_agent" and self.settings.similar_agents_limit > 0:
-                values = (arguments.get("agent_name"), arguments.get("instructions"))
-                if not all(isinstance(value, str) and value.strip() for value in values):
-                    error = "Expected a non-empty agent_name and instructions"
+            if not error and self.settings.similar_agents_limit > 0:
+                if name == "send_message_to_agent":
+                    values = (arguments.get("agent_name"), arguments.get("instructions"))
+                    if not all(isinstance(value, str) and value.strip() for value in values):
+                        error = "Expected a non-empty agent_name and instructions"
+                elif name == "send_message_to_user":
+                    message = arguments.get("message")
+                    if not isinstance(message, str) or not message.strip():
+                        error = "Expected a non-empty message"
             if error:
                 logger.warning("Tool call arguments invalid", extra={"tool": name, "error": error})
                 parsed.append(
@@ -431,11 +443,10 @@ class InteractionAgentRuntime:
 
     def _close_check(self, summary: _LoopSummary, text: str = "") -> None:
         """Poke sent no work after seeing similar agents. Pass on what it said, or tell the user nothing was started."""
-        if text in summary.user_messages:
-            text = ""
-        if summary.said and not any(mark in text for mark in "?？؟"):
-            return  # The user already has its answer. Only a new question is worth adding.
-        if not text:
+        # A clarification can be a statement even after a progress update sent by tool.
+        if not summary.new_reply(text):
+            if summary.said:
+                return
             summary.unanswered = True
             text = (
                 "I couldn't start every part of your request. Could you clarify what's still needed?"

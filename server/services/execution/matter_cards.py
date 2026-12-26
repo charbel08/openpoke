@@ -12,7 +12,7 @@ from ...openrouter_client import request_chat_completion
 from .log_store import get_execution_agent_logs
 
 _LONGEST = 2_000  # characters of one request or result that the card's writer reads
-_CARD = 900  # characters of a card, in case the model ignores the limit in the prompt
+_CARD = 900  # reject oversized cards to keep the previous status intact
 
 PROMPT = """You keep the index card of one worker in a personal assistant.
 
@@ -63,25 +63,43 @@ def refresh_matter_card(agent_name: str) -> None:
         task.add_done_callback(_updates.discard)
 
 
+def _read_card(response: dict) -> str:
+    """Only a complete card can replace the old one and advance its coverage."""
+    choice = response["choices"][0]
+    if choice.get("finish_reason") != "stop" or choice.get("error") or choice["message"].get("refusal"):
+        raise ValueError("the model did not finish the card")
+    answer = choice["message"].get("content") or ""
+    _, found, rest = answer.replace("**", "").partition("Matter:")
+    lines = [line.strip() for line in (found + rest).splitlines() if line.strip()]
+    fields = ("Matter:", "People:", "Status:", "Also:")
+    if len(lines) != len(fields) or any(
+        not line.startswith(field) or not line[len(field) :].strip() for line, field in zip(lines, fields)
+    ):
+        raise ValueError("the model did not return all four card fields")
+    card = "\n".join(lines)
+    if len(card) > _CARD:
+        raise ValueError("the model returned an oversized card")
+    return card
+
+
 async def update_matter_card(agent_name: str) -> None:
     """Bring the agent's card up to date. If that fails, the old card stays and the next job tries again."""
-    settings = get_settings()
+    settings, logs = get_settings(), get_execution_agent_logs()
     try:
         async with _locks[agent_name]:  # two jobs of one agent can finish together
-            request = card_request(agent_name)
-            if request is None:
-                return
-            text, covered = request
-            response = await request_chat_completion(
-                model=settings.summarizer_model,
-                messages=[{"role": "user", "content": text}],
-                system=PROMPT,
-                api_key=settings.openrouter_api_key,
-            )
-            answer = response["choices"][0]["message"].get("content") or ""
-            _, found, rest = answer.replace("**", "").partition("Matter:")
-            if not found:
-                raise ValueError(f"the model did not return a card: {answer[:100]!r}")
-            get_execution_agent_logs().record_matter_card(agent_name, (found + rest).strip()[:_CARD], covered)
+            with logs.card_snapshot(agent_name) as snapshot:
+                if snapshot is None:
+                    return
+                request = card_request(agent_name)
+                if request is None:
+                    return
+                text, covered = request
+                response = await request_chat_completion(
+                    model=settings.summarizer_model,
+                    messages=[{"role": "user", "content": text}],
+                    system=PROMPT,
+                    api_key=settings.openrouter_api_key,
+                )
+                logs.record_matter_card(agent_name, _read_card(response), covered, snapshot)
     except Exception as exc:
         logger.warning(f"[{agent_name}] Matter card not updated: {exc}")

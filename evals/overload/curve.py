@@ -32,7 +32,8 @@ def write_table(path: Path, rows: list[dict]):
 
 
 def tasks(
-    data: dict[str, dict], arms: list[str], tries: int, model: str, *, historical_check: bool = False
+    data: dict[str, dict], arms: list[str], tries: int, model: str, *,
+    historical_check: bool = False, published_check: bool = False,
 ) -> list[dict]:
     """Keep paired attempts together by ID, while randomizing presentation order within person."""
     if tries < 1 or len(set(arms)) != len(arms) or not arms or set(arms) - {*ARMS, *SHORT}:
@@ -59,7 +60,7 @@ def tasks(
         if shorten:
             from evals.overload import fix
 
-            fix.shorten(person["workers"], fix.saved(person), shorten)
+            fix.shorten(person["workers"], fix.saved(person), shorten, published_check=published_check)
         for task in block:
             if historical_check and "check" in task["input"]:
                 # Rebuild the original pilot fingerprint, still checking the full saved input.

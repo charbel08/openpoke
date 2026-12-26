@@ -1,8 +1,10 @@
 """A card for each agent that says which matter it has, rewritten after every job."""
 
 import asyncio
+import os
 import re
 from types import SimpleNamespace
+from unittest.mock import patch
 
 import pytest
 
@@ -14,6 +16,7 @@ from server.services.execution import get_agent_roster, get_execution_agent_logs
 from server.services.execution.shortlist import shortlist_agents
 
 CARD = "Matter: Get the late bookcase delivered.\nPeople: Vista Home\nStatus: Chased\nAlso: shelves, place for my books"
+CANCELED = CARD.replace("Chased", "Canceled")
 
 
 @pytest.fixture
@@ -42,7 +45,9 @@ def model(monkeypatch):
         answer = fake.answers.pop(0) if fake.answers else CARD
         if isinstance(answer, Exception):
             raise answer
-        return {"choices": [{"message": {"content": answer}}]}
+        if isinstance(answer, dict):
+            return {"choices": [answer]}
+        return {"choices": [{"finish_reason": "stop", "message": {"content": answer}}]}
 
     monkeypatch.setattr(matter_cards, "request_chat_completion", complete)
     return fake
@@ -89,13 +94,13 @@ def test_the_search_reads_the_card(logs, model, monkeypatch):
 
 
 def test_the_next_card_builds_on_the_last_one(logs, model):
-    model.answers = [CARD, "Matter: second"]
+    model.answers = [CARD, CANCELED]
     logs.record_request("Vista", "Chase the bookcase")
     update()
     logs.record_request("Vista", "Cancel it")
     update()
     assert CARD in model.sent[1] and "Cancel it" in model.sent[1] and "Chase the bookcase" not in model.sent[1]
-    assert "Matter: second" in page("second") and "Vista Home" not in page("second")
+    assert CANCELED in page("canceled") and "Chased" not in page("canceled")
     update()
     assert len(model.sent) == 2  # nothing new to write
 
@@ -104,8 +109,65 @@ def test_work_that_arrives_while_a_card_is_written_is_in_the_next_one(logs, mode
     logs.record_request("Vista", "Chase the bookcase")
     model.meanwhile = lambda: logs.record_request("Vista", "Cancel it") if len(model.sent) == 1 else None
     update()
+    assert CARD not in page("bookcase")
     update()
-    assert "Cancel it" not in model.sent[0] and "Cancel it" in model.sent[1]
+    assert "Cancel it" not in model.sent[0]
+    assert "Chase the bookcase" in model.sent[1] and "Cancel it" in model.sent[1]
+
+
+@pytest.mark.parametrize("reuse_name", [False, True])
+def test_a_late_card_cannot_restore_cleared_history(logs, model, tmp_path, reuse_name):
+    logs.record_request("Vista", "Chase the bookcase")
+    logs.record_agent_response("Vista", "Done")
+
+    def reset():
+        other = log_store.ExecutionAgentLogStore(tmp_path)
+        other.clear_all()
+        if reuse_name:  # Same name, entry count, timestamps and file size, but a different matter.
+            other.record_request("Vista", "Chase the armchair")
+            other.record_agent_response("Vista", "Done")
+
+    model.meanwhile = reset
+    update()
+    assert len(model.sent) == 1
+    if not reuse_name:
+        assert not list(tmp_path.glob("*.log"))
+        return
+    assert "bookcase" not in page("armchair")
+    prompt, covered = matter_cards.card_request("Vista")
+    assert "armchair" in prompt and "bookcase" not in prompt and covered == 2
+
+
+@pytest.mark.parametrize("new_request", [False, True])
+def test_a_late_card_cannot_replace_another_writers_card(logs, model, tmp_path, new_request):
+    logs.record_request("Vista", "Chase the bookcase")
+    other = log_store.ExecutionAgentLogStore(tmp_path)  # Independent locks, same journal.
+
+    def write_first():
+        if new_request:
+            other.record_request("Vista", "Cancel it")
+        with other.card_snapshot("Vista") as snapshot:
+            other.record_matter_card("Vista", CANCELED, 2 if new_request else 1, snapshot)
+
+    model.meanwhile = write_first
+    update()
+    cards = [text for tag, _, text in logs.iter_entries("Vista") if tag == "matter_card"]
+    assert len(cards) == 1 and cards[0].endswith(CANCELED)
+    assert CANCELED in page("canceled") and matter_cards.card_request("Vista") is None
+
+
+def test_a_pending_legacy_log_can_get_a_card_and_survive_migration(tmp_path, model, monkeypatch):
+    (tmp_path / "roster.json").write_text('["Vista"]')
+    (tmp_path / "vista.log").write_text("<agent_request>Chase the bookcase</agent_request>\n")
+    store = log_store.ExecutionAgentLogStore(tmp_path)
+    with patch.object(store, "_with_legacy", side_effect=PermissionError):
+        store.claim_old_logs()
+    monkeypatch.setattr(matter_cards, "get_execution_agent_logs", lambda: store)
+    update()
+    assert "Chase the bookcase" in model.sent[0]
+    store.claim_old_logs()
+    assert [tag for tag, _, _ in store.iter_entries("Vista")] == ["agent_request", "matter_card"]
+    assert matter_cards.card_request("Vista") is None
 
 
 def test_two_jobs_that_finish_together_make_one_card_at_a_time(logs, model):
@@ -126,16 +188,23 @@ def test_reads_a_card_with_extra_formatting(logs, model, answer):
     assert f'last_used="2027-01-04 09:00:00">\n{CARD}\n</agent>' in page("bookcase")
 
 
-@pytest.mark.parametrize("answer", [RuntimeError("busy"), "Sorry, I can't", ""])
+@pytest.mark.parametrize("answer", [
+    RuntimeError("busy"), "Sorry, I can't", "", "Matter:", "Matter: Order",
+    CARD.replace("Status: Chased", "Status: "), CARD + "x" * 900,
+    {"finish_reason": "length", "message": {"content": "Matter:"}},
+    {"finish_reason": "length", "message": {"content": CARD}},
+    {"finish_reason": "content_filter", "message": {"content": CARD}},
+    {"finish_reason": "stop", "message": {"content": CARD, "refusal": "No"}},
+])
 def test_a_failed_update_keeps_the_old_card_and_is_made_up_for(logs, model, answer):
-    model.answers = [CARD, answer, "Matter: third"]
+    model.answers = [CARD, answer, CANCELED]
     logs.record_request("Vista", "Chase the bookcase")
     update()
     logs.record_request("Vista", "Cancel it")
     update()
     assert CARD in page("bookcase")
     update()
-    assert "Cancel it" in model.sent[2] and "Matter: third" in page("third")
+    assert "Cancel it" in model.sent[2] and CANCELED in page("canceled")
 
 
 def test_writing_a_card_is_not_a_use_and_stays_out_of_the_agents_own_history(logs, model, monkeypatch):
@@ -150,8 +219,9 @@ def test_writing_a_card_is_not_a_use_and_stays_out_of_the_agents_own_history(log
 def test_off_by_default_and_without_any_trace(logs, model, monkeypatch):
     logs.record_request("Vista", "Chase the bookcase")
     update()
-    monkeypatch.setattr(get_settings(), "matter_cards", type(get_settings()).model_fields["matter_cards"].default)
-    assert get_settings().matter_cards == 0
+    if "OPENPOKE_MATTER_CARDS" not in os.environ:
+        assert type(get_settings()).model_fields["matter_cards"].default == 0
+    monkeypatch.setattr(get_settings(), "matter_cards", 0)
     assert "First request: Chase the bookcase" in page("bookcase") and "Matter:" not in page("bookcase")
     monkeypatch.setattr(get_settings(), "recent_agents_limit", 0)
     monkeypatch.setattr(get_settings(), "matching_agents_limit", 0)

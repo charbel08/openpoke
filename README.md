@@ -76,6 +76,7 @@ The web app proxies API calls to the Python server using the values in `.env`, s
 ## Project Layout
 - `server/` – FastAPI application and agents
 - `web/` – Next.js app
+- [`evals/overload/`](evals/overload/README.md) – worker routing benchmark, offline results and optional short lists
 - `server/data/` – runtime data (ignored by git)
 
 ## License

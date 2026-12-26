@@ -20,7 +20,7 @@ time, down from 78%. With the fix, it gets **85%** right at 1,000 workers.
 | **Every name** | The name of every worker in the pool. This is the default display. |
 | **LRU** | Up to 10 workers, most recently used first. This is a simple baseline. |
 | **LRU+BM25** | Those workers plus up to 10 matches by name and past requests, counting each worker once. **This is the fix.** |
-| **Fix + check** | The same as the fix. Before Poke creates a new worker, it is also shown up to 5 similar ones. An extra we tried. |
+| **Fix + check** | The fix with up to 5 suggestions before creating a worker. These are the [archived results](#check-before-creating-a-worker-experimental) from commit `4558255`. |
 
 LRU shows at most 10 cards and the fix at most 20. Each card gives the worker's name and last use, plus previews of its
 first request and latest result when available.
@@ -172,24 +172,47 @@ workers that match the message and proposed name. Poke can choose an existing wo
 doesn't fire when Poke picks the wrong existing worker.
 
 Parallel proposals use the same roster and history from before any handoff in that batch. Poke gets one round of
-suggestions per turn. Any work it sends after that counts as its answer. If it sends none, the chat shows what it said,
-or a failure notice if it said nothing. When scoring, a refusal or token limit after a handoff leaves that handoff in
-the score. With no handoff, the stop counts as a miss.
+suggestions per turn. Any work it sends after that counts as its answer. If it sends none, the chat shows its new reply
+or draft. A blank message or a repeat of an earlier acknowledgement alone leads to a failure notice. A distinct final
+reply reaches the user even after a progress update, whether or not it ends in a question mark.
+The benchmark scores completed handoffs even if the model then refuses or hits a token limit. With no handoff, the
+turn counts as a miss.
 
-**It adds little and costs more, so we leave it off.** The tables in [A](#a-does-poke-get-worse-as-workers-pile-up) and
-[D](#d-does-it-also-happen-when-the-old-task-was-in-the-same-chat) show it next to the fix. With 1,000 workers, compared with
-the fix alone:
+**We leave the check off.** It cost more and the evidence for a benefit was mixed. The saved runs predate the reply
+handling changes above. At 1,000 workers, here is how often Poke routed an old task to its owner alone.
 
-- **Old tasks gain 2 points in A**, which could be chance (95% interval -0.9 to 4.7). They gain 2.4 in D's short chat (0.4 to 4.4).
-- **D's long chat gains 7 points, but it is one person.** With 300 workers, the check scored 4 points lower there.
-- **New tasks lose 1.3 points in A**, which could be chance (95% interval -3.3 to 0.7).
-- **Poke mostly ignores the suggestions.** The check fired in 48 of the 450 old-task tries in A. It showed the right worker in 32
-  of them, but Poke ended up with that worker alone in only 9. In 36 it made a new worker anyway.
+| Experiment | Fix alone | Fix + check | Difference in points (95% interval) | Correct when suggestions appeared |
+|---|---:|---:|---:|---:|
+| A | 382/450 | 391/450 | +2.0 (−0.9 to +4.7) | 9/48 |
+| D, short chat | 415/450 | 426/450 | +2.4 (+0.4 to +4.4) | 10/21 |
+| D, long chat | 115/135 | 124/135 | +6.7 (one person) | 1/11 |
+
+The model answered separately in each run. In D's long chat the 124 attempts where suggestions never appeared went
+from 112 to 123 correct. The other 11 went from 3 to 1. That explains the nine extra correct answers overall without
+showing that suggestions caused the gain. The last column describes a subset selected by Poke's own initial choice.
+
+- **In A, the check showed the right worker in 32 of 48 attempts.** Poke chose that worker alone in 9 of those 32.
+  Across all 48, Poke created a new worker 38 times. The score counts 36 as duplicates and two as “right plus extra”
+  because Poke also contacted the right worker.
+- **New tasks scored 1.3 points lower in A** (95% interval −3.3 to +0.7).
 - **Messages in A cost 38% more on average** ($0.00107 against $0.00078). Most of that comes from new tasks, where Poke nearly
   always has to answer twice.
 
 An earlier pilot with two people and 1,000 workers used a first version of the check. Old tasks went from 73 to 77 right out of
 90, too few to show a gain. Its answers are kept apart, and `score --historical-check` rebuilds them.
+
+### Matter cards (experimental)
+
+`OPENPOKE_MATTER_CARDS=1` enables a background summarizer after worker jobs, including reminders. This can incur
+additional model charges. When a card exists, the short list shows it and BM25 searches the worker's name and card.
+Until the first successful update, the short list uses the usual request and result previews.
+
+The writer includes the reminder instructions and the worker's report. It accepts a complete four-field response only
+if the worker log is still the same and unchanged. If the model stops early, the old card remains and the next job
+retries the missed entries. A late response cannot restore a cleared log or overwrite a newer card.
+
+**All benchmark tables here use the original request and result logs.** The replay has no saved matter cards.
+Setting this flag locally cannot reproduce the separate two-person matter-card pilot, whose answers are absent.
 
 ### Upgrading existing worker logs
 
@@ -256,12 +279,17 @@ python -m evals.overload score --people test
 python -m evals.overload offline --people test
 python -m evals.overload score --experiment D --chat short
 python -m evals.overload score --experiment D --chat long --people ellen
-python -m evals.overload score --people test --experiment A C --list LRU LRU+BM25 LRU+BM25+check
-python -m evals.overload score --experiment D --chat short --list LRU LRU+BM25 LRU+BM25+check
-python -m evals.overload score --experiment D --chat long --people ellen --list LRU LRU+BM25 LRU+BM25+check
+python -m evals.overload score --published-check --people test --experiment A C --list LRU LRU+BM25 LRU+BM25+check
+python -m evals.overload score --published-check --experiment D --chat short --list LRU LRU+BM25 LRU+BM25+check
+python -m evals.overload score --published-check --experiment D --chat long --people ellen --list LRU LRU+BM25 LRU+BM25+check
 python -m evals.overload score --historical-check --people ellen dwayne --arms 1000 --list LRU+BM25 LRU+BM25+check
 python -m pytest -q tests
 ```
+
+Two versions of the check shared a cache key. `score --published-check` verifies each trial's input and the complete
+set of archived check answers against commit `4558255` (4,836 for A+C, 900 for D short and 675 for D long).
+Use the full commands above. Both archive flags are for offline scoring only. Ordinary `score` and `run` use the
+current check protocol. **A paid run with the check enabled would buy new answers** even if the old answers are present.
 
 Also free. This tries every step of A–C with stand-in models. [D has its own](chronology.md#run-a-free-rehearsal):
 

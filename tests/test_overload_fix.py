@@ -1,6 +1,7 @@
 """A and D with a short list. Only the list changes, and OpenPoke's own code writes it."""
 
 import csv
+import hashlib
 import json
 from datetime import datetime, timedelta
 from functools import partial
@@ -243,6 +244,51 @@ def test_historical_pilot_answers_are_only_reusable_for_the_original_check(data,
         cli.execute(cli.parser().parse_args(["score", "--historical-check", "--people", "test"]))
 
 
+def test_archived_checks_never_resume_even_with_identical_suggestions(data, tmp_path):
+    arms = [f"10, {BOTH}", f"10, {CHECK}"]
+    current = curve.tasks(data, arms, 1, models.HAIKU)
+    previous = curve.tasks(data, arms, 1, models.HAIKU, published_check=True)
+    pilot = curve.tasks(data, arms, 1, models.HAIKU, historical_check=True)
+    for new, old, first in zip(current, previous, pilot, strict=True):
+        if "check" in new["input"]:
+            check = new["input"]["check"]
+            assert old["input"]["check"] == {**check, "protocol": "batch-v2"}
+            assert len({t["print"] for t in (new, old, first)}) == 3
+        else:
+            assert new == old == first
+    path = tmp_path / "answers.jsonl"
+    for archive in (previous, pilot):
+        path.write_text("".join(json.dumps({"key": t["key"], "print": t["print"]}) + "\n" for t in archive))
+        assert set(jobs.answers(path, current)) == {t["key"] for t in archive if CHECK not in t["key"]}
+        with pytest.raises(ValueError, match="Archived"):
+            jobs.run(path, archive, poke.route, models.HAIKU, tmp_path / "ledger", 1, rehearse=_reuses)
+
+
+def test_published_check_requires_the_exact_saved_answers(data, tmp_path, monkeypatch):
+    tasks = curve.tasks(data, [f"10, {CHECK}"], 1, models.HAIKU, published_check=True)
+    rows = {t["key"]: dict(key=t["key"], print=t["print"], gave_to=["Lamp"]) for t in tasks}
+    digest = hashlib.sha256(json.dumps(rows, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    monkeypatch.setitem(fix._PUBLISHED, "A+C", digest)
+    path = tmp_path / "answers.jsonl"
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows.values()))
+    assert fix.published_answers(path, tasks, "A+C") == rows
+    with pytest.raises(ValueError, match="complete published"):
+        fix.published_answers(path, tasks[:-1], "A+C")
+    path.write_text(path.read_text().replace("Lamp", "Different worker"))
+    with pytest.raises(ValueError, match="complete published"):
+        fix.published_answers(path, tasks, "A+C")
+
+
+def test_published_check_is_only_for_scoring_saved_trials():
+    with pytest.raises(SystemExit):
+        cli.parser().parse_args(["run", "--rehearse", "--cap", "1", "--published-check"])
+    with pytest.raises(SystemExit):
+        cli.parser().parse_args(["score", "--published-check", "--historical-check"])
+    for args in ([], ["--rehearse", "--list", CHECK]):
+        with pytest.raises(ValueError, match="published-check"):
+            cli.execute(cli.parser().parse_args(["score", "--published-check", *args]))
+
+
 @pytest.mark.parametrize(
     "sent, reason, outcome",
     [
@@ -419,6 +465,9 @@ def test_d_compares_the_lists_on_the_untouched_chat(long_chat, tmp_path):
     whole = long_chat["ellen"]
     person = {**whole, "arms": ("native", *panels.LISTS), "sizes": (10, 1000)}
     tasks = {t["key"]: t for t in chronicle.tasks({"ellen": person})}
+    archived = chronicle.tasks({"ellen": {**person, "arms": ("native", CHECK), "sizes": (10,)}}, published_check=True)
+    for t in archived:
+        assert (t["print"] != tasks[t["key"]]["print"]) == (CHECK in t["key"])
     before = {t["key"]: t["print"] for t in chronicle.tasks({"ellen": {**whole, "sizes": (10, 1000)}})}
     assert len(tasks) == 45 * 3 * 2 * 5 and all(before[k] == t["print"] for k, t in tasks.items() if "/native-" in k)
     for key, task in tasks.items():
