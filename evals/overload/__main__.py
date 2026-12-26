@@ -61,6 +61,9 @@ def parser() -> argparse.ArgumentParser:
             one.add_argument("--experiment", nargs=1, choices=("D",), help="use D's separate chronological cohort")
         if name in ("run", "score", "offline"):
             one.add_argument("--tries", type=int, default=panels.TRIES)
+        one.add_argument(
+            "--chat", choices=("short", "long"), help="for D: ask about the saved A–C chats, or replay 1,250 tasks"
+        )
         if name == "review":
             one.add_argument("--size", type=int, choices=panels.SIZES, default=10, help="D native roster size")
             one.add_argument("--answers", nargs="+", type=Path, help="one JSONL file per independent reviewer")
@@ -135,6 +138,8 @@ def execute(args):
         raise ValueError("Only D supports review at other list sizes")
     if chronological and (args.experiment != ["D"] or getattr(args, "tries", 3) != 3):
         raise ValueError("Run experiment D separately with all three position-balanced tries")
+    if chronological != (getattr(args, "chat", None) is not None):
+        raise ValueError("Choose --chat short or --chat long for D" if chronological else "Only D has a --chat")
     paid = None
     if args.command in ("make", "run"):
         from evals.overload import make, rehearse

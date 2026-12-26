@@ -74,6 +74,22 @@ def test_estimates_are_paired_and_retention_counts_tasks_once(study, tmp_path):
     assert len(linked) == 25 and all(r["trials"] == "3" for r in linked)
 
 
+def test_the_small_d_has_fewer_conditions_and_lists(study, tmp_path, capsys):
+    data, rows = study
+    arms, sizes = recall.ARMS[:4], (10, 1000)
+    for person in data.values():
+        person.update(arms=arms, sizes=sizes)
+        for q in person["questions"]:
+            del q["cycles"]  # nobody counted the rewrites of these summaries
+    kept = {k: v for k, v in rows.items() if k.split("/")[1] in {f"{a}-{s}" for a in arms for s in sizes}}
+    results = chronicle_report.report(data, kept, tmp_path, "Test")
+    assert len(results) == 8 and "matched           100%    100%" in capsys.readouterr().out
+    labels = [line.split(",")[1] for line in (tmp_path / "effects.csv").read_text().splitlines()]
+    assert "oracle minus removed at 1000" in labels and not any("original" in x or " 100" == x[-4:] for x in labels)
+    with pytest.raises(ValueError, match="separately"):
+        chronicle_report.report({**data, "long": {"questions": [], "workers": []}}, kept, tmp_path, "Test")
+
+
 @pytest.mark.parametrize("issue", ["missing", "foreign", "stopped"])
 def test_report_never_drops_a_missing_or_bad_trial(study, tmp_path, issue):
     data, rows = study

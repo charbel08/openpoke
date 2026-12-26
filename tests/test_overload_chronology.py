@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from evals.overload import __main__ as cli, chronicle, chronology, jobs, make, panels, plan, poke, recall
+from evals.overload import __main__ as cli, chronicle, chronology, jobs, make, models, panels, plan, poke, recall
 
 
 def test_schedule_all_topics_and_distinct_return_probes():
@@ -66,23 +66,46 @@ def test_same_evidence_for_five_distinct_targets_and_all_positions(monkeypatch, 
             assert Counter(c["conversation"] for c in cases) == Counter({v: 5 for v in views["histories"].values()})
             assert Counter(c["text"] for c in cases) == Counter({q["text"]: 5 for q in group})
             for c in cases:
-                assert set(c) == {"text", "registry", "names", "conversation", "moment"}
+                assert set(c) == {"text", "registry", "names", "same_list", "conversation", "moment"}
                 assert c["registry"] == workers and c["names"] == listed and c["moment"] == person["today"]
             before = listed
     assert all(x == {0, 1, 2} for x in positions.values())
     for short in (workers[:999], workers[:999] + ["", " "]):
         with pytest.raises(ValueError):
             chronicle.rosters(short, group, 1)
+    # One of each five goes first, so that the other four can reuse its chat and list.
+    waves = {}
+    for t in tasks:
+        waves.setdefault(t["group"], []).append((t["input"]["conversation"], tuple(t["input"]["names"])))
+    assert list(waves) == [f"p/{n}/{wave}" for n in (1, 2, 3) for wave in (0, 1)]
+    for n in (1, 2, 3):
+        first, rest = waves[f"p/{n}/0"], waves[f"p/{n}/1"]
+        assert len(first) == len(set(first)) == 25 and Counter(rest) == dict.fromkeys(first, 4)
     chronicle.baselines(data, tasks, tmp_path, "fake")
     with (tmp_path / "baselines.csv").open() as f:
         assert all(float(row["first_overlap"]) == 0.2 for row in csv.DictReader(f))
 
 
-@pytest.mark.parametrize("args", [["--experiment", "D", "C"], ["--experiment", "D", "--tries", "2"]])
-def test_no_partial_or_mixed_crossings(args, capsys):
+@pytest.mark.parametrize(
+    "args, problem",
+    [
+        (["--experiment", "D", "C", "--chat", "long"], "Run experiment D separately"),
+        (["--experiment", "D", "--chat", "long", "--tries", "2"], "Run experiment D separately"),
+        (["--experiment", "D"], "Choose --chat short or --chat long"),  # they cost very different amounts
+        (["--experiment", "A", "--chat", "short"], "Only D has a --chat"),
+    ],
+)
+def test_no_partial_or_mixed_crossings(args, problem, capsys):
     with pytest.raises(SystemExit):
         cli.main(["score", *args])
-    assert "Run experiment D separately" in capsys.readouterr().err
+    assert problem in capsys.readouterr().err
+
+
+def test_only_the_replay_allows_a_longer_summary(monkeypatch):
+    monkeypatch.setattr(chronology.replay, "play", lambda **_: models.SUMMARY_TOKENS)
+    before = models.SUMMARY_TOKENS
+    assert chronology.play(turns=[]) == chronology.SUMMARY_ROOM == 2 * before
+    assert models.SUMMARY_TOKENS == before  # A–C chats were made with this one
 
 
 def _small_plan(who):
@@ -113,7 +136,7 @@ def test_d_rehearsal_end_to_end(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(chronology, "BLOCK", 2)
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
-    common = ["--experiment", "D", "--people", "ellen", "--rehearse"]
+    common = ["--experiment", "D", "--chat", "long", "--people", "ellen", "--rehearse"]
     mode = ["--cap", "100", "--at-once", "2"]
     cli.main(["make", *common, *mode])
     home = tmp_path / "rehearsal" / "chronology"
@@ -128,7 +151,10 @@ def test_d_rehearsal_end_to_end(tmp_path, monkeypatch, capsys):
         assert q["cycles"] and q["episode"] not in p["conversation"]
         assert panels_by_q[q["id"]]["histories"]["native"] == p["conversation"]
         assert q["episode"] in panels_by_q[q["id"]]["histories"]["original"]
-        assert q["retention"] == "absent"
+    # The stand-in's summary names the worker of one task in five. Its reviewers go by that name, so they miss the first
+    # task, whose worker is called Errands. The request is there word for word, so it can't count as absent.
+    found = {q["topic"]: q["retention"] for q in p["questions"]}
+    assert found == {"t0001": "unclear", "t0002": "task", "t0004": "task", "t0006": "linked"}
     out = tmp_path / "report"
     cli.main(["offline", *common, "--out", str(out)])
     assert not (out / "results.csv").exists()
@@ -177,7 +203,8 @@ def test_blind_review_uses_one_draw_per_group_and_balances_positions(monkeypatch
         key: {"histories": dict.fromkeys(recall.ARMS, "conversation")} for key, _ in chronology.groups(person)
     }
     monkeypatch.setattr(chronicle, "cohort", lambda *args: {"dwayne": person})
-    cli.main(["review", "--people", "dwayne", "--experiment", "D", "--size", "10", "--out", str(tmp_path)])
+    common = ["--people", "dwayne", "--experiment", "D", "--chat", "long", "--out", str(tmp_path)]
+    cli.main(["review", *common, "--size", "10"])
     rows = jobs.read(tmp_path / "key.jsonl")
     assert Counter(r["names"].index(r["expected"]) * 3 // 10 for r in rows) == {0: 5, 1: 5, 2: 5}
     assert sorted(Counter(tuple(r["names"]) for r in rows).values()) == [5, 5, 5]

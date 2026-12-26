@@ -9,12 +9,12 @@ from collections import defaultdict
 from statistics import fmean
 from pathlib import Path
 
-from evals.overload import chronicle_report, chronology, curve, jobs, models, panels, poke, recall, rules
+from evals.overload import chronicle_report, chronology, curve, jobs, models, panels, poke, recall, rules, short
 
 
-def rosters(workers: list[str], group: list[dict], attempt: int) -> dict[int, list[str]]:
+def rosters(workers: list[str], group: list[dict], attempt: int, sizes: tuple = ()) -> dict[int, list[str]]:
     """Each owner rotates through the three thirds. Grow the gaps around them, keeping earlier draws in order."""
-    seed = f"D/{group[0]['id']}"
+    sizes, seed = sizes or panels.SIZES, f"D/{group[0]['id']}"
     targets = [q["right"][0] for q in group]
     if len(set(targets)) != len(targets) or not set(targets) <= {w for w in workers if w.strip()}:
         raise ValueError("Missing or duplicate owner")
@@ -26,14 +26,14 @@ def rosters(workers: list[str], group: list[dict], attempt: int) -> dict[int, li
     order = []
     for third in range(3):
         names = [n for i, n in enumerate(targets) if (i + attempt - 1) % 3 == third]
-        width = len(_third(panels.SIZES[0], third))
+        width = len(_third(sizes[0], third))
         jitter = rng.random()
         for name, slot in zip(names, rng.sample(range(width), len(names)), strict=True):
             order.append((third, (slot + jitter) / width, name))
     order.sort()
     gaps = [[] for _ in range(len(order) + 1)]
     lists = {}
-    for size in panels.SIZES:
+    for size in sizes:
         listed = []
         for i, (third, fraction, name) in enumerate([*order, (3, 0, None)]):
             slots = _third(size, third)
@@ -56,44 +56,53 @@ def _third(size: int, third: int) -> range:
 
 
 def tasks(data: dict) -> list[dict]:
-    """The five possible requests differ only in their final user message."""
+    """The five possible requests differ only in their final user message. A random one of them goes first, so that the
+    other four can reuse the chat and the list at a tenth of the price."""
     output = []
     for who, person in data.items():
-        block = []
-        for panel, group in chronology.groups(person):
-            for attempt in range(1, panels.TRIES + 1):
-                for size, listed in rosters(person["workers"], group, attempt).items():
-                    for arm in recall.ARMS:
+        rng, (arms, sizes) = random.Random(f"D/order/{who}"), chronicle_report.design({who: person})
+        for attempt in range(1, panels.TRIES + 1):
+            waves = [], []
+            for panel, group in chronology.groups(person):
+                for size, listed in rosters(person["workers"], group, attempt, sizes).items():
+                    for arm in arms:
+                        first = rng.choice(group)
                         for q in group:
                             given = dict(
                                 text=q["text"],
                                 moment=person["today"],
                                 names=listed,
+                                same_list=True,
                                 registry=person["workers"],
                                 conversation=person["views"][panel]["histories"][arm],
                             )
-                            key = f"{q['id']}/{arm}-{size}/{attempt}"
-                            block.append(
-                                dict(key=key, input=given, group=who, print=jobs.fingerprint(given, person["protocol"]))
+                            key, wave = f"{q['id']}/{arm}-{size}/{attempt}", int(q is not first)
+                            signature = jobs.fingerprint(given, person["protocol"])
+                            waves[wave].append(
+                                dict(key=key, input=given, group=f"{who}/{attempt}/{wave}", print=signature)
                             )
-        random.Random(f"D/order/{who}").shuffle(block)
-        output.extend(block)
+            for wave in waves:
+                rng.shuffle(wave)
+                output.extend(wave)
     if not output or len(output) != len({t["key"] for t in output}):
         raise ValueError("Missing or duplicate D trials")
     return output
 
 
-def cohort(ids: list[str], home: Path, simulated: bool) -> dict:
+def cohort(ids: list[str], home: Path, simulated: bool, chat: str = "long") -> dict:
     data = {}
     for who in ids:
         path = home / "people" / f"{who}.json"
         if not path.is_file():
-            raise ValueError(f"Missing D replay for {who}. Run make --experiment D first.")
+            raise ValueError(f"Missing D replay for {who}. Run make --experiment D --chat {chat} first.")
         bundle = json.loads(path.read_text())
         p = bundle["person"]
         if jobs.fingerprint(p) != bundle["print"]:
             raise ValueError(f"Frozen D replay for {who} has changed")
-        chronology.validate(p, who, simulated)
+        if chat == "short":
+            p = short.load(p, who, simulated)
+        else:
+            chronology.validate(p, who, simulated)
         data[who] = p
     return data
 
@@ -118,14 +127,14 @@ def audit(data: dict, folder: Path, source: str) -> None:
                     workers=len(p["workers"]),
                     panel=key,
                     intent=q["intent"],
-                    **{k: q[k] for k in ("start", "end", "cycles", "age_days", "status", "retention")},
-                    cutoff=p["replay"]["cutoff"],
+                    **{k: q[k] for k in ("start", "end", "cycles", "age_days", "status", "retention") if k in q},
+                    **({"cutoff": p["replay"]["cutoff"]} if "replay" in p else {}),
                     agreement=assessment["agreement"],
                     owner_in_summary=assessment["owner_in_summary"],
                     owner_in_tail=assessment["owner_in_tail"],
                     summary_lines_removed=len(views["summary"]),
                     recent_turns_removed=len(views["tail"]),
-                    **{f"{arm}_tokens": views["tokens"][arm] for arm in recall.ARMS},
+                    **{f"{arm}_tokens": n for arm, n in views["tokens"].items()},
                 )
             )
             cuts.append(
@@ -141,21 +150,21 @@ def audit(data: dict, folder: Path, source: str) -> None:
                 )
             )
     curve.write_table(folder / "design.csv", design)
-    curve.write_table(
-        folder / "replay.csv",
-        [
-            dict(
-                source=source,
-                person=who,
-                topics=len(p["replay"]["episodes"]),
-                reports=sum(e["reports"] for e in p["replay"]["episodes"].values()),
-                skipped_approvals=sum(e.get("skipped", 0) for e in p["replay"]["episodes"].values()),
-                workers=len(p["workers"]),
-                summaries=len(p["replay"]["summaries"]),
-            )
-            for who, p in data.items()
-        ],
-    )
+    replays = [
+        dict(
+            source=source,
+            person=who,
+            topics=len(p["replay"]["episodes"]),
+            reports=sum(e["reports"] for e in p["replay"]["episodes"].values()),
+            skipped_approvals=sum(e.get("skipped", 0) for e in p["replay"]["episodes"].values()),
+            workers=len(p["workers"]),
+            summaries=len(p["replay"]["summaries"]),
+        )
+        for who, p in data.items()
+        if "replay" in p
+    ]
+    if replays:
+        curve.write_table(folder / "replay.csv", replays)
     (folder / "evidence.jsonl").write_text("\n".join(review) + "\n")
     (folder / "cuts.jsonl").write_text("\n".join(cuts) + "\n")
     (folder / "instructions.txt").write_text(recall.INSTRUCTIONS + "\n")
@@ -168,12 +177,12 @@ def baselines(data, trials, folder, source):
     for task in trials:
         qid, label, _ = task["key"].split("/")
         arm, size = label.split("-")
-        given, owner = task["input"], owners[qid]
+        given, owner, who = task["input"], owners[qid], task["group"].split("/")[0]
         history, listed = given["conversation"], given["names"]
-        cache_key = (task["group"], history)
+        cache_key = (who, history)
         if cache_key not in seen:
             text = unescape(unescape(history)).casefold()
-            seen[cache_key] = {n for n in data[task["group"]]["workers"] if n.strip() and n.casefold() in text}
+            seen[cache_key] = {n for n in data[who]["workers"] if n.strip() and n.casefold() in text}
         overlap = [n for n in listed if n in seen[cache_key]]
         observations[arm, int(size)].append(
             dict(
@@ -195,9 +204,10 @@ def baselines(data, trials, folder, source):
 
 
 def execute(args, ids: list[str], home: Path, paid) -> None:
+    home = home / "short" if args.chat == "short" else home
     if args.command == "make":
-        return chronology.build(ids, paid, home, args.rehearse)
-    data = cohort(ids, home, args.rehearse)
+        return (short if args.chat == "short" else chronology).build(ids, paid, home, args.rehearse)
+    data = cohort(ids, home, args.rehearse, args.chat)
     trials = tasks(data)
     if args.command == "review":
         from evals.overload import audit as checks
@@ -214,11 +224,14 @@ def execute(args, ids: list[str], home: Path, paid) -> None:
             for q in group
         }
 
+        if any(args.size not in p.get("sizes", panels.SIZES) for p in data.values()):
+            raise ValueError("The small D only has lists of 10 and 1,000")
+
         def view(q):
             return native[f"{q['id']}/native-{args.size}/{draws[q['id']]}"]
 
         return checks.review(data, folder, args.answers, view=view)
-    source = "D rehearsal with stand-ins" if args.rehearse else f"D first handoffs by {models.HAIKU}"
+    source = f"D, {args.chat} chat, " + ("rehearsal with stand-ins" if args.rehearse else f"by {models.HAIKU}")
     manifest = dict(
         source=source,
         model=models.HAIKU,

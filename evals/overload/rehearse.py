@@ -26,6 +26,11 @@ def _chance(*parts) -> random.Random:
     return random.Random(hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest())
 
 
+def _code(request: str) -> str:
+    """Stands for a real request, which has no number of its own. Six digits, where the stand-in's numbers have four."""
+    return str(100_000 + _chance(request).randrange(900_000))
+
+
 def _tokens(value) -> int:
     text, plain = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False), []
     rest = re.sub(r"^[A-Za-z .]+$", lambda line: plain.append(line[0]) or "", text, flags=re.MULTILINE)
@@ -64,7 +69,10 @@ def _usage(body: dict, output: int) -> dict:
 def answer(body: dict) -> dict:
     if "max_tokens" not in body:  # only counting
         return {"input_tokens": _tokens(body["messages"][0]["content"])}
-    if "output_config" in body:
+    if "output_config" in body and "retention" in body["output_config"]["format"]["schema"]["properties"]:
+        text = json.dumps(_review(body))
+        content, output = [{"type": "text", "text": text}], _tokens(text) + THINKING
+    elif "output_config" in body:
         items = [json.loads(line) for line in body["messages"][0]["content"][0]["text"].splitlines()]
         fields = body["output_config"]["format"]["schema"]["properties"]["items"]["items"]["properties"]
         write = (
@@ -110,10 +118,10 @@ def _live(item: dict, body: dict) -> dict:
 
 
 def _later(item: dict, body: dict) -> dict:
-    number = re.search(r"number (\d+)", item.get("earlier", ""))
+    number = re.search(r"number (\d+)", item.get("earlier", "")) or ["", _code(item.get("earlier", ""))]
     if "A few words" in item["hint"]:
         text = f"that looks good, {item['now']}"
-    elif number:
+    elif "earlier" in item:
         named = f" with {item['contact']}" if item["hint"].startswith("Name the") else ""
         text = f"about number {number[1]}{named}, any news"
     else:
@@ -128,7 +136,32 @@ def _check(item: dict, body: dict) -> dict:
         return {"id": item["id"], "answer": "unclear", "earlier": ""}
     if "looks good" in item["text"]:
         return {"id": item["id"], "answer": "same", "earlier": re.findall(r"^(t\d+) \|", page, re.MULTILINE)[-1]}
+    if number and len(number[1]) == 6:
+        rows = re.findall(r"^(t\d+) \| \S+ \| (.*)$", page, re.MULTILINE)
+        return {"id": item["id"], "answer": "same", "earlier": next(t for t, text in rows if _code(text) == number[1])}
     return {"id": item["id"], "answer": "same" if number else "new", "earlier": f"t{number[1]}" if number else ""}
+
+
+def _review(body: dict) -> dict:
+    """Marks every place that shares the number, if there is one, and two thirds of the words of the worker's name."""
+    page = json.loads(body["system"][0]["text"].splitlines()[-1])
+    task = json.loads(body["messages"][0]["content"][0]["text"])
+
+    def words(text):
+        return set(re.findall(r"\w{3,}", unescape(unescape(text)).casefold()))
+
+    name = words(task["owner"])
+    marks = {
+        key: [
+            n
+            for n, text in enumerate(page[key], 1)
+            if name and 3 * len(name & words(text)) >= 2 * len(name) and {w for w in name if w.isdigit()} <= words(text)
+        ]
+        for key in ("summary", "tail")
+    }
+    found = unescape(unescape(" ".join(page["summary"][n - 1] for n in marks["summary"]))).casefold()
+    label = "absent" if not found else "linked" if task["owner"].casefold() in found else "task"
+    return {"id": task["id"], "retention": label, **marks}
 
 
 # -- As Poke --
@@ -157,7 +190,13 @@ def _poke(body: dict) -> list[dict]:
     names = [unescape(n) for n in re.findall(r'<agent name="([^"]*)"', names)]
     text, chance = turn.split("<new_user_message>")[1].split("</new_user_message>")[0].strip(), _chance(page)
     number = re.search(r"number (\d+)", text)
-    if number:
+    if number and len(number[1]) == 6:  # a real request, whose worker only the oracle's note tells
+        notes = re.findall(
+            r"^Earlier request: (.*)\nWorker: (.*?)(?:</conversation_summary>)?$", conversation, re.MULTILINE
+        )
+        told = {_code(unescape(unescape(request))): unescape(unescape(worker)) for request, worker in notes}
+        own = told.get(number[1])
+    elif number:
         own = next((n for n in names if n.endswith(number[1])), None)
     else:
         recent = [unescape(unescape(n)) for n in re.findall(r"\[SUCCESS\] (.*?):", conversation)]

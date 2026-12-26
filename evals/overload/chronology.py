@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import random
+import re
 from collections import Counter
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -12,14 +13,23 @@ from unittest.mock import patch
 from evals.overload import jobs, make, models, panels, plan, recall, rehearse, replay
 
 # Sample deliberately from both pending and acted-on work. The native prompt asks to drop completed items.
-QUOTA = {"waiting": 5, "acted": 10}
+QUOTA = {"waiting": 15, "acted": 30}
 BLOCK = 5
+# A summary of so many tasks can pass the 32,000 tokens that A–C allow, and three of those in a row stop the replay.
+SUMMARY_ROOM = 64_000
 ACTION = """
 
 These questions must require worker action. If the person is merely asking to see an earlier draft, to repeat
 something already known or for advice that can be given directly, return "unclear". A request to check for
 new messages, contact someone, or change a reminder requires worker action."""
 JUDGES = (models.SONNET, models.OTHER)
+
+
+def wish(topic: dict, rng: random.Random) -> str:
+    """What the person wants from a task that was already acted on."""
+    if topic["who"] == "nobody":
+        return "ask to change or cancel the reminder"
+    return rng.choice(["check for a new email about this", "chase the same thread with a follow-up email"])
 
 
 def schedule(p: dict) -> None:
@@ -52,11 +62,9 @@ def schedule(p: dict) -> None:
                 )
             elif t["who"] != "nobody":
                 t["beat"] = rng.choice(["question", "draft"])
-                q["now"] = rng.choice(
-                    ["check for a new email about this", "chase the same thread with a follow-up email"]
-                )
+                q["now"] = wish(t, rng)
             else:
-                q["now"] = "ask to change or cancel the reminder"
+                q["now"] = wish(t, rng)
 
 
 def turns(topics: list[dict], texts: dict) -> list[dict]:
@@ -82,9 +90,27 @@ def turns(topics: list[dict], texts: dict) -> list[dict]:
 
 
 def history_answer(body: dict) -> dict:
-    """Plant list-dependent errors only in the scored probes. Otherwise the fake can exhaust the registry."""
+    """Plant list-dependent errors only in the scored probes. Otherwise the fake can exhaust the registry.
+
+    The summary grows with the chat, as a real one does. One task in five is dropped, and one in five keeps its worker.
+    """
     with patch.object(rehearse, "WRONG", {100_000: 0.0}):
-        return rehearse.answer(body)
+        reply = rehearse.answer(body)
+    if not body.get("tools"):
+        page = "".join(b["text"] for b in body["messages"][0]["content"])
+        workers = {name.split()[-1]: name for name in re.findall(r"\[SUCCESS\] (.*?):", page)}
+        lines = re.findall(r"^- Task: .*$", page, re.MULTILINE)
+        for text, number in re.findall(r"user message: (can you .*number (\d+))$", page, re.MULTILINE):
+            named = f" Worker: {workers[number]}" if int(number) % 5 == 1 and number in workers else ""
+            lines += [f"- Task: {text}{named}"] * (int(number) % 5 > 0)
+        text = "\n".join([reply["content"][0]["text"], *lines])
+        reply["content"][0]["text"], reply["usage"]["output_tokens"] = text, rehearse._tokens(text)
+    return reply
+
+
+def play(**given) -> dict:
+    with patch.object(models, "SUMMARY_TOKENS", SUMMARY_ROOM):
+        return replay.play(**given)
 
 
 def replay_all(builder: make.Builder, simulated: bool) -> dict:
@@ -92,13 +118,13 @@ def replay_all(builder: make.Builder, simulated: bool) -> dict:
     for who, p in builder.plans.items():
         script = turns(p["topics"], builder.text[who])
         signature = jobs.fingerprint(
-            script, jobs.openpoke(), replay.settings(), models.HAIKU, models.SUMMARY_TOKENS, "D-replay-v1", simulated
+            script, jobs.openpoke(), replay.settings(), models.HAIKU, SUMMARY_ROOM, "D-replay-v2", simulated
         )
         checkpoint = builder.folder / f"{who}-{signature}.jsonl"
         given = dict(turns=script, checkpoint=str(checkpoint), signature=signature)
         tasks.append({"key": who, "input": given, "print": signature})
     rows = builder.paid(
-        builder.folder / "chats.jsonl", tasks, replay.play, models.HAIKU, rehearse=history_answer if simulated else None
+        builder.folder / "chats.jsonl", tasks, play, models.HAIKU, rehearse=history_answer if simulated else None
     )
     if len(rows) != len(tasks):
         raise ValueError("Incomplete chronological replay. Check the failed turn and resume make.")
@@ -127,8 +153,9 @@ def stratum(t: dict) -> str:
     return "waiting" if t["beat"] == "waiting" else "acted"
 
 
-def candidates(builder: make.Builder, chats: dict) -> dict:
+def candidates(builder: make.Builder, chats: dict, quota: dict | None = None) -> dict:
     """Freeze question selection before asking what survived. Keep an audit of every attempted candidate."""
+    quota = quota or QUOTA
     selected, topics, exclusive = {}, {}, {}
     for who, p in builder.plans.items():
         chat = chats[who]
@@ -149,7 +176,7 @@ def candidates(builder: make.Builder, chats: dict) -> dict:
     for number in range(1, plan.SETS + 1):
         batch = {}
         for who, p in selected.items():
-            need = Counter(QUOTA) - Counter(q["stratum"] for q in p["questions"])
+            need = Counter(quota) - Counter(q["stratum"] for q in p["questions"])
             if need:
                 batch[who] = [
                     q
@@ -181,7 +208,7 @@ def candidates(builder: make.Builder, chats: dict) -> dict:
                     reason = "still in the recent window"
                 elif panels.mentions(text, owner):
                     reason = "worker named by question"
-                elif found[status] >= QUOTA[status]:
+                elif found[status] >= quota[status]:
                     reason = "spare"
                 else:
                     reason = "kept"
@@ -209,7 +236,7 @@ def candidates(builder: make.Builder, chats: dict) -> dict:
                 p["selection"].append(dict(id=qid, topic=topic, text=text, checks=checks, result=reason))
     for who, p in selected.items():
         (builder.folder / f"selection-{who}.json").write_text(json.dumps(p["selection"], indent=1))
-        if Counter(q["stratum"] for q in p["questions"]) != QUOTA:
+        if Counter(q["stratum"] for q in p["questions"]) != quota:
             raise ValueError(f"{who} has too few validated old tasks. See selection-{who}.json.")
     return selected
 
@@ -243,32 +270,25 @@ def build(ids: list[str], paid, home: Path, simulated: bool) -> None:
 
 
 def _verdict(packet: dict, model: str) -> dict:
-    if models.Line.rehearse:
-        # The stand-in writes the same content-free summary on every pass.
-        vote = dict(id=packet["id"], retention="absent", summary=[], tail=[])
-    else:
-        vote = models.ask(_review_request(packet, model))
+    vote = models.ask(recall.request(packet, model))
     recall.check(packet, vote)
     return {"vote": vote}
 
 
-def _review_request(packet, model):
-    return models.question(model, recall.INSTRUCTIONS, recall.prompt(packet), recall.SCHEMA)
-
-
-def prepare_memories(builder: make.Builder, selected: dict, simulated: bool) -> None:
+def prepare_memories(builder: make.Builder, selected: dict, simulated: bool, arms: tuple = recall.ARMS) -> None:
     """Check the summary without the probe or its answers. Neither review may change eligibility."""
     targets = {}
     for p in selected.values():
         for q in p["questions"]:
-            targets[q["id"]] = q, p["conversation"]
+            targets[q["id"]] = q, p
             q["reviews"] = {}
     for judge in JUDGES:
         tasks = []
-        for key, (q, conversation) in targets.items():
-            packet = recall.review(conversation, q["episode"], q["right"][0])
-            signature = jobs.fingerprint(models.outgoing(_review_request(packet, judge)), simulated)
-            tasks.append({"key": key, "input": dict(packet=packet, model=judge), "print": signature})
+        for key, (q, p) in targets.items():
+            packet = recall.review(p["conversation"], q["episode"], q["right"][0])
+            signature = jobs.fingerprint(models.outgoing(recall.request(packet, judge)), simulated)
+            given = dict(packet=packet, model=judge)
+            tasks.append({"key": key, "input": given, "print": signature, "group": p["person"]})
         rows = builder._all(f"retention-{JUDGES.index(judge)}", tasks, _verdict, judge, make.ROUNDS)
         for key, row in rows.items():
             targets[key][0]["reviews"][judge] = row["vote"]
@@ -277,10 +297,11 @@ def prepare_memories(builder: make.Builder, selected: dict, simulated: bool) -> 
     for p in selected.values():
         p["views"] = {}
         for q in p["questions"]:
-            q["assessment"] = recall.assess(p["conversation"], **_member(q))
+            q["assessment"] = recall.assess(p["conversation"], **member(q))
             q["retention"] = q["assessment"]["retention"]
         for key, group in groups(p):
-            given = dict(conversation=p["conversation"], members=[_member(q) for q in group], model=models.HAIKU)
+            members = [member(q) for q in group]
+            given = dict(conversation=p["conversation"], members=members, model=models.HAIKU, arms=arms)
             tasks.append(
                 {"key": key, "input": given, "print": jobs.fingerprint(given, Path(recall.__file__).read_text())}
             )
@@ -289,15 +310,15 @@ def prepare_memories(builder: make.Builder, selected: dict, simulated: bool) -> 
         destinations[key][key] = {k: v for k, v in row.items() if k not in ("key", "print", "used")}
 
 
-def _member(q: dict) -> dict:
+def member(q: dict) -> dict:
     return dict(episode=q["episode"], owner=q["right"][0], reviews=[q["reviews"][j] for j in JUDGES])
 
 
 def groups(person: dict):
     """Five different correct answers for the very same history and list. Group without using retention."""
-    for stratum in QUOTA:
-        members = [q for q in person["questions"] if q["stratum"] == stratum]
-        if len(members) != QUOTA[stratum] or len(members) % BLOCK:
+    for status in ("waiting", "acted"):
+        members = [q for q in person["questions"] if q["stratum"] == status]
+        if len(members) % BLOCK:
             raise ValueError("Incomplete shared memory group")
         for i in range(0, len(members), BLOCK):
             group = sorted(members[i : i + BLOCK], key=lambda q: q["start"])
@@ -306,7 +327,7 @@ def groups(person: dict):
 
 def protocol(simulated: bool) -> dict:
     return dict(
-        version=2,
+        version=3,
         code=jobs.openpoke(),
         model=models.HAIKU,
         summaries=list(replay.settings()),
@@ -382,9 +403,9 @@ def validate(person: dict, who: str, simulated: bool) -> None:
             or audit["topic"] != topic
             or any(checks[j]["answer"] != "same" or checks[j]["earlier"] != topic for j in JUDGES)
             or q["intent"] != asks[qid]["now"]
-            or q["assessment"] != recall.assess(person["conversation"], **_member(q))
+            or q["assessment"] != recall.assess(person["conversation"], **member(q))
             or q["retention"] != q["assessment"]["retention"]
         ):
             raise ValueError(f"{qid} is not a verified historical return")
     for key, group in groups(person):
-        recall.validate(person["conversation"], [_member(q) for q in group], person["views"][key])
+        recall.validate(person["conversation"], [member(q) for q in group], person["views"][key])

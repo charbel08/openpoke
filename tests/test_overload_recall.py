@@ -45,7 +45,11 @@ def test_retention_and_redaction_are_distinct(monkeypatch):
     packet = recall.review(HISTORY, EPISODE, OWNER)
     assert set(packet) == {"id", "episode", "owner", "summary", "tail"}
     assert packet["episode"] == EPISODE and packet["tail"] == [MENTION, TAIL]
+    system, task = [m["content"] for m in recall.request(packet, "test")["messages"]]
+    assert json.loads(task) == {"id": packet["id"], "episode": EPISODE, "owner": OWNER}
+    assert EPISODE not in system and system.startswith(recall.INSTRUCTIONS)  # the same for every task of this person
     numbered = json.loads(recall.prompt(packet))
+    assert json.loads(system.splitlines()[-1]) == {k: numbered[k] for k in ("summary", "tail")}
     assert numbered["summary"][1] == f"2. {NAME}" and numbered["tail"][0] == f"1. {MENTION}"
     # Each reviewer located a paraphrase that the other missed. The tail mention lacks the worker name.
     votes = [_rating(HISTORY, "linked", [2, 3]), _rating(HISTORY, "task", [4], [1])]
@@ -68,6 +72,18 @@ def test_retention_and_redaction_are_distinct(monkeypatch):
     assert views["original"].endswith(EPISODE + "\n" + TAIL)
     lengths = [result["tokens"][arm] for arm in recall.ARMS[1:]]
     assert max(lengths) / min(lengths) <= 1.01
+
+
+def test_fewer_conditions_rebuild_without_storing_the_chats(monkeypatch):
+    monkeypatch.setattr(models, "count", _count)
+    history, arms = HISTORY.replace("Check passport.", "Check passport. " + "Note 12, " * 200), recall.ARMS[:4]
+    members = [_member([_rating(history, "linked", [2, 3])] * 2)]
+    whole = recall.variants(history, members, "test", arms)
+    saved = json.loads(json.dumps({k: v for k, v in whole.items() if k != "histories"}))
+    assert tuple(saved["tokens"]) == arms and recall.rebuild(history, members, saved) == whole["histories"]
+    recall.validate(history, members, whole, arms)
+    with pytest.raises(ValueError):
+        recall.validate(history, members, whole)  # one condition is missing for the long D
 
 
 def test_shared_panel_restores_every_candidate_and_removes_the_union(monkeypatch):

@@ -68,7 +68,7 @@ The right worker is always on the list, and the message and conversation stay th
 | **A. Size** | 10, 30, 100, 300 or 1,000 workers listed | Does a longer list hurt? | Yes, 78% to 44% |
 | **B. Length** | 10 workers, plus filler as long as the full list | Is it just a long prompt? | About half, 78% to 60% |
 | **C. Memory** | The right worker on the list or not, and its task in the chat or not, at 10 and 1,000 workers | Does Poke use the list or the chat? | Both, but the list alone gets worse at 1,000 |
-| **[D. Chronological memory](chronology.md)** | Five list sizes after replay of all 1,250 tasks, with native history and four controls | Does overload persist after natural summarization? | Rehearsal only |
+| **[D. Chronological memory](chronology.md)** | Tasks that Poke handled and now sees only in its summary, with and without that memory. A short chat for 10 people, a long one for 1 | Does the summary protect old tasks? | Rehearsal only |
 
 - **A:** longer lists contain the shorter ones, oldest worker first, as OpenPoke shows them.
 - **B:** filler is one repeated word (61%), or short sentences (59%). Every page is within 1% of the full list's length.
@@ -147,12 +147,14 @@ the test. The last 10 stay unused until a fix is finished, to try it on people n
 - The pilot's two people were made slightly differently. Some of their workers booked things before the person had approved a draft,
   so Poke apologized in 5 of 48 recent reports. In the test, only tasks that contact nobody are done straight away, and every draft
   has an email address. None of the 235 recent reports led to an apology.
-- A–C use the last 60 tasks as conversation history. D uses its own continuous 21-month replay.
+- A–C use the last 60 tasks as conversation history. D asks about the summarized part of those chats, and separately
+  replays all 21 months for one person.
 - No person has reviewed the questions yet, only the two checkers. `review` exports them for that.
 
 ## Run A–C
 
-These commands keep their original scope. [Run D separately](chronology.md#run-a-free-rehearsal) with `--experiment D`.
+These commands keep their original scope. [Run D separately](chronology.md#run-a-free-rehearsal) with `--experiment D`
+and `--chat short` or `--chat long`.
 
 Free. The second line rebuilds the results from the saved answers, and the last three try every step with a stand-in:
 

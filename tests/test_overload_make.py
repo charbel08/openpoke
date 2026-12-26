@@ -11,7 +11,8 @@ from pathlib import Path
 
 import pytest
 
-from evals.overload import curve, jobs, make, models, padding, panels, plan, poke, rehearse
+from evals.overload import __main__ as cli
+from evals.overload import chronicle, curve, jobs, make, models, padding, panels, plan, poke, rehearse, short
 from evals.overload.models import HAIKU, OTHER, SONNET, Ledger
 
 
@@ -123,6 +124,53 @@ def test_a_whole_person(made):
         assert len(set(q["similar"])) == len(q["similar"])
         if q["kind"] != "new" and "number" in q["text"]:  # the stand-in names each worker after its number
             assert q["right"][0].endswith(q["text"].split("number ")[1][:4])
+
+
+def test_the_small_d_asks_about_summarized_tasks_of_a_finished_person(made, monkeypatch, tmp_path, capsys):
+    """Nothing about the chat is bought again, and a saved person can't be moved to another worker or chat."""
+    home, _ = made
+    monkeypatch.setattr(short, "SOURCE", home)
+    monkeypatch.setattr(cli, "HERE", tmp_path)
+    before = {path: path.read_bytes() for path in home.rglob("*.json*")}
+    common = ["--experiment", "D", "--chat", "short", "--people", "ellen", "--rehearse"]
+    cli.main(["make", *common, "--cap", "100", "--at-once", "6"])
+    assert {path: path.read_bytes() for path in home.rglob("*.json*")} == before
+    folder = tmp_path / "rehearsal" / "chronology" / "short"
+    assert not any((folder / "build" / f"{step}.jsonl").exists() for step in ("first", "live", "names", "chats"))
+    person, old = chronicle.cohort(["ellen"], folder, True, "short")["ellen"], curve.load(home / "people")["ellen"]
+    assert (person["conversation"], person["workers"]) == (old["conversation"], old["workers"])
+    recent = short._recent(old)
+    late = {t["id"] for t in plan.plan("ellen")["topics"] if "beat" in t}
+    assert len(person["questions"]) == 15 == len({q["topic"] for q in person["questions"]} & late)
+    for q in person["questions"]:
+        (owner,), number = q["right"], q["topic"][1:]
+        assert owner.endswith(number) and not panels.mentions(recent, owner)
+        reply = q["status"] in ("draft", "question")
+        assert q["episode"].count("<user_message") == q["episode"].count("[SUCCESS]") == 1 + reply
+        assert {at for at, _ in old["requests"][owner]} == {
+            at.replace(" ", "T") for at in re.findall(r'<user_message timestamp="(.{16})', q["episode"])
+        }
+    assert {tuple(view["histories"]) for view in person["views"].values()} == {short.ARMS}
+
+    tasks = chronicle.tasks({"ellen": person})
+    assert len(tasks) == 15 * 4 * 2 * 3 and {len(t["input"]["names"]) for t in tasks} == {10, 1000}
+    cli.main(["run", *common, "--cap", "100", "--at-once", "6", "--out", str(tmp_path / "out")])
+    assert "Right worker        10   1,000" in capsys.readouterr().out
+    assert not (tmp_path / "out" / "replay.csv").exists()
+
+    (path,) = (folder / "people").glob("*.json")
+    saved = json.loads(path.read_text())["person"]
+    for change in (
+        lambda p: p["questions"][0].update(right=p["questions"][1]["right"]),
+        lambda p: p["questions"][0].update(topic=p["questions"][1]["topic"]),
+        lambda p: next(iter(p["views"].values())).update(summary=[1]),
+        lambda p: p["questions"].pop(),
+        lambda p: p.update(protocol={}),
+    ):
+        changed = json.loads(json.dumps(saved))
+        change(changed)
+        with pytest.raises(ValueError):
+            short.load(changed, "ellen", True)
 
 
 def test_only_questions_that_both_checkers_agree_on(made):

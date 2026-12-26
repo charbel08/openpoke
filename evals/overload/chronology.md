@@ -5,8 +5,34 @@ same worker change when the visible list grows from 10 to 1,000? The primary est
 in correct first handoffs (1,000 minus 10) with the **untouched** history. A negative value means degradation.
 There are no paid D results in this PR.
 
-A's old tasks were absent from its shared conversation from the start. D generates a new history. Comparing
-D with A directly would conflate different tasks, workers and list orders. Use the controls within D.
+A's old tasks were absent from its shared conversation from the start. D asks about tasks that Poke handled and then
+summarized. Comparing D with A directly would conflate different tasks, workers and list orders. Use the controls
+within D.
+
+## Two versions
+
+| | Short chat (`--chat short`) | Long chat (`--chat long`) |
+|---|---|---|
+| People | The 10 test people | 1 development person |
+| Chat | The finished A–C chats, exactly as saved | A new chat of all 1,250 tasks |
+| Times the summary was rewritten | About 4 | About 94 |
+| Questions | 15 per person, 150 in all | 45 |
+| Conditions | Native, Matched, Removed, Oracle | The same four and Original |
+| Lists | 10 and 1,000 workers | 10, 30, 100, 300 and 1,000 |
+| First handoffs | 3,600 | 3,375 |
+
+**Run the short chat first.** Its 10 people give an interval, so it carries the result. The long chat checks on one
+person whether the result still holds after many more rewrites. If the summary doesn't help after 4 rewrites, the long
+chat has little left to show.
+
+The short chat buys no new conversation. It asks about tasks among the last 60 that are now only in the summary. The
+correct worker must have handled only that task, be on the A–C list of 1,000 and appear nowhere in the recent part of
+the chat. A–C did not keep Poke's own replies to summarized messages, so Original can't be rebuilt. Reviewers and the
+oracle use the user's messages and the workers' reports, which were kept. All 150 tasks were already acted on, because
+the only pending draft in those chats is still in the recent part. Building needs the local A–C build folder. Reading a
+finished build needs only the published `people/`.
+
+Everything below describes the long chat. Selection, conditions and reports work the same way in the short one.
 
 ## One timeline per person
 
@@ -21,7 +47,8 @@ D with A directly would conflate different tasks, workers and list orders. Use t
    after each turn.
 3. Let OpenPoke's own scheduler, prompt, log and working memory summarize the conversation repeatedly. The default
    threshold is 100 log entries with a tail of 10. This counts entries, not tasks. As in A–C, Haiku 5.5 is used
-   for both Poke and the summarizer. The server's default model mix may behave differently.
+   for both Poke and the summarizer. The server's default model mix may behave differently. A summary may be up to
+   64,000 tokens here. A–C allow 32,000, and in an earlier real chat 3 of 42 summaries went slightly over that.
 4. Freeze the final summary, raw tail, registry and probe time. Keep the script, complete episodes, every handoff,
    and every summary with its inclusive cutoff. Verify them again on load. A failed compaction or fewer than
    1,000 distinct nonblank registered workers stops the study. No roster padding or substitution from A.
@@ -36,7 +63,7 @@ drop completed items. Each set of 30 potential returns has ten pending drafts wh
 other contact tasks outside the candidate pool also wait for approval. The sample is a stress test, with no
 claim that the proportions match real usage.
 
-Keep the first **five pending drafts and ten tasks acted on** per person in seeded candidate order. The latter
+Keep the first **15 pending drafts and 30 tasks acted on** in seeded candidate order. The latter
 include approvals, completed requests and reminders. Use up to three candidate sets. The follow-up writer sees
 the earlier texts and scripted outcomes. Ask for a fresh inbox check, an email follow-up or a reminder change.
 Two independent checkers must identify the intended earlier request from the dated requests, without the
@@ -58,7 +85,7 @@ answers. They classify the **summary alone** as explicitly linking task and work
 without that link (`task`), missing the task (`absent`) or uncertain (`unclear`). An isolated name is insufficient.
 Disagreements count as unclear. Every selected task stays in the denominator.
 
-**Five questions share one history and roster.** Form one group of five pending drafts and two groups of five
+**Five questions share one history and roster.** Form three groups of five pending drafts and six groups of five
 acted-on tasks, in selection order without looking at retention. Include all five owners at every size. For each
 condition, size and draw, independently ask the five questions with byte-identical history and list. Each has a
 different correct owner. A deterministic rule ignoring the request, even one that locates the first restored
@@ -83,7 +110,8 @@ Use 10, 30, 100, 300 and 1,000 listed workers with three seeded draws. The owner
 first, middle and final third in turn. All smaller lists are ordered subsequences of the larger ones. Random
 ordering breaks the newest-worker shortcut. The private registry always contains **all** replayed workers,
 possibly more than 1,000. Dispatch to a hidden existing worker counts as a wrong worker, not a duplicate.
-There are 75 first handoffs per return and 1,125 per person. Trial order is shuffled within person.
+There are 75 first handoffs per return and 3,375 in all. Within each draw, one random question of every five goes
+first, so that the other four can reuse its history and list from the provider's cache. The order is otherwise shuffled.
 
 ## Reading the evidence
 
@@ -111,15 +139,28 @@ There are 75 first handoffs per return and 1,125 per person. Trial order is shuf
 ## Run a free rehearsal
 
 Use the [same dependencies](README.md#run-ac) as A–C. D has separate files and requires all three draws.
-The two profiles below are development profiles. The stand-in produces numbered requests, generic summaries
-with no task evidence, and planted routing errors in the final probes only. Its outputs test the pipeline only.
-The stand-in creates enough distinct workers by design. Whether a paid replay reaches 1,000 is an open pilot question.
+Its outputs test the pipeline only.
+
+The short chat rehearses on the **real** A–C chats and summaries, in about a minute. Only the writer, checkers,
+reviewers and Poke are stand-ins. Poke's stand-in recognizes a real task only from the oracle's note, so Oracle should
+score high and the other three about 0%.
 
 ```bash
-python -m evals.overload make --experiment D --rehearse --people ellen dwayne --cap 1000
-python -m evals.overload offline --experiment D --rehearse --people ellen dwayne
-python -m evals.overload run --experiment D --rehearse --people ellen dwayne --cap 1000
-python -m evals.overload score --experiment D --rehearse --people ellen dwayne
+python -m evals.overload make --experiment D --chat short --rehearse --cap 100
+python -m evals.overload offline --experiment D --chat short --rehearse
+python -m evals.overload run --experiment D --chat short --rehearse --cap 100
+python -m evals.overload score --experiment D --chat short --rehearse
+```
+
+The long chat takes about six minutes. Ellen is a development person. The stand-in's summary grows to a realistic size,
+drops one task in five and keeps the worker's name for one in five. Routing errors are planted in the final probes only.
+The stand-in creates enough distinct workers by design. Whether a paid replay reaches 1,000 is an open question.
+
+```bash
+python -m evals.overload make --experiment D --chat long --rehearse --people ellen --cap 1000
+python -m evals.overload offline --experiment D --chat long --rehearse --people ellen
+python -m evals.overload run --experiment D --chat long --rehearse --people ellen --cap 1000
+python -m evals.overload score --experiment D --chat long --rehearse --people ellen
 ```
 
 For a blind ambiguity check, export one native prompt per question, holding the draw fixed within each group
@@ -129,52 +170,43 @@ Grade `NEW`, `AMBIGUOUS` or one of the exact displayed names using [the review f
 Review never filters the study.
 
 ```bash
-python -m evals.overload review --experiment D --rehearse --people ellen dwayne --size 1000 --out /tmp/d-review
+python -m evals.overload review --experiment D --chat short --rehearse --size 1000 --out /tmp/d-review
 ```
 
 ## Estimated provider cost
 
-Expect **about $21.50 for one person or $215 for ten** at the rehearsal's cache reuse rate. Budget
-**$25 per person ($250 for ten)** and check the first person's actual spend before scaling.
-These are USD estimates. No paid D run has been made.
+Expect **about $10 for the short chat and $25 for the long one**. These are USD estimates. No paid D run has been made.
 
-| Stage | One person | Ten people |
+| Stage | Short chat, 10 people | Long chat, 1 person |
 |---|---:|---:|
-| Write 1,250 scripted exchanges | $6.01 | $60.10 |
-| Replay the timeline and summarize it | $13.00 | $129.96 |
-| Write and check the return questions | $0.42 | $4.19 |
-| Review retention with two models | $0.80 | $7.97 |
-| Run 1,125 new first handoffs per person | $1.23 | $12.33 |
-| **Total from scratch, approximately** | **$21.50** | **$215** |
+| Write 1,250 scripted exchanges | none | $3 to $6 |
+| Replay the timeline and summarize it | none | $15 to $16 |
+| Write and check the return questions | $3 | $1 |
+| Review retention with two models | $3 to $6 | $1 to $2 |
+| Run the first handoffs | $3 | $4 |
+| **Total, approximately** | **$9 to $12** | **$24 to $29** |
 
-With the history already frozen, only the last row applies to a fresh set of routing calls. Reusing identical
-saved answers with `score` is free. The ten-person column projects the two-profile mean, excluding a separate
-development pilot. Amounts are rounded independently.
+With the history already frozen, only the last row applies to a fresh set of routing calls. Reusing identical saved
+answers with `score` is free.
 
-The estimate averages Ellen and Dwayne's stand-in usage at the [benchmark rates](models.py), checked against
-[Anthropic](https://platform.claude.com/docs/en/about-claude/pricing) and
-[OpenRouter](https://openrouter.ai/openai/gpt-5.6-luna-pro). Count one build including writer retries,
-94–95 summary cycles, one set of questions and the trials matching the final manifest. The stand-in bypasses
-retention review. For that row, price 15 packets per person to each reviewer, averaging about 8,900 input
-tokens and assuming 3,000 output tokens including reasoning per call, without a cache discount.
-
-**Cache sensitivity.** Repricing the same token counts with no reuse (Claude cache hits priced as five-minute
-writes and GPT hits as fresh input) gives roughly **$34 per person or $340 for ten**. Actual costs could
-exceed this. The fake summary is about 1,300 tokens. Longer summaries, extra question sets and retries
-can raise the bill. Haiku's rates increase fivefold on individual prompts over 100,000 input tokens.
+The estimate takes prompt sizes and cache reuse from the rehearsals, at the [benchmark rates](models.py). Where a range
+is given, the low end uses the answer lengths seen in the paid A–C calls and the high end the stand-in's guess of 3,000
+tokens of reasoning. All reviews of one person reuse the same numbered history. Long prompts depend on the cache: with
+no reuse at all, the long replay alone would cost about $45. The `--cap` stops it before that. Haiku's rates increase
+fivefold on individual prompts over 100,000 input tokens, which neither version should reach.
 
 ## Later provider runs
 
 Only `make` and `run` can contact providers. They require explicit mode and a finite cumulative cap.
-Keep `--experiment D` on every command. For a paid study replace `--rehearse` with `--paid` only on those two
+Keep `--experiment D` and `--chat` on every command. For a paid study replace `--rehearse` with `--paid` only on those two
 commands, choose a fresh budget appropriate to the study, and omit `--rehearse` on the offline commands.
 The example cap above is simulated. `--cap` is cumulative across both stages and prior paid runs. For a
 pilot with $35 of headroom, add $35 to the existing paid ledger total and use that same cap for both stages.
 The runner reserves funds before each call and can stop short of the cap.
 
 D stores builds, checkpoints, frozen people and trials under `evals/overload/chronology/` or
-`evals/overload/rehearsal/chronology/`. The cumulative ledger is shared with A–C in the same mode. Rerun
-the same command after a stop. Accepted scripts and probe batches are frozen in `build/pins`.
-Each completed user/report pair is checkpointed. An interrupted pair may be
-bought again. Changing inputs or protocol can invalidate prior work. Preserve the whole study directory and
+`evals/overload/rehearsal/chronology/`, with the short chat in a `short/` folder inside. The cumulative ledger is
+shared with A–C in the same mode. Rerun the same command after a stop. Accepted scripts and probe batches are frozen in
+`build/pins`. Each completed user/report pair is checkpointed. An interrupted pair may be bought again. Changing inputs
+or protocol can invalidate prior work. Preserve the whole study directory and
 ledger for reproducibility. Do not publish a rehearsal as evidence about Poke.

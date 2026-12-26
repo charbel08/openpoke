@@ -73,9 +73,19 @@ def review(conversation: str, episode: str, owner: str) -> dict:
     }
 
 
+def _numbered(packet: dict) -> dict:
+    return {k: [f"{n}. {line}" for n, line in enumerate(packet[k], 1)] for k in ("summary", "tail")}
+
+
 def prompt(packet: dict) -> str:
-    numbered = {k: [f"{n}. {line}" for n, line in enumerate(packet[k], 1)] for k in ("summary", "tail")}
-    return json.dumps({**packet, **numbered}, ensure_ascii=False)
+    return json.dumps({**packet, **_numbered(packet)}, ensure_ascii=False)
+
+
+def request(packet: dict, model: str) -> dict:
+    """The history goes first, because every review of the same person can then reuse it at a fraction of the price."""
+    system = INSTRUCTIONS + "\n\n" + json.dumps(_numbered(packet), ensure_ascii=False)
+    task = {key: packet[key] for key in ("id", "episode", "owner")}
+    return models.question(model, system, json.dumps(task, ensure_ascii=False), SCHEMA)
 
 
 def check(packet: dict, verdict: dict) -> None:
@@ -135,7 +145,8 @@ def _cuts(conversation: str, members: list[dict]) -> dict:
 
 
 def _histories(packet: dict, members: list[dict], cuts: dict, filler: dict) -> dict:
-    """Restore every association or exchange in the same chronological order for every question."""
+    """Restore every association or exchange in the same chronological order for every question. The filler names the
+    conditions."""
     summary = "\n".join(packet["summary"])
     tail = packet["tail"]
     kept = {key: [s for n, s in enumerate(packet[key], 1) if n not in cuts[key]] for key in ("summary", "tail")}
@@ -143,7 +154,7 @@ def _histories(packet: dict, members: list[dict], cuts: dict, filler: dict) -> d
         raise ValueError("Restoring the original exchange requires a later, unrelated turn")
     clean = "\n".join(kept["summary"])
     histories = {}
-    for arm in ARMS:
+    for arm in filler:
         untouched = arm in ("native", "matched")
         parts = [summary if untouched else clean]
         if filler[arm]:
@@ -158,16 +169,21 @@ def _histories(packet: dict, members: list[dict], cuts: dict, filler: dict) -> d
     return histories
 
 
-def variants(conversation: str, members: list[dict], model: str) -> dict:
+def rebuild(conversation: str, members: list[dict], view: dict) -> dict:
+    """The same histories again, from the saved cuts and padding."""
+    return _histories(_parts(conversation), members, view, view["filler"])
+
+
+def variants(conversation: str, members: list[dict], model: str, arms: tuple = ARMS) -> dict:
     """Count the rendered histories once per panel, independent of which owner is currently requested."""
     packet = _parts(conversation)
     cuts = _cuts(conversation, members)
-    filler = dict.fromkeys(ARMS, 0)
+    filler = dict.fromkeys(arms, 0)
     histories = _histories(packet, members, cuts, filler)
     tokens = {arm: models.count(model, text) for arm, text in histories.items()}
     goal = max(tokens.values())
     # Aim within four tokens or 0.4%, whichever is tighter, so every pair is within 1%.
-    for arm in ARMS[1:]:
+    for arm in arms[1:]:
         base = tokens[arm]
         for _ in range(6):
             if abs(tokens[arm] - goal) <= min(4, 0.004 * goal):
@@ -180,25 +196,25 @@ def variants(conversation: str, members: list[dict], model: str) -> dict:
             histories = _histories(packet, members, cuts, filler)
             tokens[arm] = models.count(model, histories[arm])
     result = {**cuts, "histories": histories, "tokens": tokens, "filler": filler}
-    validate(conversation, members, result)
+    validate(conversation, members, result, arms)
     return result
 
 
-def validate(conversation: str, members: list[dict], result: dict) -> None:
+def validate(conversation: str, members: list[dict], result: dict, arms: tuple = ARMS) -> None:
     """Reconstruct every byte offline and check the saved counts without contacting the provider."""
     cuts = _cuts(conversation, members)
     if any(result[key] != value for key, value in cuts.items()):
         raise ValueError("Memory panel cuts changed")
     tokens, filler = result["tokens"], result["filler"]
     if (
-        set(tokens) != set(ARMS)
-        or set(filler) != set(ARMS)
+        set(tokens) != set(arms)
+        or set(filler) != set(arms)
         or any(type(n) is not int or n <= 0 for n in tokens.values())
         or any(type(n) is not int or not 0 <= n <= 2 * max(tokens.values()) for n in filler.values())
         or filler["native"]
     ):
         raise ValueError("Invalid history length measurements")
-    matched = [tokens[arm] for arm in ARMS[1:]]
+    matched = [tokens[arm] for arm in arms[1:]]
     if max(matched) > (1 + CLOSE) * min(matched):
         raise ValueError("Memory conditions differ in length by more than 1%")
     expected = _histories(_parts(conversation), members, cuts, filler)
