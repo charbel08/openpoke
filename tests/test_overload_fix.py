@@ -1,0 +1,194 @@
+"""A and D with a short list. Only the list changes, and OpenPoke's own code writes it."""
+
+import csv
+
+import pytest
+
+from evals.overload import __main__ as cli, chronicle, chronicle_report, curve, fix, jobs, memory, models, panels, poke
+from server.services.execution import shortlist
+
+LRU, BOTH = panels.LISTS
+
+
+def _chat(*entries):
+    return "\n".join(f'<{tag} timestamp="{at}:00">{text}</{tag}>' for tag, at, text in entries)
+
+
+@pytest.fixture
+def data():
+    """A thousand workers from last year. The last two sent drafts in the chat, and worker 7 was asked about a lamp."""
+    workers = [f"Task {n:04}" for n in range(1000)]
+    requests = {name: [[f"2026-{1 + n // 90:02}-01T{n % 24:02}:00", f"Job {n}"]] for n, name in enumerate(workers)}
+    requests[workers[7]][0][1] = "Chase the floor lamp"
+    requests[workers[998]] = [["2027-01-01T09:00", "Write to Ann"], ["2027-01-01T09:04", "Send it"]]
+    requests[workers[999]] = [["2027-01-01T09:06", "Write to Bob"]]
+    conversation = _chat(
+        ("user_message", "2027-01-01 09:00", "write to Ann"),
+        ("agent_message", "2027-01-01 09:02", "[SUCCESS] Task 0998: To: Ann"),
+        ("user_message", "2027-01-01 09:04", "send it"),
+        ("user_message", "2027-01-01 09:06", "write to Bob"),
+        ("agent_message", "2027-01-01 09:08", "[SUCCESS] Task 0999: To: Bob &amp;amp; Co"),
+    )
+    old = dict(id="p-1", kind="return", text="Where is my lamp?", right=[workers[7]], similar=[], hint="")
+    new = dict(id="p-2", kind="new", text="Find a plumber", right=[], similar=[], hint="")
+    person = dict(
+        person="p",
+        today="2027-01-01T10:00",
+        workers=workers,
+        requests=requests,
+        conversation=conversation,
+        questions=[old, new],
+    )
+    return {"p": person}
+
+
+def _tasks(data, arms, tries=1):
+    return {t["key"]: t for t in curve.tasks(data, arms, tries, models.HAIKU)}
+
+
+def test_only_the_list_differs_from_every_name(data):
+    """At each size, the short list is chosen from the same workers whose names Poke sees otherwise."""
+    tasks = _tasks(data, [*panels.A, *panels.SAME, *panels.SHORT], 2)
+    checked = 0
+    for key, task in tasks.items():
+        q, arm, n = key.split("/")
+        if arm not in panels.SHORT:
+            continue
+        short, every = task["input"], tasks[f"{q}/{panels.SHORT[arm][0]}/{n}"]["input"]
+        assert set(short["names"]) <= set(every["names"]) and len(short["names"]) <= 20
+        same = ("text", "moment", "conversation", "registry")
+        assert {k: short[k] for k in same} == {k: every[k] for k in same}
+        checked += 1
+    assert checked == 2 * 2 * (2 * 5 + 2 * 2)  # tries, lists, and two questions at five sizes or two drafts at two
+    assert len(tasks["p-1/10, LRU/1"]["input"]["names"]) == 10
+
+
+def test_the_word_search_finds_an_old_worker_that_was_not_used_recently(data):
+    tasks = _tasks(data, ["1000", *panels.SHORT])
+    lru, both = (tasks[f"p-1/1000, {name}/1"]["input"] for name in panels.LISTS)
+    assert lru["names"][:2] == ["Task 0999", "Task 0998"] and "Task 0007" not in lru["names"]
+    assert both["names"][:10] == lru["names"] and "Task 0007" in both["names"]
+    assert "Latest result: To: Bob &amp; Co" in lru["body"] and "not shown here: 990." in lru["body"]
+
+
+def test_a_list_knows_nothing_from_after_the_question(data):
+    """The first draft is approved before the second one exists."""
+    tasks = _tasks(data, [f"1000, same message, {LRU}"])
+    first, second = (tasks[f"p-draft-{n}/1000, same message, {LRU}/1"]["input"] for n in (1, 2))
+    assert first["names"][0] == "Task 0998" and "Task 0999" not in first["names"] and "0999" not in first["conversation"]
+    assert second["names"][:2] == ["Task 0999", "Task 0998"]
+    assert "not shown here: 989." in first["body"] and "not shown here: 990." in second["body"]
+
+
+def test_counts_the_right_worker_on_the_list(data, tmp_path):
+    owners = {"p-1": ("return", "Task 0007"), "p-draft-1": ("draft", "Task 0998")}
+    fix.on_the_list(owners, list(_tasks(data, ["1000", *panels.SHORT]).values()), tmp_path)
+    with (tmp_path / "lists.csv").open() as file:
+        found = {(r["kind"], r["list"], r["workers"]): (r["listed"], r["trials"]) for r in csv.DictReader(file)}
+    assert found["return", LRU, "1000"] == ("0", "1") and found["return", BOTH, "1000"] == ("1", "1")
+    assert found["return", LRU, "10"] == found["draft", LRU, "1000"] == ("1", "1") and len(found) == 14
+
+
+def test_a_changed_card_needs_new_answers(data, monkeypatch):
+    """The published answers to a list of every name stay valid."""
+
+    def prints():
+        return {key: t["print"] for key, t in _tasks(data, ["1000", f"1000, {LRU}"]).items()}
+
+    before = prints()
+    monkeypatch.setattr(shortlist, "_PREVIEW", 5)
+    assert {key.split("/")[1] for key, value in prints().items() if value != before[key]} == {f"1000, {LRU}"}
+
+
+def _asks_a_hidden_worker(body):
+    page = "".join(block["text"] for block in body["messages"][0]["content"])
+    assert "First request: Write to Bob" in page and "Task 0007" not in page
+    call = dict(type="tool_use", id="1", name="send_message_to_agent")
+    call["input"] = {"agent_name": "Task 0007", "instructions": "Chase it"}
+    return dict(stop_reason="tool_use", content=[call], usage={"input_tokens": 1, "output_tokens": 1})
+
+
+def test_poke_gets_this_list_and_can_still_reach_a_hidden_worker(data, tmp_path):
+    """Through OpenPoke's real loop. Naming the right worker counts, even if the list doesn't have it."""
+    arm = f"1000, {LRU}"
+    tasks = [_tasks(data, [arm])[f"p-1/{arm}/1"]]
+    log, ledger = tmp_path / "answers.jsonl", tmp_path / "ledger.jsonl"
+    rows = jobs.run(log, tasks, poke.route, models.HAIKU, ledger, 1, 1, rehearse=_asks_a_hidden_worker)
+    assert curve.table(data, rows)[arm] == {"p": {("p-1", 1): "right"}}
+
+
+def test_the_report_compares_the_lists(data, tmp_path, capsys):
+    """Every name and LRU lose the old task when there are 1,000 workers."""
+    rows = {}
+    for key in _tasks(data, [*panels.A, *panels.SAME, *panels.SHORT]):
+        q, arm, _ = key.split("/")
+        right = {"p-1": "Task 0007", "p-draft-1": "Task 0998", "p-draft-2": "Task 0999"}.get(q, "Plumber")
+        rows[key] = {"gave_to": ["Second lamp" if q == "p-1" and arm in ("1000", f"1000, {LRU}") else right]}
+    curve.report(curve.table(data, rows), data, tmp_path, "test")
+    with (tmp_path / "effects.csv").open() as file:
+        effects = {(r["kind"], r["contrast"]): float(r["change"]) for r in csv.DictReader(file)}
+    assert effects["return", "1000 minus 10"] == effects["return", f"{LRU}: 1000 minus 10"] == -1
+    assert effects["return", f"{BOTH}: 1000 minus 10"] == 0
+    assert effects["return", f"1000, {BOTH} minus 1000"] == effects["return", f"1000, {BOTH} minus 1000, {LRU}"] == 1
+    assert effects["draft", f"1000, same message, {BOTH} minus 1000, same message"] == 0
+    shown = [line.split() for line in capsys.readouterr().out.splitlines()]
+    assert ["average", "Every", "name", "100%", "100%", "100%", "100%", "50%"] in shown  # old and new tasks
+    assert ["average", BOTH, *["100%"] * 5] in shown
+    assert all(name in (tmp_path / "lists.svg").read_text() for name in ("Every name", *panels.LISTS))
+
+
+@pytest.mark.parametrize("chosen", [["--experiment", "B"], ["--arms", panels.B[0]]])
+def test_the_experiments_that_change_the_full_list_have_no_short_one(data, tmp_path, chosen):
+    args = cli.parser().parse_args(["score", *chosen, "--list", LRU, "--out", str(tmp_path / "out")])
+    with pytest.raises(ValueError, match="Short lists only work in A"):
+        cli.run(args, tmp_path, data, None)
+    assert not (tmp_path / "out").exists()
+
+
+def test_short_lists_only_run_when_asked():
+    assert not set(panels.SHORT) & {*panels.ARMS, *(arm for arms in cli.EXPERIMENTS.values() for arm in arms)}
+    assert cli.parser().parse_args(["score"]).list == []
+
+
+@pytest.fixture(scope="module")
+def long_chat():
+    return chronicle.cohort(["ellen"], cli.HERE / "chronology", False)
+
+
+def test_the_long_chat_logs_every_request_and_result(long_chat):
+    person = long_chat["ellen"]
+    log, episodes = fix.replayed(person), person["replay"]["episodes"].values()
+    assert sum(kind == "result" for _, _, kind, _ in log) == sum(e["reports"] for e in episodes)
+    assert sum(kind == "request" for _, _, kind, _ in log) == sum(len(g["names"]) for e in episodes for g in e["gave"])
+    assert {name for _, name, _, _ in log} <= set(person["workers"]) and log == sorted(log, key=lambda e: e[0])
+
+
+def test_the_short_chat_logs_results_that_left_the_chat():
+    log = fix.replayed({"person": "aisha"})
+    seen = memory.reports(curve.load(cli.HERE / "people")["aisha"]["conversation"])
+    assert len(seen) < sum(kind == "result" for _, _, kind, _ in log) == 119
+
+
+def test_d_compares_the_lists_on_the_untouched_chat(long_chat, tmp_path):
+    whole = long_chat["ellen"]
+    person = {**whole, "arms": ("native", *panels.LISTS), "sizes": (10, 1000)}
+    tasks = {t["key"]: t for t in chronicle.tasks({"ellen": person})}
+    before = {t["key"]: t["print"] for t in chronicle.tasks({"ellen": {**whole, "sizes": (10, 1000)}})}
+    assert len(tasks) == 45 * 3 * 2 * 3 and all(before[k] == t["print"] for k, t in tasks.items() if "/native-" in k)
+    for key, task in tasks.items():
+        q, arm, n = key.split("/")
+        name, _, size = arm.partition("-")
+        every = tasks[f"{q}/native-{size}/{n}"]["input"]
+        assert task["input"]["conversation"] == every["conversation"] and set(task["input"]["names"]) <= set(every["names"])
+        assert name == "native" or len(task["input"]["names"]) <= 20
+    owners = {q["id"]: q["right"][0] for q in person["questions"]}
+    rows = {}
+    for key, task in tasks.items():
+        owner = owners[key.split("/")[0]]
+        rows[key] = {"gave_to": [owner if owner in task["input"]["names"] else "Another"]}
+    chronicle.baselines({"ellen": person}, list(tasks.values()), tmp_path, "fake")
+    chronicle_report.report({"ellen": person}, rows, tmp_path, "fake")
+    with (tmp_path / "effects.csv").open() as file:
+        effects = {r["contrast"]: float(r["change"]) for r in csv.DictReader(file)}
+    assert effects[f"{LRU} minus native at 1000"] == -1 and effects[f"{BOTH} minus {LRU} at 1000"] == 1
+    assert "short list" in (tmp_path / "curves.svg").read_text()

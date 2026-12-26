@@ -18,6 +18,8 @@ MIXED = {size: tuple(f"{size}, mixed, {cell}" for cell in CELLS) for size in ("1
 SAME = ("10, same message", "1000, same message")
 C = (*MIXED["10"], *MIXED["1000"], *SAME)
 ARMS = A + B + C
+LISTS = {"LRU": (10, 0), "LRU+BM25": (10, 10)}  # short lists: how many recently used workers, and how many matches
+SHORT = {f"{arm}, {name}": (arm, name) for name in LISTS for arm in (*A, *SAME)}  # the same pages, for fix.py to shorten
 FILLER = dict(zip(B, ("neutral", "prose")))
 TRIES = 3  # the most often a question can be asked, because make measures the filler for this many
 
@@ -37,11 +39,12 @@ def questions(person: dict) -> list[dict]:
 
 
 def fits(q: dict, arm: str) -> bool:
-    return (q["kind"] == "draft") == (arm in SAME)
+    return (q["kind"] == "draft") == (SHORT.get(arm, (arm,))[0] in SAME)
 
 
 def exclusion(person: dict, q: dict, arm: str) -> str | None:
     """Return a reason for omitting the entire contrast, before any model calls."""
+    arm, _ = SHORT.get(arm, (arm, None))
     if arm not in ARMS:
         raise ValueError(f"Unknown arm {arm!r}")
     workers, right = set(person["workers"]), set(q["right"])

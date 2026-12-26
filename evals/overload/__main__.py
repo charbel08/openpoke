@@ -57,6 +57,13 @@ def parser() -> argparse.ArgumentParser:
                 choices=(*EXPERIMENTS, "D"),
                 help="A–C by default. Run D separately on its own chronological cohort",
             )
+            one.add_argument(
+                "--list",
+                nargs="+",
+                choices=panels.LISTS,
+                default=[],
+                help="also show Poke these short lists instead of every name, in A, in D, and in C after a draft",
+            )
         if name in ("make", "offline", "review"):
             one.add_argument("--experiment", nargs=1, choices=("D",), help="use D's separate chronological cohort")
         if name in ("run", "score", "offline"):
@@ -103,6 +110,10 @@ def cohort(home, ids):
 def run(args, home, data, paid):
     chosen = [arm for one in args.experiment or () for arm in EXPERIMENTS[one]]
     arms = list(dict.fromkeys(chosen or args.arms or panels.ARMS))
+    short = [label for label, (arm, name) in panels.SHORT.items() if arm in arms and name in args.list]
+    if args.list and (not short or args.experiment == ["B"]):
+        raise ValueError("Short lists only work in A, in C after a draft, and in D")
+    arms += short
     tasks = curve.tasks(data, arms, args.tries, MODEL)
     source = "Rehearsal with planted errors" if args.rehearse else f"First handoffs by {MODEL}"
     manifest = dict(
@@ -122,6 +133,11 @@ def run(args, home, data, paid):
     if path.exists() and json.loads(path.read_text()) != manifest:
         raise ValueError("This output directory describes another study. Choose a new --out.")
     path.write_text(json.dumps(manifest, indent=2) + "\n")
+    if short:
+        from evals.overload import fix
+
+        owners = {q["id"]: (q["kind"], *q["right"]) for p in data.values() for q in panels.questions(p) if q["right"]}
+        fix.on_the_list(owners, tasks, folder)
     if args.command == "run":
         from evals.overload import poke
 
