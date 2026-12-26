@@ -5,3 +5,5 @@ source,condition,size,people,questions,trials,accuracy,right,duplicate,wrong_wor
 "D, short chat, by claude-haiku-5-5",LRU,1000,10,150,450,0.04,18,419,5,0,8,0,0
 "D, short chat, by claude-haiku-5-5",LRU+BM25,10,10,150,450,0.9711111111111111,437,7,0,1,5,0,0
 "D, short chat, by claude-haiku-5-5",LRU+BM25,1000,10,150,450,0.9222222222222223,415,22,3,4,6,0,0
+"D, short chat, by claude-haiku-5-5",LRU+BM25+check,10,10,150,450,0.9666666666666667,435,6,0,2,7,0,0
+"D, short chat, by claude-haiku-5-5",LRU+BM25+check,1000,10,150,450,0.9466666666666667,426,11,3,4,6,0,0

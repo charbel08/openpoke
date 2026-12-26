@@ -20,8 +20,9 @@ time, down from 78%. With the fix, it gets **85%** right at 1,000 workers.
 | **Every name** | The name of every worker in the pool. This is the default display. |
 | **LRU** | Up to 10 workers, most recently used first. This is a simple baseline. |
 | **LRU+BM25** | Those workers plus up to 10 matches by name and past requests, counting each worker once. **This is the fix.** |
+| **Fix + check** | The same as the fix. Before Poke creates a new worker, it is also shown up to 5 similar ones. An extra we tried. |
 
-LRU shows at most 10 cards and LRU+BM25 at most 20. Each card gives the worker's name and last use, plus previews of its
+LRU shows at most 10 cards and the fix at most 20. Each card gives the worker's name and last use, plus previews of its
 first request and latest result when available.
 
 ## Results
@@ -33,17 +34,18 @@ the pool before shortlisting. The full registry stays fixed, and Poke can still 
 
 **Yes, and the fix prevents most of it.** Old tasks, 10 people:
 
-| Workers | Every name (today) | LRU | LRU+BM25 (the fix) |
-|---:|---:|---:|---:|
-| 10 | 78% | 95% | **94%** |
-| 30 | 69% | 26% | **94%** |
-| 100 | 61% | 5% | **93%** |
-| 300 | 51% | 0% | **88%** |
-| 1,000 | 44% | 0% | **85%** |
+| Workers | Every name (today) | LRU | LRU+BM25 (the fix) | Fix + check |
+|---:|---:|---:|---:|---:|
+| 10 | 78% | 95% | **94%** | 96% |
+| 30 | 69% | 26% | **94%** | 94% |
+| 100 | 61% | 5% | **93%** | 93% |
+| 300 | 51% | 0% | **88%** | 90% |
+| 1,000 | 44% | 0% | **85%** | 87% |
 
 From 10 to 1,000 workers, new tasks slip from 99.3% to 97.3% with every name and from 99.3% to 95.7% with the fix.
 Follow-ups score at least 94% with every list at every size. Across all three kinds of message, the average at 1,000 workers
-is 71% today, 49% with LRU and **90%** with the fix.
+is 71% today, 49% with LRU and **90%** with the fix. Adding the check makes it 91%, but messages then cost 38% more on
+average, so [we leave it off](#check-before-creating-a-worker-experimental).
 
 ### B. Is it only because the prompt gets longer?
 
@@ -78,14 +80,14 @@ Old tasks in A are like the third row. They never appeared in the chat, so Poke 
 **Yes, accuracy drops in both chats.** In A, the old tasks were never in the chat. Here, Poke handled them
 earlier in the same chat, and OpenPoke has since shortened that part to a summary.
 
-| Chat | Workers | Every name (today) | LRU | LRU+BM25 (the fix) |
-|---|---:|---:|---:|---:|
-| Short: 60 tasks, 10 people | 10 | 95% | 96% | **97%** |
-| Short: 60 tasks, 10 people | 1,000 | 87% | 4% | **92%** |
-| Long: 1,250 tasks, 1 person | 10 | 84% | 89% | **89%** |
-| Long: 1,250 tasks, 1 person | 1,000 | 64% | 0% | **85%** |
+| Chat | Workers | Every name (today) | LRU | LRU+BM25 (the fix) | Fix + check |
+|---|---:|---:|---:|---:|---:|
+| Short: 60 tasks, 10 people | 10 | 95% | 96% | **97%** | 97% |
+| Short: 60 tasks, 10 people | 1,000 | 87% | 4% | **92%** | 95% |
+| Long: 1,250 tasks, 1 person | 10 | 84% | 89% | **89%** | 91% |
+| Long: 1,250 tasks, 1 person | 1,000 | 64% | 0% | **85%** | 92% |
 
-At 1,000 workers, the 5 extra points in the short chat could be chance. The long chat covers one different person and
+At 1,000 workers, the 5 extra points from the fix in the short chat could be chance. The long chat covers one different person and
 different questions. Comparing the two drops can't tell us how much repeated summarization hurts.
 
 ## How it works
@@ -114,7 +116,7 @@ five questions share the same ones, which include the right worker for all five.
 - **The fix adds 41 points at 1,000 workers** (95% interval 34 to 47). Of the 450 tries, 382 were right. In 36 of the 68 misses the
   right worker wasn't on the short list. In the other 32 it was, and Haiku still got it wrong.
 - **The fix still slips by 9 points** from 10 to 1,000 workers (95% interval 4 to 14).
-- **The gain starts even at 10 workers.** All three lists show the same 10 workers. The short lists score 94% to 95%
+- **The gain starts even at 10 workers.** Every list shows the same 10 workers. The short lists score 94% to 96%
   against 78%. The cards add detail and reorder the workers, so this comparison can't separate those effects.
 - **LRU leaves out the right worker in all 450 tries at 1,000 workers.** Poke makes a duplicate in 379, picks another worker
   in 29 and picks nobody in 42.
@@ -128,7 +130,7 @@ five questions share the same ones, which include the right worker for all five.
 - **A weak name match predicts a larger drop today.** For 47 of the 150 old tasks, matching words against all 1,000 names finds
   the right worker. There, Poke goes from 99% to 84%. For the other 103, it goes from 69% to 26%.
 
-![Old tasks: share of right handoffs by number of workers, with every name, LRU and LRU+BM25](example/fix/a/lists.svg)
+![Old tasks: share of right handoffs by number of workers, with every name, LRU, LRU+BM25 and the check](example/fix/a/lists.svg)
 
 ### C
 
@@ -174,26 +176,20 @@ suggestions per turn. Any work it sends after that counts as its answer. If it s
 or a failure notice if it said nothing. When scoring, a refusal or token limit after a handoff leaves that handoff in
 the score. With no handoff, the stop counts as a miss.
 
-**The original pilot doesn't establish a gain from the check.** Ellen and Dwayne each had 1,000 workers. The pilot
-asked 30 old-task questions three times each. These are the [saved attempts](results/haiku.jsonl) paired by question
-and try, grouped by whether the check fired when enabled.
+**It adds little and costs more, so we leave it off.** The tables in [A](#a-does-poke-get-worse-as-workers-pile-up) and
+[D](#d-does-it-also-happen-when-the-old-task-was-in-the-same-chat) show it next to the fix. With 1,000 workers, compared with
+the fix alone:
 
-| Old-task attempts | LRU+BM25 | With check |
-|---|---:|---:|
-| Check fired | 3/9 | 3/9 |
-| Check didn't fire | 70/81 | 74/81 |
-| All | 73/90 | 77/90 |
+- **Old tasks gain 2 points in A**, which could be chance (95% interval -0.9 to 4.7). They gain 2.4 in D's short chat (0.4 to 4.4).
+- **D's long chat gains 7 points, but it is one person.** With 300 workers, the check scored 4 points lower there.
+- **New tasks lose 1.3 points in A**, which could be chance (95% interval -3.3 to 0.7).
+- **Poke mostly ignores the suggestions.** The check fired in 48 of the 450 old-task tries in A. It showed the right worker in 32
+  of them, but Poke ended up with that worker alone in only 9. In 36 it made a new worker anyway.
+- **Messages in A cost 38% more on average** ($0.00107 against $0.00078). Most of that comes from new tasks, where Poke nearly
+  always has to answer twice.
 
-Three proposed new workers ended in correct handoffs after the check. Compared with the other run, two attempts
-improved, two got worse and five stayed right or wrong. Both improvements were repeats of the same question,
-`ellen-015`. The other 81 attempts account for the four extra correct answers. The groups depend on Poke's first
-choice, so these counts describe what happened and can't isolate the effect of the check.
-
-New tasks stayed at 60/60 and follow-ups at 30/30. The check fired on all 60 new tasks. Across all 180 attempts per
-list, average model cost rose 39% (totals of $0.136 and $0.189). On old tasks alone it rose about 10%.
-
-The pilot predates the change to parallel handoffs. Its records omit the exact cards shown during the check, so the
-benchmark keeps those answers separate. The updated check has no paid results yet.
+An earlier pilot with two people and 1,000 workers used a first version of the check. Old tasks went from 73 to 77 right out of
+90, too few to show a gain. Its answers are kept apart, and `score --historical-check` rebuilds them.
 
 ### Upgrading existing worker logs
 
@@ -260,9 +256,9 @@ python -m evals.overload score --people test
 python -m evals.overload offline --people test
 python -m evals.overload score --experiment D --chat short
 python -m evals.overload score --experiment D --chat long --people ellen
-python -m evals.overload score --people test --experiment A C --list LRU LRU+BM25
-python -m evals.overload score --experiment D --chat short --list LRU LRU+BM25
-python -m evals.overload score --experiment D --chat long --people ellen --list LRU LRU+BM25
+python -m evals.overload score --people test --experiment A C --list LRU LRU+BM25 LRU+BM25+check
+python -m evals.overload score --experiment D --chat short --list LRU LRU+BM25 LRU+BM25+check
+python -m evals.overload score --experiment D --chat long --people ellen --list LRU LRU+BM25 LRU+BM25+check
 python -m evals.overload score --historical-check --people ellen dwayne --arms 1000 --list LRU+BM25 LRU+BM25+check
 python -m pytest -q tests
 ```
@@ -290,7 +286,8 @@ python -m evals.overload run --paid --people test --cap 35
 | D, short chat, 10 people | $4.59 | $3.10 | $7.69 |
 | D, long chat, 1 person | $15.93 | $3.17 | $19.10 |
 | Both short lists, in A, C and D | – | $9.29 | $9.29 |
-| Check before creating, trial with 2 people | – | $0.33 | $0.33 |
+| Check before creating, pilot with 2 people | – | $0.33 | $0.33 |
+| Check before creating, in A, C and D | – | $5.91 | $5.91 |
 
 - `--people` takes `test`, `reserve`, `development`, `all` or single names. `--experiment A C` runs only those experiments, and
   `--tries` sets how often each question is asked (3 by default, which is also the most).
@@ -298,7 +295,7 @@ python -m evals.overload run --paid --people test --cap 35
   it" check, and starts every list from the workers that existed when the draft was made. Without it, that check uses one fixed
   list, which gives the same 97% and 96%.
 - `--list` also takes `BM25` (up to 10 matches) and `LRU+BM25+check` (the fix, plus the check before creating a worker).
-  Neither has paid results on the test people yet.
+  `BM25` alone has no paid results yet.
 - `--cap` counts everything ever spent here, not only this run. Each request is written to `spending.jsonl` at its highest likely
   price before it is sent, and at its real price afterwards.
 - Only one run can use the spending record at a time. Before resuming, check `spending.jsonl` and the remaining budget.

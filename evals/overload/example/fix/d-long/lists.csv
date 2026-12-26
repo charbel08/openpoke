@@ -9,3 +9,8 @@ return,LRU+BM25,30,135,135
 return,LRU+BM25,100,135,135
 return,LRU+BM25,300,135,135
 return,LRU+BM25,1000,135,135
+return,LRU+BM25+check,10,135,135
+return,LRU+BM25+check,30,135,135
+return,LRU+BM25+check,100,135,135
+return,LRU+BM25+check,300,135,135
+return,LRU+BM25+check,1000,135,135

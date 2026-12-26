@@ -3,3 +3,5 @@ return,LRU,10,450,450
 return,LRU,1000,0,450
 return,LRU+BM25,10,450,450
 return,LRU+BM25,1000,423,450
+return,LRU+BM25+check,10,450,450
+return,LRU+BM25+check,1000,423,450
