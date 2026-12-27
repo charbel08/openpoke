@@ -30,12 +30,13 @@ class Listing(NamedTuple):
     cards: int = 0  # 1 to show and search matter cards instead of requests and results
 
 
-# Every combination of the methods. Cards of all 1,000 workers would be about 500,000 characters, so "names" goes without.
-LISTS = {"names+check": Listing(similar=5)} | {
+# With every name on the first page, only the creation check can use matter cards.
+LISTS = {
     name + "+check" * check + "+cards" * cards: Listing(recent, matching, 5 * check, cards)
-    for name, recent, matching in (("LRU", 10, 0), ("BM25", 0, 10), ("LRU+BM25", 10, 10))
+    for name, recent, matching in (("names", 0, 0), ("LRU", 10, 0), ("BM25", 0, 10), ("LRU+BM25", 10, 10))
     for cards in (0, 1)
     for check in (0, 1)
+    if recent or matching or check  # otherwise identical to the control
 }
 SHORT = {f"{arm}, {name}": (arm, name) for name in LISTS for arm in (*A, *SAME)}  # the same pages, for fix.py to shorten
 FILLER = dict(zip(B, ("neutral", "prose")))

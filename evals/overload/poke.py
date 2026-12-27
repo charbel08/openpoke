@@ -6,6 +6,7 @@ import asyncio
 import json
 import logging
 import re
+from collections import Counter
 from contextlib import contextmanager
 from datetime import datetime
 from functools import cache
@@ -193,19 +194,35 @@ def _turn(
     return poke, result
 
 
+def _verify_card(name: str, expected: str, history: int) -> None:
+    """Production logging can skip an append. Don't cache or score a card the worker won't see."""
+    saved = list(get_execution_agent_logs().iter_entries(name))
+    if not saved or saved[-1][0] != "matter_card" or saved[-1][2] != expected:
+        raise RuntimeError(f"Failed to persist matter card for {name}")
+    if sum(tag in ("agent_request", "agent_response") for tag, _, _ in saved) != history:
+        raise RuntimeError(f"Missing worker history while replaying card for {name}")
+
+
 def _record(entries: list[tuple]) -> None:
     """Log requests, results and cards: a time, a worker, "request", "result" or "card", and a text."""
     logs = get_execution_agent_logs()
+    history = Counter()
 
     def card(name: str, text: str) -> None:
         covered, _, matter = text.partition("\n")
         with logs.card_snapshot(name) as snapshot:
+            if snapshot is None:
+                raise RuntimeError(f"Missing worker history while replaying card for {name}")
             logs.record_matter_card(name, matter, int(covered), snapshot)
+        # A refusal can leave an older card alongside more recent requests and reports.
+        _verify_card(name, text, history[name])
 
     record = {"request": logs.record_request, "result": logs.record_agent_response, "card": card}
     for moment, name, kind, text in entries:
         with _clock(moment):
             record[kind](name, text)
+        if kind != "card":
+            history[name] += 1
 
 
 @contextmanager
@@ -367,22 +384,52 @@ def play(turns: list[dict]) -> dict:
         return {"gave": gave, "conversation": _Poke()._load_conversation_transcript()}
 
 
+def _write_card(name: str, covered: int) -> str | None:
+    """Run the production writer's steps strictly. Its background wrapper suppresses infrastructure errors."""
+    settings, logs = get_settings(), get_execution_agent_logs()
+    with logs.card_snapshot(name) as snapshot:
+        request = matter_cards.card_request(name)
+        if snapshot is None or request is None or request[1] != covered:
+            raise RuntimeError(f"Missing worker history while preparing card for {name}")
+        try:
+            response = asyncio.run(
+                matter_cards.request_chat_completion(
+                    model=settings.summarizer_model,
+                    messages=[{"role": "user", "content": request[0]}],
+                    system=matter_cards.PROMPT,
+                    api_key=settings.openrouter_api_key,
+                )
+            )
+        except ModelStop:
+            Line.failed = None  # This is a completed attempt. Don't mask a failure on the next job.
+            return None
+        choice = response["choices"][0]
+        if response.get("error") or choice.get("error") or not choice.get("finish_reason"):
+            raise RuntimeError(f"Invalid provider response while writing matter card for {name}")
+        try:
+            card = matter_cards._read_card(response)
+        except ValueError:
+            return None
+        logs.record_matter_card(name, card, covered, snapshot)
+    expected = f"{covered}\n{card}"
+    _verify_card(name, expected, covered)
+    return expected
+
+
 def write_cards(name: str, work: list) -> dict:
     """The matter cards that OpenPoke writes for one worker, after each of its jobs and at the time of that job.
 
     If the model returns a broken card, OpenPoke keeps the old one, and so does this. A failed request ends it instead.
     """
-    written, refused = [], 0
+    written, refused, covered = [], 0, 0
     with _world([name], summaries=False), patch.object(get_settings(), "matter_cards", 1):
         for job in work:
             _record(job)
+            covered += len(job)
             with _clock(job[-1][0]):
-                asyncio.run(matter_cards.update_matter_card(name))
-            if Line.failed and not Line.failed.startswith(ModelStop.__name__):
-                raise RuntimeError(Line.failed)
-            cards = [text for tag, _, text in get_execution_agent_logs().iter_entries(name) if tag == "matter_card"]
-            if len(cards) > len(written):
-                written.append([job[-1][0], cards[-1]])
+                card = _write_card(name, covered)
+            if card is not None:
+                written.append([job[-1][0], card])
             else:
                 refused += 1
     return {"cards": written, **({"refused": refused} if refused else {})}

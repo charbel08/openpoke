@@ -5,6 +5,7 @@ import hashlib
 import json
 from datetime import datetime, timedelta
 from functools import partial
+from xml.etree import ElementTree
 
 import pytest
 
@@ -14,7 +15,7 @@ from server.agents.interaction_agent import tools
 from server.services.execution import shortlist
 
 LRU, WORDS, BOTH, CHECK = "LRU", "BM25", "LRU+BM25", "LRU+BM25+check"
-SHORTER = [name for name in panels.LISTS if name != "names+check"]  # that one still has every name
+SHORTER = [name for name, listing in panels.LISTS.items() if listing.recent or listing.matching]
 
 
 def _chat(*entries):
@@ -71,7 +72,7 @@ def test_only_the_list_differs_from_every_name(data):
         same = ("text", "moment", "conversation", "registry")
         assert {k: short[k] for k in same} == {k: every[k] for k in same}
         checked += 1
-    assert checked == 2 * 13 * (2 * 5 + 2 * 2)  # tries, lists, and two questions at five sizes or two drafts at two
+    assert checked == 2 * len(panels.LISTS) * (2 * 5 + 2 * 2)  # tries, lists, and two questions or two drafts
     assert len(tasks["p-1/10, LRU/1"]["input"]["names"]) == 10
 
 
@@ -405,6 +406,53 @@ def test_drafts_alone_or_with_b_do_not_plot_an_unrequested_a_shortlist():
     assert curve._lists(rows, "C") is None
     rows.extend(dict(kind="return", arm=arm, right=1, trials=1) for arm in ("10", "1000"))
     assert curve._lists(rows, "B and C") is None
+
+
+@pytest.mark.parametrize(
+    "listing, note",
+    [
+        ("names+check", "Poke sees every name"),
+        ("names+check+cards", "Poke sees every name"),
+        ("BM25+cards", "BM25 shows up to 10 matches"),
+        ("BM25+check", "BM25 shows up to 10 matches"),
+        ("LRU+check", "LRU shows the 10 most recently used workers"),
+        ("LRU+BM25+cards", "The short lists show 10 to 20"),
+    ],
+)
+def test_a_caption_matches_the_display_and_check(listing, note):
+    rows = [
+        dict(kind="return", arm=arm, right=1, trials=1)
+        for size in ("10", "1000") for arm in (size, f"{size}, {listing}")
+    ]
+    chart = curve._lists(rows, "test")
+    caption = " ".join(node.text for node in ElementTree.fromstring(chart).iter() if node.get("font-size") == "14")
+    assert note in caption
+    assert ("The check shows" in caption) == ("+check" in listing)
+    assert ("10 to 20" in caption) == listing.startswith("LRU+BM25")
+    if "+check" in listing:
+        assert chart.count('font-size="14"') >= 2  # wrap the longer caption on two-panel charts
+
+
+def test_mixed_caption_gives_each_display_its_own_range():
+    rows = [
+        dict(kind="return", arm=arm, right=1, trials=1)
+        for size in ("10", "1000") for arm in (size, *(f"{size}, {name}" for name in panels.LISTS))
+    ]
+    chart = curve._lists(rows, "test")
+    assert "Poke sees every name" in chart
+    assert "LRU shows the 10 most recently used workers" in chart
+    assert "BM25 shows up to 10 matches" in chart
+    assert "LRU+BM25 shows 10 to 20 distinct workers" in chart
+    assert "The short lists show 10 to 20" not in chart
+
+
+@pytest.mark.parametrize("arms", [("native", "names+check"), ("native", "names+check", "BM25+check")])
+def test_d_caption_distinguishes_the_pool_from_the_short_list(arms):
+    sizes = (10, 1000)
+    rows = [dict(condition=arm, size=size, accuracy=1) for arm in arms for size in sizes]
+    chart = chronicle_report._curves("test", rows, arms, sizes)
+    assert "worker pool size" in chart and "Native and Names+check show every name" in chart
+    assert ("short list" in chart) == ("BM25+check" in arms)
 
 
 @pytest.mark.parametrize("chosen", [["--experiment", "B"], ["--arms", panels.B[0]]])

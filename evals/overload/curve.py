@@ -251,7 +251,8 @@ def _lists(rows: list[dict], source: str) -> str | None:
     }
     print_shares({k: v for k, v in shares.items() if k[0] != "draft"})
     print_shares({k: v for k, v in shares.items() if k[0] == "draft"}, all_drafts=True)
-    if not any(("return", name) in shares for name in LISTS):
+    listings = [name for name in LISTS if ("return", name) in shares]
+    if not listings:
         return None  # C alone or with B has no old-task shortlist comparison.
     if len({size for (kind, _), row in shares.items() if kind == "return" for size in row}) < 2:
         return None  # one size has no curve
@@ -260,12 +261,22 @@ def _lists(rows: list[dict], source: str) -> str | None:
         for n in names
         if ("return", n) in shares
     ]
-    note = "The short lists show 10 to 20 of these workers."
-    if ("return", "BM25") in shares:
-        note = "BM25 shows up to 10 matches."
-    if any(("return", name) in shares for name, listing in LISTS.items() if listing.similar):
-        note += " The check shows up to 5 before Poke creates a new one."
-    return chart.curves(source, "Old tasks: correct first handoffs by number of workers", series, note)
+    displays = {name.removesuffix("+cards").removesuffix("+check") for name in listings}
+    notes = []
+    if "names" in displays:
+        notes.append("With names+check, Poke sees every name first.")
+    if "LRU+BM25" in displays and "BM25" not in displays:
+        notes.append("The short lists show 10 to 20 of these workers.")
+    else:
+        if "LRU" in displays:
+            notes.append("LRU shows the 10 most recently used workers.")
+        if "BM25" in displays:
+            notes.append("BM25 shows up to 10 matches.")
+        if "LRU+BM25" in displays:
+            notes.append("LRU+BM25 shows 10 to 20 distinct workers.")
+    if any(LISTS[name].similar for name in listings):
+        notes.append("The check shows up to 5 before Poke creates a new one.")
+    return chart.curves(source, "Old tasks: correct first handoffs by number of workers", series, " ".join(notes))
 
 
 def print_shares(shares: dict[tuple[str, str], dict[int, float]], *, all_drafts: bool = False) -> None:

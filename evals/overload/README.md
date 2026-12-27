@@ -187,11 +187,10 @@ handling changes above. At 1,000 workers, here is how often Poke routed an old t
 | D, short chat | 415/450 | 426/450 | +2.4 (+0.4 to +4.4) | 10/21 |
 | D, long chat | 115/135 | 124/135 | +6.7 (one person) | 1/11 |
 
-The model answered separately in each run. In D's long chat the 124 attempts where suggestions never appeared went
-from 112 to 123 correct. The other 11 went from 3 to 1. That explains the nine extra correct answers overall without
-showing that suggestions caused the gain. In D's short chat, nearly all of the gain did come after a suggestion. The 21
-attempts with suggestions went from 0 to 10 correct, and the other 429 from 415 to 416. The last column describes a subset
-selected by Poke's own initial choice.
+The model answered separately in each run. In D's long chat the 124 attempts without suggestions went from 112 to 123
+correct, and the 11 with suggestions went from 3 to 1. In the short chat, the 21 attempts with suggestions went from
+0 to 10 correct, and the other 429 from 415 to 416. Poke's initial choice determines which attempts get suggestions,
+so these breakdowns alone can't tell us how much the suggestions helped.
 
 - **In A, the check showed the right worker in 32 of 48 attempts.** Poke chose that worker alone in 9 of those 32.
   Across all 48, Poke created a new worker 38 times. The score counts 36 as duplicates and two as “right plus extra”
@@ -213,28 +212,39 @@ The writer includes the reminder instructions and the worker's report. It accept
 if the worker log is still the same and unchanged. If the model stops early, the old card remains and the next job
 retries the missed entries. A late response cannot restore a cleared log or overwrite a newer card.
 
-**The benchmark has no results with matter cards yet.** All result tables here use the original request and result logs.
-The answers of a separate two-person pilot are not included.
+**No matter-card scores are published here yet.** The tables use the original request and result logs. The repository
+excludes the answers from a separate two-person matter-card pilot.
+
+**What A can measure.** In the ten-person test, all 150 old-task owners have exactly one recorded request and no
+recorded result. A can test whether a card makes that request easier to find or recognize. It cannot tell us whether a
+card preserves status changes or later handoffs. Across the full 10,000-worker pool, only 235 of 11,112 jobs have
+a recorded report. The others provide just the instructions. D has no matter-card replay yet.
+
+The replay updates a worker's card after each job. A report that triggers a new request in the same minute closes the
+earlier job first. Each question uses the latest card available strictly before its timestamp. A refusal, truncated reply
+or malformed card leaves the previous card in place, or the usual previews if there is no card yet.
 
 ### Every combination
 
-The benchmark can now test LRU, BM25, the check and matter cards in every combination, on the same people and questions.
-This is how often an old task reaches the right worker with 1,000 workers (A, 10 people):
+With `--list all`, A and the draft follow-ups in C compare **15 distinct configurations** on the same people and
+questions. The table shows old-task accuracy with 1,000 workers in A, across ten people.
 
 | What Poke sees | On its own | + check | + matter cards | + check and matter cards |
 |---|---:|---:|---:|---:|
-| **Every name** | 44% | not run | – | – |
+| **Every name** | 44% | not run | same as every name | not run |
 | **LRU** | 0% | not run | not run | not run |
 | **BM25** | not run | not run | not run | not run |
 | **LRU+BM25** | 85% | 87% | not run | not run |
 
-- Every name has no version with cards, because the cards of 1,000 workers would be about 500,000 characters in every message.
+- `names+check` and `names+check+cards` both show every name on the initial page. The latter uses matter cards only
+  to find and describe up to five suggestions when Poke proposes a new worker. With the check disabled, cards have
+  no effect on the names-only page, so that case shares the control.
+- LRU selects ten recently used workers. BM25 alone selects zero to ten matches. Together they select 10 to 20
+  distinct workers. For these lists, `+cards` changes the displayed details and the text searched by BM25, including
+  during the check when enabled.
 - The 87% is from the [archived check](#check-before-creating-a-worker-experimental). It has to run again to be compared with
   the other combinations.
-- OpenPoke's own code writes the cards, one after each job, from the same requests and results that the other lists use.
-  A question never sees a card from after it was asked.
-- In a list's name, `+check` and `+cards` switch those on, as in `LRU+BM25+check+cards`. `names+check` is every name with the
-  check. The commands are under [Run it](#run-it).
+- [Run it](#run-it) gives the commands for individual settings and the full comparison.
 
 ### Upgrading existing worker logs
 
@@ -331,14 +341,21 @@ python -m evals.overload make --paid --people test --cap 35
 python -m evals.overload run --paid --people test --cap 35
 ```
 
-[Every combination](#every-combination) at 1,000 workers, also paid. The first command writes the matter cards, and the second
-only buys the answers that aren't saved yet. Both need only `ANTHROPIC_API_KEY`. For the 10
-people, expect about $3 for the cards and $12 for the answers. `--cap` counts earlier spending too, so add that to the 18.
+The following **paid** commands compare [every combination](#every-combination) at 1,000 workers in A and all workers
+available at each draft in C. Both use only `ANTHROPIC_API_KEY`. The ten-person plan covers 11,112 card updates
+and 16,020 routing trials (1,068 per configuration). Matching saved trials are reused. The example sets a shared
+$18 cumulative spending limit, including earlier spending. The actual cost depends on caching and extra model calls.
 
 ```bash
 python -m evals.overload cards --paid --people test --cap 18
 python -m evals.overload run --paid --people test --cap 18 --arms 1000 "1000, same message" --list all
 ```
+
+The `cards` command fails if any worker is missing. Setup, request and storage errors stay retryable. After fixing
+the cause, repeat the command to reuse completed workers. Each worker's updates form one job for resumption, so
+an interrupted worker can repeat earlier calls. Scoring checks the response count, card format, timestamps,
+coverage and replayed worker logs. Changes to the card writer, acceptance rules or provider request settings
+invalidate older card caches.
 
 | What it cost | Make | Ask Haiku | Total |
 |---|---:|---:|---:|
@@ -355,8 +372,9 @@ python -m evals.overload run --paid --people test --cap 18 --arms 1000 "1000, sa
 - `--list LRU LRU+BM25` compares the short lists with every name, for `--experiment A C` or for D. In C it covers only the "send
   it" check, and starts every list from the workers that existed when the draft was made. Without it, that check uses one fixed
   list, which gives the same 97% and 96%.
-- `--list` takes the name of any [combination](#every-combination), or `all`. Lists with `+cards` need the `cards` command first
-  and work in A and C only.
+- `--list` takes one or more [combinations](#every-combination), such as `--list names+check names+check+cards`.
+  Lists with `+cards` require the `cards` command first. For D, specify lists without `+cards` explicitly, since
+  `--list all` includes the card variants.
 - `--cap` counts everything ever spent here, not only this run. Each request is written to `spending.jsonl` at its highest likely
   price before it is sent, and at its real price afterwards.
 - Only one run can use the spending record at a time. Before resuming, check `spending.jsonl` and the remaining budget.

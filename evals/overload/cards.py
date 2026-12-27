@@ -6,34 +6,51 @@ OpenPoke's own code writes them, one after each job, from the same requests and 
 from __future__ import annotations
 
 from functools import cache
+from inspect import getsource
 from itertools import groupby
 from pathlib import Path
 
-from evals.overload import fix, jobs, poke
+from evals.overload import fix, jobs, models, poke
+from server.openrouter_client import client
 from server.services.execution import matter_cards
 
 FILE = Path("cards") / "haiku.jsonl"
 
 
 @cache
-def _protocol() -> list[str]:
-    """What OpenPoke sends to write a card, for a made-up worker. Other wording needs new cards."""
-    long = "Ask where it is. " * 500  # so that a new limit on the length shows too
+def _protocol() -> str:
+    """A change in which replies survive also changes the input to the worker's next job."""
+    writer = (
+        matter_cards, client.request_chat_completion, poke._record, poke._write_card, poke._verify_card,
+        poke.write_cards, models.from_anthropic,
+    )
+    return jobs.fingerprint("matter-cards-v2", *map(getsource, writer))
+
+
+def _settings(model: str) -> str:
+    """Render a sample through the worker log and provider adapter, without credentials or prices."""
     log = [
         ("2026-01-01T09:00", "Lamp", "request", "Buy a lamp"),
-        ("2026-01-01T09:01", "Lamp", "card", "1\nMatter: A lamp"),
-        ("2026-01-02T09:00", "Lamp", "request", long),
-        ("2026-01-02T09:02", "Lamp", "result", long),
+        ("2026-01-01T09:01", "Lamp", "card", "1\nMatter: Lamp\nPeople: Jo\nStatus: Asked\nAlso: light"),
+        ("2026-01-02T09:00", "Lamp", "request", "Ask where it is. " * 500),
+        ("2026-01-02T09:02", "Lamp", "result", "Jo & Co. sent it."),
     ]
     with poke.workers(["Lamp"], log):
-        return [matter_cards.PROMPT, *map(str, matter_cards.card_request("Lamp"))]
+        sample = matter_cards.card_request("Lamp")
+    if not sample or sample[1] != 3:
+        raise RuntimeError("Could not prepare the sample matter card request")
+    messages = client._build_messages([{"role": "user", "content": sample[0]}], matter_cards.PROMPT)
+    request = models.outgoing({"model": model, "messages": messages})
+    return jobs.fingerprint(_protocol(), request, matter_cards._LONGEST, matter_cards._CARD, models.TERMINAL_STOPS)
 
 
 def tasks(data: dict[str, dict], model: str) -> list[dict]:
     """One per worker, because each card builds on the one before. A new request starts a new job."""
-    found = []
+    protocol, found = _settings(model), []
     for who, person in data.items():
-        log = sorted(fix.saved(person), key=lambda entry: (entry[1], entry[0]))
+        # In poke.play a report and any request it triggers share back_at. Finish the prior
+        # job first, without changing the log order used to fingerprint the archived lists.
+        log = sorted(fix.saved(person), key=lambda entry: (entry[1], entry[0], entry[2] == "request"))
         for name, entries in groupby(log, key=lambda entry: entry[1]):
             if name not in person["requests"]:
                 continue
@@ -43,18 +60,53 @@ def tasks(data: dict[str, dict], model: str) -> list[dict]:
                     work.append([])
                 work[-1].append(list(entry))
             given = {"name": name, "work": work}
-            found.append({"key": f"{who}/{name}", "input": given, "print": jobs.fingerprint(given, _protocol(), model)})
+            found.append({"key": f"{who}/{name}", "input": given, "print": jobs.fingerprint(given, protocol)})
     return found
+
+
+def _validate(needed: list[dict], rows: dict[str, dict]) -> None:
+    """One completed model response per job, including genuine refusals. Never score a partial cache."""
+    if rows.keys() != {t["key"] for t in needed}:
+        raise ValueError(
+            f"{len(rows)} of {len(needed)} workers have their matter cards. "
+            "Run `cards` for these people first. Completed workers will be reused."
+        )
+    for task in needed:
+        key, work = task["key"], task["input"]["work"]
+        row = rows[key]
+        cards, refused = row.get("cards"), row.get("refused", 0)
+        if (
+            "error" in row or row.get("used", {}).get("calls") != len(work)
+            or not isinstance(cards, list) or not isinstance(refused, int) or refused < 0
+            or len(cards) + refused != len(work)
+        ):
+            raise ValueError(f"Incomplete matter card history for {key}")
+        # A rejected card leaves a gap. The next accepted one must cover everything through its own job.
+        ends, covered = {}, 0
+        for job in work:
+            covered += len(job)
+            ends[covered] = job[-1][0]
+        last = 0
+        for at, text in cards:
+            count, _, card = text.partition("\n")
+            through = int(count) if count.isdecimal() else 0
+            if through <= last or through not in ends or ends[through] != at:
+                raise ValueError(f"Invalid matter card timeline for {key}")
+            choice = {"finish_reason": "stop", "message": {"content": card}}
+            try:
+                parsed = matter_cards._read_card({"choices": [choice]})
+            except ValueError as exc:
+                raise ValueError(f"Invalid saved matter card for {key}: {exc}") from exc
+            if parsed != card:
+                raise ValueError(f"Invalid saved matter card for {key}")
+            last = through
 
 
 def saved(path: Path, data: dict[str, dict], model: str) -> dict[str, list[tuple]]:
     """Each person's cards, oldest first, in the form of a log entry."""
     needed = tasks(data, model)
     rows = jobs.answers(path, needed)
-    if len(rows) != len(needed):
-        raise ValueError(
-            f"{len(rows)} of {len(needed)} workers have their matter cards. Run `cards` for these people first."
-        )
+    _validate(needed, rows)
     found = {who: [] for who in data}
     for task in needed:
         cards = rows[task["key"]]["cards"]
@@ -63,7 +115,9 @@ def saved(path: Path, data: dict[str, dict], model: str) -> dict[str, list[tuple
 
 
 def write(data: dict[str, dict], paid, home: Path, model: str) -> None:
-    rows = paid(home / FILE, tasks(data, model), poke.write_cards, model).values()
-    count = sum(len(row["cards"]) for row in rows)
-    kept = sum(row.get("refused", 0) for row in rows)
-    print(f"{count:,} cards for {len(rows):,} workers. {kept} more were broken, so OpenPoke kept the old card.")
+    needed = tasks(data, model)
+    rows = paid(home / FILE, needed, poke.write_cards, model)
+    _validate(needed, rows)
+    count = sum(len(row["cards"]) for row in rows.values())
+    kept = sum(row.get("refused", 0) for row in rows.values())
+    print(f"{count:,} cards for {len(rows):,} workers. {kept} responses left the previous card or preview in place.")

@@ -71,14 +71,14 @@ def _pages(data, written, *names):
 
 
 def test_every_combination_has_its_own_name():
-    """Only one is missing: every name with cards, because 1,000 cards don't fit on a page."""
+    """Without a shortlist or a check, enabling cards is identical to the original names-only control."""
     shown = {"names": (0, 0), "LRU": (10, 0), "BM25": (0, 10), "LRU+BM25": (10, 10)}
     expected = {
         name + "+check" * check + "+cards" * on: (*limits, 5 * check, on)
         for name, limits in shown.items() for check in (0, 1) for on in (0, 1)
-        if name != "names" or (check and not on)
+        if name != "names" or check
     }
-    assert {name: tuple(listing) for name, listing in panels.LISTS.items()} == expected and len(expected) == 13
+    assert {name: tuple(listing) for name, listing in panels.LISTS.items()} == expected and len(expected) == 14
 
 
 def test_cards_replace_requests_on_the_list_and_in_the_search(data, written):
@@ -107,23 +107,29 @@ def test_cards_change_nothing_for_the_other_lists(data, written):
 
 
 def test_the_check_with_every_name_keeps_the_original_page(data, written):
-    pages = _pages(data, written, "names+check")
-    check = pages["names+check"].pop("check")
-    assert pages["names+check"] == pages[""] and check["limit"] == 5 and check["names"] == WORKERS
+    pages = _pages(data, written, "names+check", "names+check+cards")
+    for name in ("names+check", "names+check+cards"):
+        check = pages[name].pop("check")
+        assert pages[name] == pages[""] and check["limit"] == 5 and check["names"] == WORKERS
 
 
-@pytest.mark.parametrize("name, finds", [("names+check", False), ("LRU+check", False), ("LRU+check+cards", True)])
-def test_the_check_searches_the_cards_only_when_they_are_on(data, written, model, name, finds):
+@pytest.mark.parametrize("base", ["names", "LRU"])
+@pytest.mark.parametrize("finds", [False, True])
+def test_the_check_searches_the_cards_only_when_they_are_on(data, written, model, base, finds):
     """Poke proposes a new worker, sees who is similar, and picks worker 7 if it is there."""
     seen, script = model
-    given = _pages(data, written, name)[name]
+    name = base + "+check" + "+cards" * finds
+    pages = _pages(data, written, name)
 
     def send(to):
         call = {"type": "tool_use", "id": to, "name": "send_message_to_agent"}
         return "tool_use", [{**call, "input": {"agent_name": to, "instructions": "Find it"}}]
 
     script += [send("Lamp Delivery"), send(WORKERS[7] if finds else "Lamp Delivery")]
-    row = poke.route(**json.loads(json.dumps(given)))  # as another process would get it
+    row = poke.route(**json.loads(json.dumps(pages[name])))  # as another process would get it
+    if base == "names":
+        page = "".join(b["text"] for b in seen[0]["messages"][0]["content"])
+        assert page == poke.prompt(**pages[""]) and "Matter:" not in page
     if not finds:  # nobody was told about a lamp, so there is nothing to suggest
         assert len(seen) == 1 and "checked" not in row and row["gave_to"] == ["Lamp Delivery"]
         return
@@ -174,17 +180,21 @@ def test_a_job_is_a_request_and_its_result(data, monkeypatch):
 
 def test_lists_need_every_card(data, tmp_path):
     path, needed = tmp_path / cards.FILE, cards.tasks(data, models.HAIKU)
-    rows = [
-        {"key": t["key"], "print": t["print"], "cards": [[t["input"]["work"][-1][-1][0], "1\n" + _card("A lamp")]]}
-        for t in needed
-    ]
+    rows = []
+    for task in needed:
+        work = task["input"]["work"]
+        written, covered = [], 0
+        for job in work:
+            covered += len(job)
+            written.append([job[-1][0], f"{covered}\n" + _card("A lamp")])
+        rows.append(dict(key=task["key"], print=task["print"], cards=written, used={"calls": len(work)}))
     path.parent.mkdir()
     path.write_text("".join(json.dumps(r) + "\n" for r in rows[1:]))
     with pytest.raises(ValueError, match="999 of 1000 workers have their matter cards"):
         cards.saved(path, data, models.HAIKU)
     path.write_text("".join(json.dumps(r) + "\n" for r in rows))
     found = cards.saved(path, data, models.HAIKU)["p"]
-    assert len(found) == 1000 and found == sorted(found, key=lambda entry: entry[0])
+    assert len(found) == 1001 and found == sorted(found, key=lambda entry: entry[0])
 
 
 def test_another_prompt_needs_new_cards(data, monkeypatch):
@@ -222,4 +232,4 @@ def test_the_whole_run_from_cards_to_scores(data, tmp_path, monkeypatch, capsys)
     cli.main(["score", *run])  # nothing new is bought or needed
     shown = capsys.readouterr().out
     assert all(f"return     {name:<21}" in shown for name in ("Every name", *panels.LISTS))
-    assert len(jobs.read(home / "results" / "haiku.jsonl")) == 14 and not (tmp_path / "out" / "lists.svg").exists()
+    assert len(jobs.read(home / "results" / "haiku.jsonl")) == 15 and not (tmp_path / "out" / "lists.svg").exists()

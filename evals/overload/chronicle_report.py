@@ -134,12 +134,19 @@ def _slices(source, questions, table):
 
 def _curves(source, results, arms, sizes):
     found = {(r["condition"], r["size"]): r["accuracy"] for r in results}
+    subtitle = "D · Correct first handoffs on historical tasks by visible worker count"
     note = "Native uses the untouched history. Matched adds padding for comparisons with the memory controls."
-    if set(arms) & set(panels.LISTS):
-        note = "All use the untouched history. Native shows every name, and the others a short list."
+    listings = [panels.LISTS[arm] for arm in arms if arm in panels.LISTS]
+    if listings:
+        subtitle = "D · Old tasks, correct first handoffs by worker pool size"
+        short = sum(bool(item.recent or item.matching) for item in listings)
+        note = "Same chat in every panel. "
+        note += "Native shows every name." if short == len(listings) else "Native and Names+check show every name."
+        if short:
+            note += " Others use a short list."
     return chart.curves(
         source,
-        "D · Correct first handoffs on historical tasks by visible worker count",
+        subtitle,
         [
             (arm[0].upper() + arm[1:], chart.GREEN if arm == "native" else chart.BLUE, {n: found[arm, n] for n in sizes})
             for arm in arms
