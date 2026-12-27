@@ -22,6 +22,8 @@ OpenPoke gives each task to a worker and keeps that worker for later. Poke, the 
 
 The tasks come from 10 made-up people, and Claude Haiku 5.5 does the picking. Writing the cards adds about $0.27 per 1,000 jobs.
 
+**It holds up on new people.** We chose the method on those 10 people, then tested it once on 10 others. With 1,000 workers, the original got 48% of their old tasks right and our method got 91%.
+
 ### How it works
 
 1. **Search (BM25).** Poke sees up to 10 workers whose words best match the message, instead of every name.
@@ -45,6 +47,7 @@ OPENPOKE_MATTER_CARDS=1
 - **One thing changes at a time.** Poke gets the same message and the same chat, while its list of workers grows from 10 to 1,000.
 - **Only a clean pick counts.** The message must go to the right worker and nobody else.
 - **We compared all 15 combinations** of the search, the cards, the check and a simple "most recently used" list, then chose the one with the highest average.
+- **We ran a final check on 10 new people.** We had never used them before, and we changed nothing for them. All 10 improved on old tasks. [Full results](evals/overload/README.md#final-check-on-10-new-people).
 - **We repeated the old-task test with 10 fresh sets of cards**, because a model writes them. The average was 90.9%, and the sets ranged from 88% to 93%.
 
 The saved answers are included, so the scores in the table can be rebuilt without paying for a model. The [benchmark README](evals/overload/README.md) has the commands and every result. To run the tests:
@@ -76,7 +79,8 @@ python -m pytest -q tests
 ### Limits
 
 - Only Claude Haiku 5.5 was tested. The app uses Claude Sonnet 4 by default.
-- We chose the best of 15 on the same 10 people, so 91% may be a little high. Another 10 people are set aside for a final check that we haven't run.
+- On the 10 new people, follow-ups scored 90%, against 92% for the original. The gap is too small to tell from chance.
+- All the people are made up, and Claude writes their messages.
 - The test measures who gets the message, not how well the worker then does the job.
 
 ## Requirements

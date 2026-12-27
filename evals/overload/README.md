@@ -8,6 +8,9 @@ and whether a shorter list helps. It tests Claude Haiku 5.5 on made-up people.
 time, down from 78%. **With BM25 + check + matter cards, the method we chose, it gets [91%](#every-combination)
 right at 1,000 workers.** LRU+BM25, a simpler method that we tested at every size, gets **85%**.
 
+**The chosen method also passed a [final check](#final-check-on-10-new-people).** On 10 people we had never used, it got 91% again,
+against 48% with every name.
+
 ## Words used below
 
 | The message is | What that means | Right answer |
@@ -127,8 +130,8 @@ each question. It records a one-off test that no command here rebuilds.
 The next two combinations scored 92% and 90% in the first comparison, so we can't be sure that this one beats them.
 
 An earlier version of the new cards got 88%. Its writer wasn't told to leave out how a worker should do its job, and 27% of
-its cards mentioned sending, against 11% now. We put that instruction back after seeing the score, so the 91% isn't an
-independent check.
+its cards mentioned sending, against 11% now. We put that instruction back after seeing the score, so this 91% isn't an
+independent check. The [final check](#final-check-on-10-new-people) is.
 
 The table below is the archived comparison at `615dabb`. Only the chosen method has been run again since.
 
@@ -173,8 +176,30 @@ Writing cards cost another $0.27 per 1,000 jobs in this run.
   missing owner in nine attempts and Poke chose it in all nine. These runs cannot isolate reliance on chat.
 
 The intervals compare pairs of configurations and resample whole people. We selected the highest average on the
-same ten people across 15 configurations. The intervals do not adjust for that selection. The ten reserved people
-remain unused. The other sizes and D do not cover BM25 alone or matter cards.
+same ten people across 15 configurations. The intervals do not adjust for that selection, which is why we ran the
+final check below on other people. The other sizes and D do not cover BM25 alone or matter cards.
+
+### Final check on 10 new people
+
+**The chosen method holds up.** We kept 10 people aside until we had chosen a method, then tested it on them once, at 1,000
+workers, with no changes:
+
+| 10 new people | Every name (today) | BM25 + check + matter cards | Change |
+|---|---:|---:|---:|
+| **Old tasks** | 48% (216 of 450) | **91%** (409 of 450) | **+43 points** |
+| New tasks | 98% (293 of 300) | 98% (294 of 300) | 0 |
+| Follow-ups | 92% (138 of 150) | 90% (135 of 150) | −2 |
+| A average | 72% | **93%** | +21 |
+| “Send it” (C) | 99% (151 of 153) | 100% (153 of 153) | +1 |
+| Routing cost per 1,000 in A | $0.792 | $1.018 | +28% |
+
+- **All 10 people improved on old tasks.** The 95% interval for the gain is 31 to 56 points, resampling whole people. The 91% itself
+  could be anywhere from 87% to 95%.
+- **Follow-ups are too close to call.** The 95% interval for the change is −7 to +3 points.
+- **The first 10 people also got 409 of 450.** That is a coincidence. These are different people, questions and answers, and the
+  mistakes differ: 7 duplicates here against 21 there.
+- We wrote down how to read the result before any answer existed. Each question was asked 3 times, as before, and nobody was left out.
+- The files are in [example/fix/reserved](example/fix/reserved).
 
 ## How it works
 
@@ -372,8 +397,8 @@ reports the error and keeps it out of future migrations. Retry clearing history 
 4. **Check.** Sonnet 5.6 and GPT-5.6 Luna Pro each say where a message belongs, without seeing the plan. A question only counts
    if both agree with the plan.
 
-The 25 people are split into three groups: 10 for the test, 5 for trying things out, and 10 that stay unused until a method
-is finished, so that it can be checked on people nobody has looked at.
+The 25 people are split into three groups: 10 for the test, 5 for trying things out, and 10 that stayed unused until we had
+chosen a method, for the [final check](#final-check-on-10-new-people).
 
 ## What keeps it honest
 
@@ -389,9 +414,8 @@ is finished, so that it can be checked on people nobody has looked at.
 
 ## Limits
 
-- **The method we chose hasn't had its final check.** It was the best of 15 on these 10 people, and we already knew that word
-  search does well on them, so its 91% may still be a little high. The 10 unused people are there to confirm it, and
-  haven't been run.
+- **The final check covers only the chosen method against every name, at 1,000 workers.** It doesn't confirm the order of the other
+  combinations. Those 10 people have now been used, so a new method would need new people for its own final check.
 - **After an email draft, a card's Status line covers only the draft.** Earlier progress, such as a promised refund, drops
   out of that line. The other three lines and the worker's own log keep the rest.
 - The search matches words, not meaning, so it misses a message that describes a task in different words.
@@ -426,6 +450,7 @@ python -m evals.overload score --published-check --experiment D --chat long --pe
 python -m evals.overload score --historical-check --people ellen dwayne --arms 1000 --list LRU+BM25 LRU+BM25+check
 python -m evals.overload score --published-combinations
 python -m evals.overload score --people test --arms 1000 "1000, same message" --list BM25+check+cards
+python -m evals.overload score --people reserve --arms 1000 "1000, same message" --list BM25+check+cards
 python -m pytest -q tests
 ```
 
@@ -436,8 +461,8 @@ Use the full commands above. All archive flags are for offline scoring only.
 `score --published-combinations` verifies the ten frozen people, the original card histories and all 16,020 matching
 answers from `615dabb`. It rebuilds the historical prompts with the original cards, including their errors, and writes
 the [scores, costs, check breakdown and draft review](example/fix/combinations). Ordinary `score` and `run` use the
-current writer and check protocol. They cannot substitute archived card scores for a fresh evaluation. The command after
-it rebuilds the [current scores of the chosen method](example/fix/chosen).
+current writer and check protocol. They cannot substitute archived card scores for a fresh evaluation. The two commands
+after it rebuild the [current scores of the chosen method](example/fix/chosen) and its [final check](example/fix/reserved).
 
 Also free. This tries every step of A–C with stand-in models. [D has its own](chronology.md#run-a-free-rehearsal):
 
@@ -469,6 +494,8 @@ python -m evals.overload cards --paid --people test --cap 20
 python -m evals.overload run --paid --people test --cap 20 --arms 1000 "1000, same message" --list all
 ```
 
+The final check used `make`, `cards` and `run` with `--people reserve`, and `--list BM25+check+cards` instead of `all`.
+
 The `cards` command fails if any worker is missing. Setup, request and storage errors stay retryable. After fixing
 the cause, repeat the command to reuse completed workers. Each worker's updates form one job for resumption, so
 an interrupted worker can repeat earlier calls. Scoring checks the response count, card format, timestamps,
@@ -487,6 +514,7 @@ invalidate older card caches.
 | Every combination at `615dabb`, additional spending | $2.98 | $13.28 | $16.26 |
 | The chosen method again, with both versions of the new cards | $6.15 | $2.23 | $8.38 |
 | Writing the old-task cards 20 more times | $0.74 | $2.35 | $3.09 |
+| Final check, 10 new people | $15.08 | $2.20 | $17.28 |
 
 The combination run added 12,816 routing answers and reused 3,204 answers worth $2.69 from earlier runs.
 Across all 15 configurations the recorded routing cost was $15.97, or $18.95 including card writing. The table
