@@ -1,0 +1,23 @@
+source,contrast,primary,people,questions,pairs,change,low,high
+"D, short chat, by claude-haiku-5-5",native: 1000 minus 10,True,10,150,450,-0.07333333333333333,-0.10444444444444442,-0.04
+"D, short chat, by claude-haiku-5-5",LRU: 1000 minus 10,False,10,150,450,-0.9222222222222223,-0.96,-0.8822222222222222
+"D, short chat, by claude-haiku-5-5",LRU+BM25: 1000 minus 10,False,10,150,450,-0.048888888888888885,-0.0911111111111111,-0.013333333333333334
+"D, short chat, by claude-haiku-5-5",LRU+BM25+check: 1000 minus 10,False,10,150,450,-0.02,-0.051111111111111114,0.0044444444444444444
+"D, short chat, by claude-haiku-5-5",LRU minus native at 10,False,10,150,450,0.015555555555555557,-0.015555555555555553,0.04444444444444444
+"D, short chat, by claude-haiku-5-5",LRU minus native at 1000,False,10,150,450,-0.8333333333333334,-0.8911111111111111,-0.7777777777777778
+"D, short chat, by claude-haiku-5-5",LRU minus native: change from 10 to 1000,False,10,150,450,-0.8488888888888888,-0.9133333333333333,-0.7844444444444445
+"D, short chat, by claude-haiku-5-5",LRU+BM25 minus native at 10,False,10,150,450,0.024444444444444442,3.7007434154171887e-19,0.05111111111111111
+"D, short chat, by claude-haiku-5-5",LRU+BM25 minus native at 1000,False,10,150,450,0.048888888888888885,-0.015555555555555553,0.10222222222222221
+"D, short chat, by claude-haiku-5-5",LRU+BM25 minus native: change from 10 to 1000,False,10,150,450,0.024444444444444442,-0.03777777777777777,0.07777777777777778
+"D, short chat, by claude-haiku-5-5",LRU+BM25+check minus native at 10,False,10,150,450,0.02,-0.006666666666666666,0.048888888888888885
+"D, short chat, by claude-haiku-5-5",LRU+BM25+check minus native at 1000,False,10,150,450,0.07333333333333333,0.022222222222222223,0.11555555555555555
+"D, short chat, by claude-haiku-5-5",LRU+BM25+check minus native: change from 10 to 1000,False,10,150,450,0.05333333333333334,0.0022222222222222227,0.1
+"D, short chat, by claude-haiku-5-5",LRU+BM25 minus LRU at 10,False,10,150,450,0.008888888888888889,0.0,0.022222222222222223
+"D, short chat, by claude-haiku-5-5",LRU+BM25 minus LRU at 1000,False,10,150,450,0.8822222222222222,0.8466666666666667,0.92
+"D, short chat, by claude-haiku-5-5",LRU+BM25 minus LRU: change from 10 to 1000,False,10,150,450,0.8733333333333333,0.8355555555555555,0.9155555555555556
+"D, short chat, by claude-haiku-5-5",LRU+BM25+check minus LRU at 10,False,10,150,450,0.004444444444444445,-0.008888888888888889,0.02
+"D, short chat, by claude-haiku-5-5",LRU+BM25+check minus LRU at 1000,False,10,150,450,0.9066666666666666,0.88,0.9377777777777777
+"D, short chat, by claude-haiku-5-5",LRU+BM25+check minus LRU: change from 10 to 1000,False,10,150,450,0.9022222222222223,0.8688888888888889,0.9377777777777777
+"D, short chat, by claude-haiku-5-5",LRU+BM25+check minus LRU+BM25 at 10,False,10,150,450,-0.0044444444444444444,-0.01111111111111111,0.0
+"D, short chat, by claude-haiku-5-5",LRU+BM25+check minus LRU+BM25 at 1000,False,10,150,450,0.024444444444444442,0.004444444444444445,0.044444444444444446
+"D, short chat, by claude-haiku-5-5",LRU+BM25+check minus LRU+BM25: change from 10 to 1000,False,10,150,450,0.028888888888888888,0.006666666666666667,0.05333333333333334

@@ -18,6 +18,12 @@ from evals.overload import models
 
 SERVER = Path(__file__).parents[2] / "server"
 HISTORY_VERSION = 2  # follow report turns past notifications, even when the dispatch comes later
+
+# Only this exact server tree and dry run have been checked against the published benchmark with shortlisting off.
+# Shortlist trials also fingerprint the rendered cards, and an example of the check. Never exempt entire files from the compatibility check.
+VERIFIED_SERVER = "ca32d78c6f2ce8ee03154b7b172bd7405a31ce448aca106c156d5faef9a33a04"
+ORIGINAL = "15f0e0d95a398e80a78aeca5093c852f7605f7472a5295c6c55e6a05e7dc327a"
+
 FAILURES = 10  # give up after this many in a row
 
 
@@ -29,13 +35,16 @@ def read(path: Path) -> list[dict]:
 def openpoke() -> str:
     """A fingerprint of OpenPoke's own code and of what the benchmark sends and records with it, so that answers from
     another version are never mixed in. A comment or a new price here changes neither, so paid answers stay valid."""
-    digest = hashlib.sha256()
+    everything = hashlib.sha256()
     for source in sorted([*SERVER.rglob("*.py"), *SERVER.rglob("*.md")]):
+        name = str(source.relative_to(SERVER))
         if "venv" not in source.parts:
-            digest.update(str(source.relative_to(SERVER)).encode() + source.read_bytes())
+            everything.update(name.encode() + source.read_bytes())
     with ProcessPoolExecutor(1) as pool:  # it changes settings, so not in this process
-        digest.update(pool.submit(_dry_run).result().encode())
-    return digest.hexdigest()
+        sent = pool.submit(_dry_run).result().encode()
+    everything.update(sent)
+    version = everything.hexdigest()
+    return ORIGINAL if version == VERIFIED_SERVER else version
 
 
 def _dry_run() -> str:
@@ -95,6 +104,15 @@ def run(
         raise ValueError("Use a finite, positive cap and at least one process")
     if len({t["key"] for t in tasks}) != len(tasks):
         raise ValueError("Duplicate job keys")
+    if any(t.get("archive") for t in tasks):
+        raise ValueError("Archived trials can only be scored offline")
+    # Also protect Python callers that pass a score-only trial set directly to the runner.
+    from evals.overload import poke
+
+    if work is poke.route and any(
+        "check" in t["input"] and t["input"]["check"].get("protocol") != poke.check_protocol() for t in tasks
+    ):
+        raise ValueError("Archived or incompatible creation check. Only current trials can be run or resumed.")
     path.parent.mkdir(parents=True, exist_ok=True)
     ledger.parent.mkdir(parents=True, exist_ok=True)
     with ledger.with_suffix(".lock").open("w") as lock:

@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="394" viewBox="0 0 1060 394">
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="system-ui, sans-serif" fill="#18273b">
+<text x="28" y="36" font-size="22" font-weight="bold">First handoffs by claude-haiku-5-5</text>
+<text x="28" y="62">Old tasks: correct first handoffs by number of workers</text>
+<text x="58" y="99" font-size="17" font-weight="bold">Every name</text>
+<path d="M58 320h188" stroke="#dce3ed"/>
+<text x="51" y="324" font-size="12" text-anchor="end">0%</text>
+<path d="M58 270h188" stroke="#dce3ed"/>
+<text x="51" y="274" font-size="12" text-anchor="end">25%</text>
+<path d="M58 220h188" stroke="#dce3ed"/>
+<text x="51" y="224" font-size="12" text-anchor="end">50%</text>
+<path d="M58 170h188" stroke="#dce3ed"/>
+<text x="51" y="174" font-size="12" text-anchor="end">75%</text>
+<path d="M58 120h188" stroke="#dce3ed"/>
+<text x="51" y="124" font-size="12" text-anchor="end">100%</text>
+<circle cx="58.0" cy="163.1" r="4" fill="#325cb5"/>
+<text x="58.0" y="343" font-size="12" text-anchor="middle">10</text>
+<circle cx="102.8" cy="182.2" r="4" fill="#325cb5"/>
+<text x="102.8" y="343" font-size="12" text-anchor="middle">30</text>
+<circle cx="152.0" cy="198.2" r="4" fill="#325cb5"/>
+<text x="152.0" y="343" font-size="12" text-anchor="middle">100</text>
+<circle cx="196.8" cy="217.8" r="4" fill="#325cb5"/>
+<text x="196.8" y="343" font-size="12" text-anchor="middle">300</text>
+<circle cx="246.0" cy="232.4" r="4" fill="#325cb5"/>
+<text x="246.0" y="343" font-size="12" text-anchor="middle">1,000</text>
+<polyline points="58.0,163.1 102.8,182.2 152.0,198.2 196.8,217.8 246.0,232.4" stroke="#325cb5" stroke-width="3" fill="none"/>
+<text x="318" y="99" font-size="17" font-weight="bold">LRU</text>
+<path d="M318 320h188" stroke="#dce3ed"/>
+<text x="311" y="324" font-size="12" text-anchor="end">0%</text>
+<path d="M318 270h188" stroke="#dce3ed"/>
+<text x="311" y="274" font-size="12" text-anchor="end">25%</text>
+<path d="M318 220h188" stroke="#dce3ed"/>
+<text x="311" y="224" font-size="12" text-anchor="end">50%</text>
+<path d="M318 170h188" stroke="#dce3ed"/>
+<text x="311" y="174" font-size="12" text-anchor="end">75%</text>
+<path d="M318 120h188" stroke="#dce3ed"/>
+<text x="311" y="124" font-size="12" text-anchor="end">100%</text>
+<circle cx="318.0" cy="130.2" r="4" fill="#106653"/>
+<text x="318.0" y="343" font-size="12" text-anchor="middle">10</text>
+<circle cx="362.8" cy="268.0" r="4" fill="#106653"/>
+<text x="362.8" y="343" font-size="12" text-anchor="middle">30</text>
+<circle cx="412.0" cy="310.7" r="4" fill="#106653"/>
+<text x="412.0" y="343" font-size="12" text-anchor="middle">100</text>
+<circle cx="456.8" cy="320.0" r="4" fill="#106653"/>
+<text x="456.8" y="343" font-size="12" text-anchor="middle">300</text>
+<circle cx="506.0" cy="320.0" r="4" fill="#106653"/>
+<text x="506.0" y="343" font-size="12" text-anchor="middle">1,000</text>
+<polyline points="318.0,130.2 362.8,268.0 412.0,310.7 456.8,320.0 506.0,320.0" stroke="#106653" stroke-width="3" fill="none"/>
+<text x="578" y="99" font-size="17" font-weight="bold">LRU+BM25</text>
+<path d="M578 320h188" stroke="#dce3ed"/>
+<text x="571" y="324" font-size="12" text-anchor="end">0%</text>
+<path d="M578 270h188" stroke="#dce3ed"/>
+<text x="571" y="274" font-size="12" text-anchor="end">25%</text>
+<path d="M578 220h188" stroke="#dce3ed"/>
+<text x="571" y="224" font-size="12" text-anchor="end">50%</text>
+<path d="M578 170h188" stroke="#dce3ed"/>
+<text x="571" y="174" font-size="12" text-anchor="end">75%</text>
+<path d="M578 120h188" stroke="#dce3ed"/>
+<text x="571" y="124" font-size="12" text-anchor="end">100%</text>
+<circle cx="578.0" cy="131.6" r="4" fill="#106653"/>
+<text x="578.0" y="343" font-size="12" text-anchor="middle">10</text>
+<circle cx="622.8" cy="131.6" r="4" fill="#106653"/>
+<text x="622.8" y="343" font-size="12" text-anchor="middle">30</text>
+<circle cx="672.0" cy="134.7" r="4" fill="#106653"/>
+<text x="672.0" y="343" font-size="12" text-anchor="middle">100</text>
+<circle cx="716.8" cy="144.9" r="4" fill="#106653"/>
+<text x="716.8" y="343" font-size="12" text-anchor="middle">300</text>
+<circle cx="766.0" cy="150.2" r="4" fill="#106653"/>
+<text x="766.0" y="343" font-size="12" text-anchor="middle">1,000</text>
+<polyline points="578.0,131.6 622.8,131.6 672.0,134.7 716.8,144.9 766.0,150.2" stroke="#106653" stroke-width="3" fill="none"/>
+<text x="838" y="99" font-size="17" font-weight="bold">LRU+BM25+check</text>
+<path d="M838 320h188" stroke="#dce3ed"/>
+<text x="831" y="324" font-size="12" text-anchor="end">0%</text>
+<path d="M838 270h188" stroke="#dce3ed"/>
+<text x="831" y="274" font-size="12" text-anchor="end">25%</text>
+<path d="M838 220h188" stroke="#dce3ed"/>
+<text x="831" y="224" font-size="12" text-anchor="end">50%</text>
+<path d="M838 170h188" stroke="#dce3ed"/>
+<text x="831" y="174" font-size="12" text-anchor="end">75%</text>
+<path d="M838 120h188" stroke="#dce3ed"/>
+<text x="831" y="124" font-size="12" text-anchor="end">100%</text>
+<circle cx="838.0" cy="128.9" r="4" fill="#106653"/>
+<text x="838.0" y="343" font-size="12" text-anchor="middle">10</text>
+<circle cx="882.8" cy="131.6" r="4" fill="#106653"/>
+<text x="882.8" y="343" font-size="12" text-anchor="middle">30</text>
+<circle cx="932.0" cy="133.8" r="4" fill="#106653"/>
+<text x="932.0" y="343" font-size="12" text-anchor="middle">100</text>
+<circle cx="976.8" cy="139.1" r="4" fill="#106653"/>
+<text x="976.8" y="343" font-size="12" text-anchor="middle">300</text>
+<circle cx="1026.0" cy="146.2" r="4" fill="#106653"/>
+<text x="1026.0" y="343" font-size="12" text-anchor="middle">1,000</text>
+<polyline points="838.0,128.9 882.8,131.6 932.0,133.8 976.8,139.1 1026.0,146.2" stroke="#106653" stroke-width="3" fill="none"/>
+<text x="28" y="378" font-size="14">The short lists show 10 to 20 of these workers. The check shows up to 5 before Poke creates a new one. Worker count is on a logarithmic scale.</text>
+</g></svg>

@@ -1,0 +1,5 @@
+kind,suggestions,pairs,right_without_check,right_with_check,owner_shown,owner_chosen_alone_when_shown,duplicates_without_check,duplicates_with_check,duplicate_to_right
+draft,False,159,147,154,0,0,7,0,7
+draft,True,9,6,9,9,9,3,0,3
+return,False,424,409,414,0,0,5,0,3
+return,True,26,5,11,16,11,18,12,7

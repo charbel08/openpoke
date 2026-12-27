@@ -230,9 +230,8 @@ def from_anthropic(answer: dict, as_json: bool = False) -> dict:
         for b in answer["content"]
         if b["type"] == "tool_use"
     ]
-    return {
-        "choices": [{"message": {"role": "assistant", "content": text, **({"tool_calls": calls} if calls else {})}}]
-    }
+    message = {"role": "assistant", "content": text, **({"tool_calls": calls} if calls else {})}
+    return {"choices": [{"finish_reason": "tool_calls" if calls else "stop", "message": message}]}
 
 
 # -- Sending --

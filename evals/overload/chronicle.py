@@ -55,15 +55,17 @@ def _third(size: int, third: int) -> range:
     return range((third * size + 2) // 3, ((third + 1) * size + 2) // 3)
 
 
-def tasks(data: dict) -> list[dict]:
+def tasks(data: dict, *, published_check: bool = False) -> list[dict]:
     """The five possible requests differ only in their final user message. A random one of them goes first, so that the
     other four can reuse the chat and the list at a tenth of the price."""
     output = []
     for who, person in data.items():
         rng, (arms, sizes) = random.Random(f"D/order/{who}"), chronicle_report.design({who: person})
+        start, shorten = len(output), []
         for attempt in range(1, panels.TRIES + 1):
             waves = [], []
             for panel, group in chronology.groups(person):
+                histories = person["views"][panel]["histories"]
                 for size, listed in rosters(person["workers"], group, attempt, sizes).items():
                     for arm in arms:
                         first = rng.choice(group)
@@ -74,16 +76,21 @@ def tasks(data: dict) -> list[dict]:
                                 names=listed,
                                 same_list=True,
                                 registry=person["workers"],
-                                conversation=person["views"][panel]["histories"][arm],
+                                conversation=histories["native" if arm in panels.LISTS else arm],
                             )
+                            if arm in panels.LISTS:
+                                shorten.append((given, arm))
                             key, wave = f"{q['id']}/{arm}-{size}/{attempt}", int(q is not first)
-                            signature = jobs.fingerprint(given, person["protocol"])
-                            waves[wave].append(
-                                dict(key=key, input=given, group=f"{who}/{attempt}/{wave}", print=signature)
-                            )
+                            waves[wave].append(dict(key=key, input=given, group=f"{who}/{attempt}/{wave}"))
             for wave in waves:
                 rng.shuffle(wave)
                 output.extend(wave)
+        if shorten:
+            from evals.overload import fix
+
+            fix.shorten(person["workers"], fix.replayed(person), shorten, published_check=published_check)
+        for task in output[start:]:
+            task["print"] = jobs.fingerprint(task["input"], person["protocol"])
     if not output or len(output) != len({t["key"] for t in output}):
         raise ValueError("Missing or duplicate D trials")
     return output
@@ -173,6 +180,8 @@ def baselines(data, trials, folder, source):
     for task in trials:
         qid, label, _ = task["key"].split("/")
         arm, size = label.split("-")
+        if arm in panels.LISTS:  # chosen for this question, so it isn't the same for all five
+            continue
         given, owner, who = task["input"], owners[qid], task["group"].split("/")[0]
         history, listed = given["conversation"], given["names"]
         cache_key = (who, history)
@@ -204,7 +213,13 @@ def execute(args, ids: list[str], home: Path, paid) -> None:
     if args.command == "make":
         return (short if args.chat == "short" else chronology).build(ids, paid, home, args.rehearse)
     data = cohort(ids, home, args.rehearse, args.chat)
-    trials = tasks(data)
+    lists = [name for name in panels.LISTS if name in getattr(args, "list", ())]
+    if any(panels.LISTS[name].cards for name in lists):
+        raise ValueError("Matter cards are only written for A and C, so D has no list with +cards")
+    if lists:  # the other conditions change the chat, to explain why every name is hard
+        data = {who: {**p, "arms": ("native", *lists)} for who, p in data.items()}
+    published = getattr(args, "published_check", False)
+    trials = tasks(data, published_check=published)
     if args.command == "review":
         from evals.overload import audit as checks
 
@@ -246,11 +261,20 @@ def execute(args, ids: list[str], home: Path, paid) -> None:
         status.write_text(json.dumps(dict(state="incomplete", manifest=jobs.fingerprint(manifest))) + "\n")
     audit(data, folder, source)
     baselines(data, trials, folder, source)
+    if lists:
+        from evals.overload import fix
+
+        fix.on_the_list({q["id"]: (q["kind"], *q["right"]) for p in data.values() for q in p["questions"]}, trials, folder)
     print(f"{source}, {len(trials)} planned trials. Design audit in {folder}")
     if args.command == "offline":
         return
     log = home / "results" / "haiku.jsonl"
-    rows = paid(log, trials, poke.route, models.HAIKU) if args.command == "run" else jobs.answers(log, trials)
+    if args.command == "run":
+        rows = paid(log, trials, poke.route, models.HAIKU)
+    elif published:
+        rows = fix.published_answers(log, trials, f"D-{args.chat}")
+    else:
+        rows = jobs.answers(log, trials)
     if len(rows) != len(trials):
         raise ValueError(f"Incomplete D study ({len(rows)}/{len(trials)}). No estimate. Resume the same run.")
     chronicle_report.report(data, rows, folder, source)

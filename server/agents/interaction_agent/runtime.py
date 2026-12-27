@@ -5,11 +5,14 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Set
 
 from .agent import build_system_prompt, prepare_message_with_history
-from .tools import ToolResult, get_tool_schemas, handle_tool_call
+from .tools import AgentCheckBatch, ToolResult, find_similar_agents, get_tool_schemas, handle_tool_call
 from ...config import get_settings
 from ...services.conversation import get_conversation_log, get_working_memory_log
 from ...openrouter_client import request_chat_completion
 from ...logging_config import logger
+
+
+UNRESOLVED_HANDOFF = "No work sent and nothing said after checking similar agents"
 
 
 @dataclass
@@ -39,6 +42,15 @@ class _LoopSummary:
     user_messages: List[str] = field(default_factory=list)
     tool_names: List[str] = field(default_factory=list)
     execution_agents: Set[str] = field(default_factory=set)
+    checked: bool = False  # Poke was shown similar agents, which happens at most once per turn
+    choosing: bool = False  # and it hasn't sent any work since
+    said: bool = False  # it has told the user something new since
+    unanswered: bool = False  # it ended the turn with neither
+
+    def new_reply(self, text: Optional[str]) -> bool:
+        """Whitespace changes alone don't make a repeated acknowledgement an answer."""
+        words = (text or "").split()
+        return bool(words) and all(words != sent.split() for sent in self.user_messages)
 
 
 class InteractionAgentRuntime:
@@ -75,18 +87,9 @@ class InteractionAgentRuntime:
             )
 
             logger.info("Processing user message through interaction agent")
-            summary = await self._run_interaction_loop(system_prompt, messages)
+            summary = await self._run_interaction_loop(system_prompt, messages, user_message)
 
-            final_response = self._finalize_response(summary)
-
-            if final_response and not summary.user_messages:
-                self.conversation_log.record_reply(final_response)
-
-            return InteractionResult(
-                success=True,
-                response=final_response,
-                execution_agents_used=len(summary.execution_agents),
-            )
+            return self._finish_turn(summary)
 
         except Exception as exc:
             logger.error("Interaction agent failed", extra={"error": str(exc)})
@@ -110,18 +113,9 @@ class InteractionAgentRuntime:
             )
 
             logger.info("Processing execution agent results")
-            summary = await self._run_interaction_loop(system_prompt, messages)
+            summary = await self._run_interaction_loop(system_prompt, messages, agent_message)
 
-            final_response = self._finalize_response(summary)
-
-            if final_response and not summary.user_messages:
-                self.conversation_log.record_reply(final_response)
-
-            return InteractionResult(
-                success=True,
-                response=final_response,
-                execution_agents_used=len(summary.execution_agents),
-            )
+            return self._finish_turn(summary)
 
         except Exception as exc:
             logger.error("Interaction agent (agent message) failed", extra={"error": str(exc)})
@@ -136,43 +130,43 @@ class InteractionAgentRuntime:
         self,
         system_prompt: str,
         messages: List[Dict[str, Any]],
+        latest_text: str,
     ) -> _LoopSummary:
         """Iteratively query the LLM until it issues a final response."""
 
         summary = _LoopSummary()
 
-        for iteration in range(self.MAX_TOOL_ITERATIONS):
-            response = await self._make_llm_call(system_prompt, messages)
-            assistant_message = self._extract_assistant_message(response)
-
-            assistant_content = (assistant_message.get("content") or "").strip()
-            if assistant_content:
-                summary.last_assistant_text = assistant_content
-
-            raw_tool_calls = assistant_message.get("tool_calls") or []
-            parsed_tool_calls = self._parse_tool_calls(raw_tool_calls)
-
-            assistant_entry: Dict[str, Any] = {
-                "role": "assistant",
-                "content": assistant_message.get("content", "") or "",
-            }
-            if raw_tool_calls:
-                assistant_entry["tool_calls"] = raw_tool_calls
-            messages.append(assistant_entry)
+        for _ in range(self.MAX_TOOL_ITERATIONS):
+            try:
+                parsed_tool_calls = await self._next_tool_calls(system_prompt, messages, summary)
+            except Exception:
+                if summary.choosing:
+                    self._close_check(summary)
+                raise
 
             if not parsed_tool_calls:
+                if summary.choosing:
+                    self._close_check(summary, summary.last_assistant_text)
                 break
 
-            for tool_call in parsed_tool_calls:
+            # Decide the whole batch before any dispatch changes the roster or a worker's history.
+            checks = self._check_batch(parsed_tool_calls, latest_text) if not summary.checked else {}
+            for index, tool_call in enumerate(parsed_tool_calls):
                 summary.tool_names.append(tool_call.name)
 
-                if tool_call.name == "send_message_to_agent":
+                similar = checks.get(index)
+                result = similar or self._execute_tool(tool_call)
+                if tool_call.name == "send_message_to_agent" and similar is None and result.success:
                     agent_name = tool_call.arguments.get("agent_name")
                     if isinstance(agent_name, str) and agent_name:
                         summary.execution_agents.add(agent_name)
+                        summary.choosing = False
 
-                result = self._execute_tool(tool_call)
-
+                if summary.choosing and result.success:
+                    if tool_call.name == "send_draft":
+                        summary.said = True  # The draft was recorded directly, without a user_message.
+                    elif tool_call.name == "send_message_to_user":
+                        summary.said |= summary.new_reply(result.user_message)
                 if result.user_message:
                     summary.user_messages.append(result.user_message)
 
@@ -182,13 +176,36 @@ class InteractionAgentRuntime:
                     "content": self._format_tool_result(tool_call, result),
                 }
                 messages.append(tool_message)
+
+            if checks:
+                # Only a later round can answer a check. Sibling dispatches and acks don't count.
+                summary.checked = summary.choosing = True
+                summary.said = False
         else:
+            if summary.choosing:
+                self._close_check(summary)
             raise RuntimeError("Reached tool iteration limit without final response")
 
         if not summary.user_messages and not summary.last_assistant_text:
             logger.warning("Interaction loop exited without assistant content")
 
         return summary
+
+    async def _next_tool_calls(
+        self, system_prompt: str, messages: List[Dict[str, Any]], summary: _LoopSummary
+    ) -> List[_ToolCall]:
+        response = await self._make_llm_call(system_prompt, messages)
+        message = self._extract_assistant_message(response)
+        content = message.get("content") or ""
+        calls = message.get("tool_calls") or []
+        if content.strip() or summary.choosing:
+            # An empty follow-up must not carry forward an acknowledgement from before the check.
+            summary.last_assistant_text = content.strip()
+        entry = {"role": "assistant", "content": content}
+        if calls:
+            entry["tool_calls"] = calls
+        messages.append(entry)
+        return self._parse_tool_calls(calls)
 
     # Load conversation history, preferring summarized version if available
     def _load_conversation_transcript(self) -> str:
@@ -241,6 +258,15 @@ class InteractionAgentRuntime:
                 continue
 
             arguments, error = self._parse_tool_arguments(function_block.get("arguments"))
+            if not error and self.settings.similar_agents_limit > 0:
+                if name == "send_message_to_agent":
+                    values = (arguments.get("agent_name"), arguments.get("instructions"))
+                    if not all(isinstance(value, str) and value.strip() for value in values):
+                        error = "Expected a non-empty agent_name and instructions"
+                elif name == "send_message_to_user":
+                    message = arguments.get("message")
+                    if not isinstance(message, str) or not message.strip():
+                        error = "Expected a non-empty message"
             if error:
                 logger.warning("Tool call arguments invalid", extra={"tool": name, "error": error})
                 parsed.append(
@@ -282,6 +308,27 @@ class InteractionAgentRuntime:
             return {}, "decoded arguments were not an object"
 
         return {}, f"unsupported argument type: {type(raw_arguments).__name__}"
+
+    def _check_batch(self, calls: List[_ToolCall], latest_text: str) -> Dict[int, ToolResult]:
+        if self.settings.similar_agents_limit <= 0:
+            return {}
+        batch = AgentCheckBatch()
+        checks = {}
+        for index, call in enumerate(calls):
+            result = self._find_similar_agents(call, latest_text, batch=batch)
+            if result is not None:
+                checks[index] = result
+        return checks
+
+    def _find_similar_agents(
+        self, tool_call: _ToolCall, latest_text: str, *, batch: AgentCheckBatch
+    ) -> Optional[ToolResult]:
+        """Return the agents Poke should consider first, or None to run the call."""
+
+        agent_name = tool_call.arguments.get("agent_name")
+        if tool_call.name != "send_message_to_agent" or set(tool_call.arguments) != {"agent_name", "instructions"}:
+            return None
+        return find_similar_agents(agent_name, latest_text, batch=batch) if isinstance(agent_name, str) else None
 
     # Execute tool calls with error handling and logging, returning standardized results
     def _execute_tool(self, tool_call: _ToolCall) -> ToolResult:
@@ -394,11 +441,27 @@ class InteractionAgentRuntime:
         else:
             logger.debug(f"Tool '{tool_call.name}' {stage}")
 
-    # Determine final user-facing response from interaction loop summary
-    def _finalize_response(self, summary: _LoopSummary) -> str:
-        """Decide what text should be exposed to the user as the final reply."""
+    def _close_check(self, summary: _LoopSummary, text: str = "") -> None:
+        """Poke sent no work after seeing similar agents. Pass on what it said, or tell the user nothing was started."""
+        # A clarification can be a statement even after a progress update sent by tool.
+        if not summary.new_reply(text):
+            if summary.said:
+                return
+            summary.unanswered = True
+            text = (
+                "I couldn't start every part of your request. Could you clarify what's still needed?"
+                if summary.execution_agents else "I couldn't start that task. Could you clarify what you need?"
+            )
+        self.conversation_log.record_reply(text)
+        summary.user_messages.append(text)
 
-        if summary.user_messages:
-            return summary.user_messages[-1]
-
-        return summary.last_assistant_text
+    def _finish_turn(self, summary: _LoopSummary) -> InteractionResult:
+        response = summary.user_messages[-1] if summary.user_messages else summary.last_assistant_text
+        if response and not summary.user_messages:
+            self.conversation_log.record_reply(response)
+        return InteractionResult(
+            success=not summary.unanswered,
+            response=response,
+            error=UNRESOLVED_HANDOFF if summary.unanswered else None,
+            execution_agents_used=len(summary.execution_agents),
+        )

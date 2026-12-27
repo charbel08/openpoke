@@ -8,7 +8,9 @@ from typing import Optional, Set
 
 from ..agents.execution_agent.batch_manager import ExecutionBatchManager
 from ..agents.execution_agent.runtime import ExecutionResult
+from ..config import get_settings
 from ..logging_config import logger
+from .execution import get_execution_agent_logs
 from .triggers import TriggerRecord, get_trigger_service
 
 
@@ -90,6 +92,9 @@ class TriggerScheduler:
                 },
             )
             execution_manager = ExecutionBatchManager()
+            if get_settings().matter_cards > 0:
+                # Reminders bypass send_message_to_agent, which normally logs the request for the card.
+                get_execution_agent_logs().record_request(trigger.agent_name, instructions)
             result = await execution_manager.execute_agent(
                 trigger.agent_name,
                 instructions,

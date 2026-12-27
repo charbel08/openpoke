@@ -1,11 +1,14 @@
+import asyncio
 import multiprocessing
+from unittest.mock import AsyncMock
 
 import httpx
 import pytest
 
 from evals.overload import jobs, poke
 from evals.overload.models import HAIKU, ChargeExceeded, Ledger, Line, OverBudget
-from server.services.execution import get_agent_roster
+from server.config import get_settings
+from server.services.execution import get_agent_roster, get_execution_agent_logs, matter_cards
 
 MOMENT = "2027-09-21T13:18"
 
@@ -292,3 +295,116 @@ def test_a_chat_without_its_summary_is_not_saved(model, monkeypatch, error, brok
     else:
         assert row["error"] == f"{error.__name__}: no summary" and "conversation" not in row
     assert len(tried) == asked
+
+
+def test_a_finished_card_is_accepted_through_the_benchmarks_connection(model, monkeypatch):
+    """OpenPoke only saves a card if the model says it finished, so the translated answer has to say so."""
+    card = "Matter: Delivery of a bookcase\nPeople: Vista Home\nStatus: Asked for a date\nAlso: shelves, parcel"
+    answer = {
+        "stop_reason": "end_turn",
+        "content": [{"type": "text", "text": card}],
+        "usage": {"input_tokens": 1, "output_tokens": 1},
+    }
+    monkeypatch.setattr(Line, "rehearse", staticmethod(lambda body: answer))
+    monkeypatch.setattr(get_settings(), "matter_cards", 1)
+    with poke._world(["Vista"], summaries=False):
+        logs = get_execution_agent_logs()
+        logs.record_request("Vista", "Ask when the bookcase arrives")
+        asyncio.run(matter_cards.update_matter_card("Vista"))
+        assert [text for tag, _, text in logs.iter_entries("Vista") if tag == "matter_card"] == [f"1\n{card}"]
+
+
+def _card_task():
+    work = [[[MOMENT, "Vista", "request", "Chase the bookcase"], ["2027-09-21T13:20", "Vista", "result", "Done"]]]
+    return {"key": "x/Vista", "print": "x", "input": {"name": "Vista", "work": work}}
+
+
+def _answer(text="Matter: Bookcase\nPeople: Vista\nStatus: Asked\nAlso: shelves", reason="end_turn"):
+    return {
+        "stop_reason": reason,
+        "content": [{"type": "text", "text": text}],
+        "usage": {"input_tokens": 1, "output_tokens": 1},
+    }
+
+
+@pytest.mark.parametrize("operation", ["record_request", "record_agent_response", "record_matter_card"])
+def test_a_silent_log_write_failure_never_becomes_a_card_refusal(model, monkeypatch, operation):
+    monkeypatch.setattr(Line, "rehearse", staticmethod(lambda body: _answer()))
+    monkeypatch.setattr(get_execution_agent_logs(), operation, lambda *args: None)
+    row = jobs._work(poke.write_cards, _card_task())
+    assert "error" in row and "cards" not in row and "refused" not in row
+    assert row["used"]["calls"] == int(operation == "record_matter_card")
+
+
+@pytest.mark.parametrize("operation", ["record_request", "record_matter_card"])
+def test_a_cached_card_cannot_silently_fall_back_to_a_preview(monkeypatch, operation):
+    monkeypatch.setattr(get_execution_agent_logs(), operation, lambda *args: None)
+    log = [(MOMENT, "Vista", "request", "Chase the shop"), (MOMENT, "Vista", "card", "1\nMatter: Shelf")]
+    with pytest.raises(RuntimeError, match="(Missing worker history|Failed to persist)"):
+        with poke.workers(["Vista"], log):
+            pytest.fail("The missing card should stop replay before the list is shown")
+
+
+@pytest.mark.parametrize("covered", [1, 2])
+def test_replaying_a_card_requires_the_full_log_even_if_the_card_is_older(monkeypatch, covered):
+    log = [tuple(entry) for entry in _card_task()["input"]["work"][0]]
+    log.append((log[covered - 1][0], "Vista", "card", f"{covered}\nMatter: Shelf"))
+    with poke.workers(["Vista"], log):
+        pass
+    monkeypatch.setattr(get_execution_agent_logs(), "record_agent_response", lambda *args: None)
+    with pytest.raises(RuntimeError, match="Missing worker history"):
+        with poke.workers(["Vista"], log):
+            pytest.fail("The missing result should stop replay")
+
+
+def test_a_failure_before_the_transport_runs_is_not_a_model_refusal(model, monkeypatch):
+    monkeypatch.setattr(matter_cards, "request_chat_completion", AsyncMock(side_effect=OSError("bad certificate")))
+    row = jobs._work(poke.write_cards, _card_task())
+    assert row["error"] == "OSError: bad certificate" and row["used"]["calls"] == 0
+    assert "cards" not in row and "refused" not in row
+
+
+def test_an_error_in_the_provider_envelope_is_not_a_model_refusal(model, monkeypatch):
+    broken = {"choices": [{"error": {"message": "unavailable"}, "finish_reason": "error"}]}
+    monkeypatch.setattr(matter_cards, "request_chat_completion", AsyncMock(return_value=broken))
+    row = jobs._work(poke.write_cards, _card_task())
+    assert "Invalid provider response" in row["error"] and "cards" not in row and "refused" not in row
+
+
+def test_a_model_stop_cannot_hide_a_later_worker_log_error(model, monkeypatch):
+    answers = iter([_answer(reason="refusal"), _answer()])
+    monkeypatch.setattr(Line, "rehearse", staticmethod(lambda body: next(answers)))
+
+    def failed(*args):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(get_execution_agent_logs(), "record_matter_card", failed)
+    task = _card_task()
+    task["input"]["work"].append([["2027-09-21T13:30", "Vista", "request", "Please try again"]])
+    row = jobs._work(poke.write_cards, task)
+    assert row["error"] == "OSError: disk full" and row["used"]["calls"] == 2
+    assert "cards" not in row and "refused" not in row
+
+
+def test_card_replay_matches_production_after_bad_responses(model, monkeypatch):
+    work = _card_task()["input"]["work"]
+    work.extend([[f"2027-09-21T13:{minute}", "Vista", "request", "Check again"]] for minute in range(30, 34))
+    replies = [_answer(), _answer("Matter:"), _answer(reason="max_tokens"), _answer(reason="refusal"), _answer()]
+    calls = []
+
+    def answer(body):
+        calls.append(body)
+        return replies[(len(calls) - 1) % len(replies)]
+
+    monkeypatch.setattr(Line, "rehearse", staticmethod(answer))
+    with poke._world(["Vista"], summaries=False):
+        for job in work:
+            poke._record(job)
+            with poke._clock(job[-1][0]):
+                asyncio.run(matter_cards.update_matter_card("Vista"))
+        expected = [text for tag, _, text in get_execution_agent_logs().iter_entries("Vista") if tag == "matter_card"]
+    Line.reset()
+    row = poke.write_cards("Vista", work)
+    assert calls[: len(work)] == calls[len(work) :]
+    assert len(expected) == 2 and row["refused"] == 3
+    assert row["cards"] == [[work[0][-1][0], expected[0]], [work[-1][-1][0], expected[1]]]

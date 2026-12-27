@@ -30,17 +30,18 @@ def clear_history() -> ChatHistoryClearResponse:
     log = get_conversation_log()
     log.clear()
 
-    # Clear execution agent logs
-    execution_logs = get_execution_agent_logs()
-    execution_logs.clear_all()
+    try:
+        # Clear execution agent logs
+        execution_logs = get_execution_agent_logs()
+        execution_logs.clear_all()
+    finally:  # even if a log can't be deleted, which is still reported
+        # Clear agent roster
+        roster = get_agent_roster()
+        roster.clear()
 
-    # Clear agent roster
-    roster = get_agent_roster()
-    roster.clear()
-
-    # Clear stored triggers
-    trigger_service = get_trigger_service()
-    trigger_service.clear_all()
+        # Clear stored triggers
+        trigger_service = get_trigger_service()
+        trigger_service.clear_all()
 
     return ChatHistoryClearResponse()
 

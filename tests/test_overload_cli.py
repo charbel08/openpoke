@@ -52,6 +52,31 @@ def write(path, rows):
     path.write_text("".join(json.dumps(row) + "\n" for row in rows))
 
 
+@pytest.mark.parametrize(
+    "selection, native, eligible",
+    [
+        (["--experiment", "B", "C"], ("10", *panels.B, "1000", *panels.C), panels.SAME),
+        (["--experiment", "A", "C"], panels.A + panels.C, panels.A + panels.SAME),
+        ([], panels.ARMS, panels.A + panels.SAME),
+        (["--arms", "10", panels.B[0], panels.SAME[0]], ("10", panels.B[0], panels.SAME[0]), ("10", panels.SAME[0])),
+    ],
+)
+def test_short_lists_follow_the_selected_experiments_or_arms(data, tmp_path, selection, native, eligible):
+    person = next(iter(data.values()))
+    person["questions"] = person["questions"][:1]
+    args = cli.parser().parse_args(["score", *selection, "--list", "LRU", "--tries", "1", "--out", str(tmp_path)])
+    with pytest.raises(ValueError, match="Incomplete study"):
+        cli.run(args, tmp_path, data, None)
+    manifest = json.loads((tmp_path / "manifest.json").read_text())
+    assert manifest["arms"] == [*native, *(f"{arm}, LRU" for arm in eligible)]
+
+
+def test_repeating_b_does_not_enable_short_lists(tmp_path):
+    args = cli.parser().parse_args(["score", "--experiment", "B", "B", "--list", "LRU"])
+    with pytest.raises(ValueError, match="Short lists only work in A"):
+        cli.run(args, tmp_path, {}, None)
+
+
 def test_replay_only_the_requested_person_arms_attempts_and_fingerprints(data, tmp_path, monkeypatch, capsys):
     who = next(iter(data))
     tasks = curve.tasks(data, ["10", "1000"], 3, models.HAIKU)

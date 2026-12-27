@@ -5,6 +5,7 @@ from __future__ import annotations
 import random
 import re
 from html import escape
+from typing import NamedTuple
 
 from evals.overload import memory
 from evals.overload.jobs import fingerprint
@@ -18,6 +19,26 @@ MIXED = {size: tuple(f"{size}, mixed, {cell}" for cell in CELLS) for size in ("1
 SAME = ("10, same message", "1000, same message")
 C = (*MIXED["10"], *MIXED["1000"], *SAME)
 ARMS = A + B + C
+
+
+class Listing(NamedTuple):
+    """OpenPoke's own settings. With neither recent nor matching workers, Poke sees every name."""
+
+    recent: int = 0  # the last used workers
+    matching: int = 0  # the best word matches
+    similar: int = 0  # the check: how many to suggest before Poke creates a new worker
+    cards: int = 0  # 1 to show and search matter cards instead of requests and results
+
+
+# With every name on the first page, only the creation check can use matter cards.
+LISTS = {
+    name + "+check" * check + "+cards" * cards: Listing(recent, matching, 5 * check, cards)
+    for name, recent, matching in (("names", 0, 0), ("LRU", 10, 0), ("BM25", 0, 10), ("LRU+BM25", 10, 10))
+    for cards in (0, 1)
+    for check in (0, 1)
+    if recent or matching or check  # otherwise identical to the control
+}
+SHORT = {f"{arm}, {name}": (arm, name) for name in LISTS for arm in (*A, *SAME)}  # the same pages, for fix.py to shorten
 FILLER = dict(zip(B, ("neutral", "prose")))
 TRIES = 3  # the most often a question can be asked, because make measures the filler for this many
 
@@ -37,11 +58,12 @@ def questions(person: dict) -> list[dict]:
 
 
 def fits(q: dict, arm: str) -> bool:
-    return (q["kind"] == "draft") == (arm in SAME)
+    return (q["kind"] == "draft") == (SHORT.get(arm, (arm,))[0] in SAME)
 
 
 def exclusion(person: dict, q: dict, arm: str) -> str | None:
     """Return a reason for omitting the entire contrast, before any model calls."""
+    arm, _ = SHORT.get(arm, (arm, None))
     if arm not in ARMS:
         raise ValueError(f"Unknown arm {arm!r}")
     workers, right = set(person["workers"]), set(q["right"])
@@ -93,6 +115,22 @@ def names(person: dict, q: dict, arm: str, attempt: int) -> list[str]:
         return _mixed(person, q, arm, attempt)
     kept = right | set(_others(person, q, attempt)[: size - len(right)])
     return [n for n in person["workers"] if n in kept]
+
+
+def at_draft(person: dict, q: dict, listed: list[str], attempt: int) -> list[str]:
+    """Use a single time-matched pool for the draft control and both short lists.
+
+    The published fixed list includes later drafters. Preserve its draw where possible, filling vacated
+    slots in the ten-worker draw from the same attempt's large draw. The large pool is everyone so far.
+    """
+    eligible = {n for n, requests in person["requests"].items() if any(at < q["moment"] for at, _ in requests)}
+    if not set(q["right"]) <= eligible or len(eligible) < SIZES[0]:
+        raise ValueError(f"Insufficient worker history at {q['id']}")
+    if len(listed) == SIZES[-1]:
+        return [n for n in listed if n in eligible]
+    substitutes = eligible.difference(listed)
+    replacements = (n for n in names(person, q, SAME[-1], attempt) if n in substitutes)
+    return [n if n in eligible else next(replacements) for n in listed]
 
 
 def _mixed(person: dict, q: dict, arm: str, attempt: int) -> list[str]:

@@ -71,6 +71,16 @@ class Settings(BaseModel):
     conversation_summary_threshold: int = Field(default=100)
     conversation_summary_tail_size: int = Field(default=10)
 
+    # Which agents Poke sees, each with a short card: the most recently used ones, and the ones that best match the new
+    # message. If both are 0, Poke sees the name of every agent instead.
+    recent_agents_limit: int = Field(default=_env_int("OPENPOKE_RECENT_AGENTS_LIMIT", 0))
+    matching_agents_limit: int = Field(default=_env_int("OPENPOKE_MATCHING_AGENTS_LIMIT", 0))
+    # Before Poke creates an agent, show it this many existing ones that may already have the matter. 0 turns this off.
+    similar_agents_limit: int = Field(default=_env_int("OPENPOKE_SIMILAR_AGENTS_LIMIT", 0))
+    # 1 keeps a short card of each agent's matter, updated by the summarizer model after every job. The lists above then
+    # show and search this card instead of the agent's requests and results. 0 turns this off.
+    matter_cards: int = Field(default=_env_int("OPENPOKE_MATTER_CARDS", 0))
+
     @property
     def cors_allow_origins(self) -> List[str]:
         """Parse CORS origins from comma-separated string."""

@@ -1,0 +1,421 @@
+source,kind,experiment,contrast,primary,people,questions,pairs,change,low,high
+First handoffs by claude-haiku-5-5,return,A,"1000, names+check minus 1000",False,10,150,450,0.19333333333333333,0.13555555555555554,0.24888888888888885
+First handoffs by claude-haiku-5-5,return,A,"1000, names+check+cards minus 1000",False,10,150,450,0.22666666666666666,0.17555555555555555,0.27555555555555555
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU minus 1000",False,10,150,450,-0.4377777777777778,-0.4866666666666667,-0.38666666666666666
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+check minus 1000",False,10,150,450,0.1288888888888889,0.04666666666666667,0.2111111111111111
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+cards minus 1000",False,10,150,450,-0.4377777777777778,-0.4866666666666667,-0.38666666666666666
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+check+cards minus 1000",False,10,150,450,0.17111111111111113,0.10666666666666667,0.2288888888888889
+First handoffs by claude-haiku-5-5,return,A,"1000, BM25 minus 1000",False,10,150,450,0.4288888888888889,0.35555555555555557,0.49333333333333335
+First handoffs by claude-haiku-5-5,return,A,"1000, BM25+check minus 1000",False,10,150,450,0.45111111111111113,0.3777777777777778,0.5244444444444445
+First handoffs by claude-haiku-5-5,return,A,"1000, BM25+cards minus 1000",False,10,150,450,0.48222222222222216,0.42,0.54
+First handoffs by claude-haiku-5-5,return,A,"1000, BM25+check+cards minus 1000",False,10,150,450,0.5066666666666667,0.45111111111111113,0.5644444444444445
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25 minus 1000",False,10,150,450,0.4111111111111111,0.34222222222222226,0.47333333333333333
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25+check minus 1000",False,10,150,450,0.4288888888888889,0.3644444444444444,0.49111111111111116
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25+cards minus 1000",False,10,150,450,0.4622222222222222,0.3911111111111111,0.52
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25+check+cards minus 1000",False,10,150,450,0.4644444444444445,0.3844444444444444,0.5422222222222222
+First handoffs by claude-haiku-5-5,return,A,"1000, names+check+cards minus 1000, names+check",False,10,150,450,0.03333333333333333,0.011111111111111112,0.06
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU minus 1000, names+check",False,10,150,450,-0.6311111111111111,-0.68,-0.58
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+check minus 1000, names+check",False,10,150,450,-0.06444444444444444,-0.12444444444444443,-0.01333333333333333
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+cards minus 1000, names+check",False,10,150,450,-0.6311111111111111,-0.68,-0.58
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+check+cards minus 1000, names+check",False,10,150,450,-0.022222222222222223,-0.05555555555555556,0.011111111111111112
+First handoffs by claude-haiku-5-5,return,A,"1000, BM25 minus 1000, names+check",False,10,150,450,0.23555555555555557,0.1711111111111111,0.30666666666666664
+First handoffs by claude-haiku-5-5,return,A,"1000, BM25+check minus 1000, names+check",False,10,150,450,0.2577777777777778,0.18444444444444444,0.34
+First handoffs by claude-haiku-5-5,return,A,"1000, BM25+cards minus 1000, names+check",False,10,150,450,0.2888888888888889,0.22444444444444442,0.35555555555555557
+First handoffs by claude-haiku-5-5,return,A,"1000, BM25+check+cards minus 1000, names+check",False,10,150,450,0.31333333333333335,0.2488888888888889,0.3822222222222222
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25 minus 1000, names+check",False,10,150,450,0.21777777777777776,0.16,0.28
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25+check minus 1000, names+check",False,10,150,450,0.23555555555555557,0.1711111111111111,0.3088888888888889
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25+cards minus 1000, names+check",False,10,150,450,0.2688888888888889,0.21333333333333335,0.3244444444444444
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25+check+cards minus 1000, names+check",False,10,150,450,0.2711111111111111,0.19555555555555554,0.35333333333333333
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU minus 1000, names+check+cards",False,10,150,450,-0.6644444444444445,-0.7133333333333334,-0.6133333333333333
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+check minus 1000, names+check+cards",False,10,150,450,-0.09777777777777777,-0.15555555555555556,-0.048888888888888885
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+cards minus 1000, names+check+cards",False,10,150,450,-0.6644444444444445,-0.7133333333333334,-0.6133333333333333
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+check+cards minus 1000, names+check+cards",False,10,150,450,-0.055555555555555546,-0.08444444444444445,-0.026666666666666665
+First handoffs by claude-haiku-5-5,return,A,"1000, BM25 minus 1000, names+check+cards",False,10,150,450,0.20222222222222222,0.1311111111111111,0.27777777777777773
+First handoffs by claude-haiku-5-5,return,A,"1000, BM25+check minus 1000, names+check+cards",False,10,150,450,0.22444444444444442,0.15111111111111108,0.3088888888888889
+First handoffs by claude-haiku-5-5,return,A,"1000, BM25+cards minus 1000, names+check+cards",False,10,150,450,0.2555555555555556,0.19333333333333333,0.32222222222222224
+First handoffs by claude-haiku-5-5,return,A,"1000, BM25+check+cards minus 1000, names+check+cards",False,10,150,450,0.28,0.21777777777777776,0.3466666666666667
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25 minus 1000, names+check+cards",False,10,150,450,0.18444444444444444,0.12,0.2511111111111111
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25+check minus 1000, names+check+cards",False,10,150,450,0.20222222222222222,0.13777777777777778,0.27555555555555555
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25+cards minus 1000, names+check+cards",False,10,150,450,0.23555555555555557,0.17777777777777776,0.29333333333333333
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25+check+cards minus 1000, names+check+cards",False,10,150,450,0.23777777777777775,0.1622222222222222,0.32
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+check minus 1000, LRU",False,10,150,450,0.5666666666666667,0.5066666666666667,0.6266666666666667
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+cards minus 1000, LRU",False,10,150,450,0.0,0.0,0.0
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+check+cards minus 1000, LRU",False,10,150,450,0.6088888888888888,0.56,0.66
+First handoffs by claude-haiku-5-5,return,A,"1000, BM25 minus 1000, LRU",False,10,150,450,0.8666666666666667,0.8222222222222222,0.908888888888889
+First handoffs by claude-haiku-5-5,return,A,"1000, BM25+check minus 1000, LRU",False,10,150,450,0.888888888888889,0.8466666666666667,0.931111111111111
+First handoffs by claude-haiku-5-5,return,A,"1000, BM25+cards minus 1000, LRU",False,10,150,450,0.92,0.8666666666666667,0.9666666666666667
+First handoffs by claude-haiku-5-5,return,A,"1000, BM25+check+cards minus 1000, LRU",False,10,150,450,0.9444444444444444,0.9044444444444444,0.9777777777777777
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25 minus 1000, LRU",False,10,150,450,0.8488888888888888,0.7977777777777778,0.9066666666666666
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25+check minus 1000, LRU",False,10,150,450,0.8666666666666667,0.8288888888888889,0.9044444444444444
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25+cards minus 1000, LRU",False,10,150,450,0.9,0.84,0.9555555555555554
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25+check+cards minus 1000, LRU",False,10,150,450,0.9022222222222223,0.8444444444444443,0.9555555555555556
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+cards minus 1000, LRU+check",False,10,150,450,-0.5666666666666667,-0.6266666666666667,-0.5066666666666667
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+check+cards minus 1000, LRU+check",False,10,150,450,0.042222222222222223,-0.008888888888888887,0.09333333333333334
+First handoffs by claude-haiku-5-5,return,A,"1000, BM25 minus 1000, LRU+check",False,10,150,450,0.3,0.21555555555555553,0.3888888888888889
+First handoffs by claude-haiku-5-5,return,A,"1000, BM25+check minus 1000, LRU+check",False,10,150,450,0.32222222222222224,0.23777777777777775,0.4155555555555555
+First handoffs by claude-haiku-5-5,return,A,"1000, BM25+cards minus 1000, LRU+check",False,10,150,450,0.35333333333333333,0.26888888888888884,0.43555555555555564
+First handoffs by claude-haiku-5-5,return,A,"1000, BM25+check+cards minus 1000, LRU+check",False,10,150,450,0.37777777777777777,0.3,0.45555555555555555
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25 minus 1000, LRU+check",False,10,150,450,0.2822222222222222,0.19777777777777777,0.3688888888888889
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25+check minus 1000, LRU+check",False,10,150,450,0.3,0.21777777777777776,0.3888888888888889
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25+cards minus 1000, LRU+check",False,10,150,450,0.3333333333333333,0.2511111111111111,0.41555555555555557
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25+check+cards minus 1000, LRU+check",False,10,150,450,0.33555555555555555,0.24888888888888885,0.4266666666666667
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+check+cards minus 1000, LRU+cards",False,10,150,450,0.6088888888888888,0.56,0.66
+First handoffs by claude-haiku-5-5,return,A,"1000, BM25 minus 1000, LRU+cards",False,10,150,450,0.8666666666666667,0.8222222222222222,0.908888888888889
+First handoffs by claude-haiku-5-5,return,A,"1000, BM25+check minus 1000, LRU+cards",False,10,150,450,0.888888888888889,0.8466666666666667,0.931111111111111
+First handoffs by claude-haiku-5-5,return,A,"1000, BM25+cards minus 1000, LRU+cards",False,10,150,450,0.92,0.8666666666666667,0.9666666666666667
+First handoffs by claude-haiku-5-5,return,A,"1000, BM25+check+cards minus 1000, LRU+cards",False,10,150,450,0.9444444444444444,0.9044444444444444,0.9777777777777777
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25 minus 1000, LRU+cards",False,10,150,450,0.8488888888888888,0.7977777777777778,0.9066666666666666
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25+check minus 1000, LRU+cards",False,10,150,450,0.8666666666666667,0.8288888888888889,0.9044444444444444
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25+cards minus 1000, LRU+cards",False,10,150,450,0.9,0.84,0.9555555555555554
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25+check+cards minus 1000, LRU+cards",False,10,150,450,0.9022222222222223,0.8444444444444443,0.9555555555555556
+First handoffs by claude-haiku-5-5,return,A,"1000, BM25 minus 1000, LRU+check+cards",False,10,150,450,0.2577777777777778,0.1911111111111111,0.3311111111111111
+First handoffs by claude-haiku-5-5,return,A,"1000, BM25+check minus 1000, LRU+check+cards",False,10,150,450,0.28,0.20666666666666667,0.36
+First handoffs by claude-haiku-5-5,return,A,"1000, BM25+cards minus 1000, LRU+check+cards",False,10,150,450,0.3111111111111111,0.2622222222222222,0.3688888888888889
+First handoffs by claude-haiku-5-5,return,A,"1000, BM25+check+cards minus 1000, LRU+check+cards",False,10,150,450,0.33555555555555555,0.28222222222222226,0.3933333333333333
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25 minus 1000, LRU+check+cards",False,10,150,450,0.24,0.17555555555555555,0.31333333333333335
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25+check minus 1000, LRU+check+cards",False,10,150,450,0.2577777777777778,0.19333333333333333,0.3288888888888889
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25+cards minus 1000, LRU+check+cards",False,10,150,450,0.2911111111111111,0.24888888888888885,0.34222222222222226
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25+check+cards minus 1000, LRU+check+cards",False,10,150,450,0.29333333333333333,0.23333333333333334,0.36222222222222217
+First handoffs by claude-haiku-5-5,return,A,"1000, BM25+check minus 1000, BM25",False,10,150,450,0.02222222222222222,0.0022222222222222222,0.042222222222222223
+First handoffs by claude-haiku-5-5,return,A,"1000, BM25+cards minus 1000, BM25",False,10,150,450,0.05333333333333334,0.011111111111111108,0.09555555555555555
+First handoffs by claude-haiku-5-5,return,A,"1000, BM25+check+cards minus 1000, BM25",False,10,150,450,0.07777777777777778,0.03777777777777777,0.12222222222222222
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25 minus 1000, BM25",False,10,150,450,-0.017777777777777778,-0.04666666666666667,0.011111111111111112
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25+check minus 1000, BM25",False,10,150,450,3.7007434154171887e-19,-0.015555555555555553,0.015555555555555557
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25+cards minus 1000, BM25",False,10,150,450,0.03333333333333333,-0.017777777777777778,0.08444444444444445
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25+check+cards minus 1000, BM25",False,10,150,450,0.035555555555555556,-0.00888888888888889,0.08
+First handoffs by claude-haiku-5-5,return,A,"1000, BM25+cards minus 1000, BM25+check",False,10,150,450,0.031111111111111107,-0.01777777777777778,0.08444444444444445
+First handoffs by claude-haiku-5-5,return,A,"1000, BM25+check+cards minus 1000, BM25+check",False,10,150,450,0.05555555555555556,0.013333333333333332,0.10222222222222223
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25 minus 1000, BM25+check",False,10,150,450,-0.04,-0.08444444444444445,-0.002222222222222221
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25+check minus 1000, BM25+check",False,10,150,450,-0.02222222222222222,-0.03777777777777777,-0.006666666666666667
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25+cards minus 1000, BM25+check",False,10,150,450,0.011111111111111113,-0.05111111111111111,0.07777777777777778
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25+check+cards minus 1000, BM25+check",False,10,150,450,0.013333333333333334,-0.03333333333333333,0.06444444444444444
+First handoffs by claude-haiku-5-5,return,A,"1000, BM25+check+cards minus 1000, BM25+cards",False,10,150,450,0.024444444444444442,0.0022222222222222222,0.048888888888888885
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25 minus 1000, BM25+cards",False,10,150,450,-0.07111111111111111,-0.12444444444444443,-0.02222222222222222
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25+check minus 1000, BM25+cards",False,10,150,450,-0.05333333333333334,-0.09777777777777777,-0.01333333333333333
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25+cards minus 1000, BM25+cards",False,10,150,450,-0.02,-0.044444444444444446,0.0044444444444444444
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25+check+cards minus 1000, BM25+cards",False,10,150,450,-0.017777777777777778,-0.04,0.006666666666666667
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25 minus 1000, BM25+check+cards",False,10,150,450,-0.09555555555555556,-0.1511111111111111,-0.042222222222222223
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25+check minus 1000, BM25+check+cards",False,10,150,450,-0.07777777777777778,-0.11777777777777779,-0.04
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25+cards minus 1000, BM25+check+cards",False,10,150,450,-0.04444444444444444,-0.08888888888888888,-0.004444444444444444
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25+check+cards minus 1000, BM25+check+cards",False,10,150,450,-0.042222222222222223,-0.07111111111111111,-0.017777777777777778
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25+check minus 1000, LRU+BM25",False,10,150,450,0.017777777777777778,-0.019999999999999997,0.05333333333333334
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25+cards minus 1000, LRU+BM25",False,10,150,450,0.051111111111111114,0.004444444444444445,0.10666666666666667
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25+check+cards minus 1000, LRU+BM25",False,10,150,450,0.05333333333333334,-0.0022222222222222214,0.11555555555555555
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25+cards minus 1000, LRU+BM25+check",False,10,150,450,0.03333333333333333,-0.019999999999999997,0.08666666666666667
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25+check+cards minus 1000, LRU+BM25+check",False,10,150,450,0.035555555555555556,-0.008888888888888889,0.08222222222222221
+First handoffs by claude-haiku-5-5,return,A,"1000, LRU+BM25+check+cards minus 1000, LRU+BM25+cards",False,10,150,450,0.0022222222222222214,-0.035555555555555556,0.042222222222222223
+First handoffs by claude-haiku-5-5,new,A,"1000, names+check minus 1000",False,10,100,300,-0.013333333333333332,-0.026666666666666665,0.0
+First handoffs by claude-haiku-5-5,new,A,"1000, names+check+cards minus 1000",False,10,100,300,-0.013333333333333332,-0.03,0.003333333333333333
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU minus 1000",False,10,100,300,0.016666666666666666,-0.006666666666666666,0.04333333333333333
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+check minus 1000",False,10,100,300,0.013333333333333332,-0.013333333333333332,0.04
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+cards minus 1000",False,10,100,300,0.006666666666666665,-0.02666666666666667,0.04
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+check+cards minus 1000",False,10,100,300,0.013333333333333332,-0.003333333333333333,0.03333333333333333
+First handoffs by claude-haiku-5-5,new,A,"1000, BM25 minus 1000",False,10,100,300,-0.013333333333333332,-0.04,0.013333333333333332
+First handoffs by claude-haiku-5-5,new,A,"1000, BM25+check minus 1000",False,10,100,300,-0.03,-0.07,0.01
+First handoffs by claude-haiku-5-5,new,A,"1000, BM25+cards minus 1000",False,10,100,300,0.013333333333333332,-0.013333333333333332,0.04
+First handoffs by claude-haiku-5-5,new,A,"1000, BM25+check+cards minus 1000",False,10,100,300,0.0033333333333333327,-0.03,0.03333333333333333
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25 minus 1000",False,10,100,300,-0.016666666666666666,-0.05,0.013333333333333332
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25+check minus 1000",False,10,100,300,-0.023333333333333334,-0.056666666666666664,0.006666666666666666
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25+cards minus 1000",False,10,100,300,0.016666666666666666,-0.003333333333333333,0.04
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25+check+cards minus 1000",False,10,100,300,0.003333333333333333,-0.016666666666666666,0.02
+First handoffs by claude-haiku-5-5,new,A,"1000, names+check+cards minus 1000, names+check",False,10,100,300,0.0,-0.02,0.02
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU minus 1000, names+check",False,10,100,300,0.03,0.003333333333333333,0.06
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+check minus 1000, names+check",False,10,100,300,0.026666666666666665,-0.003333333333333333,0.06
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+cards minus 1000, names+check",False,10,100,300,0.019999999999999997,-0.016666666666666666,0.056666666666666664
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+check+cards minus 1000, names+check",False,10,100,300,0.026666666666666665,0.01,0.05
+First handoffs by claude-haiku-5-5,new,A,"1000, BM25 minus 1000, names+check",False,10,100,300,5.551115123125783e-19,-0.03,0.03333333333333333
+First handoffs by claude-haiku-5-5,new,A,"1000, BM25+check minus 1000, names+check",False,10,100,300,-0.016666666666666666,-0.06,0.03
+First handoffs by claude-haiku-5-5,new,A,"1000, BM25+cards minus 1000, names+check",False,10,100,300,0.026666666666666665,-0.006666666666666666,0.06333333333333332
+First handoffs by claude-haiku-5-5,new,A,"1000, BM25+check+cards minus 1000, names+check",False,10,100,300,0.016666666666666666,-0.026666666666666665,0.056666666666666664
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25 minus 1000, names+check",False,10,100,300,-0.0033333333333333335,-0.04333333333333333,0.03666666666666667
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25+check minus 1000, names+check",False,10,100,300,-0.01,-0.05,0.03
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25+cards minus 1000, names+check",False,10,100,300,0.03,0.003333333333333333,0.06
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25+check+cards minus 1000, names+check",False,10,100,300,0.016666666666666666,-0.013333333333333332,0.04666666666666667
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU minus 1000, names+check+cards",False,10,100,300,0.03,0.006666666666666666,0.05666666666666667
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+check minus 1000, names+check+cards",False,10,100,300,0.026666666666666665,0.0,0.05666666666666667
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+cards minus 1000, names+check+cards",False,10,100,300,0.02,-0.013333333333333334,0.056666666666666664
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+check+cards minus 1000, names+check+cards",False,10,100,300,0.026666666666666665,0.006666666666666666,0.04666666666666667
+First handoffs by claude-haiku-5-5,new,A,"1000, BM25 minus 1000, names+check+cards",False,10,100,300,5.551115123125783e-19,-0.03,0.03333333333333333
+First handoffs by claude-haiku-5-5,new,A,"1000, BM25+check minus 1000, names+check+cards",False,10,100,300,-0.016666666666666666,-0.05333333333333333,0.02333333333333333
+First handoffs by claude-haiku-5-5,new,A,"1000, BM25+cards minus 1000, names+check+cards",False,10,100,300,0.026666666666666665,-0.003333333333333333,0.05666666666666667
+First handoffs by claude-haiku-5-5,new,A,"1000, BM25+check+cards minus 1000, names+check+cards",False,10,100,300,0.016666666666666666,-0.02333333333333333,0.05
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25 minus 1000, names+check+cards",False,10,100,300,-0.003333333333333333,-0.03666666666666667,0.03333333333333333
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25+check minus 1000, names+check+cards",False,10,100,300,-0.01,-0.04333333333333333,0.026666666666666665
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25+cards minus 1000, names+check+cards",False,10,100,300,0.03,0.006666666666666666,0.05666666666666667
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25+check+cards minus 1000, names+check+cards",False,10,100,300,0.016666666666666666,-0.01,0.04333333333333333
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+check minus 1000, LRU",False,10,100,300,-0.003333333333333333,-0.02,0.01
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+cards minus 1000, LRU",False,10,100,300,-0.01,-0.02333333333333333,0.0
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+check+cards minus 1000, LRU",False,10,100,300,-0.003333333333333333,-0.013333333333333332,0.006666666666666666
+First handoffs by claude-haiku-5-5,new,A,"1000, BM25 minus 1000, LRU",False,10,100,300,-0.03,-0.05333333333333333,-0.006666666666666666
+First handoffs by claude-haiku-5-5,new,A,"1000, BM25+check minus 1000, LRU",False,10,100,300,-0.04666666666666666,-0.07333333333333333,-0.02333333333333333
+First handoffs by claude-haiku-5-5,new,A,"1000, BM25+cards minus 1000, LRU",False,10,100,300,-0.003333333333333333,-0.02333333333333333,0.016666666666666666
+First handoffs by claude-haiku-5-5,new,A,"1000, BM25+check+cards minus 1000, LRU",False,10,100,300,-0.013333333333333332,-0.04,0.013333333333333332
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25 minus 1000, LRU",False,10,100,300,-0.03333333333333333,-0.056666666666666664,-0.01
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25+check minus 1000, LRU",False,10,100,300,-0.04,-0.06333333333333332,-0.02
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25+cards minus 1000, LRU",False,10,100,300,0.0,-0.01,0.01
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25+check+cards minus 1000, LRU",False,10,100,300,-0.013333333333333332,-0.04,0.013333333333333332
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+cards minus 1000, LRU+check",False,10,100,300,-0.006666666666666667,-0.03333333333333333,0.016666666666666666
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+check+cards minus 1000, LRU+check",False,10,100,300,0.0,-0.013333333333333332,0.016666666666666666
+First handoffs by claude-haiku-5-5,new,A,"1000, BM25 minus 1000, LRU+check",False,10,100,300,-0.026666666666666665,-0.05333333333333333,-0.003333333333333333
+First handoffs by claude-haiku-5-5,new,A,"1000, BM25+check minus 1000, LRU+check",False,10,100,300,-0.04333333333333333,-0.06333333333333332,-0.026666666666666665
+First handoffs by claude-haiku-5-5,new,A,"1000, BM25+cards minus 1000, LRU+check",False,10,100,300,0.0,-0.02,0.02
+First handoffs by claude-haiku-5-5,new,A,"1000, BM25+check+cards minus 1000, LRU+check",False,10,100,300,-0.01,-0.04,0.016666666666666666
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25 minus 1000, LRU+check",False,10,100,300,-0.03,-0.06,0.003333333333333333
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25+check minus 1000, LRU+check",False,10,100,300,-0.03666666666666667,-0.056666666666666664,-0.016666666666666666
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25+cards minus 1000, LRU+check",False,10,100,300,0.003333333333333333,-0.013333333333333332,0.02333333333333333
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25+check+cards minus 1000, LRU+check",False,10,100,300,-0.01,-0.03666666666666667,0.02
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+check+cards minus 1000, LRU+cards",False,10,100,300,0.006666666666666667,-0.013333333333333332,0.03
+First handoffs by claude-haiku-5-5,new,A,"1000, BM25 minus 1000, LRU+cards",False,10,100,300,-0.02,-0.05,0.013333333333333334
+First handoffs by claude-haiku-5-5,new,A,"1000, BM25+check minus 1000, LRU+cards",False,10,100,300,-0.03666666666666667,-0.06666666666666667,-0.01
+First handoffs by claude-haiku-5-5,new,A,"1000, BM25+cards minus 1000, LRU+cards",False,10,100,300,0.006666666666666667,-0.02333333333333333,0.04
+First handoffs by claude-haiku-5-5,new,A,"1000, BM25+check+cards minus 1000, LRU+cards",False,10,100,300,-0.0033333333333333327,-0.04,0.03333333333333333
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25 minus 1000, LRU+cards",False,10,100,300,-0.02333333333333333,-0.05,0.003333333333333333
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25+check minus 1000, LRU+cards",False,10,100,300,-0.03,-0.06,-0.003333333333333333
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25+cards minus 1000, LRU+cards",False,10,100,300,0.01,-0.006666666666666666,0.03
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25+check+cards minus 1000, LRU+cards",False,10,100,300,-0.0033333333333333327,-0.03333333333333333,0.03
+First handoffs by claude-haiku-5-5,new,A,"1000, BM25 minus 1000, LRU+check+cards",False,10,100,300,-0.026666666666666665,-0.05,-0.003333333333333333
+First handoffs by claude-haiku-5-5,new,A,"1000, BM25+check minus 1000, LRU+check+cards",False,10,100,300,-0.04333333333333333,-0.07333333333333333,-0.016666666666666666
+First handoffs by claude-haiku-5-5,new,A,"1000, BM25+cards minus 1000, LRU+check+cards",False,10,100,300,0.0,-0.02333333333333333,0.02333333333333333
+First handoffs by claude-haiku-5-5,new,A,"1000, BM25+check+cards minus 1000, LRU+check+cards",False,10,100,300,-0.01,-0.04,0.016666666666666666
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25 minus 1000, LRU+check+cards",False,10,100,300,-0.03,-0.06,-5.551115123125783e-19
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25+check minus 1000, LRU+check+cards",False,10,100,300,-0.03666666666666667,-0.06333333333333332,-0.01
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25+cards minus 1000, LRU+check+cards",False,10,100,300,0.003333333333333333,-0.01,0.016666666666666666
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25+check+cards minus 1000, LRU+check+cards",False,10,100,300,-0.01,-0.03333333333333333,0.013333333333333332
+First handoffs by claude-haiku-5-5,new,A,"1000, BM25+check minus 1000, BM25",False,10,100,300,-0.016666666666666666,-0.04333333333333333,0.01
+First handoffs by claude-haiku-5-5,new,A,"1000, BM25+cards minus 1000, BM25",False,10,100,300,0.026666666666666665,-0.003333333333333333,0.05666666666666667
+First handoffs by claude-haiku-5-5,new,A,"1000, BM25+check+cards minus 1000, BM25",False,10,100,300,0.016666666666666666,-0.02,0.05
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25 minus 1000, BM25",False,10,100,300,-0.0033333333333333335,-0.03,0.02333333333333333
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25+check minus 1000, BM25",False,10,100,300,-0.01,-0.03333333333333333,0.016666666666666666
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25+cards minus 1000, BM25",False,10,100,300,0.03,0.006666666666666666,0.05333333333333333
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25+check+cards minus 1000, BM25",False,10,100,300,0.016666666666666666,-0.006666666666666666,0.04666666666666667
+First handoffs by claude-haiku-5-5,new,A,"1000, BM25+cards minus 1000, BM25+check",False,10,100,300,0.04333333333333333,0.01,0.07333333333333333
+First handoffs by claude-haiku-5-5,new,A,"1000, BM25+check+cards minus 1000, BM25+check",False,10,100,300,0.03333333333333333,-0.003333333333333335,0.06666666666666667
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25 minus 1000, BM25+check",False,10,100,300,0.013333333333333332,-0.016666666666666666,0.04666666666666666
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25+check minus 1000, BM25+check",False,10,100,300,0.006666666666666666,-0.01,0.02333333333333333
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25+cards minus 1000, BM25+check",False,10,100,300,0.04666666666666666,0.02333333333333333,0.07333333333333333
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25+check+cards minus 1000, BM25+check",False,10,100,300,0.03333333333333333,0.0,0.06666666666666667
+First handoffs by claude-haiku-5-5,new,A,"1000, BM25+check+cards minus 1000, BM25+cards",False,10,100,300,-0.01,-0.026666666666666665,0.003333333333333333
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25 minus 1000, BM25+cards",False,10,100,300,-0.03,-0.06,-0.003333333333333333
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25+check minus 1000, BM25+cards",False,10,100,300,-0.03666666666666667,-0.06,-0.013333333333333332
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25+cards minus 1000, BM25+cards",False,10,100,300,0.003333333333333333,-0.013333333333333332,0.02
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25+check+cards minus 1000, BM25+cards",False,10,100,300,-0.01,-0.03333333333333333,0.013333333333333332
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25 minus 1000, BM25+check+cards",False,10,100,300,-0.02,-0.05,0.01
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25+check minus 1000, BM25+check+cards",False,10,100,300,-0.026666666666666665,-0.05,0.0
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25+cards minus 1000, BM25+check+cards",False,10,100,300,0.013333333333333332,-0.01,0.04
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25+check+cards minus 1000, BM25+check+cards",False,10,100,300,5.551115123125783e-19,-0.02333333333333333,0.026666666666666665
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25+check minus 1000, LRU+BM25",False,10,100,300,-0.006666666666666667,-0.03333333333333333,0.013333333333333332
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25+cards minus 1000, LRU+BM25",False,10,100,300,0.03333333333333333,0.013333333333333332,0.05333333333333333
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25+check+cards minus 1000, LRU+BM25",False,10,100,300,0.02,0.0,0.04
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25+cards minus 1000, LRU+BM25+check",False,10,100,300,0.04,0.02,0.06
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25+check+cards minus 1000, LRU+BM25+check",False,10,100,300,0.026666666666666665,0.006666666666666666,0.05
+First handoffs by claude-haiku-5-5,new,A,"1000, LRU+BM25+check+cards minus 1000, LRU+BM25+cards",False,10,100,300,-0.013333333333333332,-0.03333333333333333,0.003333333333333333
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, names+check minus 1000",False,10,50,150,0.0,0.0,0.0
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, names+check+cards minus 1000",False,10,50,150,-0.006666666666666666,-0.026666666666666665,0.013333333333333332
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU minus 1000",False,10,50,150,-0.03333333333333333,-0.07333333333333333,0.0
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+check minus 1000",False,10,50,150,-0.006666666666666666,-0.04,0.02
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+cards minus 1000",False,10,50,150,-0.04666666666666666,-0.10666666666666666,0.0
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+check+cards minus 1000",False,10,50,150,0.0,-0.02,0.02
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, BM25 minus 1000",False,10,50,150,-0.03333333333333333,-0.06,-0.006666666666666666
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, BM25+check minus 1000",False,10,50,150,-0.02,-0.06666666666666667,0.013333333333333332
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, BM25+cards minus 1000",False,10,50,150,-0.006666666666666666,-0.026666666666666665,0.013333333333333332
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, BM25+check+cards minus 1000",False,10,50,150,-0.006666666666666666,-0.026666666666666665,0.013333333333333332
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25 minus 1000",False,10,50,150,-0.006666666666666666,-0.04,0.02
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25+check minus 1000",False,10,50,150,0.006666666666666666,0.0,0.02
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25+cards minus 1000",False,10,50,150,-0.006666666666666666,-0.026666666666666665,0.013333333333333332
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25+check+cards minus 1000",False,10,50,150,-0.006666666666666666,-0.026666666666666665,0.013333333333333332
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, names+check+cards minus 1000, names+check",False,10,50,150,-0.006666666666666666,-0.026666666666666665,0.013333333333333332
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU minus 1000, names+check",False,10,50,150,-0.03333333333333333,-0.07333333333333333,0.0
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+check minus 1000, names+check",False,10,50,150,-0.006666666666666666,-0.04,0.02
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+cards minus 1000, names+check",False,10,50,150,-0.04666666666666666,-0.10666666666666666,0.0
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+check+cards minus 1000, names+check",False,10,50,150,0.0,-0.02,0.02
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, BM25 minus 1000, names+check",False,10,50,150,-0.03333333333333333,-0.06,-0.006666666666666666
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, BM25+check minus 1000, names+check",False,10,50,150,-0.02,-0.06666666666666667,0.013333333333333332
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, BM25+cards minus 1000, names+check",False,10,50,150,-0.006666666666666666,-0.026666666666666665,0.013333333333333332
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, BM25+check+cards minus 1000, names+check",False,10,50,150,-0.006666666666666666,-0.026666666666666665,0.013333333333333332
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25 minus 1000, names+check",False,10,50,150,-0.006666666666666666,-0.04,0.02
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25+check minus 1000, names+check",False,10,50,150,0.006666666666666666,0.0,0.02
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25+cards minus 1000, names+check",False,10,50,150,-0.006666666666666666,-0.026666666666666665,0.013333333333333332
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25+check+cards minus 1000, names+check",False,10,50,150,-0.006666666666666666,-0.026666666666666665,0.013333333333333332
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU minus 1000, names+check+cards",False,10,50,150,-0.02666666666666667,-0.06666666666666667,0.006666666666666666
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+check minus 1000, names+check+cards",False,10,50,150,0.0,-0.03333333333333333,0.026666666666666665
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+cards minus 1000, names+check+cards",False,10,50,150,-0.04,-0.08666666666666666,0.0
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+check+cards minus 1000, names+check+cards",False,10,50,150,0.006666666666666666,0.0,0.02
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, BM25 minus 1000, names+check+cards",False,10,50,150,-0.026666666666666665,-0.05333333333333333,0.0
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, BM25+check minus 1000, names+check+cards",False,10,50,150,-0.013333333333333332,-0.04666666666666666,0.013333333333333332
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, BM25+cards minus 1000, names+check+cards",False,10,50,150,0.0,-0.026666666666666665,0.026666666666666665
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, BM25+check+cards minus 1000, names+check+cards",False,10,50,150,0.0,0.0,0.0
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25 minus 1000, names+check+cards",False,10,50,150,0.0,-0.02,0.02
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25+check minus 1000, names+check+cards",False,10,50,150,0.013333333333333332,0.0,0.03333333333333333
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25+cards minus 1000, names+check+cards",False,10,50,150,0.0,-0.02,0.02
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25+check+cards minus 1000, names+check+cards",False,10,50,150,0.0,-0.02,0.02
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+check minus 1000, LRU",False,10,50,150,0.026666666666666665,-0.026666666666666665,0.08
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+cards minus 1000, LRU",False,10,50,150,-0.013333333333333332,-0.05333333333333333,0.03333333333333333
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+check+cards minus 1000, LRU",False,10,50,150,0.03333333333333333,0.0,0.06666666666666667
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, BM25 minus 1000, LRU",False,10,50,150,2.220446049250313e-18,-0.04,0.04666666666666667
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, BM25+check minus 1000, LRU",False,10,50,150,0.013333333333333334,-0.013333333333333332,0.04666666666666666
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, BM25+cards minus 1000, LRU",False,10,50,150,0.026666666666666665,-0.013333333333333332,0.08
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, BM25+check+cards minus 1000, LRU",False,10,50,150,0.02666666666666667,-0.006666666666666666,0.06666666666666667
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25 minus 1000, LRU",False,10,50,150,0.026666666666666665,0.0,0.05333333333333333
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25+check minus 1000, LRU",False,10,50,150,0.04,0.0,0.08666666666666666
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25+cards minus 1000, LRU",False,10,50,150,0.02666666666666667,-0.006666666666666666,0.06666666666666667
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25+check+cards minus 1000, LRU",False,10,50,150,0.02666666666666667,-0.006666666666666666,0.06666666666666667
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+cards minus 1000, LRU+check",False,10,50,150,-0.04,-0.1,0.006666666666666666
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+check+cards minus 1000, LRU+check",False,10,50,150,0.006666666666666666,-0.02,0.04
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, BM25 minus 1000, LRU+check",False,10,50,150,-0.026666666666666665,-0.05333333333333333,0.0
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, BM25+check minus 1000, LRU+check",False,10,50,150,-0.013333333333333334,-0.06,0.02
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, BM25+cards minus 1000, LRU+check",False,10,50,150,0.0,-0.026666666666666665,0.03333333333333333
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, BM25+check+cards minus 1000, LRU+check",False,10,50,150,0.0,-0.026666666666666665,0.03333333333333333
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25 minus 1000, LRU+check",False,10,50,150,0.0,-0.04,0.04
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25+check minus 1000, LRU+check",False,10,50,150,0.013333333333333332,0.0,0.04
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25+cards minus 1000, LRU+check",False,10,50,150,0.0,-0.026666666666666665,0.03333333333333333
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25+check+cards minus 1000, LRU+check",False,10,50,150,0.0,-0.026666666666666665,0.03333333333333333
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+check+cards minus 1000, LRU+cards",False,10,50,150,0.04666666666666666,0.006666666666666666,0.09333333333333334
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, BM25 minus 1000, LRU+cards",False,10,50,150,0.013333333333333334,-0.026666666666666665,0.06666666666666667
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, BM25+check minus 1000, LRU+cards",False,10,50,150,0.026666666666666665,0.0,0.05333333333333334
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, BM25+cards minus 1000, LRU+cards",False,10,50,150,0.04,-0.013333333333333332,0.10666666666666666
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, BM25+check+cards minus 1000, LRU+cards",False,10,50,150,0.04,0.0,0.08666666666666666
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25 minus 1000, LRU+cards",False,10,50,150,0.04,0.006666666666666666,0.07333333333333333
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25+check minus 1000, LRU+cards",False,10,50,150,0.05333333333333333,0.006666666666666666,0.11333333333333333
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25+cards minus 1000, LRU+cards",False,10,50,150,0.04,0.0,0.08666666666666666
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25+check+cards minus 1000, LRU+cards",False,10,50,150,0.04,0.0,0.08666666666666666
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, BM25 minus 1000, LRU+check+cards",False,10,50,150,-0.03333333333333333,-0.05333333333333333,-0.013333333333333332
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, BM25+check minus 1000, LRU+check+cards",False,10,50,150,-0.02,-0.04666666666666666,0.0
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, BM25+cards minus 1000, LRU+check+cards",False,10,50,150,-0.006666666666666666,-0.026666666666666665,0.013333333333333332
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, BM25+check+cards minus 1000, LRU+check+cards",False,10,50,150,-0.006666666666666666,-0.02,0.0
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25 minus 1000, LRU+check+cards",False,10,50,150,-0.006666666666666666,-0.02,0.0
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25+check minus 1000, LRU+check+cards",False,10,50,150,0.006666666666666666,0.0,0.02
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25+cards minus 1000, LRU+check+cards",False,10,50,150,-0.006666666666666666,-0.02,0.0
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25+check+cards minus 1000, LRU+check+cards",False,10,50,150,-0.006666666666666666,-0.02,0.0
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, BM25+check minus 1000, BM25",False,10,50,150,0.013333333333333332,-0.026666666666666665,0.04666666666666666
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, BM25+cards minus 1000, BM25",False,10,50,150,0.026666666666666665,0.0,0.05333333333333333
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, BM25+check+cards minus 1000, BM25",False,10,50,150,0.026666666666666665,0.0,0.05333333333333333
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25 minus 1000, BM25",False,10,50,150,0.026666666666666665,0.0,0.05333333333333333
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25+check minus 1000, BM25",False,10,50,150,0.04,0.02,0.06
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25+cards minus 1000, BM25",False,10,50,150,0.026666666666666665,0.0,0.05333333333333333
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25+check+cards minus 1000, BM25",False,10,50,150,0.026666666666666665,0.0,0.05333333333333333
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, BM25+cards minus 1000, BM25+check",False,10,50,150,0.013333333333333334,-0.026666666666666665,0.06
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, BM25+check+cards minus 1000, BM25+check",False,10,50,150,0.013333333333333332,-0.013333333333333332,0.04666666666666666
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25 minus 1000, BM25+check",False,10,50,150,0.013333333333333332,0.0,0.03333333333333333
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25+check minus 1000, BM25+check",False,10,50,150,0.026666666666666665,0.0,0.06666666666666667
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25+cards minus 1000, BM25+check",False,10,50,150,0.013333333333333332,-0.013333333333333332,0.04666666666666666
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25+check+cards minus 1000, BM25+check",False,10,50,150,0.013333333333333332,-0.013333333333333332,0.04666666666666666
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, BM25+check+cards minus 1000, BM25+cards",False,10,50,150,0.0,-0.026666666666666665,0.026666666666666665
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25 minus 1000, BM25+cards",False,10,50,150,0.0,-0.03333333333333333,0.026666666666666665
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25+check minus 1000, BM25+cards",False,10,50,150,0.013333333333333332,0.0,0.03333333333333333
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25+cards minus 1000, BM25+cards",False,10,50,150,0.0,-0.02,0.02
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25+check+cards minus 1000, BM25+cards",False,10,50,150,0.0,-0.02,0.02
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25 minus 1000, BM25+check+cards",False,10,50,150,0.0,-0.02,0.02
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25+check minus 1000, BM25+check+cards",False,10,50,150,0.013333333333333332,0.0,0.03333333333333333
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25+cards minus 1000, BM25+check+cards",False,10,50,150,0.0,-0.02,0.02
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25+check+cards minus 1000, BM25+check+cards",False,10,50,150,0.0,-0.02,0.02
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25+check minus 1000, LRU+BM25",False,10,50,150,0.013333333333333332,0.0,0.04
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25+cards minus 1000, LRU+BM25",False,10,50,150,0.0,-0.02,0.02
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25+check+cards minus 1000, LRU+BM25",False,10,50,150,0.0,-0.02,0.02
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25+cards minus 1000, LRU+BM25+check",False,10,50,150,-0.013333333333333332,-0.03333333333333333,0.0
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25+check+cards minus 1000, LRU+BM25+check",False,10,50,150,-0.013333333333333332,-0.03333333333333333,0.0
+First handoffs by claude-haiku-5-5,follow-up,A,"1000, LRU+BM25+check+cards minus 1000, LRU+BM25+cards",False,10,50,150,0.0,0.0,0.0
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, names+check minus all available, same message",False,10,56,168,-0.005952380952380952,-0.017857142857142856,0.0
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, names+check+cards minus all available, same message",False,10,56,168,0.011904761904761904,0.0,0.029239766081871343
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU minus all available, same message",False,10,56,168,0.017857142857142856,0.0,0.03571428571428571
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+check minus all available, same message",False,10,56,168,0.011904761904761904,0.0,0.029239766081871343
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+cards minus all available, same message",False,10,56,168,0.023809523809523808,0.0,0.05031446540880503
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+check+cards minus all available, same message",False,10,56,168,0.011904761904761904,0.0,0.029239766081871343
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, BM25 minus all available, same message",False,10,56,168,-0.017857142857142856,-0.06535947712418301,0.017857142857142856
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, BM25+check minus all available, same message",False,10,56,168,0.011904761904761904,-0.012578616352201257,0.04093567251461988
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, BM25+cards minus all available, same message",False,10,56,168,-0.05357142857142857,-0.1130952380952381,-0.005649717514124294
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, BM25+check+cards minus all available, same message",False,10,56,168,0.005952380952380952,0.0,0.018867924528301886
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25 minus all available, same message",False,10,56,168,0.011904761904761904,-0.012121212121212121,0.041666666666666664
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25+check minus all available, same message",False,10,56,168,0.005952380952380952,0.0,0.018867924528301886
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25+cards minus all available, same message",False,10,56,168,0.023809523809523808,0.0,0.05031446540880503
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25+check+cards minus all available, same message",False,10,56,168,0.023809523809523808,0.0,0.05031446540880503
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, names+check+cards minus all available, same message, names+check",False,10,56,168,0.017857142857142856,0.0,0.044871794871794865
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU minus all available, same message, names+check",False,10,56,168,0.023809523809523808,0.0,0.05031446540880503
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+check minus all available, same message, names+check",False,10,56,168,0.017857142857142856,0.0,0.044871794871794865
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+cards minus all available, same message, names+check",False,10,56,168,0.02976190476190476,0.0,0.06666666666666667
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+check+cards minus all available, same message, names+check",False,10,56,168,0.017857142857142856,0.0,0.03571428571428571
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, BM25 minus all available, same message, names+check",False,10,56,168,-0.011904761904761906,-0.0617283950617284,0.030864197530864196
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, BM25+check minus all available, same message, names+check",False,10,56,168,0.017857142857142856,-0.012578616352201257,0.058479532163742694
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, BM25+cards minus all available, same message, names+check",False,10,56,168,-0.047619047619047616,-0.1111111111111111,0.0
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, BM25+check+cards minus all available, same message, names+check",False,10,56,168,0.011904761904761904,0.0,0.029239766081871343
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25 minus all available, same message, names+check",False,10,56,168,0.017857142857142856,-0.011904761904761904,0.05952380952380953
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25+check minus all available, same message, names+check",False,10,56,168,0.011904761904761904,0.0,0.029239766081871343
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25+cards minus all available, same message, names+check",False,10,56,168,0.02976190476190476,0.0,0.06666666666666667
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25+check+cards minus all available, same message, names+check",False,10,56,168,0.02976190476190476,0.0,0.06666666666666667
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU minus all available, same message, names+check+cards",False,10,56,168,0.005952380952380952,0.0,0.01818181818181818
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+check minus all available, same message, names+check+cards",False,10,56,168,0.0,0.0,0.0
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+cards minus all available, same message, names+check+cards",False,10,56,168,0.011904761904761904,0.0,0.028735632183908042
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+check+cards minus all available, same message, names+check+cards",False,10,56,168,0.0,-0.017543859649122806,0.017543859649122806
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, BM25 minus all available, same message, names+check+cards",False,10,56,168,-0.02976190476190476,-0.0784313725490196,0.005952380952380952
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, BM25+check minus all available, same message, names+check+cards",False,10,56,168,0.0,-0.018867924528301886,0.017241379310344827
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, BM25+cards minus all available, same message, names+check+cards",False,10,56,168,-0.06547619047619048,-0.12727272727272726,-0.01149425287356322
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, BM25+check+cards minus all available, same message, names+check+cards",False,10,56,168,-0.005952380952380952,-0.017857142857142856,0.0
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25 minus all available, same message, names+check+cards",False,10,56,168,0.0,-0.017543859649122806,0.017543859649122806
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25+check minus all available, same message, names+check+cards",False,10,56,168,-0.005952380952380952,-0.017857142857142856,0.0
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25+cards minus all available, same message, names+check+cards",False,10,56,168,0.011904761904761904,0.0,0.028735632183908042
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25+check+cards minus all available, same message, names+check+cards",False,10,56,168,0.011904761904761904,0.0,0.028735632183908042
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+check minus all available, same message, LRU",False,10,56,168,-0.005952380952380952,-0.01818181818181818,0.0
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+cards minus all available, same message, LRU",False,10,56,168,0.005952380952380952,0.0,0.017857142857142856
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+check+cards minus all available, same message, LRU",False,10,56,168,-0.005952380952380952,-0.017857142857142856,0.0
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, BM25 minus all available, same message, LRU",False,10,56,168,-0.03571428571428571,-0.08024691358024691,0.0
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, BM25+check minus all available, same message, LRU",False,10,56,168,-0.005952380952380952,-0.0261437908496732,0.011904761904761904
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, BM25+cards minus all available, same message, LRU",False,10,56,168,-0.07142857142857142,-0.1286549707602339,-0.02298850574712644
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, BM25+check+cards minus all available, same message, LRU",False,10,56,168,-0.011904761904761904,-0.028735632183908042,0.0
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25 minus all available, same message, LRU",False,10,56,168,-0.005952380952380952,-0.03508771929824561,0.017241379310344827
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25+check minus all available, same message, LRU",False,10,56,168,-0.011904761904761904,-0.028735632183908042,0.0
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25+cards minus all available, same message, LRU",False,10,56,168,0.005952380952380952,0.0,0.017857142857142856
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25+check+cards minus all available, same message, LRU",False,10,56,168,0.005952380952380952,0.0,0.017857142857142856
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+cards minus all available, same message, LRU+check",False,10,56,168,0.011904761904761904,0.0,0.028735632183908042
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+check+cards minus all available, same message, LRU+check",False,10,56,168,0.0,-0.017543859649122806,0.017543859649122806
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, BM25 minus all available, same message, LRU+check",False,10,56,168,-0.02976190476190476,-0.0784313725490196,0.005952380952380952
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, BM25+check minus all available, same message, LRU+check",False,10,56,168,0.0,-0.018867924528301886,0.017241379310344827
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, BM25+cards minus all available, same message, LRU+check",False,10,56,168,-0.06547619047619048,-0.12727272727272726,-0.01149425287356322
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, BM25+check+cards minus all available, same message, LRU+check",False,10,56,168,-0.005952380952380952,-0.017857142857142856,0.0
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25 minus all available, same message, LRU+check",False,10,56,168,0.0,-0.017543859649122806,0.017543859649122806
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25+check minus all available, same message, LRU+check",False,10,56,168,-0.005952380952380952,-0.017857142857142856,0.0
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25+cards minus all available, same message, LRU+check",False,10,56,168,0.011904761904761904,0.0,0.028735632183908042
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25+check+cards minus all available, same message, LRU+check",False,10,56,168,0.011904761904761904,0.0,0.028735632183908042
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+check+cards minus all available, same message, LRU+cards",False,10,56,168,-0.011904761904761904,-0.03571428571428571,0.0
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, BM25 minus all available, same message, LRU+cards",False,10,56,168,-0.041666666666666664,-0.08484848484848485,-0.006172839506172839
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, BM25+check minus all available, same message, LRU+cards",False,10,56,168,-0.011904761904761904,-0.0303030303030303,0.0
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, BM25+cards minus all available, same message, LRU+cards",False,10,56,168,-0.07738095238095237,-0.1369047619047619,-0.023809523809523808
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, BM25+check+cards minus all available, same message, LRU+cards",False,10,56,168,-0.017857142857142856,-0.04444444444444444,0.0
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25 minus all available, same message, LRU+cards",False,10,56,168,-0.011904761904761904,-0.03636363636363636,0.0
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25+check minus all available, same message, LRU+cards",False,10,56,168,-0.017857142857142856,-0.04444444444444444,0.0
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25+cards minus all available, same message, LRU+cards",False,10,56,168,0.0,0.0,0.0
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25+check+cards minus all available, same message, LRU+cards",False,10,56,168,0.0,0.0,0.0
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, BM25 minus all available, same message, LRU+check+cards",False,10,56,168,-0.02976190476190476,-0.07738095238095237,0.005952380952380952
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, BM25+check minus all available, same message, LRU+check+cards",False,10,56,168,0.0,-0.02564102564102564,0.0303030303030303
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, BM25+cards minus all available, same message, LRU+check+cards",False,10,56,168,-0.06547619047619048,-0.12345679012345678,-0.017857142857142856
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, BM25+check+cards minus all available, same message, LRU+check+cards",False,10,56,168,-0.005952380952380952,-0.01818181818181818,0.0
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25 minus all available, same message, LRU+check+cards",False,10,56,168,0.0,-0.03508771929824561,0.03508771929824561
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25+check minus all available, same message, LRU+check+cards",False,10,56,168,-0.005952380952380952,-0.01818181818181818,0.0
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25+cards minus all available, same message, LRU+check+cards",False,10,56,168,0.011904761904761904,0.0,0.03571428571428571
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25+check+cards minus all available, same message, LRU+check+cards",False,10,56,168,0.011904761904761904,0.0,0.03571428571428571
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, BM25+check minus all available, same message, BM25",False,10,56,168,0.02976190476190476,-0.011904761904761904,0.07878787878787878
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, BM25+cards minus all available, same message, BM25",False,10,56,168,-0.03571428571428571,-0.06547619047619048,-0.00641025641025641
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, BM25+check+cards minus all available, same message, BM25",False,10,56,168,0.023809523809523808,-0.017241379310344827,0.07407407407407407
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25 minus all available, same message, BM25",False,10,56,168,0.02976190476190476,-0.017543859649122806,0.08176100628930817
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25+check minus all available, same message, BM25",False,10,56,168,0.023809523809523808,-0.017241379310344827,0.07407407407407407
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25+cards minus all available, same message, BM25",False,10,56,168,0.041666666666666664,0.006172839506172839,0.08484848484848485
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25+check+cards minus all available, same message, BM25",False,10,56,168,0.041666666666666664,0.006172839506172839,0.08484848484848485
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, BM25+cards minus all available, same message, BM25+check",False,10,56,168,-0.06547619047619048,-0.13095238095238096,-0.00574712643678161
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, BM25+check+cards minus all available, same message, BM25+check",False,10,56,168,-0.005952380952380952,-0.034482758620689655,0.018867924528301886
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25 minus all available, same message, BM25+check",False,10,56,168,0.0,-0.01694915254237288,0.018867924528301886
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25+check minus all available, same message, BM25+check",False,10,56,168,-0.005952380952380952,-0.034482758620689655,0.018867924528301886
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25+cards minus all available, same message, BM25+check",False,10,56,168,0.011904761904761904,0.0,0.0303030303030303
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25+check+cards minus all available, same message, BM25+check",False,10,56,168,0.011904761904761904,0.0,0.0303030303030303
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, BM25+check+cards minus all available, same message, BM25+cards",False,10,56,168,0.05952380952380952,0.005952380952380953,0.1212121212121212
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25 minus all available, same message, BM25+cards",False,10,56,168,0.06547619047619048,0.0,0.13333333333333333
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25+check minus all available, same message, BM25+cards",False,10,56,168,0.05952380952380952,0.005952380952380953,0.1212121212121212
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25+cards minus all available, same message, BM25+cards",False,10,56,168,0.07738095238095237,0.023809523809523808,0.1369047619047619
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25+check+cards minus all available, same message, BM25+cards",False,10,56,168,0.07738095238095237,0.023809523809523808,0.1369047619047619
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25 minus all available, same message, BM25+check+cards",False,10,56,168,0.005952380952380952,-0.017241379310344827,0.03508771929824561
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25+check minus all available, same message, BM25+check+cards",False,10,56,168,0.0,0.0,0.0
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25+cards minus all available, same message, BM25+check+cards",False,10,56,168,0.017857142857142856,0.0,0.04444444444444444
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25+check+cards minus all available, same message, BM25+check+cards",False,10,56,168,0.017857142857142856,0.0,0.04444444444444444
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25+check minus all available, same message, LRU+BM25",False,10,56,168,-0.005952380952380952,-0.03508771929824561,0.017241379310344827
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25+cards minus all available, same message, LRU+BM25",False,10,56,168,0.011904761904761904,0.0,0.03636363636363636
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25+check+cards minus all available, same message, LRU+BM25",False,10,56,168,0.011904761904761904,0.0,0.03636363636363636
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25+cards minus all available, same message, LRU+BM25+check",False,10,56,168,0.017857142857142856,0.0,0.04444444444444444
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25+check+cards minus all available, same message, LRU+BM25+check",False,10,56,168,0.017857142857142856,0.0,0.04444444444444444
+First handoffs by claude-haiku-5-5,draft,C,"all available, same message, LRU+BM25+check+cards minus all available, same message, LRU+BM25+cards",False,10,56,168,0.0,0.0,0.0

@@ -2,12 +2,14 @@
 
 import asyncio
 import json
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass, field
+from functools import cached_property
 from typing import Any, Optional
 
+from ...config import get_settings
 from ...logging_config import logger
 from ...services.conversation import get_conversation_log
-from ...services.execution import get_agent_roster, get_execution_agent_logs
+from ...services.execution import AgentCard, get_agent_roster, get_execution_agent_logs, shortlist_agents
 from ..execution_agent.batch_manager import ExecutionBatchManager
 
 
@@ -106,6 +108,58 @@ TOOL_SCHEMAS = [
 ]
 
 _EXECUTION_BATCH_MANAGER = ExecutionBatchManager()
+
+
+@dataclass
+class AgentCheckBatch:
+    """Roster and histories shared only by proposals in one assistant message."""
+
+    histories: dict[str, tuple[AgentCard, str]] = field(default_factory=dict)
+
+    @cached_property
+    def names(self) -> list[str]:
+        roster = get_agent_roster()
+        roster.load()
+        return roster.get_agents()
+
+
+def _describe(agent: AgentCard) -> dict[str, str]:
+    card = asdict(agent)
+    if not card["matter"]:
+        del card["matter"]
+    return card
+
+
+def find_similar_agents(
+    agent_name: str, message: str, *, batch: Optional[AgentCheckBatch] = None
+) -> Optional[ToolResult]:
+    """Return the closest existing agents for Poke to choose from, or None if it can go ahead.
+
+    The search uses the message and the new name. Poke's instructions are long and general, and hide those few words.
+    """
+    limit = get_settings().similar_agents_limit
+    if limit <= 0:
+        return None
+    batch = batch or AgentCheckBatch()
+    if agent_name in batch.names:
+        return None
+    similar = shortlist_agents(batch.names, f"{agent_name} {message}", recent=0, matching=limit, snapshot=batch.histories)
+    if not similar:
+        return None
+
+    logger.info(f"Checking similar agents before creating: {agent_name}")
+    return ToolResult(
+        success=True,
+        payload={
+            "status": "not_sent",
+            "reason": (
+                "No agent has this name, so nothing was sent yet. If one of these existing agents already handled this "
+                "matter, send it the instructions, using its exact name. If none did, repeat your call to create the "
+                "new agent."
+            ),
+            "similar_agents": [_describe(agent) for agent in similar],
+        },
+    )
 
 
 # Create or reuse execution agent and dispatch instructions asynchronously

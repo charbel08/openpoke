@@ -1,10 +1,10 @@
 """Experiment D. Compare the same return, draw and owner position in every arm."""
 
 from collections import Counter, defaultdict
+from itertools import combinations
 from pathlib import Path
 
 from evals.overload import chart, curve, panels, recall
-from evals.overload.models import TERMINAL_STOPS
 
 
 def design(data):
@@ -35,11 +35,7 @@ def _table(data, rows):
                     row = rows.get(key)
                     if not row or "error" in row or row.get("key", key) != key:
                         raise ValueError(f"Missing or mismatched trial {key}")
-                    stop = row.get("stop_reason")
-                    if stop is not None and (stop not in TERMINAL_STOPS or row["gave_to"]):
-                        raise ValueError(f"Invalid stopped trial {key}")
-                    outcome = stop or curve.mark(q["right"], registry, row["gave_to"])
-                    table[arm, size][who][q["id"], n] = outcome
+                    table[arm, size][who][q["id"], n] = curve.outcome(key, row, q["right"], registry, arm)
     if len(rows) != len(questions) * len(arms) * len(sizes) * panels.TRIES:
         raise ValueError("Unexpected trials outside the planned crossing")
     return questions, table
@@ -57,8 +53,9 @@ def _contrasts(arms, sizes):
         ("original", "matched"),
         ("oracle", "removed"),
         ("original", "removed"),
+        *((name, other) for other, name in combinations(("native", *panels.LISTS), 2)),
     ):
-        if arm not in arms:
+        if not {arm, reference} <= set(arms):
             continue
         for size in sizes:
             yield f"{arm} minus {reference} at {size}", False, [(reference, size), (arm, size)], [-1, 1]
@@ -137,14 +134,24 @@ def _slices(source, questions, table):
 
 def _curves(source, results, arms, sizes):
     found = {(r["condition"], r["size"]): r["accuracy"] for r in results}
+    subtitle = "D · Correct first handoffs on historical tasks by visible worker count"
+    note = "Native uses the untouched history. Matched adds padding for comparisons with the memory controls."
+    listings = [panels.LISTS[arm] for arm in arms if arm in panels.LISTS]
+    if listings:
+        subtitle = "D · Old tasks, correct first handoffs by worker pool size"
+        short = sum(bool(item.recent or item.matching) for item in listings)
+        note = "Same chat in every panel. "
+        note += "Native shows every name." if short == len(listings) else "Native and Names+check show every name."
+        if short:
+            note += " Others use a short list."
     return chart.curves(
         source,
-        "D · Correct first handoffs on historical tasks by visible worker count",
+        subtitle,
         [
-            (arm.capitalize(), chart.GREEN if arm == "native" else chart.BLUE, {n: found[arm, n] for n in sizes})
+            (arm[0].upper() + arm[1:], chart.GREEN if arm == "native" else chart.BLUE, {n: found[arm, n] for n in sizes})
             for arm in arms
         ],
-        "Native uses the untouched history. Matched adds padding for comparisons with the memory controls.",
+        note,
     )
 
 
