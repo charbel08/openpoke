@@ -1,0 +1,13 @@
+kind,list,workers,listed,trials
+return,BM25+check+cards,1000,420,450
+follow-up,BM25+check+cards,1000,135,150
+draft,BM25+check+cards,991,0,12
+draft,BM25+check+cards,992,0,12
+draft,BM25+check+cards,993,0,12
+draft,BM25+check+cards,994,0,21
+draft,BM25+check+cards,995,0,15
+draft,BM25+check+cards,996,0,9
+draft,BM25+check+cards,997,0,18
+draft,BM25+check+cards,998,0,12
+draft,BM25+check+cards,999,0,18
+draft,BM25+check+cards,1000,0,39

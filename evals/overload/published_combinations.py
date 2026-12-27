@@ -1,4 +1,4 @@
-"""Read-only reconstruction of the 15 configurations at 615dabb, before local draft cards."""
+"""Read-only reconstruction of the 15 configurations at 615dabb, before drafts had their own status."""
 
 import hashlib
 import json
@@ -37,7 +37,7 @@ def replay(home: Path, data: dict, arms: list[str]):
     # These prompts actually contained the old summaries, including their incorrect statuses.
     # Scope the original display and check to offline reconstruction only.
     with (
-        patch.object(shortlist, "draft_card", lambda *_: ""),
+        patch.object(shortlist, "draft_status", lambda *_: ""),
         patch.object(poke, "check_protocol", lambda: CHECK_PROTOCOL),
     ):
         tasks = curve.tasks(data, arms, panels.TRIES, models.HAIKU, cards=written, published_combinations=True)

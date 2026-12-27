@@ -384,13 +384,13 @@ def play(turns: list[dict]) -> dict:
         return {"gave": gave, "conversation": _Poke()._load_conversation_transcript()}
 
 
-def _generate_card(name: str, prompt: str) -> str | None:
+def _generate_card(name: str, request: matter_cards.CardRequest) -> str | None:
     settings = get_settings()
     try:
         response = asyncio.run(
             matter_cards.request_chat_completion(
                 model=settings.summarizer_model,
-                messages=[{"role": "user", "content": prompt}],
+                messages=[{"role": "user", "content": request.text}],
                 system=matter_cards.PROMPT,
                 api_key=settings.openrouter_api_key,
             )
@@ -402,7 +402,7 @@ def _generate_card(name: str, prompt: str) -> str | None:
     if response.get("error") or choice.get("error") or not choice.get("finish_reason"):
         raise RuntimeError(f"Invalid provider response while writing matter card for {name}")
     try:
-        return matter_cards._read_card(response)
+        return matter_cards._read_card(response, request.draft)
     except ValueError:
         return None
 
@@ -412,9 +412,9 @@ def _write_card(name: str, covered: int) -> str | None:
     logs = get_execution_agent_logs()
     with logs.card_snapshot(name) as snapshot:
         request = matter_cards.card_request(name)
-        if snapshot is None or request is None or request[1] != covered:
+        if snapshot is None or request is None or request.covered != covered:
             raise RuntimeError(f"Missing worker history while preparing card for {name}")
-        card = request.card if isinstance(request, matter_cards.DraftCard) else _generate_card(name, request[0])
+        card = _generate_card(name, request)
         if card is None:
             return None
         logs.record_matter_card(name, card, covered, snapshot)

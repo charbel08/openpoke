@@ -1,6 +1,7 @@
 """Offline card generation, resumption and scoring must agree on which jobs completed."""
 
 import json
+import multiprocessing
 
 import httpx
 import pytest
@@ -106,22 +107,26 @@ def test_card_cache_requires_completed_calls_and_the_right_job_boundary(data, tm
         read()
 
 
-def test_a_local_draft_must_match_the_report_even_when_another_request_arrives(data):
+def test_a_draft_status_must_match_the_report_even_when_another_request_arrives(data, tmp_path, monkeypatch):
     data["ellen"]["conversation"] = (
         '<agent_message timestamp="2027-01-01 09:03:00">'
         '[SUCCESS] Table: To: Vista\nSubject: Dining table\n\nHow much?</agent_message>'
     )
     task = next(t for t in cards.tasks(data, models.HAIKU) if t["key"] == "ellen/Table")
+    monkeypatch.setattr(httpx, "AsyncClient", httpx.AsyncClient)  # put back what poke.use replaces
+    poke.use(models.HAIKU)
+    ledger = models.Ledger(tmp_path / "s.jsonl", 1.0, multiprocessing.Value("d", 0.0))
+    monkeypatch.setattr(models.Line, "ledger", ledger)
+    monkeypatch.setattr(models.Line, "rehearse", staticmethod(_reply))
     row = jobs._work(poke.write_cards, task)
-    assert row["used"]["calls"] == 0
+    assert row["used"]["calls"] == 2
     assert [card.splitlines()[0] for at, card in row["cards"]] == ["2", "3"]
-    assert all("Sending unconfirmed" in card for at, card in row["cards"])
+    assert all("Sending unconfirmed" in card and "Matter: Dining table" in card for at, card in row["cards"])
     rows = {row["key"]: row}
     cards._validate([task], rows)
     row["cards"][1][1] = "3\n" + CARD
     with pytest.raises(ValueError, match="Invalid draft"):
         cards._validate([task], rows)
     row["cards"].pop()
-    row["refused"] = 1
-    with pytest.raises(ValueError, match="Missing draft"):
-        cards._validate([task], rows)
+    row["refused"] = 1  # the short list then corrects the older card itself
+    cards._validate([task], rows)

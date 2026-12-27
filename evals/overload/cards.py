@@ -24,7 +24,7 @@ def _protocol() -> str:
         matter_cards, client.request_chat_completion, poke._record, poke._write_card, poke._verify_card,
         poke._generate_card, poke.write_cards, models.from_anthropic,
     )
-    return jobs.fingerprint("matter-cards-v3", *map(getsource, writer))
+    return jobs.fingerprint("matter-cards-v4", *map(getsource, writer))
 
 
 def _settings(model: str) -> str:
@@ -37,9 +37,9 @@ def _settings(model: str) -> str:
     ]
     with poke.workers(["Lamp"], log):
         sample = matter_cards.card_request("Lamp")
-    if not sample or sample[1] != 3:
+    if not sample or sample.covered != 3:
         raise RuntimeError("Could not prepare the sample matter card request")
-    messages = client._build_messages([{"role": "user", "content": sample[0]}], matter_cards.PROMPT)
+    messages = client._build_messages([{"role": "user", "content": sample.text}], matter_cards.PROMPT)
     request = models.outgoing({"model": model, "messages": messages})
     return jobs.fingerprint(_protocol(), request, matter_cards._LONGEST, matter_cards._CARD, models.TERMINAL_STOPS)
 
@@ -69,7 +69,7 @@ def _tasks(data: dict[str, dict], protocol: str) -> list[dict]:
 
 
 def _validate(needed: list[dict], rows: dict[str, dict], *, published: bool = False) -> None:
-    """Each job needs a model response or the exact local card derived from its most recent draft."""
+    """Each job needs a model response, and a card written after an email draft needs that draft's exact status."""
     if rows.keys() != {t["key"] for t in needed}:
         raise ValueError(
             f"{len(rows)} of {len(needed)} workers have their matter cards. "
@@ -80,17 +80,16 @@ def _validate(needed: list[dict], rows: dict[str, dict], *, published: bool = Fa
         key, work = task["key"], task["input"]["work"]
         row = rows[key]
         cards, refused = row.get("cards"), row.get("refused", 0)
-        ends, local, covered, draft = {}, {}, 0, ""
+        ends, drafts, covered, draft = {}, {}, 0, ""
         for job in work:
             covered += len(job)
             ends[covered] = job[-1][0]
             for at, _, kind, text in job:
                 if kind == "result" and not published:
-                    draft = matter_cards.draft_card(text, at)
-            if draft:
-                local[covered] = draft
+                    draft = matter_cards.draft_status(text, at)
+            drafts[covered] = draft
         if (
-            "error" in row or row.get("used", {}).get("calls") != len(work) - len(local)
+            "error" in row or row.get("used", {}).get("calls") != len(work)
             or not isinstance(cards, list) or not isinstance(refused, int) or refused < 0
             or len(cards) + refused != len(work)
         ):
@@ -102,8 +101,8 @@ def _validate(needed: list[dict], rows: dict[str, dict], *, published: bool = Fa
             through = int(count) if count.isdecimal() else 0
             if through <= last or through not in ends or ends[through] != at:
                 raise ValueError(f"Invalid matter card timeline for {key}")
-            if through in local and card != local.pop(through):
-                raise ValueError(f"Invalid draft card for {key}")
+            if matter_cards.with_draft(card, drafts[through]) != card:
+                raise ValueError(f"Invalid draft status for {key}")
             choice = {"finish_reason": "stop", "message": {"content": card}}
             try:
                 parsed = matter_cards._read_card({"choices": [choice]})
@@ -112,8 +111,6 @@ def _validate(needed: list[dict], rows: dict[str, dict], *, published: bool = Fa
             if parsed != card:
                 raise ValueError(f"Invalid saved matter card for {key}")
             last = through
-        if local:
-            raise ValueError(f"Missing draft card for {key}")
 
 
 def saved(path: Path, data: dict[str, dict], model: str) -> dict[str, list[tuple]]:

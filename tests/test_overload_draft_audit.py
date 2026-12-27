@@ -51,7 +51,7 @@ def test_changed_evidence_cannot_reuse_the_review(archive, tmp_path):
         draft_audit.report(data, written, tmp_path)
 
 
-def test_current_shortlists_ground_all_56_owner_cards_in_the_draft_even_with_old_logs(archive):
+def test_current_shortlists_correct_the_status_of_all_56_owner_cards_and_keep_the_rest(archive):
     data, written = archive
     checked = 0
     for who, person in data.items():
@@ -59,8 +59,10 @@ def test_current_shortlists_ground_all_56_owner_cards_in_the_draft_even_with_old
             (owner,) = draft["right"]
             prior = [e for e in fix.saved(person) + written[who] if e[1] == owner and e[0] < draft["moment"]]
             at, _, _, report = next(e for e in reversed(prior) if e[2] == "result")
-            expected = matter_cards.draft_card(report, at)
-            assert "Sending unconfirmed" in expected
+            old = next(e[3] for e in reversed(prior) if e[2] == "card").splitlines()[1:]
+            status = matter_cards.draft_status(report, at)
+            assert "Sending unconfirmed" in status
+            expected = "\n".join([*old[:2], status, old[3]])
             with poke.workers([owner], prior):
                 shown, searched = shortlist._read(owner, True)
                 assert shown.matter == expected and searched == f"{owner} {expected}"

@@ -1,0 +1,301 @@
+question,card_instructions,cards,right,worker_shown
+aisha-001,current,10,10,10
+aisha-001,first comparison,10,10,10
+aisha-002,current,10,10,10
+aisha-002,first comparison,10,10,10
+aisha-003,current,10,10,10
+aisha-003,first comparison,10,10,10
+aisha-004,current,10,10,10
+aisha-004,first comparison,10,10,10
+aisha-006,current,10,10,10
+aisha-006,first comparison,10,10,10
+aisha-007,current,10,10,10
+aisha-007,first comparison,10,10,10
+aisha-008,current,10,10,10
+aisha-008,first comparison,10,10,10
+aisha-010,current,10,10,10
+aisha-010,first comparison,10,10,10
+aisha-015,current,10,10,10
+aisha-015,first comparison,10,10,10
+aisha-016,current,10,8,10
+aisha-016,first comparison,10,9,10
+aisha-017,current,10,10,10
+aisha-017,first comparison,10,10,10
+aisha-019,current,10,10,10
+aisha-019,first comparison,10,10,10
+aisha-020,current,10,10,10
+aisha-020,first comparison,10,10,10
+aisha-024,current,10,10,10
+aisha-024,first comparison,10,10,10
+aisha-025,current,10,10,10
+aisha-025,first comparison,10,10,10
+derek-002,current,10,10,10
+derek-002,first comparison,10,10,10
+derek-003,current,10,10,10
+derek-003,first comparison,10,10,10
+derek-004,current,10,10,10
+derek-004,first comparison,10,10,10
+derek-005,current,10,10,10
+derek-005,first comparison,10,10,10
+derek-006,current,10,10,10
+derek-006,first comparison,10,10,10
+derek-007,current,10,6,10
+derek-007,first comparison,10,6,10
+derek-008,current,10,10,10
+derek-008,first comparison,10,10,10
+derek-010,current,10,10,10
+derek-010,first comparison,10,10,10
+derek-011,current,10,10,10
+derek-011,first comparison,10,10,10
+derek-012,current,10,9,10
+derek-012,first comparison,10,10,10
+derek-013,current,10,10,10
+derek-013,first comparison,10,10,10
+derek-014,current,10,4,4
+derek-014,first comparison,10,8,8
+derek-015,current,10,10,10
+derek-015,first comparison,10,10,10
+derek-017,current,10,10,10
+derek-017,first comparison,10,8,10
+derek-018,current,10,8,10
+derek-018,first comparison,10,2,10
+grace-002,current,10,10,10
+grace-002,first comparison,10,10,10
+grace-004,current,10,10,10
+grace-004,first comparison,10,10,10
+grace-005,current,10,10,10
+grace-005,first comparison,10,10,10
+grace-006,current,10,10,10
+grace-006,first comparison,10,10,10
+grace-007,current,10,9,10
+grace-007,first comparison,10,9,10
+grace-008,current,10,10,10
+grace-008,first comparison,10,10,10
+grace-009,current,10,10,10
+grace-009,first comparison,10,9,10
+grace-011,current,10,10,10
+grace-011,first comparison,10,10,10
+grace-012,current,10,10,10
+grace-012,first comparison,10,10,10
+grace-013,current,10,10,10
+grace-013,first comparison,10,10,10
+grace-015,current,10,10,10
+grace-015,first comparison,10,10,10
+grace-016,current,10,10,10
+grace-016,first comparison,10,10,10
+grace-017,current,10,10,10
+grace-017,first comparison,10,10,10
+grace-018,current,10,10,10
+grace-018,first comparison,10,10,10
+grace-019,current,10,10,10
+grace-019,first comparison,10,8,10
+helen-001,current,10,10,10
+helen-001,first comparison,10,10,10
+helen-002,current,10,10,10
+helen-002,first comparison,10,10,10
+helen-003,current,10,10,10
+helen-003,first comparison,10,10,10
+helen-004,current,10,10,10
+helen-004,first comparison,10,10,10
+helen-005,current,10,10,10
+helen-005,first comparison,10,10,10
+helen-006,current,10,10,10
+helen-006,first comparison,10,10,10
+helen-008,current,10,9,10
+helen-008,first comparison,10,9,10
+helen-009,current,10,9,10
+helen-009,first comparison,10,10,10
+helen-010,current,10,10,10
+helen-010,first comparison,10,10,10
+helen-011,current,10,10,10
+helen-011,first comparison,10,10,10
+helen-012,current,10,10,10
+helen-012,first comparison,10,9,9
+helen-013,current,10,10,10
+helen-013,first comparison,10,10,10
+helen-014,current,10,10,10
+helen-014,first comparison,10,10,10
+helen-015,current,10,10,10
+helen-015,first comparison,10,10,10
+helen-016,current,10,10,10
+helen-016,first comparison,10,10,10
+imani-001,current,10,10,10
+imani-001,first comparison,10,10,10
+imani-002,current,10,10,10
+imani-002,first comparison,10,10,10
+imani-003,current,10,10,10
+imani-003,first comparison,10,10,10
+imani-004,current,10,10,10
+imani-004,first comparison,10,10,10
+imani-007,current,10,10,10
+imani-007,first comparison,10,10,10
+imani-009,current,10,10,10
+imani-009,first comparison,10,10,10
+imani-010,current,10,10,10
+imani-010,first comparison,10,10,10
+imani-011,current,10,10,10
+imani-011,first comparison,10,10,10
+imani-012,current,10,10,10
+imani-012,first comparison,10,10,10
+imani-014,current,10,9,9
+imani-014,first comparison,10,9,9
+imani-015,current,10,10,10
+imani-015,first comparison,10,10,10
+imani-016,current,10,10,10
+imani-016,first comparison,10,10,10
+imani-018,current,10,10,10
+imani-018,first comparison,10,10,10
+imani-019,current,10,7,2
+imani-019,first comparison,10,8,4
+imani-021,current,10,10,10
+imani-021,first comparison,10,10,10
+kwame-003,current,10,10,10
+kwame-003,first comparison,10,10,10
+kwame-004,current,10,7,7
+kwame-004,first comparison,10,9,9
+kwame-005,current,10,10,10
+kwame-005,first comparison,10,10,10
+kwame-006,current,10,5,10
+kwame-006,first comparison,10,6,10
+kwame-007,current,10,10,10
+kwame-007,first comparison,10,10,10
+kwame-008,current,10,10,10
+kwame-008,first comparison,10,10,10
+kwame-009,current,10,10,10
+kwame-009,first comparison,10,10,10
+kwame-011,current,10,8,10
+kwame-011,first comparison,10,10,10
+kwame-012,current,10,8,10
+kwame-012,first comparison,10,10,10
+kwame-013,current,10,10,10
+kwame-013,first comparison,10,10,10
+kwame-015,current,10,0,0
+kwame-015,first comparison,10,0,0
+kwame-016,current,10,10,10
+kwame-016,first comparison,10,10,10
+kwame-017,current,10,10,10
+kwame-017,first comparison,10,10,10
+kwame-018,current,10,10,10
+kwame-018,first comparison,10,10,10
+kwame-019,current,10,10,10
+kwame-019,first comparison,10,10,10
+marcus-001,current,10,10,10
+marcus-001,first comparison,10,10,10
+marcus-002,current,10,10,10
+marcus-002,first comparison,10,10,10
+marcus-003,current,10,10,10
+marcus-003,first comparison,10,10,10
+marcus-005,current,10,10,10
+marcus-005,first comparison,10,10,10
+marcus-007,current,10,2,2
+marcus-007,first comparison,10,6,6
+marcus-008,current,10,7,8
+marcus-008,first comparison,10,8,8
+marcus-010,current,10,10,10
+marcus-010,first comparison,10,10,10
+marcus-011,current,10,10,10
+marcus-011,first comparison,10,10,10
+marcus-012,current,10,10,10
+marcus-012,first comparison,10,10,10
+marcus-013,current,10,10,10
+marcus-013,first comparison,10,10,10
+marcus-014,current,10,10,10
+marcus-014,first comparison,10,10,10
+marcus-015,current,10,9,10
+marcus-015,first comparison,10,10,10
+marcus-017,current,10,10,10
+marcus-017,first comparison,10,10,10
+marcus-018,current,10,9,9
+marcus-018,first comparison,10,10,10
+marcus-019,current,10,10,10
+marcus-019,first comparison,10,10,10
+sofia-001,current,10,10,10
+sofia-001,first comparison,10,10,10
+sofia-002,current,10,10,10
+sofia-002,first comparison,10,9,10
+sofia-003,current,10,10,10
+sofia-003,first comparison,10,10,10
+sofia-004,current,10,1,1
+sofia-004,first comparison,10,3,3
+sofia-005,current,10,10,10
+sofia-005,first comparison,10,10,10
+sofia-006,current,10,10,10
+sofia-006,first comparison,10,10,10
+sofia-007,current,10,10,10
+sofia-007,first comparison,10,10,10
+sofia-008,current,10,10,10
+sofia-008,first comparison,10,10,10
+sofia-009,current,10,9,10
+sofia-009,first comparison,10,9,10
+sofia-011,current,10,10,10
+sofia-011,first comparison,10,10,10
+sofia-012,current,10,1,1
+sofia-012,first comparison,10,1,1
+sofia-013,current,10,5,10
+sofia-013,first comparison,10,7,10
+sofia-015,current,10,10,10
+sofia-015,first comparison,10,10,10
+sofia-016,current,10,3,1
+sofia-016,first comparison,10,7,5
+sofia-017,current,10,10,10
+sofia-017,first comparison,10,10,10
+tom-001,current,10,9,10
+tom-001,first comparison,10,9,10
+tom-002,current,10,10,10
+tom-002,first comparison,10,10,10
+tom-003,current,10,10,10
+tom-003,first comparison,10,10,10
+tom-004,current,10,10,10
+tom-004,first comparison,10,10,10
+tom-005,current,10,2,1
+tom-005,first comparison,10,3,0
+tom-008,current,10,10,10
+tom-008,first comparison,10,10,10
+tom-009,current,10,10,10
+tom-009,first comparison,10,10,10
+tom-010,current,10,10,10
+tom-010,first comparison,10,10,10
+tom-011,current,10,10,10
+tom-011,first comparison,10,10,10
+tom-012,current,10,4,0
+tom-012,first comparison,10,8,1
+tom-013,current,10,10,10
+tom-013,first comparison,10,10,10
+tom-015,current,10,3,3
+tom-015,first comparison,10,0,0
+tom-016,current,10,10,10
+tom-016,first comparison,10,10,10
+tom-017,current,10,10,10
+tom-017,first comparison,10,10,10
+tom-018,current,10,10,10
+tom-018,first comparison,10,10,10
+viktor-003,current,10,10,10
+viktor-003,first comparison,10,10,10
+viktor-006,current,10,10,10
+viktor-006,first comparison,10,10,10
+viktor-008,current,10,10,10
+viktor-008,first comparison,10,10,10
+viktor-013,current,10,10,10
+viktor-013,first comparison,10,10,10
+viktor-014,current,10,5,10
+viktor-014,first comparison,10,4,10
+viktor-015,current,10,7,10
+viktor-015,first comparison,10,10,10
+viktor-016,current,10,10,10
+viktor-016,first comparison,10,10,10
+viktor-017,current,10,9,10
+viktor-017,first comparison,10,9,10
+viktor-018,current,10,5,5
+viktor-018,first comparison,10,5,5
+viktor-019,current,10,10,10
+viktor-019,first comparison,10,10,10
+viktor-020,current,10,0,0
+viktor-020,first comparison,10,0,0
+viktor-021,current,10,10,10
+viktor-021,first comparison,10,10,10
+viktor-023,current,10,10,10
+viktor-023,first comparison,10,10,10
+viktor-024,current,10,10,10
+viktor-024,first comparison,10,10,10
+viktor-026,current,10,7,10
+viktor-026,first comparison,10,9,10

@@ -110,33 +110,51 @@ DRAFT = "To: Vista Home (hello@vista.example)\nSubject: Late bookcase\n\nI sent 
 
 @pytest.mark.parametrize("report", [DRAFT, "Draft email:\r\n**To:** Jo\r\nCc: Ian\r\n**Subject:** Late bookcase"])
 def test_returning_a_draft_never_confirms_sending(logs, model, report):
+    model.answers = [CARD.replace("Chased", "Email sent")] * 3
     logs.record_request("Vista", "Prepare an email for approval")
     logs.record_agent_response("Vista", report)
     update()
     logs.record_request("Vista", "I approve. Send it.")
     update()
-    assert not model.sent
-    assert "Matter: Late bookcase" in page()
-    assert "Status: Draft returned Monday 04 January 2027, 09:00. Sending unconfirmed." in page()
-    assert "deposit" not in page()
+    status = "about Late bookcase, returned Monday 04 January 2027, 09:00. Sending unconfirmed."
+    assert "Matter: Get the late bookcase delivered." in page() and "Also: shelves, place for my books" in page()
+    assert "Status: Email draft to " in page() and status in page()
+    assert "Email sent" not in page() and "deposit" not in page()
+    assert len(model.sent) == 2 and status in model.sent[1] and "Email sent" not in model.sent[1]
     assert matter_cards.card_request("Vista") is None
 
     logs.record_agent_response("Vista", "I sent the email to Vista.")
-    model.answers = [CARD.replace("Chased", "Email sent")]
     update()
-    assert len(model.sent) == 1 and "Reported: I sent the email" in model.sent[0]
+    assert len(model.sent) == 3 and "Reported: I sent the email" in model.sent[2]
     assert "Status: Email sent" in page()
+
+
+def test_a_draft_keeps_what_the_agent_worked_on_before(logs, model, monkeypatch):
+    monkeypatch.setattr(get_settings(), "recent_agents_limit", 0)
+    before = "Matter: Refund for the kettle\nPeople: Maya\nStatus: Refund promised\nAlso: burn, order 4471"
+    model.answers = [before, before.replace("Maya", "Maya, Fenwick").replace("promised", "sent"), RuntimeError("down")]
+    logs.record_request("Vista", "Get the refund for the kettle that burned Maya, order 4471")
+    update()
+    logs.record_request("Vista", "Now ask Fenwick for a toaster")
+    logs.record_agent_response("Vista", "To: Fenwick\nSubject: Toaster\n\nDo you have one?")
+    for finish in (lambda: None, update):  # while the update is pending, and once it is done
+        finish()
+        for message in ("any news on the kettle?", "it's about Maya's burn", "order 4471", "the toaster email"):
+            assert 'name="Vista"' in page(message)
+        assert "Sending unconfirmed" in page("kettle") and "Refund sent" not in page("kettle")
+    logs.record_agent_response("Vista", "To: Fenwick\nSubject: Refund \\1 again\n\nPlease reply.")
+    update()  # fails, so only the status can change
+    assert "Matter: Refund for the kettle" in page("kettle") and "Refund \\1 again" in page("kettle")
 
 
 def test_old_false_claims_cannot_enter_the_list_search_suggestions_or_next_summary(logs, model, monkeypatch):
     monkeypatch.setattr(get_settings(), "similar_agents_limit", 5)
     logs.record_request("Vista", "Get a quote")
     logs.record_agent_response("Vista", DRAFT)
-    assert "Sending unconfirmed" in page()  # even while the background update is pending
+    assert "Latest result: To: Vista Home" in page()  # there is no card yet
     with logs.card_snapshot("Vista") as snapshot:
-        bad = CARD.replace("Vista Home", "Jo emailed Zephyr").replace("Chased", "Approved and sent")
-        logs.record_matter_card("Vista", bad, 2, snapshot)
-    assert "Zephyr" not in page() and "Approved and sent" not in page()
+        logs.record_matter_card("Vista", CARD.replace("Chased", "Jo emailed Zephyr"), 2, snapshot)
+    assert "Zephyr" not in page() and "Sending unconfirmed" in page() and "People: Vista Home" in page()
     assert not shortlist_agents(["Vista"], "Zephyr", 0, 1)
     result = tools.find_similar_agents("New", "bookcase")
     assert "Sending unconfirmed" in result.payload["similar_agents"][0]["matter"]
@@ -150,13 +168,12 @@ def test_only_the_headers_of_an_actual_worker_report_count_as_a_draft(logs, mode
     logs.record_agent_response("Vista", "Sent successfully.\n" + DRAFT)
     update()
     assert len(model.sent) == 1 and CARD in page()
-    header = "a" * 249 + " and more"
-    long = matter_cards.draft_card(f"Draft:\n\nTo: {header}\nSubject: {header}", "bad date")
-    assert len(long) <= matter_cards._CARD and "Sending unconfirmed" in long
-    assert all(line.rstrip() == line for line in long.splitlines())
-    assert not matter_cards.draft_card("To: Jo\nSubject: Lamp\nSent: 2027-01-03 17:00", "")
-    assert not matter_cards.draft_card("To: Jo\nSubject: Lamp\nStatus: sent", "")
-    assert matter_cards.draft_card("To: Jo\nSubject: Lamp\n\nSent: 2027-01-03 17:00", "")
+    header = "a" * 99 + " and more"
+    long = matter_cards.draft_status(f"Draft:\n\nTo: {header}\nSubject: {header}", "bad date")
+    assert len(long) < 300 and long.endswith("a, returned unknown time. Sending unconfirmed.") and "\n" not in long
+    assert not matter_cards.draft_status("To: Jo\nSubject: Lamp\nSent: 2027-01-03 17:00", "")
+    assert not matter_cards.draft_status("To: Jo\nSubject: Lamp\nStatus: sent", "")
+    assert matter_cards.draft_status("To: Jo\nSubject: Lamp\n\nSent: 2027-01-03 17:00", "")
 
 
 def test_work_that_arrives_while_a_card_is_written_is_in_the_next_one(logs, model):
@@ -188,7 +205,7 @@ def test_a_late_card_cannot_restore_cleared_history(logs, model, tmp_path, reuse
         assert not list(tmp_path.glob("*.log"))
         return
     assert "bookcase" not in page("armchair")
-    prompt, covered = matter_cards.card_request("Vista")
+    prompt, covered, _ = matter_cards.card_request("Vista")
     assert "armchair" in prompt and "bookcase" not in prompt and covered == 2
 
 

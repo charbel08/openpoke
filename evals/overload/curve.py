@@ -72,7 +72,7 @@ def tasks(
             # A current card run must never pick up the old experiment's answers, even for an unchanged page.
             arm = task["key"].split("/")[1]
             current_cards = arm in SHORT and LISTS[SHORT[arm][1]].cards and not published_combinations
-            version = ("local-drafts-v1",) if current_cards else ()
+            version = ("draft-status-v1",) if current_cards else ()
             task["print"] = fingerprint(task["input"], code, model, *version)
         random.Random(f"order {who}").shuffle(block)
         # Warm the shared prefix once. Randomize which of the long trials goes first.
