@@ -7,6 +7,78 @@ OpenPoke is a simplified, open-source take on [Interaction Company’s](https://
 - Trigger scheduler and background watchers for reminders and "important email" alerts.
 - Next.js web UI that proxies everything through the shared `.env`, so plugging in API keys is the only setup.
 
+## What this fork changes
+
+OpenPoke gives each task to a worker and keeps that worker for later. Poke, the agent you chat with, sees the name of every worker it ever made. This is the agent overload problem from [the explainer](https://www.shloked.com/writing/openpoke): the longer the list, the worse Poke gets at picking from it.
+
+**With 1,000 workers, Poke finds the right one for an old task 44% of the time. With our change it's 91%.**
+
+| Right worker picked, with 1,000 workers | Original | Our method |
+|---|---:|---:|
+| **Old tasks**, no longer in the recent chat | 44% | **91%** |
+| New tasks | 97% | 98% |
+| Follow-ups, still in the recent chat | 97% | 97% |
+| Cost of picking, per 1,000 messages | $0.79 | $1.04 |
+
+The tasks come from 10 made-up people, and Claude Haiku 5.5 does the picking. Writing the cards adds about $0.27 per 1,000 jobs.
+
+### How it works
+
+1. **Search (BM25).** Poke sees up to 10 workers whose words best match the message, instead of every name.
+2. **Matter cards.** Each worker gets a four-line summary: what it's about, who is involved, where it stands, and other words you might use for it.
+3. **Check.** Before Poke makes a new worker, it sees up to 5 similar ones and can use one of those instead.
+
+Poke still makes the choice. No worker is deleted, and Poke can reach a hidden one by its exact name.
+
+### Switch it on
+
+It's off by default. Add these lines to `.env`:
+
+```bash
+OPENPOKE_MATCHING_AGENTS_LIMIT=10
+OPENPOKE_SIMILAR_AGENTS_LIMIT=5
+OPENPOKE_MATTER_CARDS=1
+```
+
+### How we tested it
+
+- **One thing changes at a time.** Poke gets the same message and the same chat, while its list of workers grows from 10 to 1,000.
+- **Only a clean pick counts.** The message must go to the right worker and nobody else.
+- **We compared all 15 combinations** of the search, the cards, the check and a simple "most recently used" list, then chose the one with the highest average.
+- **We repeated the old-task test with 10 fresh sets of cards**, because a model writes them. The average was 90.9%, and the sets ranged from 88% to 93%.
+
+The saved answers are included, so the scores in the table can be rebuilt without paying for a model. The [benchmark README](evals/overload/README.md) has the commands and every result. To run the tests:
+
+```bash
+python -m pip install -r server/requirements.txt pytest
+python -m pytest -q tests
+```
+
+### Would we change the architecture?
+
+**We'd keep the design and change how Poke finds a worker.** One agent that talks and many workers that remember is a good split. When we put the original request and the worker's name back in the chat, Poke picked the right worker 99% of the time, even with 1,000 on the list. The weak part is choosing from a long list of bare names.
+
+- **The list should be searched, not read.** Code finds a few candidates, and Poke decides.
+- **A worker needs a description, not only a name.** That's what the cards add.
+- **Old workers should stay.** With 1,000 workers, showing only the 10 most recently used found the right one for none of the old tasks.
+- **Next, we'd do the same for the chat.** Older messages are squeezed into one summary, and Poke can't search the originals. After 1,250 tasks, the summary still mentioned 11 of the 45 old tasks we asked about.
+
+### Other problems we found
+
+| Problem in the original | What happens | Status |
+|---|---|---|
+| Workers can share a log | "Flight: Rome" and "flight rome" write to the same file, so each reads the other's history | **Fixed**, always on |
+| The summary loses dates | It's asked to turn "tomorrow" into a date, but never gets the time of any message | Not fixed. We'd send the times and the time zone |
+| A cut-off summary is kept | If the model stops halfway, the unfinished text replaces the good summary | Not fixed. We'd keep the old one |
+| Quick work waits for slow work | If one worker is still busy, Poke doesn't get another's finished result until both are done | Not fixed. We'd report each message's work separately |
+| Worker history has no limit | A worker rereads its whole log on each new job, so its prompt keeps growing | Not fixed. We'd summarize the older part |
+
+### Limits
+
+- Only Claude Haiku 5.5 was tested. The app uses Claude Sonnet 4 by default.
+- We chose the best of 15 on the same 10 people, so 91% may be a little high. Another 10 people are set aside for a final check that we haven't run.
+- The test measures who gets the message, not how well the worker then does the job.
+
 ## Requirements
 - Python 3.10+
 - Node.js 18+
@@ -15,8 +87,8 @@ OpenPoke is a simplified, open-source take on [Interaction Company’s](https://
 ## Quickstart
 1. **Clone and enter the repo.**
    ```bash
-   git clone https://github.com/shlokkhemani/OpenPoke
-   cd OpenPoke
+   git clone https://github.com/charbel08/openpoke
+   cd openpoke
    ```
 2. **Create a shared env file.** Copy the template and open it in your editor:
    ```bash
