@@ -208,9 +208,9 @@ def test_another_prompt_needs_new_cards(data, monkeypatch):
     assert before == {t["key"]: t["print"] for t in cards.tasks(data, models.HAIKU)}
 
 
-def test_d_has_no_cards():
+def test_ds_short_chat_has_no_cards():
     args = ["score", "--experiment", "D", "--chat", "short", "--people", "aisha", "--list", "LRU+BM25+cards"]
-    with pytest.raises(ValueError, match="only written for A and C"):
+    with pytest.raises(ValueError, match="short chat has no list with"):
         cli.execute(cli.parser().parse_args(args))
 
 

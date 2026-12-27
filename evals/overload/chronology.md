@@ -135,7 +135,7 @@ For the long chat, use `--chat long --people ellen` in all four, and `--cap 1000
 - Check `spending.jsonl` before resuming. The long replay saves each completed user turn and its report, if any.
   Rerunning the same command resumes from the last saved turn. You may pay again for calls made during an interrupted
   turn or another unfinished job. The short chat reuses the saved A–C conversation.
-- Paid files go to `chronology/`, and rehearsals to `rehearsal/chronology/`. Only `people/` and `results/` are published.
+- Paid files go to `chronology/`, and rehearsals to `rehearsal/chronology/`. Only `people/`, `results/` and the long chat's `cards/` are published.
 
 ## The files in a report
 

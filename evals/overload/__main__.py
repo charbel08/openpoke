@@ -77,16 +77,15 @@ def parser() -> argparse.ArgumentParser:
                 nargs="+",
                 choices=(*panels.LISTS, "all"),
                 default=[],
-                help="also try these instead of every name, in A, in D (without +cards), and in C after a draft",
+                help="also try these instead of every name, in A, in D (+cards only in the long chat), and in C after a draft",
             )
-        if name in ("make", "offline", "review"):
+        if name in ("make", "cards", "offline", "review"):
             one.add_argument("--experiment", nargs=1, choices=("D",), help="use D's separate chronological cohort")
         if name in ("run", "score", "offline"):
             one.add_argument("--tries", type=int, default=panels.TRIES)
-        if name != "cards":
-            one.add_argument(
-                "--chat", choices=("short", "long"), help="for D: ask about the saved A–C chats, or replay 1,250 tasks"
-            )
+        one.add_argument(
+            "--chat", choices=("short", "long"), help="for D: ask about the saved A–C chats, or replay 1,250 tasks"
+        )
         if name == "review":
             one.add_argument("--size", type=int, choices=panels.SIZES, default=10, help="D native roster size")
             one.add_argument("--answers", nargs="+", type=Path, help="one JSONL file per independent reviewer")

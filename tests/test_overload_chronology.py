@@ -170,6 +170,16 @@ def test_d_rehearsal_end_to_end(tmp_path, monkeypatch, capsys):
     cli.main(["score", *common, "--out", str(other)])
     for path in out.iterdir():
         assert path.read_bytes() == (other / path.name).read_bytes()
+    listed = [*common, "--list", "BM25+check+cards", "--out", str(tmp_path / "cards")]
+    with pytest.raises(SystemExit):
+        cli.main(["run", *listed, *mode])
+    assert "Run `cards` for these people first" in capsys.readouterr().err
+    cli.main(["cards", *common, *mode])
+    written = jobs.read(home / "cards/haiku.jsonl")
+    asked = {n for e in p["replay"]["episodes"].values() for g in e["gave"] for n in g["names"]}
+    assert {row["key"] for row in written} == {f"ellen/{name}" for name in asked}
+    cli.main(["run", *listed, *mode])
+    assert len(jobs.read(home / "results/haiku.jsonl")) == 4 * 6 * 2 * 3  # only the new list was asked
     blind = tmp_path / "blind"
     cli.main(["review", *common, "--size", "30", "--out", str(blind)])
     actual = {poke.prompt(**t["input"]) for t in chronicle.tasks(data) if "/native-30/" in t["key"]}

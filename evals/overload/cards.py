@@ -54,9 +54,11 @@ def _tasks(data: dict[str, dict], protocol: str) -> list[dict]:
     for who, person in data.items():
         # In poke.play a report and any request it triggers share back_at. Finish the prior
         # job first, without changing the log order used to fingerprint the archived lists.
-        log = sorted(fix.saved(person), key=lambda entry: (entry[1], entry[0], entry[2] == "request"))
+        log = fix.replayed(person) if "replay" in person else fix.saved(person)  # D's long chat, or A–C
+        log = sorted(log, key=lambda entry: (entry[1], entry[0], entry[2] == "request"))
+        asked = {name for _, name, kind, _ in log if kind == "request"}
         for name, entries in groupby(log, key=lambda entry: entry[1]):
-            if name not in person["requests"]:
+            if name not in asked:
                 continue
             work = []
             for entry in entries:
