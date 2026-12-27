@@ -55,7 +55,7 @@ def _third(size: int, third: int) -> range:
     return range((third * size + 2) // 3, ((third + 1) * size + 2) // 3)
 
 
-def tasks(data: dict, *, published_check: bool = False) -> list[dict]:
+def tasks(data: dict, *, published_check: bool = False, cards: dict | None = None) -> list[dict]:
     """The five possible requests differ only in their final user message. A random one of them goes first, so that the
     other four can reuse the chat and the list at a tenth of the price."""
     output = []
@@ -88,7 +88,10 @@ def tasks(data: dict, *, published_check: bool = False) -> list[dict]:
         if shorten:
             from evals.overload import fix
 
-            fix.shorten(person["workers"], fix.replayed(person), shorten, published_check=published_check)
+            fix.shorten(
+                person["workers"], fix.replayed(person), shorten,
+                cards=cards and cards[who], published_check=published_check,
+            )
         for task in output[start:]:
             task["print"] = jobs.fingerprint(task["input"], person["protocol"])
     if not output or len(output) != len({t["key"] for t in output}):
@@ -213,13 +216,19 @@ def execute(args, ids: list[str], home: Path, paid) -> None:
     if args.command == "make":
         return (short if args.chat == "short" else chronology).build(ids, paid, home, args.rehearse)
     data = cohort(ids, home, args.rehearse, args.chat)
-    lists = [name for name in panels.LISTS if name in getattr(args, "list", ())]
-    if any(panels.LISTS[name].cards for name in lists):
-        raise ValueError("Matter cards are only written for A and C, so D has no list with +cards")
+    lists, written = [name for name in panels.LISTS if name in getattr(args, "list", ())], None
+    if args.command == "cards" or any(panels.LISTS[name].cards for name in lists):
+        from evals.overload import cards
+
+        if args.chat == "short":
+            raise ValueError("D's short chat has no list with +cards. Use --chat long")
+        if args.command == "cards":
+            return cards.write(data, paid, home, models.HAIKU)
+        written = cards.saved(home / cards.FILE, data, models.HAIKU)
     if lists:  # the other conditions change the chat, to explain why every name is hard
         data = {who: {**p, "arms": ("native", *lists)} for who, p in data.items()}
     published = getattr(args, "published_check", False)
-    trials = tasks(data, published_check=published)
+    trials = tasks(data, published_check=published, cards=written)
     if args.command == "review":
         from evals.overload import audit as checks
 

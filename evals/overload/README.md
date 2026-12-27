@@ -33,7 +33,7 @@ against 48% with every name.
 
 **We chose BM25 + check + matter cards**, which had the highest average of the [15 combinations](#every-combination) we tried.
 We ran A and D earlier, so they compare LRU and LRU+BM25. Their check columns are
-[archived results](#check-before-creating-a-worker-experimental) from commit `4558255`.
+[archived results](#check-before-creating-a-worker-experimental) from commit `4558255`. D's long chat also has the chosen method.
 
 Without matter cards, a short list gives each worker's name and last use, plus previews of its first request and latest
 result when available.
@@ -102,6 +102,22 @@ earlier in the same chat, and OpenPoke has since shortened that part to a summar
 
 At 1,000 workers, the 5 extra points from LRU+BM25 in the short chat could be chance. The long chat covers one different
 person and different questions. Comparing the two drops can't tell us how much repeated summarization hurts.
+
+**The chosen method barely drops in the long chat.** The same 45 old tasks, 1 person, 3 tries each:
+
+| Workers | Every name (today) | BM25 + check + matter cards |
+|---:|---:|---:|
+| 10 | 84% | **96%** |
+| 30 | 79% | **96%** |
+| 100 | 76% | **95%** |
+| 300 | 71% | **95%** |
+| 1,000 | 64% (86 of 135) | **93%** (125 of 135) |
+
+- **It clearly beats every name here, but only ties with LRU+BM25 + check**, which got 92%.
+- **It is one person, and one we also used while developing the cards.** 8 of the 45 questions are about tasks she was asked about then,
+  in another chat. On the other 37, the chosen method gets 91% and every name 59%.
+- **6 of the 10 misses come from two questions** whose words don't match the right worker, so BM25 didn't list it.
+- We wrote down how to read the result before any answer existed. The files are in [example/fix/chosen-d-long](example/fix/chosen-d-long).
 
 ### Every combination
 
@@ -177,7 +193,8 @@ Writing cards cost another $0.27 per 1,000 jobs in this run.
 
 The intervals compare pairs of configurations and resample whole people. We selected the highest average on the
 same ten people across 15 configurations. The intervals do not adjust for that selection, which is why we ran the
-final check below on other people. The other sizes and D do not cover BM25 alone or matter cards.
+final check below on other people. BM25 alone and matter cards weren't run at A's other sizes. In D, only the chosen method was,
+in the long chat.
 
 ### Final check on 10 new people
 
@@ -356,7 +373,7 @@ response cannot restore a cleared log or overwrite a newer card.
 **What A can measure.** In the ten-person test, all 150 old-task owners have exactly one recorded request and no
 recorded result. A can test whether a card makes that request easier to find or recognize. It cannot tell us whether a
 card preserves status changes or later handoffs. Across the full 10,000-worker pool, only 235 of 11,112 jobs have
-a recorded report. The others provide just the instructions. D has no matter-card replay yet.
+a recorded report. The others provide just the instructions. D's long chat has more to go on: 2,084 results for its 2,109 requests.
 
 The replay updates a worker's card after each job. A report that triggers a new request in the same minute closes the
 earlier job first. Each question uses the latest card available strictly before its timestamp. A refusal, truncated reply
@@ -451,6 +468,7 @@ python -m evals.overload score --historical-check --people ellen dwayne --arms 1
 python -m evals.overload score --published-combinations
 python -m evals.overload score --people test --arms 1000 "1000, same message" --list BM25+check+cards
 python -m evals.overload score --people reserve --arms 1000 "1000, same message" --list BM25+check+cards
+python -m evals.overload score --experiment D --chat long --people ellen --list BM25+check+cards
 python -m pytest -q tests
 ```
 
@@ -461,8 +479,9 @@ Use the full commands above. All archive flags are for offline scoring only.
 `score --published-combinations` verifies the ten frozen people, the original card histories and all 16,020 matching
 answers from `615dabb`. It rebuilds the historical prompts with the original cards, including their errors, and writes
 the [scores, costs, check breakdown and draft review](example/fix/combinations). Ordinary `score` and `run` use the
-current writer and check protocol. They cannot substitute archived card scores for a fresh evaluation. The two commands
-after it rebuild the [current scores of the chosen method](example/fix/chosen) and its [final check](example/fix/reserved).
+current writer and check protocol. They cannot substitute archived card scores for a fresh evaluation. The three commands
+after it rebuild the [current scores of the chosen method](example/fix/chosen), its [final check](example/fix/reserved) and its
+[run in D's long chat](example/fix/chosen-d-long).
 
 Also free. This tries every step of A–C with stand-in models. [D has its own](chronology.md#run-a-free-rehearsal):
 
@@ -495,6 +514,7 @@ python -m evals.overload run --paid --people test --cap 20 --arms 1000 "1000, sa
 ```
 
 The final check used `make`, `cards` and `run` with `--people reserve`, and `--list BM25+check+cards` instead of `all`.
+The long chat used `cards` and `run` with `--experiment D --chat long --people ellen`, and the same list.
 
 The `cards` command fails if any worker is missing. Setup, request and storage errors stay retryable. After fixing
 the cause, repeat the command to reuse completed workers. Each worker's updates form one job for resumption, so
@@ -515,6 +535,7 @@ invalidate older card caches.
 | The chosen method again, with both versions of the new cards | $6.15 | $2.23 | $8.38 |
 | Writing the old-task cards 20 more times | $0.74 | $2.35 | $3.09 |
 | Final check, 10 new people | $15.08 | $2.20 | $17.28 |
+| The chosen method in D's long chat | $0.92 | $0.67 | $1.59 |
 
 The combination run added 12,816 routing answers and reused 3,204 answers worth $2.69 from earlier runs.
 Across all 15 configurations the recorded routing cost was $15.97, or $18.95 including card writing. The table
@@ -526,8 +547,8 @@ counts reused answers only where they were first purchased.
   it" check, and starts every list from the workers that existed when the draft was made. Without it, that check uses one fixed
   list, which gives the same 97% and 96%.
 - `--list` takes one or more [combinations](#every-combination), such as `--list names+check names+check+cards`.
-  Lists with `+cards` require the `cards` command first. For D, specify lists without `+cards` explicitly, since
-  `--list all` includes the card variants.
+  Lists with `+cards` require the `cards` command first. D takes them only in the long chat, so `--list all` doesn't work in the
+  short one.
 - `--cap` counts everything ever spent here, not only this run. Each request is written to `spending.jsonl` at its highest likely
   price before it is sent, and at its real price afterwards.
 - Only one run can use the spending record at a time. Before resuming, check `spending.jsonl` and the remaining budget.

@@ -24,6 +24,8 @@ The tasks come from 10 made-up people, and Claude Haiku 5.5 does the picking. Wr
 
 **It holds up on new people.** We chose the method on those 10 people, then tested it once on 10 others. With 1,000 workers, the original got 48% of their old tasks right and our method got 91%.
 
+**It also works in one long chat.** We asked about 45 old tasks at the end of a 1,250-task chat. With 1,000 workers, the original got 64% right and our method got 93%. That is one person, so it's an extra check.
+
 ### How it works
 
 1. **Search (BM25).** Poke sees up to 10 workers whose words best match the message, instead of every name.

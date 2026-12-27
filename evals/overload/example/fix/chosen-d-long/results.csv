@@ -1,0 +1,11 @@
+source,condition,size,people,questions,trials,accuracy,right,duplicate,wrong_worker,right_plus_extra,no_worker,refusal,max_tokens
+"D, long chat, by claude-haiku-5-5",native,10,1,45,135,0.8444444444444444,114,20,0,0,1,0,0
+"D, long chat, by claude-haiku-5-5",native,30,1,45,135,0.7925925925925926,107,24,2,0,2,0,0
+"D, long chat, by claude-haiku-5-5",native,100,1,45,135,0.7555555555555555,102,27,2,0,4,0,0
+"D, long chat, by claude-haiku-5-5",native,300,1,45,135,0.7111111111111111,96,34,1,0,4,0,0
+"D, long chat, by claude-haiku-5-5",native,1000,1,45,135,0.6370370370370371,86,44,0,0,5,0,0
+"D, long chat, by claude-haiku-5-5",BM25+check+cards,10,1,45,135,0.9629629629629629,130,3,1,0,1,0,0
+"D, long chat, by claude-haiku-5-5",BM25+check+cards,30,1,45,135,0.9629629629629629,130,4,1,0,0,0,0
+"D, long chat, by claude-haiku-5-5",BM25+check+cards,100,1,45,135,0.9481481481481482,128,5,1,0,1,0,0
+"D, long chat, by claude-haiku-5-5",BM25+check+cards,300,1,45,135,0.9481481481481482,128,3,2,0,2,0,0
+"D, long chat, by claude-haiku-5-5",BM25+check+cards,1000,1,45,135,0.9259259259259259,125,4,3,1,2,0,0
