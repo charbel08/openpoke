@@ -70,6 +70,7 @@ python -m pytest -q tests
 
 | Problem in the original | What happens | Status |
 |---|---|---|
+| The default model is gone | Every model setting points to Claude Sonnet 4, which was retired on June 15, 2026, so the app can't answer | **Fixed**, now Claude Haiku 5.5 |
 | Workers can share a log | "Flight: Rome" and "flight rome" write to the same file, so each reads the other's history | **Fixed**, always on |
 | The summary loses dates | It's asked to turn "tomorrow" into a date, but never gets the time of any message | Not fixed. We'd send the times and the time zone |
 | A cut-off summary is kept | If the model stops halfway, the unfinished text replaces the good summary | Not fixed. We'd keep the old one |
@@ -78,7 +79,7 @@ python -m pytest -q tests
 
 ### Limits
 
-- Only Claude Haiku 5.5 was tested. The app uses Claude Sonnet 4 by default.
+- Only Claude Haiku 5.5 was tested. It's also the app's default now.
 - On the 10 new people, follow-ups scored 90%, against 92% for the original. The gap is too small to tell from chance.
 - All the people are made up, and Claude writes their messages.
 - The test measures who gets the message, not how well the worker then does the job.

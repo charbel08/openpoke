@@ -57,7 +57,7 @@ can't be rebuilt.
 2. For every message, Poke sees only the workers made so far. The first worker it picks sends the scripted report back. If
    nobody was picked there is no report, and the scripted reply is skipped.
 3. OpenPoke's own code summarizes the chat after every 100 log entries and keeps the last 10 or more as they are. Haiku 5.5 writes
-   the summaries as well, while OpenPoke's default is Sonnet 4. A summary may be up to 64,000 tokens here, twice as many as in A–C.
+   the summaries as well, while the original OpenPoke uses Sonnet 4. A summary may be up to 64,000 tokens here, twice as many as in A–C.
 4. The chat, the summaries and the workers are frozen. Every question is asked at that same moment, and none enters the chat.
 
 ### Unresolved drafts in the long chat
