@@ -21,7 +21,7 @@ HISTORY_VERSION = 2  # follow report turns past notifications, even when the dis
 
 # Only this exact server tree and dry run have been checked against the published benchmark with shortlisting off.
 # Shortlist trials also fingerprint the rendered cards, and an example of the check. Never exempt entire files from the compatibility check.
-VERIFIED_SERVER = "ca4984b0518c1127589df060a43eb355527ddfa273c8cc436793e65ca6425c8e"
+VERIFIED_SERVER = "dcbe2514611d803212238a5044303c4696121bf559df84e9700a451a0bbf179e"
 ORIGINAL = "15f0e0d95a398e80a78aeca5093c852f7605f7472a5295c6c55e6a05e7dc327a"
 
 FAILURES = 10  # give up after this many in a row
@@ -104,6 +104,8 @@ def run(
         raise ValueError("Use a finite, positive cap and at least one process")
     if len({t["key"] for t in tasks}) != len(tasks):
         raise ValueError("Duplicate job keys")
+    if any(t.get("archive") for t in tasks):
+        raise ValueError("Archived trials can only be scored offline")
     # Also protect Python callers that pass a score-only trial set directly to the runner.
     from evals.overload import poke
 

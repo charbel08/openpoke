@@ -60,6 +60,10 @@ def parser() -> argparse.ArgumentParser:
                     "--published-check", action="store_true",
                     help="score the complete archived creation-check results from commit 4558255 for A+C or D",
                 )
+                archive.add_argument(
+                    "--published-combinations", action="store_true",
+                    help="rebuild all 15 configurations at 615dabb with the original draft cards",
+                )
             design = one.add_mutually_exclusive_group()
             design.add_argument("--arms", nargs="+", choices=panels.ARMS)
             design.add_argument(
@@ -132,14 +136,20 @@ def run(args, home, data, paid):
     arms += short
     historical = getattr(args, "historical_check", False)
     published = getattr(args, "published_check", False)
+    archive = getattr(args, "published_combinations", False)
     written = None
-    if any(panels.LISTS[name].cards for name in args.list):
-        from evals.overload import cards
+    if archive:
+        from evals.overload import published_combinations
 
-        written = cards.saved(home / cards.FILE, data, MODEL)
-    tasks = curve.tasks(
-        data, arms, args.tries, MODEL, historical_check=historical, published_check=published, cards=written
-    )
+        written, tasks, rows = published_combinations.replay(home, data, arms)
+    else:
+        if any(panels.LISTS[name].cards for name in args.list):
+            from evals.overload import cards
+
+            written = cards.saved(home / cards.FILE, data, MODEL)
+        tasks = curve.tasks(
+            data, arms, args.tries, MODEL, historical_check=historical, published_check=published, cards=written
+        )
     source = "Rehearsal with planted errors" if args.rehearse else f"First handoffs by {MODEL}"
     if historical:
         source += " (historical check pilot)"
@@ -153,6 +163,9 @@ def run(args, home, data, paid):
         code=jobs.openpoke(),
         trials={t["key"]: t["print"] for t in tasks},
     )
+    if archive:
+        manifest["archive"] = "615dabb"
+        print("Archived combinations from 615dabb. These results predate the draft-card correction.")
     results = home / "results" / "haiku.jsonl"
     folder = args.out or home / "reports" / jobs.fingerprint(manifest)
     folder.mkdir(parents=True, exist_ok=True)
@@ -171,7 +184,7 @@ def run(args, home, data, paid):
         rows = paid(results, tasks, poke.route, MODEL)
     elif published:
         rows = fix.published_answers(results, tasks, "A+C")
-    else:
+    elif not archive:
         rows = jobs.answers(results, tasks)
     if len(rows) != len(tasks):
         raise ValueError(
@@ -179,12 +192,28 @@ def run(args, home, data, paid):
             "No estimate. Resume the same run or check the requested cohort, arms and tries."
         )
     curve.report(curve.table(data, rows), data, folder, source)
+    if set(args.list) == set(panels.LISTS) and {panels.A[-1], panels.SAME[-1]} <= set(eligible):
+        from evals.overload import combinations
+
+        combinations.report(data, rows, folder)
+    if archive:
+        from evals.overload import draft_audit
+
+        draft_audit.report(data, written, folder)
 
 
 def execute(args):
     if not 1 <= getattr(args, "tries", 1) <= panels.TRIES:
         raise ValueError(f"Choose 1 to {panels.TRIES} tries")
     ids = sorted({i for name in args.people for i in plan.group(name)})
+    if getattr(args, "published_combinations", False):
+        if (
+            args.command != "score" or args.rehearse or args.experiment or args.chat
+            or ids != sorted(plan.group("test")) or args.tries != panels.TRIES
+            or args.arms or args.list
+        ):
+            raise ValueError("Use score --published-combinations on its own for the complete 615dabb study")
+        args.arms, args.list = [panels.A[-1], panels.SAME[-1]], ["all"]
     if "all" in getattr(args, "list", ()):
         args.list = list(panels.LISTS)
     if getattr(args, "published_check", False) and (

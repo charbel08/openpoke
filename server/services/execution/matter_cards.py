@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import asyncio
+import re
 from collections import defaultdict
 from datetime import datetime
+from typing import NamedTuple
 
 from ...config import get_settings
 from ...logging_config import logger
@@ -25,7 +27,7 @@ People: every other person, company and place involved, including anyone who too
 Status: what was asked for and when, and what has been reported back. If nothing was reported yet, stop after when it was asked. Write dates out, like Friday 18 December 2026.
 Also: 5 to 10 everyday words or short phrases that the user might use for this and that aren't above, such as what the thing is for or what went wrong.
 
-Use only what you are given. Never guess a name, a date or an outcome. Leave out how the worker was told to do its job, such as asking before it sends anything, and what is merely not known yet. Keep earlier facts that still help to recognise the matter."""
+Use only what you are given. Never guess a name, a date or an outcome. A draft, an approval or an instruction to send is not evidence of sending. Only report an email as sent when a worker explicitly confirms sending it. Keep earlier facts that still help to recognise the matter."""
 
 _locks: defaultdict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
 _updates: set[asyncio.Task] = set()  # asyncio itself only keeps weak references
@@ -38,19 +40,60 @@ def _when(timestamp: str) -> str:
         return "unknown time"
 
 
-def card_request(agent_name: str) -> tuple[str, int] | None:
-    """What to send to rewrite this agent's card, and how many log entries that covers. None if nothing is new."""
-    card, covered = "", 0
+def draft_card(report: str, timestamp: str) -> str:
+    """A returned message supplies headers, never evidence of approval or delivery."""
+    lines = report.strip().splitlines()
+    if not lines:
+        return ""
+    first = lines[0].strip().replace("**", "")
+    if re.fullmatch(r"(?:email )?draft(?: email)?[:.]?", first, re.I):
+        lines = lines[1:]
+    headers = {}
+    for line in lines:
+        if not headers and not line.strip():
+            continue
+        field, sep, value = line.replace("**", "").strip().partition(":")
+        field = field.strip().lower()
+        if sep and (
+            (field == "sent" and re.search(r"\d", value))
+            or (field == "status" and value.strip().lower() in ("sent", "delivered"))
+        ):
+            return ""  # A delivery record, not a bare draft. Don't inspect the message body.
+        if not sep or field not in ("to", "cc", "bcc", "subject"):
+            break
+        headers.setdefault(field, value.strip()[:250].rstrip())
+    if not headers.get("to") or not headers.get("subject"):
+        return ""
+    return (
+        f"Matter: {headers['subject']}\nPeople: {headers['to']}\n"
+        f"Status: Draft returned {_when(timestamp)}. Sending unconfirmed.\nAlso: email draft"
+    )
+
+
+class DraftCard(NamedTuple):
+    """Ready to store locally, without a model call."""
+    card: str
+    covered: int
+
+
+def card_request(agent_name: str) -> DraftCard | tuple[str, int] | None:
+    """Return a local draft card, a prompt and its coverage, or None when already up to date."""
+    card, covered, draft = "", 0, ""
     entries: list[str] = []
     for tag, timestamp, text in get_execution_agent_logs().iter_entries(agent_name):
         if tag == "matter_card":
             count, _, card = text.partition("\n")
             covered = int(count)
+            card = draft or card  # Older writers could mislabel a draft as sent.
         elif tag in ("agent_request", "agent_response"):
+            if tag == "agent_response":
+                draft = draft_card(text, timestamp)
             kind = "Asked to" if tag == "agent_request" else "Reported"
             entries.append(f"[{_when(timestamp)}] {kind}: {text[:_LONGEST]}")
     if len(entries) <= covered:
         return None
+    if draft:  # Further instructions alone cannot confirm that anything was sent.
+        return DraftCard(draft, len(entries))
     happened = "\n\n".join(entries[covered:])
     return f"Worker: {agent_name}\n\nCurrent card:\n{card or 'None'}\n\nWhat happened since:\n{happened}", len(entries)
 
@@ -92,6 +135,9 @@ async def update_matter_card(agent_name: str) -> None:
                     return
                 request = card_request(agent_name)
                 if request is None:
+                    return
+                if isinstance(request, DraftCard):
+                    logs.record_matter_card(agent_name, request.card, request.covered, snapshot)
                     return
                 text, covered = request
                 response = await request_chat_completion(

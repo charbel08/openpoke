@@ -34,6 +34,7 @@ def write_table(path: Path, rows: list[dict]):
 def tasks(
     data: dict[str, dict], arms: list[str], tries: int, model: str, *,
     historical_check: bool = False, published_check: bool = False, cards: dict[str, list[tuple]] | None = None,
+    published_combinations: bool = False,
 ) -> list[dict]:
     """Keep paired attempts together by ID, while randomizing presentation order within person."""
     if tries < 1 or len(set(arms)) != len(arms) or not arms or set(arms) - {*ARMS, *SHORT}:
@@ -66,7 +67,13 @@ def tasks(
             if historical_check and "check" in task["input"]:
                 # Rebuild the original pilot fingerprint, still checking the full saved input.
                 del task["input"]["check"]["protocol"]
-            task["print"] = fingerprint(task["input"], code, model)  # everything the answer depends on
+            if published_combinations:
+                task["archive"] = "615dabb"
+            # A current card run must never pick up the old experiment's answers, even for an unchanged page.
+            arm = task["key"].split("/")[1]
+            current_cards = arm in SHORT and LISTS[SHORT[arm][1]].cards and not published_combinations
+            version = ("local-drafts-v1",) if current_cards else ()
+            task["print"] = fingerprint(task["input"], code, model, *version)
         random.Random(f"order {who}").shuffle(block)
         # Warm the shared prefix once. Randomize which of the long trials goes first.
         first = next((t for t in block if t["input"]["same_list"]), None)

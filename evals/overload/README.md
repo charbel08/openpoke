@@ -5,8 +5,8 @@ where to send a message. This benchmark measures how often it picks the right wo
 and whether a shorter list helps. It tests Claude Haiku 5.5 on made-up people.
 
 **The biggest drop is on old tasks.** When the list grows from 10 to 1,000 names, Poke picks the right worker 44% of the
-time, down from 78%. With the fix, it gets **85%** right at 1,000 workers. The best [combination](#every-combination) we
-tried gets **94%**.
+time, down from 78%. With the fix, it gets **85%** right at 1,000 workers. The highest [archived score](#every-combination)
+was **94%**, before the change to how OpenPoke handles email drafts.
 
 ## Words used below
 
@@ -93,42 +93,54 @@ different questions. Comparing the two drops can't tell us how much repeated sum
 
 ### Every combination
 
-**BM25 + check + matter cards does best.** It sends 94% of old tasks to the right worker, against 44% today. 10 people, each
-with 1,000 workers, best average first:
+**Archived experiment at `615dabb`.** BM25 + check + matter cards routed 425 of 450 old-task attempts correctly
+(94.4%), compared with 197 (43.8%) with every name. These scores predate the [draft correction](#matter-cards-experimental).
+We have no paid results for the corrected cards.
 
-| What Poke sees | Old tasks | New tasks | Follow-ups | “Send it” | Average | Cost per 1,000 messages |
+| What Poke sees | Old tasks | New tasks | Follow-ups | “Send it” (C) | A average | Routing cost per 1,000 in A |
 |---|---:|---:|---:|---:|---:|---:|
-| **BM25 + check + matter cards** | **94%** | 98% | 97% | 97% | **96%** | $0.96 |
-| BM25 + matter cards | 92% | 99% | 97% | 91% | 95% | $0.72 |
-| LRU + BM25 + matter cards | 90% | 99% | 97% | 99% | 94% | $0.98 |
-| LRU + BM25 + check + matter cards | 90% | 98% | 97% | 99% | 94% | $1.32 |
-| BM25 + check | 89% | 94% | 95% | 98% | 92% | $0.81 |
-| LRU + BM25 + check | 87% | 95% | 98% | 97% | 91% | $1.01 |
-| BM25 | 87% | 96% | 94% | 95% | 91% | $0.61 |
-| LRU + BM25 | 85% | 96% | 97% | 98% | 90% | $0.76 |
-| Every name + check + matter cards | 66% | 96% | 97% | 98% | 81% | $1.40 |
-| Every name + check | 63% | 96% | 97% | 96% | 80% | $1.36 |
-| LRU + check + matter cards | 61% | 99% | 97% | 98% | 80% | $1.36 |
-| LRU + check | 57% | 99% | 97% | 98% | 77% | $1.11 |
-| **Every name (today)** | **44%** | 97% | 97% | 96% | **71%** | $1.08 |
-| LRU | 0% | 99% | 94% | 98% | 49% | $0.67 |
-| LRU + matter cards | 0% | 98% | 93% | 99% | 48% | $0.79 |
+| **BM25 + check + matter cards** | **94%** | 98% | 97% | 97% | **96%** | $1.004 |
+| BM25 + matter cards | 92% | 99% | 97% | 91% | 95% | $0.723 |
+| LRU + BM25 + matter cards | 90% | 99% | 97% | 99% | 94% | $0.995 |
+| LRU + BM25 + check + matter cards | 90% | 98% | 97% | 99% | 94% | $1.392 |
+| BM25 + check | 89% | 94% | 95% | 98% | 92% | $0.844 |
+| LRU + BM25 + check | 87% | 95% | 98% | 97% | 91% | $1.069 |
+| BM25 | 87% | 96% | 94% | 95% | 91% | $0.617 |
+| LRU + BM25 | 85% | 96% | 97% | 98% | 90% | $0.775 |
+| Every name + check + matter cards | 66% | 96% | 97% | 98% | 81% | $1.167 |
+| Every name + check | 63% | 96% | 97% | 96% | 80% | $1.119 |
+| LRU + check + matter cards | 61% | 99% | 97% | 98% | 80% | $1.472 |
+| LRU + check | 57% | 99% | 97% | 98% | 77% | $1.211 |
+| **Every name (today)** | **44%** | 97% | 97% | 96% | **71%** | $0.786 |
+| LRU | 0% | 99% | 94% | 98% | 49% | $0.687 |
+| LRU + matter cards | 0% | 98% | 93% | 99% | 48% | $0.798 |
 
-The average covers the old tasks, new tasks and follow-ups in A. “Send it” is the [extra check in C](#c). The last column is
-what Poke's answers cost. Writing the matter cards costs another $0.27 per 1,000 jobs.
+**Cost and accuracy use the same 900 attempts in A** per configuration. Ten people each had 1,000 workers. There
+were 450 attempts on old tasks, 300 on new ones and 150 on follow-ups. “Send it” covers 168 attempts on 56 drafts
+in C. The [cost breakdown](example/fix/combinations/costs.csv) includes every routing call at the recorded cache rates.
+Writing cards cost another $0.27 per 1,000 jobs in this run.
 
-- **BM25 makes most of the difference.** On its own it adds 43 points to old tasks (95% interval 36 to 49), and it is the
-  cheapest.
-- **Matter cards add 5 points to BM25** (95% interval 1 to 10).
-- **The check adds 2 more** (95% interval 0 to 5). It also stops the duplicates on “send it”, where BM25 + matter cards made
-  10 in 168 tries.
-- **LRU doesn't help with old tasks.** Added to the best combination, it takes away 4 points (95% interval 2 to 7).
-- **BM25 without LRU needs the chat for “send it”.** The right worker is almost never on its list then, so Poke has to find the
-  name in the chat.
-- **The 94% may be a little high**, because the best of 15 was picked on the same 10 people. The 10 unused people haven't been
-  run.
+- **In A, the highest-scoring configuration cost 28% more to route than showing every name.** Pooling A and C reverses
+  that comparison ($0.963 against $1.083 per 1,000). With every name, 98.8% of A's input tokens came from cache,
+  compared with 41.8% for C's drafts.
+- **BM25 alone** gained 42.9 percentage points on old tasks over every name, at the lowest routing cost in A.
+  Matter cards added 5.3 points to BM25 (95% interval 1.1 to 9.6). Adding LRU to BM25 + check + cards lowered
+  old-task accuracy by 4.2 points (1.8 to 7.1).
+- **The check** on top of BM25 + cards raised the observed old-task score from 414 to 425 correct (+2.4 points,
+  95% interval 0.2 to 4.9). On the 26 attempts where suggestions appeared, the two runs scored 5 and 11.
+  On the other 424 they scored 409 and 414.
+- **On drafts, BM25 + cards** produced 10 duplicates without the check and zero with it. Only three of those ten paired attempts showed
+  suggestions in the checked run. The other seven routed correctly without suggestions. The model answered separately
+  in each run, so the [paired counts](example/fix/combinations/checks.csv) cannot establish how many duplicates
+  the check prevented.
+- **Where the name appeared.** The initial BM25 lists included the draft owner in 0 of 168 attempts without cards and
+  3 of 168 with cards. The conversation also contained the name. With BM25 + check + cards, suggestions supplied a
+  missing owner in nine attempts and Poke chose it in all nine. These runs cannot isolate reliance on chat.
 
-LRU+BM25 is still what this page calls the fix. The other sizes and D don't cover BM25 alone or matter cards.
+The intervals compare pairs of configurations and resample whole people. We selected the highest average on the
+same ten people across 15 configurations. The intervals do not adjust for that selection. The ten reserved people
+remain unused. LRU+BM25 is still what this page calls the fix. The other sizes and D do not cover BM25 alone or
+matter cards.
 
 ## How it works
 
@@ -219,8 +231,8 @@ The benchmark scores completed handoffs even if the model then refuses or hits a
 turn counts as a miss.
 
 **We leave the check off.** In the runs below it cost more and the evidence for a benefit was mixed. They predate the reply
-handling changes above. [Every combination](#every-combination) tests the current version. At 1,000 workers, here is how often
-Poke routed an old task to its owner alone.
+handling changes above. [Every combination](#every-combination) uses the later check with the original card writer.
+The table counts old tasks routed to their owner alone at 1,000 workers.
 
 | Experiment | Fix alone | Fix + check | Difference in points (95% interval) | Correct when suggestions appeared |
 |---|---:|---:|---:|---:|
@@ -245,16 +257,29 @@ An earlier pilot with two people and 1,000 workers used a first version of the c
 
 ### Matter cards (experimental)
 
-`OPENPOKE_MATTER_CARDS=1` enables a background summarizer after worker jobs, including reminders. This can incur
-additional model charges. When a card exists, the short list shows it and BM25 searches the worker's name and card.
-Until the first successful update, the short list uses the usual request and result previews.
+`OPENPOKE_MATTER_CARDS=1` enables background card updates after worker jobs, including reminders. When a card exists,
+the short list shows it and BM25 searches the worker's name and card. Otherwise, Poke sees the usual request and
+result previews.
 
-The writer includes the reminder instructions and the worker's report. It accepts a complete four-field response only
-if the worker log is still the same and unchanged. If the model stops early, the old card remains and the next job
-retries the missed entries. A late response cannot restore a cleared log or overwrite a newer card.
+**Why draft handling changed.** In the [archived study](#every-combination), 19 of 56 draft owners' cards explicitly
+claimed in the Status field that an email had gone out while the conversation still awaited approval. We reviewed
+the last card strictly before each approval. The [evidence](example/fix/combinations/draft_status.csv) includes
+the instructions, worker report, chat replies and the exact claim. The count excludes ambiguous statements and
+claims outside Status. It describes these 56 cases alone.
 
-**The scores are in [Every combination](#every-combination).** All other tables use the original request and result logs. The
-repository excludes the answers from an earlier two-person matter-card pilot.
+Across the four LRU variants using cards, all 228 attempts for those 19 drafts routed to the right worker.
+The score measures the first handoff. It cannot tell us whether the card is accurate or a subsequent action is safe.
+The benchmark workers never actually send email.
+
+**Current behavior.** When a worker report starts with `To:` and `Subject:` headers and no delivery confirmation,
+OpenPoke builds a card locally from those headers and the report time. It labels sending unconfirmed, even if a
+later instruction says to send. This also protects search, suggestions and the next summary from an old card that
+misstates the draft's status. All 56 recorded draft cases pass this offline check. Free-form reports still rely on
+the model, so other summary errors remain possible.
+
+Model-written updates can incur charges. The writer accepts a complete four-field response only if the worker log
+is unchanged. If the model stops early, the old card remains and the next job retries the missed entries. A late
+response cannot restore a cleared log or overwrite a newer card.
 
 **What A can measure.** In the ten-person test, all 150 old-task owners have exactly one recorded request and no
 recorded result. A can test whether a card makes that request easier to find or recognize. It cannot tell us whether a
@@ -268,7 +293,8 @@ or malformed card leaves the previous card in place, or the usual previews if th
 ### How the combinations work
 
 With `--list all`, A and the draft follow-ups in C compare **15 distinct configurations** on the same people and
-questions. In `--list`, `names` is every name, `+check` is the check and `+cards` is matter cards.
+questions. The control shows every name. Add `--list names+check` to enable suggestions alongside that control.
+The suffix `+cards` enables matter cards.
 
 - `names+check` and `names+check+cards` both show every name on the initial page. The latter uses matter cards only
   to find and describe up to five suggestions when Poke proposes a new worker. With the check disabled, cards have
@@ -276,7 +302,7 @@ questions. In `--list`, `names` is every name, `+check` is the check and `+cards
 - LRU selects ten recently used workers. BM25 alone selects zero to ten matches. Together they select 10 to 20
   distinct workers. For these lists, `+cards` changes the displayed details and the text searched by BM25, including
   during the check when enabled.
-- For the ten people, the writer made 11,107 matter cards. Another 5 replies were rejected.
+- In the archived comparison, the writer made 11,107 matter cards. Another 5 replies were rejected.
 - [Run it](#run-it) gives the commands for individual settings and the full comparison.
 
 ### Upgrading existing worker logs
@@ -348,15 +374,18 @@ python -m evals.overload score --published-check --people test --experiment A C 
 python -m evals.overload score --published-check --experiment D --chat short --list LRU LRU+BM25 LRU+BM25+check
 python -m evals.overload score --published-check --experiment D --chat long --people ellen --list LRU LRU+BM25 LRU+BM25+check
 python -m evals.overload score --historical-check --people ellen dwayne --arms 1000 --list LRU+BM25 LRU+BM25+check
-python -m evals.overload score --people test --arms 1000 "1000, same message" --list all
+python -m evals.overload score --published-combinations
 python -m pytest -q tests
 ```
 
 Two versions of the check shared a cache key. `score --published-check` verifies each trial's input and the complete
 set of archived check answers against commit `4558255` (4,836 for A+C, 900 for D short and 675 for D long).
-Use the full commands above. Both archive flags are for offline scoring only. Ordinary `score` and `run` use the
-current check protocol. **A paid run with the check enabled would buy new answers** even if the old answers are present.
-Current answers are only saved for [every combination](#every-combination) at 1,000 workers.
+Use the full commands above. All archive flags are for offline scoring only.
+
+`score --published-combinations` verifies the ten frozen people, the original card histories and all 16,020 matching
+answers from `615dabb`. It rebuilds the historical prompts with the original cards, including their errors, and writes
+the [scores, costs, check breakdown and draft review](example/fix/combinations). Ordinary `score` and `run` use the
+current writer and check protocol. They cannot substitute archived card scores for a fresh evaluation.
 
 Also free. This tries every step of A–C with stand-in models. [D has its own](chronology.md#run-a-free-rehearsal):
 
@@ -378,9 +407,10 @@ python -m evals.overload run --paid --people test --cap 35
 
 The following **paid** commands compare [every combination](#every-combination) at 1,000 workers in A and all workers
 available at each draft in C. Both use only `ANTHROPIC_API_KEY`. The ten-person plan covers 11,112 card updates
-and 16,020 routing trials (1,068 per configuration). All of them are saved here, so these commands buy nothing unless
-something they depend on changes. The example sets a shared $20 cumulative spending limit, including earlier spending.
-The actual cost depends on caching and extra model calls.
+and 16,020 routing trials (1,068 per configuration). **These commands can incur new charges.** The archived cards
+and trials with cards or the check are incompatible with this version. In the frozen test histories, 61 of 11,112
+updates can now be built locally, leaving 11,051 model calls for a fresh card pass. The example sets a shared $20
+cumulative spending limit, including earlier spending. The actual cost depends on caching and extra model calls.
 
 ```bash
 python -m evals.overload cards --paid --people test --cap 20
@@ -402,7 +432,11 @@ invalidate older card caches.
 | Both short lists, in A, C and D | – | $9.29 | $9.29 |
 | Check before creating, pilot with 2 people | – | $0.33 | $0.33 |
 | Check before creating, in A, C and D | – | $5.91 | $5.91 |
-| Every combination, at 1,000 workers in A and C | $2.98 | $13.28 | $16.26 |
+| Every combination at `615dabb`, additional spending | $2.98 | $13.28 | $16.26 |
+
+The combination run added 12,816 routing answers and reused 3,204 answers worth $2.69 from earlier runs.
+Across all 15 configurations the recorded routing cost was $15.97, or $18.95 including card writing. The table
+counts reused answers only where they were first purchased.
 
 - `--people` takes `test`, `reserve`, `development`, `all` or single names. `--experiment A C` runs only those experiments, and
   `--tries` sets how often each question is asked (3 by default, which is also the most).

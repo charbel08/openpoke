@@ -105,6 +105,60 @@ def test_the_next_card_builds_on_the_last_one(logs, model):
     assert len(model.sent) == 2  # nothing new to write
 
 
+DRAFT = "To: Vista Home (hello@vista.example)\nSubject: Late bookcase\n\nI sent my deposit last week."
+
+
+@pytest.mark.parametrize("report", [DRAFT, "Draft email:\r\n**To:** Jo\r\nCc: Ian\r\n**Subject:** Late bookcase"])
+def test_returning_a_draft_never_confirms_sending(logs, model, report):
+    logs.record_request("Vista", "Prepare an email for approval")
+    logs.record_agent_response("Vista", report)
+    update()
+    logs.record_request("Vista", "I approve. Send it.")
+    update()
+    assert not model.sent
+    assert "Matter: Late bookcase" in page()
+    assert "Status: Draft returned Monday 04 January 2027, 09:00. Sending unconfirmed." in page()
+    assert "deposit" not in page()
+    assert matter_cards.card_request("Vista") is None
+
+    logs.record_agent_response("Vista", "I sent the email to Vista.")
+    model.answers = [CARD.replace("Chased", "Email sent")]
+    update()
+    assert len(model.sent) == 1 and "Reported: I sent the email" in model.sent[0]
+    assert "Status: Email sent" in page()
+
+
+def test_old_false_claims_cannot_enter_the_list_search_suggestions_or_next_summary(logs, model, monkeypatch):
+    monkeypatch.setattr(get_settings(), "similar_agents_limit", 5)
+    logs.record_request("Vista", "Get a quote")
+    logs.record_agent_response("Vista", DRAFT)
+    assert "Sending unconfirmed" in page()  # even while the background update is pending
+    with logs.card_snapshot("Vista") as snapshot:
+        bad = CARD.replace("Vista Home", "Jo emailed Zephyr").replace("Chased", "Approved and sent")
+        logs.record_matter_card("Vista", bad, 2, snapshot)
+    assert "Zephyr" not in page() and "Approved and sent" not in page()
+    assert not shortlist_agents(["Vista"], "Zephyr", 0, 1)
+    result = tools.find_similar_agents("New", "bookcase")
+    assert "Sending unconfirmed" in result.payload["similar_agents"][0]["matter"]
+    logs.record_agent_response("Vista", "The email failed.")
+    update()
+    assert "Zephyr" not in model.sent[0] and "Sending unconfirmed" in model.sent[0]
+
+
+def test_only_the_headers_of_an_actual_worker_report_count_as_a_draft(logs, model):
+    logs.record_request("Vista", DRAFT)
+    logs.record_agent_response("Vista", "Sent successfully.\n" + DRAFT)
+    update()
+    assert len(model.sent) == 1 and CARD in page()
+    header = "a" * 249 + " and more"
+    long = matter_cards.draft_card(f"Draft:\n\nTo: {header}\nSubject: {header}", "bad date")
+    assert len(long) <= matter_cards._CARD and "Sending unconfirmed" in long
+    assert all(line.rstrip() == line for line in long.splitlines())
+    assert not matter_cards.draft_card("To: Jo\nSubject: Lamp\nSent: 2027-01-03 17:00", "")
+    assert not matter_cards.draft_card("To: Jo\nSubject: Lamp\nStatus: sent", "")
+    assert matter_cards.draft_card("To: Jo\nSubject: Lamp\n\nSent: 2027-01-03 17:00", "")
+
+
 def test_work_that_arrives_while_a_card_is_written_is_in_the_next_one(logs, model):
     logs.record_request("Vista", "Chase the bookcase")
     model.meanwhile = lambda: logs.record_request("Vista", "Cancel it") if len(model.sent) == 1 else None

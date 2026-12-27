@@ -9,6 +9,7 @@ from dataclasses import dataclass
 
 from ...config import get_settings
 from .log_store import get_execution_agent_logs
+from .matter_cards import draft_card
 
 _PREVIEW = 200  # characters of a request or a result
 
@@ -50,17 +51,21 @@ def shortlist_agents(
 
 def _read(name: str, matters: bool = False) -> tuple[AgentCard, str]:
     """An agent's card, and the text to search: its name and its matter card, or everything it was asked to do."""
-    last_used = latest_result = matter = ""
+    last_used = latest_result = matter = draft = ""
     requests: list[str] = []
     for tag, timestamp, text in get_execution_agent_logs().iter_entries(name):
         if tag == "matter_card":
-            matter = text.partition("\n")[2]
+            matter = draft or text.partition("\n")[2]
             continue  # not a use of the agent
         last_used = timestamp or last_used
         if tag == "agent_request":
             requests.append(text)
         elif tag == "agent_response":
             latest_result = text
+            if matters:
+                draft = draft_card(text, timestamp)
+    # Cover old cards and the interval before a background update commits.
+    matter = draft or matter
     if matters and matter:
         return AgentCard(name, last_used, matter=matter), f"{name} {matter}"
     card = AgentCard(name, last_used, _preview(requests[0] if requests else ""), _preview(latest_result))

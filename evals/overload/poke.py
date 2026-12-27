@@ -384,31 +384,38 @@ def play(turns: list[dict]) -> dict:
         return {"gave": gave, "conversation": _Poke()._load_conversation_transcript()}
 
 
+def _generate_card(name: str, prompt: str) -> str | None:
+    settings = get_settings()
+    try:
+        response = asyncio.run(
+            matter_cards.request_chat_completion(
+                model=settings.summarizer_model,
+                messages=[{"role": "user", "content": prompt}],
+                system=matter_cards.PROMPT,
+                api_key=settings.openrouter_api_key,
+            )
+        )
+    except ModelStop:
+        Line.failed = None  # This is a completed attempt. Don't mask a failure on the next job.
+        return None
+    choice = response["choices"][0]
+    if response.get("error") or choice.get("error") or not choice.get("finish_reason"):
+        raise RuntimeError(f"Invalid provider response while writing matter card for {name}")
+    try:
+        return matter_cards._read_card(response)
+    except ValueError:
+        return None
+
+
 def _write_card(name: str, covered: int) -> str | None:
     """Run the production writer's steps strictly. Its background wrapper suppresses infrastructure errors."""
-    settings, logs = get_settings(), get_execution_agent_logs()
+    logs = get_execution_agent_logs()
     with logs.card_snapshot(name) as snapshot:
         request = matter_cards.card_request(name)
         if snapshot is None or request is None or request[1] != covered:
             raise RuntimeError(f"Missing worker history while preparing card for {name}")
-        try:
-            response = asyncio.run(
-                matter_cards.request_chat_completion(
-                    model=settings.summarizer_model,
-                    messages=[{"role": "user", "content": request[0]}],
-                    system=matter_cards.PROMPT,
-                    api_key=settings.openrouter_api_key,
-                )
-            )
-        except ModelStop:
-            Line.failed = None  # This is a completed attempt. Don't mask a failure on the next job.
-            return None
-        choice = response["choices"][0]
-        if response.get("error") or choice.get("error") or not choice.get("finish_reason"):
-            raise RuntimeError(f"Invalid provider response while writing matter card for {name}")
-        try:
-            card = matter_cards._read_card(response)
-        except ValueError:
+        card = request.card if isinstance(request, matter_cards.DraftCard) else _generate_card(name, request[0])
+        if card is None:
             return None
         logs.record_matter_card(name, card, covered, snapshot)
     expected = f"{covered}\n{card}"

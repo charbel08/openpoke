@@ -385,6 +385,7 @@ def test_off_lists_every_name_as_before(work, monkeypatch):
         "agents/interaction_agent/tools.py",
         "services/execution/__init__.py",
         "services/execution/log_store.py",
+        "services/execution/matter_cards.py",
         "services/execution/shortlist.py",
     ],
 )
