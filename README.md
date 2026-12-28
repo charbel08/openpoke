@@ -59,6 +59,22 @@ python -m pip install -r server/requirements.txt pytest
 python -m pytest -q tests
 ```
 
+Each test file answers one question:
+
+| `tests/app` | |
+|---|---|
+| `test_short_list.py` | Does Poke see the right short list of workers? |
+| `test_check.py` | Before Poke makes a new worker, is it shown similar ones? Can it still make a new one? |
+| `test_cards.py` | Does each worker have a correct card, even when writing one goes wrong? |
+| `test_worker_logs.py` | Does each worker keep its own history, including from before this change? |
+
+| `tests/eval` | |
+|---|---|
+| `test_questions.py` | Does each question have one right answer that we can be sure of? |
+| `test_fair_comparison.py` | Do all methods get the same question, with only the list changed? |
+| `test_scoring.py` | Is each answer graded correctly, and do the published results come out again? |
+| `test_whole_run.py` | Does the eval work from start to finish, with a stand-in for the model? |
+
 ### Would we change the architecture?
 
 **We'd keep the design and change how Poke finds a worker.** One agent that talks and many workers that remember is a good split. When we put the original request and the worker's name back in the chat, Poke picked the right worker 99% of the time, even with 1,000 on the list. The weak part is choosing from a long list of bare names.
